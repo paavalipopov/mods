@@ -1,5 +1,6 @@
--- When old copies of merged-away items are converted: as loot spawns, as map areas
--- load, and every ten in-game minutes for what players carry.
+-- When old copies of merged-away items are converted in the world: as loot spawns and as
+-- map areas load. What players carry is converted when their client asks (multiplayer)
+-- or directly by the client code (single player); see client/ItemMerge/ItemMergeCarried.lua.
 require "ItemMerge/ItemMergeConvert"
 require "ItemMerge/ItemMergeSettings"
 
@@ -28,26 +29,23 @@ local function onLoadGridsquare(square)
     end
 end
 
-local function convertPlayers()
-    if not mayConvert() then
+-- A client asks once its character carries old copies and is not busy.
+local MIN_REQUEST_GAP_MS = 1000
+local lastRequest = {}
+
+local function onClientCommand(module, command, player, args)
+    if module ~= "ItemMerge" or command ~= "convertCarried" or not isServer() or not mayConvert() then
         return
     end
-    if isServer() then
-        local players = getOnlinePlayers()
-        for i = 0, players:size() - 1 do
-            local player = players:get(i)
-            ItemMerge.convertContainer(player:getInventory(), player, true)
-        end
+    local id = player:getOnlineID()
+    local now = getTimestampMs()
+    if lastRequest[id] and now - lastRequest[id] < MIN_REQUEST_GAP_MS then
         return
     end
-    for i = 0, getNumActivePlayers() - 1 do
-        local player = getSpecificPlayer(i)
-        if player then
-            ItemMerge.convertContainer(player:getInventory(), player, false)
-        end
-    end
+    lastRequest[id] = now
+    ItemMerge.convertContainer(player:getInventory(), player, true)
 end
 
 Events.OnFillContainer.Add(onFillContainer)
 Events.LoadGridsquare.Add(onLoadGridsquare)
-Events.EveryTenMinutes.Add(convertPlayers)
+Events.OnClientCommand.Add(onClientCommand)

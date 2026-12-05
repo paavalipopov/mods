@@ -4,9 +4,44 @@ require "ItemMerge/ItemMergeData"
 -- Mod data key holding the original item type, so an unmerge pass can restore it.
 ItemMerge.MERGED_FROM = "ItemMergeFrom"
 
+-- The data comes from one game build; a later one may drop a kept type.
+local keptExists = {}
+
+local function exists(fullType)
+    if keptExists[fullType] == nil then
+        keptExists[fullType] = getScriptManager():FindItem(fullType) ~= nil
+    end
+    return keptExists[fullType]
+end
+
 -- Worn, held and belt items keep their type until the character puts them away.
 local function isInUse(item, owner)
     return owner ~= nil and (item:isEquipped() or owner:isAttachedItem(item))
+end
+
+-- The kept type this item would turn into now, or nil.
+-- Food is left alone: a half-eaten or aged meal would come back fresh.
+function ItemMerge.convertsTo(item, owner)
+    local kept = ItemMerge.Merge[item:getFullType()]
+    if kept == nil or instanceof(item, "Food") or isInUse(item, owner) or not exists(kept) then
+        return nil
+    end
+    return kept
+end
+
+-- Whether a container, or a bag inside it, holds something convertsTo would change.
+function ItemMerge.hasConvertible(container, owner)
+    local items = container:getItems()
+    for i = 0, items:size() - 1 do
+        local item = items:get(i)
+        if ItemMerge.convertsTo(item, owner) then
+            return true
+        end
+        if item:IsInventoryContainer() and ItemMerge.hasConvertible(item:getItemContainer(), owner) then
+            return true
+        end
+    end
+    return false
 end
 
 local function copyClothing(old, new)
@@ -60,9 +95,8 @@ function ItemMerge.convertContainer(container, owner, sync)
         if item:IsInventoryContainer() then
             converted = converted + ItemMerge.convertContainer(item:getItemContainer(), owner, sync)
         end
-        local kept = ItemMerge.Merge[item:getFullType()]
-        -- Food is skipped: a half-eaten or aged meal would come back fresh.
-        local new = kept and not instanceof(item, "Food") and not isInUse(item, owner) and instanceItem(kept)
+        local kept = ItemMerge.convertsTo(item, owner)
+        local new = kept and instanceItem(kept)
         if new then
             copyState(item, new)
             container:Remove(item)
