@@ -1200,7 +1200,7 @@ ItemMerge.Removed = {
     "Base.Tsquare",
 }
 
--- Hidden from inventories unless the player turns the group on. Always cannot be turned on.
+-- Marked unwanted (hidden in loot windows) unless the player turns the group on.
 ItemMerge.HideGroups = {
     Jewelry = {
         "Base.Amethyst",
@@ -1463,7 +1463,7 @@ ItemMerge.HideGroups = {
         "Base.ToyPlane",
         "Base.Yoyo",
     },
-    Always = {
+    Clutter = {
         "Base.Animal_BowtieGold",
         "Base.Animal_BowtieGreen",
         "Base.Animal_BowtieRed",
