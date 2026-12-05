@@ -1,10 +1,11 @@
 -- When old copies of merged-away items are converted: as loot spawns, as map areas
 -- load, and every ten in-game minutes for what players carry.
 require "ItemMerge/ItemMergeConvert"
+require "ItemMerge/ItemMergeSettings"
 
 -- In multiplayer only the server changes items; clients receive the result.
 local function mayConvert()
-    return not isClient()
+    return not isClient() and ItemMerge.isOn("MergeVariants")
 end
 
 local function onFillContainer(roomType, containerType, container)

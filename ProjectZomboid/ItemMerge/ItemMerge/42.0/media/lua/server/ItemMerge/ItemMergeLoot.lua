@@ -1,5 +1,6 @@
 -- Loot tables: merged-away items spawn as their kept item, clutter stops spawning.
-require "ItemMerge/ItemMergeData"
+-- Both follow the sandbox page, read when the world loads its loot tables.
+require "ItemMerge/ItemMergeSettings"
 
 local LOOT_TABLES = { "Distributions", "SuburbsDistributions", "ProceduralDistributions",
                       "VehicleDistributions", "ClutterTables", "BagsAndContainers" }
@@ -23,12 +24,14 @@ local function fullTypeOf(name)
     return "Base." .. name
 end
 
+local mergeOn, clutterOn = true, true
+
 local function lootName(name)
     local fullType = fullTypeOf(name)
-    if removed[fullType] then
+    if clutterOn and removed[fullType] then
         return nil
     end
-    local kept = ItemMerge.Merge[fullType]
+    local kept = mergeOn and ItemMerge.Merge[fullType]
     if not kept or spawnAsIs[fullType] then
         return name
     end
@@ -77,6 +80,10 @@ local function walk(t, seen)
 end
 
 local function rewriteLoot()
+    mergeOn, clutterOn = ItemMerge.isOn("MergeVariants"), ItemMerge.isOn("RemoveClutter")
+    if not (mergeOn or clutterOn) then
+        return
+    end
     local seen = {}
     for _, name in ipairs(LOOT_TABLES) do
         if type(_G[name]) == "table" then

@@ -1144,7 +1144,7 @@ ItemMerge.SpawnAsIs = {
     "Base.Wallet_Male",
 }
 
--- Never spawns as loot.
+-- Stops spawning as loot while the Remove clutter sandbox option is on.
 ItemMerge.Removed = {
     "Base.Animal_BowtieGold",
     "Base.Animal_BowtieGreen",

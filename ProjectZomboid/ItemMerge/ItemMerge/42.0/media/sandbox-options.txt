@@ -1,0 +1,7 @@
+VERSION = 1,
+
+option ItemMerge.MergeVariants
+{type = boolean, default = true, page = ItemMerge, translation = ItemMergeMergeVariants,}
+
+option ItemMerge.RemoveClutter
+{type = boolean, default = true, page = ItemMerge, translation = ItemMergeRemoveClutter,}
