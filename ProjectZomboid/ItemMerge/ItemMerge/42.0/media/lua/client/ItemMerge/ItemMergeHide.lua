@@ -1,115 +1,97 @@
--- Hiding uses the game's own Unwanted mark (right-click > More > Set Unwanted / Set Wanted):
--- loot windows leave out every item the player marked unwanted, and Loot all already skips them.
--- Each group below is marked unwanted unless the player turns it on in Mod Options; any other
--- item can be hidden or shown again with the vanilla menu.
+-- Two separate ways to leave items out of loot windows, each with its own button there:
+--   filtered: the groups below, switched per player in Mod Options (all on by default);
+--   unwanted: the game's own mark (right-click > Set Unwanted), which stays the player's own.
+-- An item shows only while each mark it carries is shown, and Loot all skips what is hidden.
+-- What the character carries always shows. Nothing here changes items, so clients may differ.
 require "ISUI/ISInventoryPane"
 require "ISUI/LootWindow/ISLootWindowContainerControls"
 require "ISUI/LootWindow/ISLootWindowObjectControlHandler"
 require "ISUI/LootWindow/ISLootWindowFloorControlHandler"
+require "ISUI/LootWindow/Handlers/TakeAll"
+require "ISUI/LootWindow/Handlers/FloorTakeAll"
 require "ItemMerge/ItemMergeData"
 
-local SWITCHES = {
-    { group = "Jewelry", label = "Show jewelry and gems", tooltip = "Rings, necklaces, earrings and loose gems; smelt them for gold, silver and gems." },
-    { group = "Cosmetics", label = "Show cosmetics", tooltip = "Makeup, hair dye, gel and spray." },
-    { group = "Novelty", label = "Show novelty clothing", tooltip = "Costumes, joke hats, cosmetic glasses and branded novelty wear." },
-    { group = "Keepsakes", label = "Show keepsakes", tooltip = "Photos, cards, toys, dice, ornaments and specimen jars." },
-    { group = "Clutter", label = "Show clutter", tooltip = "Receipts, razors, business cards and other items with no use." },
+local GROUPS = {
+    { key = "Jewelry", label = "Hide jewelry and gems", tooltip = "Rings, necklaces, earrings and loose gems; scrap them for silver and gems." },
+    { key = "Underwear", label = "Hide underwear", tooltip = "Bras, underpants, boxers, briefs, corsets, stockings, tights and garters." },
+    { key = "Cosmetics", label = "Hide cosmetics", tooltip = "Makeup, hair dye, gel and spray." },
+    { key = "Novelty", label = "Hide novelty clothing", tooltip = "Costumes, joke hats, cosmetic glasses and branded novelty wear." },
+    { key = "Keepsakes", label = "Hide keepsakes", tooltip = "Photos, cards, toys, dice, ornaments and specimen jars." },
+    { key = "Clutter", label = "Hide clutter", tooltip = "Receipts, razors, business cards and other items with no use." },
 }
 
--- In multiplayer each Unwanted change goes to the server, so they are sent a few per second.
-local MP_INTERVAL_MS = 250
-
 local options = PZAPI.ModOptions:create("ItemMerge", "Item Merge and Hide")
-for _, switch in ipairs(SWITCHES) do
-    options:addTickBox("Show" .. switch.group, switch.label, false, switch.tooltip)
+for _, group in ipairs(GROUPS) do
+    options:addTickBox("Hide" .. group.key, group.label, true, group.tooltip)
 end
 -- Saved values are otherwise read only when the Options screen is built.
 PZAPI.ModOptions:load()
 
-local function isGroupShown(group)
-    local option = options:getOption("Show" .. group)
-    return option ~= nil and option:getValue()
-end
+-- ---------- Marks ----------
 
--- ---------- Unwanted marks ----------
+-- Full types left out of loot windows, from the groups switched on.
+local filtered = {}
 
-local queue = {}
-local lastSent = 0
-
--- Unwanted is stored per item type and per character; the group is recorded once all its
--- types are done, so an interrupted run is finished on the next login.
-local function applyChange(change)
-    local item = instanceItem(change.fullType)
-    -- Data comes from 42.21 scripts; a later build may have removed a type.
-    if item then
-        item:setUnwanted(change.player, change.unwanted)
-    end
-    if change.isLast then
-        local applied = change.player:getModData().ItemMergeUnwanted or {}
-        applied[change.group] = change.unwanted
-        change.player:getModData().ItemMergeUnwanted = applied
-        getPlayerLoot(change.player:getPlayerNum()):refreshBackpacks()
-    end
-end
-
-local function dropQueued(player, group)
-    for i = #queue, 1, -1 do
-        if queue[i].player == player and queue[i].group == group then
-            table.remove(queue, i)
-        end
-    end
-end
-
--- Marks or clears only the groups whose switch changed since this character last applied them,
--- so the player's own Set Unwanted / Set Wanted choices for other items stay as they are.
-local function syncGroups(player)
-    local applied = player:getModData().ItemMergeUnwanted or {}
-    for group, list in pairs(ItemMerge.HideGroups) do
-        local unwanted = not isGroupShown(group)
-        dropQueued(player, group)
-        if applied[group] ~= unwanted then
-            for i, fullType in ipairs(list) do
-                local change = { player = player, group = group, fullType = fullType,
-                                 unwanted = unwanted, isLast = i == #list }
-                if isClient() then
-                    table.insert(queue, change)
-                else
-                    applyChange(change)
-                end
+local function rebuildFilter()
+    filtered = {}
+    for _, group in ipairs(GROUPS) do
+        local option = options:getOption("Hide" .. group.key)
+        if option and option:getValue() then
+            for _, fullType in ipairs(ItemMerge.Filters[group.key]) do
+                filtered[fullType] = true
             end
         end
     end
 end
 
-local function sendQueued()
-    if #queue == 0 then
-        return
-    end
-    local now = getTimestampMs()
-    if now - lastSent >= MP_INTERVAL_MS then
-        lastSent = now
-        applyChange(table.remove(queue, 1))
-    end
+-- What each local player shows right now, toggled by the loot window buttons.
+-- Both start hidden in every session.
+local shown = {}
+
+local function isShown(playerNum, mark)
+    return shown[playerNum] ~= nil and shown[playerNum][mark] == true
 end
 
-function options:apply()
-    for i = 0, getNumActivePlayers() - 1 do
-        local player = getSpecificPlayer(i)
-        if player then
-            syncGroups(player)
+local function isFilteredOut(item, playerNum)
+    return filtered[item:getFullType()] == true and not isShown(playerNum, "filtered")
+end
+
+local function isHidden(item, player, playerNum)
+    return isFilteredOut(item, playerNum) or (item:isUnwanted(player) and not isShown(playerNum, "unwanted"))
+end
+
+local function refreshLootWindows()
+    for playerNum = 0, getNumActivePlayers() - 1 do
+        local loot = getPlayerLoot(playerNum)
+        if loot then
+            loot:refreshBackpacks()
         end
     end
 end
 
-local function onCreatePlayer(playerNum, player)
-    syncGroups(player)
+function options:apply()
+    rebuildFilter()
+    refreshLootWindows()
 end
 
--- ---------- Loot window ----------
+rebuildFilter()
 
--- Per character; unwanted items are hidden until the player presses Show unwanted.
-local function isShowingUnwanted(player)
-    return player:getModData().ItemMergeShowUnwanted == true
+-- ---------- Loot window list ----------
+
+-- What the shown container holds, worked out once per refresh: the buttons below are
+-- checked every frame.
+local function summarize(container, player, playerNum)
+    local marks = { container = container, filtered = false, unwanted = false, lootable = false }
+    local items = container:getItems()
+    for i = 0, items:size() - 1 do
+        local item = items:get(i)
+        local isFiltered = filtered[item:getFullType()] == true
+        local isUnwanted = item:isUnwanted(player)
+        marks.filtered = marks.filtered or isFiltered
+        marks.unwanted = marks.unwanted or isUnwanted
+        marks.lootable = marks.lootable or not (isUnwanted or (isFiltered and not isShown(playerNum, "filtered")))
+    end
+    return marks
 end
 
 -- Only loot windows: what the character already carries stays visible.
@@ -120,12 +102,15 @@ function ISInventoryPane:refreshContainer()
         return
     end
     local player = getSpecificPlayer(self.player)
-    if isShowingUnwanted(player) then
+    if player == nil then
         return
     end
+    self.itemMergeMarks = summarize(self.inventory, player, self.player)
     local removedAny = false
+    -- One entry per stack of one item type, so its first item speaks for all of them.
     for i = #self.itemslist, 1, -1 do
-        if self.itemslist[i].items[1]:isUnwanted(player) then
+        local first = self.itemslist[i].items[1]
+        if first and isHidden(first, player, self.player) then
             table.remove(self.itemslist, i)
             removedAny = true
         end
@@ -135,31 +120,81 @@ function ISInventoryPane:refreshContainer()
     end
 end
 
-local function hasUnwanted(container, player)
-    local items = container:getItems()
-    for i = 0, items:size() - 1 do
-        if items:get(i):isUnwanted(player) then
-            return true
+-- The summary for a loot window button's container; worked out now if the list has not
+-- been refreshed for it yet.
+local function marksFor(handler)
+    local pane = handler.lootWindow.inventoryPane
+    local marks = pane and pane.itemMergeMarks
+    if marks == nil or marks.container ~= handler.container then
+        marks = summarize(handler.container, handler.playerObj, handler.playerNum)
+        if pane then
+            pane.itemMergeMarks = marks
         end
     end
-    return false
+    return marks
 end
 
--- One button class each for object containers and the floor, which the loot window lists separately.
-local function toggleHandler(baseClass, name)
+-- ---------- Loot all ----------
+
+-- Vanilla Loot all already skips unwanted items; this leaves hidden filtered ones behind too.
+local lootingPlayer = nil
+
+local vanillaLootAll = ISInventoryPane.lootAll
+function ISInventoryPane:lootAll()
+    lootingPlayer = self.player
+    local ok, err = pcall(vanillaLootAll, self)
+    lootingPlayer = nil
+    if not ok then
+        error(err)
+    end
+end
+
+local vanillaTransferItemsByWeight = ISInventoryPane.transferItemsByWeight
+function ISInventoryPane:transferItemsByWeight(items, container)
+    if lootingPlayer ~= nil then
+        local kept = {}
+        for _, item in ipairs(items) do
+            if not isFilteredOut(item, lootingPlayer) then
+                table.insert(kept, item)
+            end
+        end
+        items = kept
+    end
+    return vanillaTransferItemsByWeight(self, items, container)
+end
+
+-- The Loot all button shows only while it would take something.
+for _, handler in ipairs({ ISLootWindowObjectControlHandler_TakeAll, ISLootWindowFloorControlHandler_TakeAll }) do
+    local vanillaShouldBeVisible = handler.shouldBeVisible
+    handler.shouldBeVisible = function(self)
+        return vanillaShouldBeVisible(self) and marksFor(self).lootable
+    end
+end
+
+-- ---------- Show / Hide buttons ----------
+
+local TITLES = {
+    filtered = { show = "Show filtered", hide = "Hide filtered" },
+    unwanted = { show = "Show unwanted", hide = "Hide unwanted" },
+}
+
+-- One button class per mark for object containers and one for the floor, which the loot
+-- window lists separately.
+local function toggleHandler(baseClass, name, mark)
     local Handler = baseClass:derive(name)
 
     function Handler:shouldBeVisible()
-        return isShowingUnwanted(self.playerObj) or hasUnwanted(self.container, self.playerObj)
+        return isShown(self.playerNum, mark) or marksFor(self)[mark]
     end
 
     function Handler:getControl()
-        local title = isShowingUnwanted(self.playerObj) and "Hide unwanted" or "Show unwanted"
-        return self:getButtonControl(title)
+        local titles = TITLES[mark]
+        return self:getButtonControl(isShown(self.playerNum, mark) and titles.hide or titles.show)
     end
 
     function Handler:perform()
-        self.playerObj:getModData().ItemMergeShowUnwanted = not isShowingUnwanted(self.playerObj)
+        shown[self.playerNum] = shown[self.playerNum] or {}
+        shown[self.playerNum][mark] = not isShown(self.playerNum, mark) or nil
         self.lootWindow:refreshBackpacks()
     end
 
@@ -170,10 +205,41 @@ local function toggleHandler(baseClass, name)
     return Handler
 end
 
-ISLootWindowContainerControls.AddHandler(
-    toggleHandler(ISLootWindowObjectControlHandler, "ItemMergeShowUnwanted"))
-ISLootWindowContainerControls.AddFloorHandler(
-    toggleHandler(ISLootWindowFloorControlHandler, "ItemMergeFloorShowUnwanted"))
+for _, mark in ipairs({ "filtered", "unwanted" }) do
+    ISLootWindowContainerControls.AddHandler(
+        toggleHandler(ISLootWindowObjectControlHandler, "ItemMergeToggle_" .. mark, mark))
+    ISLootWindowContainerControls.AddFloorHandler(
+        toggleHandler(ISLootWindowFloorControlHandler, "ItemMergeFloorToggle_" .. mark, mark))
+end
+
+-- ---------- Leftovers from version 0.1 ----------
+
+-- 0.1 hid the groups with the game's Unwanted mark. In single player, clear the marks it set
+-- on a character once. Multiplayer test characters keep them: there the mod data that records
+-- them may not reach the server, and clearing on every login would also clear the player's own.
+local OLD_GROUPS_KEY, OLD_SHOW_KEY = "ItemMergeUnwanted", "ItemMergeShowUnwanted"
+
+local function onCreatePlayer(playerNum, player)
+    local modData = player:getModData()
+    local marked = modData[OLD_GROUPS_KEY]
+    if isClient() or marked == nil then
+        return
+    end
+    modData[OLD_GROUPS_KEY], modData[OLD_SHOW_KEY] = nil, nil
+    for group, wasMarked in pairs(marked) do
+        local types = wasMarked and ItemMerge.Filters[group] or {}
+        for _, fullType in ipairs(types) do
+            local item = instanceItem(fullType)
+            if item then
+                item:setUnwanted(player, false)
+            end
+        end
+        -- Garter was in Novelty then; it is in Underwear now.
+        local garter = wasMarked and group == "Novelty" and instanceItem("Base.Garter")
+        if garter then
+            garter:setUnwanted(player, false)
+        end
+    end
+end
 
 Events.OnCreatePlayer.Add(onCreatePlayer)
-Events.OnTick.Add(sendQueued)

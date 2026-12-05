@@ -276,6 +276,29 @@ module Base
         Tags = base:hardcover;base:hollowbook;base:fancybook,
     }
 
+    item CanPipe_Tobacco
+    {
+        DisplayCategory = Junk,
+        Weight = 0.3,
+        ItemType = base:food,
+        Icon = Pipe_BeerCan,
+        CantBeFrozen = true,
+        CustomContextMenu = Smoke,
+        EatType = Pipe,
+        CustomEatSound = ,
+        OnEat = RecipeCodeOnEat.consumeNicotine,
+        RequireInHandOrInventory = Base.CandleLit/Base.Matches/Base.Matchbox/Base.LighterDisposable/Base.Lighter/Base.LighterBBQ/Base.Lighter_Battery,
+        HungerChange = 0.0,
+        StressChange = -15,
+        StaticModel = CanPipe,
+        WorldStaticModel = CanPipe,
+        ReplaceOnUse = Base.SmokingPipe,
+        Eattime = 920,
+        FoodSicknessChange = 21,
+        InverseCoughProbability = 5,
+        InverseCoughProbabilitySmoker = 2,
+    }
+
     item File
     {
         DisplayCategory = ToolWeapon,
@@ -318,6 +341,27 @@ module Base
         WeaponSprite = MetalworkingFile,
         Tags = base:file;base:hasmetal;base:smeltableironmedium;base:smallfiles;base:showcondition,
         Researchablerecipes = Forge_File;Forge_Small_Files,
+    }
+
+    item FruitSaladClay
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.7,
+        Icon = FruitSalad,
+        EatType = 2handbowl,
+        ReplaceOnUse = Base.Bowl,
+        DaysFresh = 2,
+        DaysTotallyRotten = 3,
+        HungerChange = -60.0,
+        Calories = 97.0,
+        Carbohydrates = 25.0,
+        Lipids = 0.5,
+        Proteins = 1.4,
+        StaticModel = BowlSalad_Ground,
+        WorldStaticModel = BowlSalad_Ground,
+        SoundMap = DumpContents EmptyBowlFromFood,
+        Tags = base:dontinheritcondition,
     }
 
     item Glasses_Normal
@@ -463,6 +507,30 @@ module Base
         MaxItemSize = 1.6,
     }
 
+    item HotDrink
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        EatType = Popcan,
+        PourType = Mug,
+        Weight = 0.5,
+        IconsForTexture = MugFulll;MugRedFull;MugWhite_Full;MugBlue_Full;MugYellow_Full,
+        GoodHot = true,
+        IsCookable = true,
+        ReplaceOnUse = Base.MugWhite,
+        MinutesToCook = 10,
+        MinutesToBurn = 50,
+        ThirstChange = -20.0,
+        UnhappyChange = -10,
+        CustomContextMenu = Drink,
+        CustomEatSound = DrinkingFromMug,
+        StaticModelsByIndex = Mug;MugRed;MugWhite;MugBlue;MugYellow,
+        WorldStaticModelsByIndex = Mug;MugRed;MugWhite;MugBlue;MugYellow,
+        Tags = base:alcoholicbeverage;base:lowalcohol;base:herbaltea,
+        CookingSound = BoilingFood,
+        Eattime = 160,
+    }
+
     item HottieZ
     {
         DisplayCategory = Literature,
@@ -545,6 +613,58 @@ module Base
         WeaponSprite = MasonsChisel,
         Tags = base:hasmetal;base:masonschisel;base:smeltableironmedium;base:carpentrychisel;base:metalworkingchisel,
         Researchablerecipes = Forge_Masons_Chisel;Forge_Carpentry_Chisel;MakeStoneChisel,
+    }
+
+    item OmeletteRecipe
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.5,
+        Icon = PanFull,
+        EvolvedRecipe = Sandwich:14|Cooked;Burger:14|Cooked;Burrito:14|Cooked;Taco:7|Cooked,
+        FoodType = Egg,
+        BadInMicrowave = true,
+        DangerousUncooked = true,
+        IsCookable = true,
+        ConditionMax = 10,
+        ReplaceOnUse = Base.PanForged,
+        MinutesToCook = 10,
+        MinutesToBurn = 30,
+        DaysFresh = 3,
+        DaysTotallyRotten = 6,
+        HungerChange = -14.0,
+        Calories = 123.0,
+        Carbohydrates = 2.0,
+        Lipids = 8.33,
+        Proteins = 11.0,
+        StaticModel = EggOmlette_Ground,
+        WorldStaticModel = EggOmlette_Ground,
+        Tags = base:hasmetal,
+        CookingSound = FryingFood,
+        SoundMap = DumpContents EmptyPan,
+    }
+
+    item PanFriedVegetables
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 1.5,
+        EatType = Plate,
+        Icon = PanFull,
+        CookingSound = FryingFood,
+        ConditionMax = 10,
+        ReplaceOnUse = Base.PanForged,
+        DaysFresh = 3,
+        DaysTotallyRotten = 5,
+        Calories = 516.0,
+        Carbohydrates = 36.0,
+        Lipids = 41.5,
+        Proteins = 4.8,
+        StaticModel = PanFriedVegetables_Ground,
+        WorldStaticModel = PanFriedVegetables_Ground,
+        Tags = base:hasmetal,
+        HungerChange = -10.0,
+        SoundMap = DumpContents EmptyPan,
     }
 
     item Pen

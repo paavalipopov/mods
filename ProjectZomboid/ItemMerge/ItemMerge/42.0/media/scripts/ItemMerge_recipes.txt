@@ -103,6 +103,428 @@ module Base
         }
     }
 
+    craftRecipe Forge_Metal_Mask
+    {
+        time = 400,
+        Tags = Forge,
+        NeedToBeLearn = true,
+        SkillRequired = Blacksmith:4;Tailoring:2,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:10;Tailoring:5,
+        category = Armor,
+        AutoLearnAll = Blacksmith:6,
+        inputs
+        {
+            item 3 tags[base:charcoal],
+            item 1 [Base.SmallSheetMetal;Base.SmallCopperSheet;Base.GoldSheet;Base.SilverSheet] mappers[MaskMapper],
+            item 1 [Base.LeatherStrips] mode:destroy,
+            item 1 tags[base:smithinghammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 tags[base:sewingneedle] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:awl] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:heavythread],
+        }
+        outputs
+        {
+            item 1 mapper:MaskMapper,
+        }
+        itemMapper MaskMapper
+        {
+            Base.Hat_HockeyMask_Copper = Base.SmallCopperSheet,
+            Base.Hat_HockeyMask_Silver = Base.GoldSheet,
+            Base.Hat_HockeyMask_Metal = Base.SmallSheetMetal,
+            Base.Hat_HockeyMask_Silver = Base.SilverSheet,
+            default = Base.Hat_HockeyMask_Metal,
+        }
+    }
+
+    craftRecipe Forge_Lantern
+    {
+        time = 200,
+        SkillRequired = Blacksmith:5,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:60,
+        AutoLearnAll = Blacksmith:7,
+        Tags = AdvancedForge,
+        category = Tools,
+        inputs
+        {
+            item 1 tags[base:charcoal],
+            item 4 [Base.SmallSheetMetal;Base.SmallCopperSheet;Base.GoldSheet;Base.SilverSheet] mappers[LampMapper] flags[IsExclusive],
+            item 1 tags[base:smithinghammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 [Base.Wire],
+            item 1 [Base.LanternGlass],
+        }
+        outputs
+        {
+            item 1 mapper:LampMapper flags[HasNoUses],
+        }
+        itemMapper LampMapper
+        {
+            Base.Lantern_Hurricane = Base.SmallSheetMetal,
+            Base.Lantern_Hurricane_Copper = Base.SmallCopperSheet,
+            Base.Lantern_Hurricane_Silver = Base.GoldSheet,
+            Base.Lantern_Hurricane_Silver = Base.SilverSheet,
+            default = Base.Lantern_Hurricane,
+        }
+    }
+
+    craftRecipe Forge_Cup
+    {
+        time = 200,
+        SkillRequired = Blacksmith:3,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:25,
+        AutoLearnAll = Blacksmith:5,
+        Tags = Forge,
+        category = Cookware,
+        inputs
+        {
+            item 1 tags[base:charcoal],
+            item 1 [Base.GoldSheet;Base.SilverSheet;Base.SmallSheetMetal;Base.SmallCopperSheet] mappers[metalMapper],
+            item 1 tags[base:smithinghammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 mapper:metalMapper,
+        }
+        itemMapper metalMapper
+        {
+            Base.CopperCup = Base.SmallCopperSheet,
+            Base.MetalCup = Base.SmallSheetMetal,
+            Base.SilverCup = Base.GoldSheet,
+            Base.SilverCup = Base.SilverSheet,
+            default = Base.SilverCup,
+        }
+    }
+
+    craftRecipe Forge_Goblet
+    {
+        time = 200,
+        SkillRequired = Blacksmith:5,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:50,
+        AutoLearnAll = Blacksmith:7,
+        Tags = Forge,
+        category = Cookware,
+        inputs
+        {
+            item 1 tags[base:charcoal],
+            item 1 [Base.GoldSheet;Base.SilverSheet] mappers[metalMapper],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 mapper:metalMapper,
+        }
+        itemMapper metalMapper
+        {
+            Base.Goblet_Silver = Base.GoldSheet,
+            Base.Goblet_Silver = Base.SilverSheet,
+            default = Base.Goblet_Silver,
+        }
+    }
+
+    craftRecipe Forge_Gold_Sheet
+    {
+        time = 200,
+        SkillRequired = Blacksmith:1,
+        timedAction = HammerMetalStanding,
+        Tags = PrimitiveForge,
+        category = Blacksmithing,
+        inputs
+        {
+            item 1 tags[base:charcoal],
+            item 10 [Base.GoldCoin;Base.GoldScrap;Base.SilverCoin;Base.SilverScrap],
+            item 1 tags[base:hammer;base:clubhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 Base.SilverSheet,
+        }
+    }
+
+    craftRecipe Forge_Gold_Sheets
+    {
+        time = 200,
+        SkillRequired = Blacksmith:1,
+        timedAction = HammerMetalStanding,
+        Tags = PrimitiveForge,
+        category = Blacksmithing,
+        inputs
+        {
+            item 1 tags[base:charcoal],
+            item 1 [Base.SmallGoldBar;Base.SmallSilverBar],
+            item 1 tags[base:hammer;base:clubhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingchisel] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 4 Base.SilverSheet,
+        }
+    }
+
+    craftRecipe Split_Gold_Bar
+    {
+        time = 200,
+        SkillRequired = Blacksmith:0,
+        timedAction = HammerMetalStanding,
+        Tags = PrimitiveForge,
+        category = Blacksmithing,
+        inputs
+        {
+            item 1 tags[base:charcoal],
+            item 1 [Base.GoldBar;Base.SilverBar],
+            item 1 tags[base:hammer;base:clubhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingchisel] mode:keep flags[MayDegradeLight],
+            item 1 tags[base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 8 Base.SmallSilverBar,
+        }
+    }
+
+    craftRecipe Forge_Precious_Metal_Spoons
+    {
+        time = 100,
+        SkillRequired = Blacksmith:2,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:35,
+        AutoLearnAll = Blacksmith:4,
+        Tags = Forge,
+        category = Cookware,
+        MetaRecipe = base:forge_fine_spoons,
+        inputs
+        {
+            item 1 tags[base:charcoal],
+            item 1 [Base.GoldSheet;Base.SilverSheet] mappers[metalMapper],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 2 mapper:metalMapper,
+        }
+        itemMapper metalMapper
+        {
+            Base.Spoon_Silver = Base.GoldSheet,
+            Base.Spoon_Silver = Base.SilverSheet,
+            default = Base.Spoon_Silver,
+        }
+    }
+
+    craftRecipe Forge_Precious_Metal_Butter_Knives
+    {
+        time = 100,
+        SkillRequired = Blacksmith:2,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:35,
+        AutoLearnAll = Blacksmith:4,
+        Tags = Forge,
+        category = Cookware,
+        MetaRecipe = base:forge_fine_butter_knives,
+        inputs
+        {
+            item 1 tags[base:charcoal],
+            item 1 [Base.GoldSheet;Base.SilverSheet] mappers[metalMapper],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+        }
+        outputs
+        {
+            item 2 mapper:metalMapper,
+        }
+        itemMapper metalMapper
+        {
+            Base.ButterKnife_Silver = Base.GoldSheet,
+            Base.ButterKnife_Silver = Base.SilverSheet,
+            default = Base.ButterKnife_Silver,
+        }
+    }
+
+    craftRecipe Forge_Precious_Metal_Forks
+    {
+        time = 100,
+        SkillRequired = Blacksmith:3,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        AutoLearnAll = Blacksmith:5,
+        xpAward = Blacksmith:40,
+        Tags = Forge,
+        category = Cookware,
+        MetaRecipe = base:forge_fine_forks,
+        inputs
+        {
+            item 1 tags[base:charcoal],
+            item 1 [Base.GoldSheet;Base.SilverSheet] mappers[metalMapper],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers] mode:keep flags[Prop2],
+            item 1 tags[base:metalworkingchisel] mode:keep flags[MayDegradeLight],
+        }
+        outputs
+        {
+            item 2 mapper:metalMapper,
+        }
+        itemMapper metalMapper
+        {
+            Base.Fork_Silver = Base.GoldSheet,
+            Base.Fork_Silver = Base.SilverSheet,
+            default = Base.Fork_Silver,
+        }
+    }
+
+    craftRecipe Scrap_Gold_Jewellery
+    {
+        time = 200,
+        Tags = AnySurfaceCraft,
+        timedAction = SawSmallItemMetal,
+        category = Metalworking,
+        OnCreate = RecipeCodeOnCreate.scrapJewellery,
+        inputs
+        {
+            item 1 tags[base:tinygoldscrap] flags[Prop2;AllowDestroyedItem],
+            item 1 tags[base:smallsaw;base:pliers;base:metalworkingpliers;base:lightmetalsnips] mode:keep flags[Prop1;MayDegradeVeryLight],
+        }
+        outputs
+        {
+            item 1 Base.SilverScrap,
+        }
+    }
+
+    craftRecipe Scrap_Gold_Object
+    {
+        time = 100,
+        Tags = AnySurfaceCraft,
+        timedAction = SawSmallItemMetal,
+        category = Metalworking,
+        inputs
+        {
+            item 1 tags[base:goldscrap] flags[Prop2;AllowDestroyedItem] mode:destroy,
+            item 1 tags[base:metalsaw;base:boltcutters;base:smallsaw;base:sheetmetalsnips;base:metalworkingpliers] mode:keep flags[Prop1;MayDegradeVeryLight],
+        }
+        outputs
+        {
+            item 10 Base.SilverScrap,
+        }
+    }
+
+    craftRecipe Scrap_Small_Gold_Object
+    {
+        time = 100,
+        Tags = AnySurfaceCraft,
+        timedAction = SawSmallItemMetal,
+        category = Metalworking,
+        inputs
+        {
+            item 1 tags[base:smallgoldscrap] flags[Prop2;AllowDestroyedItem] mode:destroy,
+            item 1 tags[base:metalsaw;base:boltcutters;base:smallsaw;base:sheetmetalsnips;base:metalworkingpliers] mode:keep flags[Prop1;MayDegradeVeryLight],
+        }
+        outputs
+        {
+            item 5 Base.SilverScrap,
+        }
+    }
+
+    craftRecipe Scrap_Smaller_Gold_Object
+    {
+        time = 100,
+        Tags = AnySurfaceCraft,
+        timedAction = SawSmallItemMetal,
+        category = Metalworking,
+        inputs
+        {
+            item 1 tags[base:smallergoldscrap] flags[Prop2;AllowDestroyedItem] mode:destroy,
+            item 1 tags[base:metalsaw;base:boltcutters;base:smallsaw;base:sheetmetalsnips;base:metalworkingpliers] mode:keep flags[Prop1;MayDegradeVeryLight],
+        }
+        outputs
+        {
+            item 2 Base.SilverScrap,
+        }
+    }
+
+    craftRecipe Scrap_Smallest_Gold_Object
+    {
+        time = 100,
+        Tags = AnySurfaceCraft,
+        timedAction = SawSmallItemMetal,
+        category = Metalworking,
+        inputs
+        {
+            item 1 tags[base:smallestgoldscrap] flags[Prop2;AllowDestroyedItem] mode:destroy,
+            item 1 tags[base:metalsaw;base:boltcutters;base:smallsaw;base:sheetmetalsnips;base:metalworkingpliers] mode:keep flags[Prop1;MayDegradeVeryLight],
+        }
+        outputs
+        {
+            item 1 Base.SilverScrap,
+        }
+    }
+
+    craftRecipe Forge_KeyRing
+    {
+        time = 100,
+        NeedToBeLearn = false,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:5,
+        Tags = PrimitiveForge,
+        category = Blacksmithing,
+        inputs
+        {
+            item 1 tags[base:charcoal],
+            item 1 tags[base:smithinghammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 [Base.IronPiece;Base.SteelPiece;2:Base.GoldScrap;2:Base.SilverScrap] flags[IsExclusive] mappers[metalType],
+        }
+        outputs
+        {
+            item 1 mapper:metalType,
+        }
+        itemMapper metalType
+        {
+            Base.KeyRing_Forged_Silver = Base.GoldScrap,
+            Base.KeyRing_Forged_Silver = Base.SilverScrap,
+            default = Base.KeyRing_Nolans,
+        }
+    }
+
+    craftRecipe Forge_Coins
+    {
+        time = 100,
+        SkillRequired = Blacksmith:1,
+        NeedToBeLearn = false,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:25,
+        Tags = PrimitiveForge,
+        category = Blacksmithing,
+        inputs
+        {
+            item 1 tags[base:charcoal],
+            item 1 tags[base:smithinghammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 [Base.GoldSheet;Base.SilverSheet] mappers[metalType],
+        }
+        outputs
+        {
+            item 10 mapper:metalType,
+        }
+        itemMapper metalType
+        {
+            Base.SilverCoin = Base.GoldSheet,
+            Base.SilverCoin = Base.SilverSheet,
+            default = Base.SilverCoin,
+        }
+    }
+
     craftRecipe Forge_Sheep_Shears
     {
         time = 400,
@@ -123,29 +545,6 @@ module Base
         outputs
         {
             item 1 Base.SheepShears flags[IsBlunt],
-        }
-    }
-
-    craftRecipe Forge_Scissors
-    {
-        time = 400,
-        SkillRequired = Blacksmith:4,
-        NeedToBeLearn = true,
-        timedAction = HammerMetalStanding,
-        xpAward = Blacksmith:45,
-        AutoLearnAll = Blacksmith:6,
-        Tags = Forge,
-        category = Tools,
-        inputs
-        {
-            item 4 tags[base:charcoal],
-            item 1 tags[base:barstockquarter],
-            item 1 tags[base:smithinghammer] mode:keep flags[MayDegradeLight],
-            item 1 tags[base:tongs;base:metalworkingpliers] mode:keep flags[MayDegradeLight],
-        }
-        outputs
-        {
-            item 1 Base.Scissors flags[IsBlunt],
         }
     }
 
@@ -247,29 +646,6 @@ module Base
         outputs
         {
             item 1 Base.Saw,
-        }
-    }
-
-    craftRecipe Forge_Needle
-    {
-        time = 200,
-        SkillRequired = Blacksmith:6,
-        NeedToBeLearn = true,
-        timedAction = HammerMetalStanding,
-        xpAward = Blacksmith:10,
-        AutoLearnAll = Blacksmith:6;Tailoring:5,
-        Tags = Forge,
-        category = Tools,
-        inputs
-        {
-            item 1 tags[base:charcoal],
-            item 1 tags[base:wire],
-            item 1 tags[base:ballpeenhammer] mode:keep flags[MayDegradeLight],
-            item 1 tags[base:metalworkingpliers] mode:keep flags[MayDegradeLight],
-        }
-        outputs
-        {
-            item 1 Base.Needle_Brass,
         }
     }
 
@@ -512,7 +888,7 @@ module Base
             Base.HollowBook_Valuables = Base.Book_Politics,
             Base.HollowBook_Valuables = Base.BookFancy_Religion,
             Base.HollowBook_Valuables = Base.Book_Religion,
-            default = Base.HollowBook,
+            default = Base.HollowBook_Valuables,
         }
     }
 
@@ -583,7 +959,7 @@ module Base
             Base.ShortSword = Base.ShortSwordBlade,
             Base.Sword = Base.SwordBlade,
             Base.Sword_Broken = Base.SwordBlade_Broken,
-            default = Base.HuntingKnifeForged,
+            default = Base.HuntingKnife,
         }
     }
 
@@ -613,7 +989,7 @@ module Base
             Base.PickAxe = Base.PickAxeHead,
             Base.Sledgehammer = Base.SledgehammerHead,
             Base.WoodAxe = Base.WoodAxeHead,
-            default = Base.SledgehammerForged,
+            default = Base.Sledgehammer,
         }
     }
 
@@ -645,7 +1021,7 @@ module Base
             Base.Shovel = Base.SpadeHead_Forged,
             Base.GardenFork = Base.GardenForkHead,
             Base.GardenFork = Base.GardenForkHead_Forged,
-            default = Base.ScytheForged,
+            default = Base.Scythe,
         }
     }
 
@@ -676,7 +1052,7 @@ module Base
             Base.HandAxe = Base.HandAxeHead,
             Base.HandAxe_Old = Base.OldAxeHead,
             Base.Hammer = Base.SmithingHammerHead,
-            default = Base.HammerForged,
+            default = Base.Hammer,
         }
     }
 
@@ -782,77 +1158,6 @@ module Base
         }
     }
 
-    craftRecipe MakeBucketOfClayCement
-    {
-        timedAction = MixingBucket,
-        time = 150,
-        Tags = InHandCraft,
-        category = Masonry,
-        inputs
-        {
-            item 1 [Base.Bucket;Base.BucketEmpty;Base.BucketWaterDebug;Base.BucketCarved] mode:destroy mappers[bucketList],
-            -fluid 10.0 categories[Water] mode:mixture,
-            item 2 [Base.Clay],
-            item 1 [Base.Sandbag],
-        }
-        outputs
-        {
-            item 1 mapper:bucketList,
-        }
-        itemMapper bucketList
-        {
-            Base.BucketClayCement = Base.BucketCarved,
-            default = Base.BucketClayCement,
-        }
-    }
-
-    craftRecipe MakeBucketOfClayCementFromGrass
-    {
-        timedAction = MixingBucket,
-        time = 150,
-        Tags = InHandCraft,
-        category = Masonry,
-        inputs
-        {
-            item 1 [Base.Bucket;Base.BucketEmpty;Base.BucketWaterDebug;Base.BucketCarved] mode:destroy mappers[bucketList],
-            -fluid 10.0 categories[Water] mode:mixture,
-            item 2 [Base.Clay],
-            item 50 [Base.GrassTuft;Base.HayTuft] flags[ItemCount],
-        }
-        outputs
-        {
-            item 1 mapper:bucketList,
-        }
-        itemMapper bucketList
-        {
-            Base.BucketClayCement = Base.BucketCarved,
-            default = Base.BucketClayCement,
-        }
-    }
-
-    craftRecipe MakeBucketOfConcrete
-    {
-        timedAction = MixingBucket,
-        time = 150,
-        Tags = InHandCraft,
-        category = Masonry,
-        inputs
-        {
-            item 1 [Base.Bucket;Base.BucketEmpty;Base.BucketWaterDebug;Base.BucketCarved] mode:destroy mappers[bucketList],
-            -fluid 10.0 categories[Water] mode:mixture,
-            item 1 [Base.ConcretePowder],
-        }
-        outputs
-        {
-            item 1 mapper:bucketList,
-        }
-        itemMapper bucketList
-        {
-            Base.BucketConcreteFull = Base.BucketCarved,
-            default = Base.BucketConcreteFull,
-        }
-    }
-
     craftRecipe OpenDentedUnlabeledCan
     {
         time = 80,
@@ -951,7 +1256,7 @@ module Base
         itemMapper NeedleMapper
         {
             Base.KnittingNeedles = Base.SharpBone_Long,
-            default = Base.KnittingNeedles_Wood,
+            default = Base.KnittingNeedles,
         }
     }
 
@@ -977,52 +1282,6 @@ module Base
             Base.PanForged = Base.OmeletteRecipeForged,
             Base.GridlePan = Base.GriddlePanFriedVegetables,
             Base.RoastingPan = Base.PanFriedVegetables2,
-        }
-    }
-
-    craftRecipe PlacePastaInSaucepan2
-    {
-        timedAction = MixingBowl,
-        time = 50,
-        Tags = AnySurfaceCraft;Cooking,
-        category = Cooking,
-        inputs
-        {
-            item 1 [Base.Saucepan;Base.SaucepanCopper] flags[InheritCondition;ItemCount] mappers[saucepanType] mode:destroy,
-            -fluid 0.6 categories[Water] mode:mixture,
-            item 10 tags[base:pasta],
-        }
-        outputs
-        {
-            item 1 mapper:saucepanType,
-        }
-        itemMapper saucepanType
-        {
-            Base.WaterSaucepanPasta = Base.Saucepan,
-            Base.WaterSaucepanPasta = Base.SaucepanCopper,
-        }
-    }
-
-    craftRecipe PlaceRiceInSaucepan2
-    {
-        timedAction = MixingBowl,
-        time = 50,
-        Tags = AnySurfaceCraft;Cooking,
-        category = Cooking,
-        inputs
-        {
-            item 1 [Base.Saucepan;Base.SaucepanCopper] flags[InheritCondition;ItemCount] mappers[saucepanType] mode:destroy,
-            -fluid 0.6 categories[Water] mode:mixture,
-            item 10 [Base.Rice],
-        }
-        outputs
-        {
-            item 1 mapper:saucepanType,
-        }
-        itemMapper saucepanType
-        {
-            Base.WaterSaucepanRice = Base.Saucepan,
-            Base.WaterSaucepanRice = Base.SaucepanCopper,
         }
     }
 
@@ -1363,7 +1622,7 @@ module Base
             Base.RespiratorFilters = Base.GasmaskFilterCrafted,
             Base.RespiratorFiltersRecharged = Base.RespiratorFilters,
             Base.RespiratorFiltersRecharged = Base.RespiratorFiltersRecharged,
-            default = Base.GasmaskFilterCrafted,
+            default = Base.RespiratorFilters,
         }
     }
 
@@ -1455,6 +1714,86 @@ module Base
         outputs
         {
             item 1 Base.LargeKnife,
+        }
+    }
+
+    craftRecipe LightHurricaneLantern
+    {
+        timedAction = Making,
+        time = 20,
+        Tooltip = Tooltip_Recipe_EquipLanternHand,
+        Tags = InHandCraft;CanBeDoneInDark,
+        category = Miscellaneous,
+        inputs
+        {
+            item 1 [Base.Lantern_Hurricane;Base.Lantern_Hurricane_Copper;Base.Lantern_Hurricane_Forged;Base.Lantern_Hurricane_Gold;Base.Lantern_Hurricane_Silver] mode:destroy flags[NotEmpty;AllowFavorite;InheritFavorite;ItemCount;InheritUses;InheritCondition] mappers[LampMapper],
+            item 1 tags[base:startfire],
+        }
+        outputs
+        {
+            item 1 mapper:LampMapper flags[EquipSecondary;SetActivated],
+        }
+        itemMapper LampMapper
+        {
+            Base.Lantern_HurricaneLit = Base.Lantern_Hurricane,
+            Base.Lantern_Hurricane_CopperLit = Base.Lantern_Hurricane_Copper,
+            Base.Lantern_HurricaneLit = Base.Lantern_Hurricane_Forged,
+            Base.Lantern_Hurricane_SilverLit = Base.Lantern_Hurricane_Gold,
+            Base.Lantern_Hurricane_SilverLit = Base.Lantern_Hurricane_Silver,
+            default = Base.Lantern_HurricaneLit,
+        }
+    }
+
+    craftRecipe ExtinguishHurricaneLantern
+    {
+        timedAction = Making,
+        time = 10,
+        Tags = InHandCraft;CanBeDoneInDark,
+        category = Miscellaneous,
+        inputs
+        {
+            item 1 [Base.Lantern_HurricaneLit;Base.Lantern_Hurricane_CopperLit;Base.Lantern_Hurricane_ForgedLit;Base.Lantern_Hurricane_GoldLit;Base.Lantern_Hurricane_SilverLit] mode:destroy flags[InheritUses;AllowFavorite;InheritFavorite;ItemCount;InheritUses;InheritCondition] mappers[LampMapper],
+        }
+        outputs
+        {
+            item 1 mapper:LampMapper,
+        }
+        itemMapper LampMapper
+        {
+            Base.Lantern_Hurricane = Base.Lantern_HurricaneLit,
+            Base.Lantern_Hurricane_Copper = Base.Lantern_Hurricane_CopperLit,
+            Base.Lantern_Hurricane = Base.Lantern_Hurricane_ForgedLit,
+            Base.Lantern_Hurricane_Silver = Base.Lantern_Hurricane_GoldLit,
+            Base.Lantern_Hurricane_Silver = Base.Lantern_Hurricane_SilverLit,
+            default = Base.Lantern_Hurricane,
+        }
+    }
+
+    craftRecipe RefillHurricaneLantern
+    {
+        timedAction = Making,
+        time = 50,
+        OnCreate = RecipeCodeOnCreate.refillHurricaneLantern,
+        Tags = InHandCraft;CanBeDoneInDark,
+        category = Miscellaneous,
+        inputs
+        {
+            item 1 [Base.Lantern_Hurricane;Base.Lantern_Hurricane_Copper;Base.Lantern_Hurricane_Forged;Base.Lantern_Hurricane_Gold;Base.Lantern_Hurricane_Silver] mode:destroy flags[NotFull;AllowFavorite;InheritFavorite;ItemCount] mappers[LampMapper],
+            item 1 [*],
+            -fluid 0.1 [Petrol],
+        }
+        outputs
+        {
+            item 1 mapper:LampMapper,
+        }
+        itemMapper LampMapper
+        {
+            Base.Lantern_Hurricane = Base.Lantern_Hurricane,
+            Base.Lantern_Hurricane_Copper = Base.Lantern_Hurricane_Copper,
+            Base.Lantern_Hurricane = Base.Lantern_Hurricane_Forged,
+            Base.Lantern_Hurricane_Silver = Base.Lantern_Hurricane_Gold,
+            Base.Lantern_Hurricane_Silver = Base.Lantern_Hurricane_Silver,
+            default = Base.Lantern_Hurricane,
         }
     }
 
@@ -1931,34 +2270,6 @@ module Base
         }
     }
 
-    craftRecipe SewImprovisedBriefs
-    {
-        timedAction = SewingCloth,
-        time = 200,
-        xpAward = Tailoring:9,
-        AllowBatchCraft = false,
-        Tags = AnySurfaceCraft,
-        category = Tailoring,
-        SkillRequired = Tailoring:1,
-        inputs
-        {
-            item 1 tags[base:sewingneedle;base:awl] mode:keep,
-            item 4 [Base.DenimStrips;Base.RippedSheets;1:Base.BurlapPiece] mode:destroy mappers[ragType] flags[IsExclusive],
-            item 1 tags[base:thread;base:twine],
-        }
-        outputs
-        {
-            item 1 mapper:ragType,
-        }
-        itemMapper ragType
-        {
-            Base.Briefs_Tarp = Base.BurlapPiece,
-            Base.Briefs_Denim = Base.DenimStrips,
-            Base.Briefs_Rag = Base.RippedSheets,
-            default = Base.Briefs_Rag,
-        }
-    }
-
     craftRecipe SewLongjohns
     {
         timedAction = SewingCloth,
@@ -2352,7 +2663,7 @@ module Base
         itemMapper fabricType
         {
             Base.ToyBear = Base.BurlapPiece,
-            default = Base.ToyBear_Crafted_Cotton,
+            default = Base.ToyBear,
         }
     }
 
@@ -2387,7 +2698,7 @@ module Base
             Base.Vambrace_BodyArmour_Left = Base.Vest_BulletCivilian,
             Base.Vambrace_BodyArmour_Left = Base.Vest_BulletPolice,
             Base.Vambrace_BodyArmour_Left = Base.Vest_BulletSWAT,
-            default = Base.Vambrace_BodyArmour_Left_Army,
+            default = Base.Vambrace_BodyArmour_Left,
         }
         itemMapper VestMapper2
         {
@@ -2395,7 +2706,7 @@ module Base
             Base.Vambrace_BodyArmour_Right = Base.Vest_BulletCivilian,
             Base.Vambrace_BodyArmour_Right = Base.Vest_BulletPolice,
             Base.Vambrace_BodyArmour_Right = Base.Vest_BulletSWAT,
-            default = Base.Vambrace_BodyArmour_Right_Army,
+            default = Base.Vambrace_BodyArmour_Right,
         }
     }
 
@@ -2430,7 +2741,7 @@ module Base
             Base.GreaveBodyArmour_Left = Base.Vest_BulletCivilian,
             Base.GreaveBodyArmour_Left = Base.Vest_BulletPolice,
             Base.GreaveBodyArmour_Left = Base.Vest_BulletSWAT,
-            default = Base.GreaveBodyArmour_Left_Army,
+            default = Base.GreaveBodyArmour_Left,
         }
         itemMapper VestMapper2
         {
@@ -2438,7 +2749,7 @@ module Base
             Base.GreaveBodyArmour_Right = Base.Vest_BulletCivilian,
             Base.GreaveBodyArmour_Right = Base.Vest_BulletPolice,
             Base.GreaveBodyArmour_Right = Base.Vest_BulletSWAT,
-            default = Base.GreaveBodyArmour_Right_Army,
+            default = Base.GreaveBodyArmour_Right,
         }
     }
 
@@ -2473,7 +2784,7 @@ module Base
             Base.ThighBodyArmour_L = Base.Vest_BulletCivilian,
             Base.ThighBodyArmour_L = Base.Vest_BulletPolice,
             Base.ThighBodyArmour_L = Base.Vest_BulletSWAT,
-            default = Base.ThighBodyArmour_L_Army,
+            default = Base.ThighBodyArmour_L,
         }
         itemMapper VestMapper2
         {
@@ -2481,7 +2792,7 @@ module Base
             Base.ThighBodyArmour_R = Base.Vest_BulletCivilian,
             Base.ThighBodyArmour_R = Base.Vest_BulletPolice,
             Base.ThighBodyArmour_R = Base.Vest_BulletSWAT,
-            default = Base.ThighBodyArmour_R_Army,
+            default = Base.ThighBodyArmour_R,
         }
     }
 
@@ -2937,50 +3248,6 @@ module Base
         }
     }
 
-    craftRecipe SewHideBra
-    {
-        timedAction = SewingCloth,
-        time = 200,
-        xpAward = Tailoring:20,
-        AllowBatchCraft = false,
-        Tags = AnySurfaceCraft,
-        category = Tailoring,
-        SkillRequired = Tailoring:3,
-        inputs
-        {
-            item 1 tags[base:scissors;base:sharpknife] mode:keep flags[IsNotDull;MayDegradeLight],
-            item 1 tags[base:sewingneedle;base:awl] mode:keep flags[MayDegradeLight],
-            item 1 tags[base:leathercrudetannedsmall;base:leatherfurtannedsmall],
-            item 1 tags[base:thread;base:twine],
-        }
-        outputs
-        {
-            item 1 Base.Bra_Straps_Black,
-        }
-    }
-
-    craftRecipe SewHideBraStrapless
-    {
-        timedAction = SewingCloth,
-        time = 200,
-        xpAward = Tailoring:20,
-        AllowBatchCraft = false,
-        Tags = AnySurfaceCraft,
-        category = Tailoring,
-        SkillRequired = Tailoring:3,
-        inputs
-        {
-            item 1 tags[base:scissors;base:sharpknife] mode:keep flags[IsNotDull;MayDegradeLight],
-            item 1 tags[base:sewingneedle;base:awl] mode:keep flags[MayDegradeLight],
-            item 1 tags[base:leathercrudetannedsmall;base:leatherfurtannedsmall],
-            item 1 tags[base:thread;base:twine],
-        }
-        outputs
-        {
-            item 1 Base.Bra_Straps_Black,
-        }
-    }
-
     craftRecipe SewHideDress
     {
         timedAction = SewingCloth,
@@ -3110,6 +3377,33 @@ module Base
         outputs
         {
             item 1 Base.Bag_CrudeTarpBag,
+        }
+    }
+
+    craftRecipe AssembleSmallFramepack
+    {
+        timedAction = SewingCloth,
+        time = 200,
+        xpAward = Tailoring:55,
+        AllowBatchCraft = false,
+        Tags = AnySurfaceCraft,
+        category = Tailoring,
+        SkillRequired = Tailoring:5,
+        NeedToBeLearn = true,
+        inputs
+        {
+            item 2 [Base.Twine;Base.RippedSheets;Base.DenimStrips;Base.LeatherStrips;3:Base.DuctTape;1:Base.Rope] flags[DontReplace],
+            item 4 [Base.WoodenStick2;Base.TreeBranch2],
+            item 1 [Base.Bag_CrudeLeatherBag;Base.Bag_CrudeTarpBag] flags[IsEmpty] mappers[BagMapper],
+        }
+        outputs
+        {
+            item 1 mapper:BagMapper,
+        }
+        itemMapper BagMapper
+        {
+            Base.Bag_TarpFramepack_Small = Base.Bag_CrudeTarpBag,
+            default = Base.Bag_TarpFramepack_Small,
         }
     }
 
@@ -3281,7 +3575,7 @@ module Base
             Base.JacketLong_Random = Base.CowLeather_Holstein_Fur_Tan,
             Base.JacketLong_Random = Base.CowLeather_Simmental_Fur_Tan,
             Base.JacketLong_Hide = Base.SheepLeather_Fur_Tan,
-            default = Base.JacketLong_CowHide,
+            default = Base.JacketLong_Random,
         }
     }
 
@@ -3318,7 +3612,7 @@ module Base
             Base.Jacket_Leather = Base.CowLeather_Simmental_Fur_Tan_Medium,
             Base.Jacket_Hide = Base.DeerLeather_Fur_Tan,
             Base.Jacket_SheepSkin = Base.SheepLeather_Fur_Tan,
-            default = Base.Jacket_CowHide,
+            default = Base.Jacket_Leather,
         }
     }
 
