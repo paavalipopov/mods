@@ -107,10 +107,17 @@ function ISInventoryPane:refreshContainer()
     end
     self.itemMergeMarks = summarize(self.inventory, player, self.player)
     local removedAny = false
-    -- One entry per stack of one item type, so its first item speaks for all of them.
+    -- Entries stack items by display name, which different types can share: an entry goes
+    -- only when every item in it is hidden.
     for i = #self.itemslist, 1, -1 do
-        local first = self.itemslist[i].items[1]
-        if first and isHidden(first, player, self.player) then
+        local allHidden = true
+        for _, item in ipairs(self.itemslist[i].items) do
+            if not isHidden(item, player, self.player) then
+                allHidden = false
+                break
+            end
+        end
+        if allHidden then
             table.remove(self.itemslist, i)
             removedAny = true
         end
