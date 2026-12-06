@@ -9,8 +9,10 @@ local function mayConvert()
     return not isClient() and ItemMerge.isOn("MergeVariants")
 end
 
+-- For a bag rolled inside a container the game passes the bag's loot table, not a container.
+-- That bag is converted with the container it lands in, whose event comes after it is filled.
 local function onFillContainer(roomType, containerType, container)
-    if mayConvert() then
+    if mayConvert() and instanceof(container, "ItemContainer") then
         ItemMerge.convertContainer(container, nil, false)
     end
 end
