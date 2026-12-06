@@ -366,11 +366,11 @@ module Base
         }
         itemMapper cookieTypes
         {
-            Base.CookiesChocolate = Base.CookiesChocolateDough,
+            Base.CookieChocolateChip = Base.CookiesChocolateDough,
             Base.CookieChocolateChip = Base.CookieChocolateChipDough,
             Base.CookieChocolateChip = Base.CookiesOatmealDough,
-            Base.CookiesChocolate = Base.CookiesSugarDough,
-            Base.CookiesChocolate = Base.CookiesShortbreadDough,
+            Base.CookieChocolateChip = Base.CookiesSugarDough,
+            Base.CookieChocolateChip = Base.CookiesShortbreadDough,
         }
     }
 

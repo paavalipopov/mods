@@ -312,8 +312,8 @@ module Base
         }
         outputs
         {
-            item 5 Base.Lollipop,
-            item 5 Base.MintCandy,
+            item 5 Base.HardCandies,
+            item 5 Base.Peppermint,
         }
     }
 
@@ -1184,7 +1184,7 @@ module Base
         }
         outputs
         {
-            item 1 Base.Macaroni,
+            item 1 Base.Pasta,
             item 1 Base.cheese_powdered,
         }
     }

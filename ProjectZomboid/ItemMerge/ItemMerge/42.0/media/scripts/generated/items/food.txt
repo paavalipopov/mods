@@ -12284,6 +12284,7 @@ module Base
 
     item Peppermint
     {
+        EvolvedRecipe = ConeIcecream:2,
         DisplayCategory = Food,
         ItemType = base:food,
         Weight = 0.1,

@@ -1,6 +1,6 @@
 name=Item Merge and Hide
 id=ItemMerge
 description=Merges same-job item variants into one item, removes clutter from loot, and lets each player filter jewelry, underwear, cosmetics, novelty clothing, keepsakes and clutter out of loot windows.
-modversion=0.3
+modversion=0.4
 versionMin=42.0.0
 tags=Build 42;Multiplayer;QoL

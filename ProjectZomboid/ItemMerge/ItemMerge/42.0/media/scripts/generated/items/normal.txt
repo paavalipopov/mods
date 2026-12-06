@@ -6046,6 +6046,7 @@ module Base
 
     item Milk
     {
+        Tags = base:cookable,
         DisplayCategory = Food,
         ItemType = base:normal,
         Weight = 0.2,
@@ -6079,7 +6080,7 @@ module Base
         FillFromLakeSound = GetWaterFromLakeBottle,
         FillFromTapSound = GetWaterFromTapGlass,
         FillFromToiletSound = GetWaterFromToilet,
-        Tags = base:glass;base:glassbottlesmall;base:cookable,
+        Tags = base:glass;base:glassbottlesmall;base:cookable;base:glassbottle,
         OpeningRecipe = OpenBottleOfBeer,
         component FluidContainer
         {

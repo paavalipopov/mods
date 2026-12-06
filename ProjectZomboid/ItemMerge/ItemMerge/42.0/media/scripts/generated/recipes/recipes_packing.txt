@@ -141,7 +141,7 @@ module Base
         itemMapper wineType
         {
             Base.Wine = Base.WineWhite_Boxed,
-            Base.Wine2 = Base.WineRed_Boxed,
+            Base.Wine = Base.WineRed_Boxed,
         }
     }
 
