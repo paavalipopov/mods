@@ -3,5 +3,5 @@
     "Sandbox_ItemMergeMergeVariants": "Merge item variants",
     "Sandbox_ItemMergeMergeVariants_tooltip": "Same-job variants spawn as one item, and old copies turn into it when found.<br>Recipe and tag changes stay while the mod is enabled.",
     "Sandbox_ItemMergeRemoveClutter": "Remove clutter from loot",
-    "Sandbox_ItemMergeRemoveClutter_tooltip": "Receipts, razors, business cards and other clutter stop spawning.<br>Items already in the world stay."
+    "Sandbox_ItemMergeRemoveClutter_tooltip": "Receipts, razors, business cards, ID cards and other clutter stop spawning.<br>Items already in the world stay."
 }

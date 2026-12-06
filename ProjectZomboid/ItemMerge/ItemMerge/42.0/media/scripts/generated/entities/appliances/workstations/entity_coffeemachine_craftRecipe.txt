@@ -29,6 +29,7 @@ module Base
             Base.HotDrinkMetal = Base.MetalCup,
             Base.HotDrinkSilver = Base.SilverCup,
             Base.HotDrinkTumbler = Base.GlassTumbler,
+            Base.HotDrinkTumbler = Base.DrinkingGlass,
             default = Base.HotDrink,
         }
     }

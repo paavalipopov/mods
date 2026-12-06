@@ -85,7 +85,7 @@ module Base
         }
         outputs
         {
-            item 1 Base.GlassWine,
+            item 1 Base.DrinkingGlass,
         }
     }
 
@@ -107,7 +107,7 @@ module Base
         }
         outputs
         {
-            item 1 Base.GlassWine,
+            item 1 Base.DrinkingGlass,
         }
     }
 

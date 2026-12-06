@@ -8475,7 +8475,7 @@ module Base
         Icon = ScrapMetal,
         MetalValue = 30.0,
         WorldStaticModel = ScrapMetal,
-        Tags = base:smeltableironsmall,
+        Tags = base:smeltableironsmall;base:grater,
         Researchablerecipes = MakeShiv,
     }
 
@@ -14104,7 +14104,7 @@ module Base
         FillFromLakeSound = GetWaterFromLakeSmall,
         FillFromTapSound = GetWaterFromTapGlass,
         FillFromToiletSound = GetWaterFromToilet,
-        Tags = base:glass;base:cookable,
+        Tags = base:glass;base:cookable;base:coffeemaker,
         component FluidContainer
         {
             ContainerName = Glass,

@@ -16,8 +16,8 @@ local GROUPS = {
     { key = "Underwear", label = "Hide underwear", tooltip = "Bras, underpants, boxers, briefs, corsets, stockings, tights and garters." },
     { key = "Cosmetics", label = "Hide cosmetics", tooltip = "Makeup, hair dye, gel and spray." },
     { key = "Novelty", label = "Hide novelty clothing", tooltip = "Costumes, joke hats, cosmetic glasses and branded novelty wear." },
-    { key = "Keepsakes", label = "Hide keepsakes", tooltip = "Photos, cards, toys, dice, ornaments and specimen jars." },
-    { key = "Clutter", label = "Hide clutter", tooltip = "Receipts, razors, business cards and other items with no use." },
+    { key = "Keepsakes", label = "Hide keepsakes", tooltip = "Photos, cards, wallets, toys, balls, dice, ornaments and specimen jars." },
+    { key = "Clutter", label = "Hide clutter", tooltip = "Receipts, razors, business cards, ID cards and other items with no use." },
 }
 
 local options = PZAPI.ModOptions:create("ItemMerge", "Item Merge and Hide")

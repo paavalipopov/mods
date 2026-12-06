@@ -6707,7 +6707,7 @@ module Base
         PourType = Mug,
         GoodHot = true,
         IsCookable = true,
-        ReplaceOnUse = Base.GlassTumbler,
+        ReplaceOnUse = Base.DrinkingGlass,
         MinutesToCook = 10,
         MinutesToBurn = 50,
         ThirstChange = -20.0,
