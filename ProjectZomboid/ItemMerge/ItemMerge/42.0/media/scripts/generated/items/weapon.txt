@@ -18350,7 +18350,7 @@ module Base
         UnequipSound = PenUnEquip,
         WeaponLength = 0.15,
         WeaponSprite = Pen,
-        Tags = base:write;base:pen;base:nomaintenancexp;base:bluepen;base:greenpen;base:redpen,
+        Tags = base:write;base:pen;base:nomaintenancexp;base:bluepen;base:pencil;base:redpen;base:greenpen,
     }
 
     item Pencil
@@ -19230,7 +19230,7 @@ module Base
         UnequipSound = SpoonUnEquip,
         WeaponLength = 0.17,
         WeaponSprite = Spoon,
-        Tags = base:spoon;base:mixingutensil;base:nomaintenancexp,
+        Tags = base:spoon;base:mixingutensil;base:nomaintenancexp;base:fork,
         Researchablerecipes = MakeShiv;Forge_Spoons,
     }
 

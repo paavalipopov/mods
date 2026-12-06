@@ -3603,7 +3603,7 @@ module Base
         Icon = Sponge,
         StaticModel = Sponge,
         WorldStaticModel = Sponge,
-        Tags = base:cleanstains;base:isfirefuel;base:isfiretinder,
+        Tags = base:cleanstains;base:isfirefuel;base:isfiretinder;base:toiletbrush,
     }
 
     item ConcretePowder
@@ -8475,7 +8475,7 @@ module Base
         Icon = ScrapMetal,
         MetalValue = 30.0,
         WorldStaticModel = ScrapMetal,
-        Tags = base:smeltableironsmall;base:grater,
+        Tags = base:smeltableironsmall;base:grater;base:nomaintenancexp,
         Researchablerecipes = MakeShiv,
     }
 
@@ -13369,7 +13369,6 @@ module Base
             Fluids
             {
                 fluid = Water:1.0,
-                fluid = CarbonatedWater:1.0,
             }
         }
     }

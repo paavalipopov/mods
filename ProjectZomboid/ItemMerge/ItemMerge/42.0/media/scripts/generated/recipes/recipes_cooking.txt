@@ -979,9 +979,9 @@ module Base
             Base.BakingTray = Base.CookiesOatmealDough,
             Base.BakingTray = Base.CookiesSugarDough,
             Base.BakingTray = Base.CookiesShortbreadDough,
-            Base.MuffinTray = Base.BakingTray_Muffin,
-            Base.MuffinTray = Base.BakingTray_Muffin_Recipe,
-            Base.MuffinTray = Base.Muffintray_Biscuit,
+            Base.BakingTray = Base.BakingTray_Muffin,
+            Base.BakingTray = Base.BakingTray_Muffin_Recipe,
+            Base.BakingTray = Base.Muffintray_Biscuit,
         }
     }
 

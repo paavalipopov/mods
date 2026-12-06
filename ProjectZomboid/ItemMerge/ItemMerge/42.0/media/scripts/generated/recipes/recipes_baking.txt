@@ -139,7 +139,7 @@ module Base
         xpAward = Cooking:3,
         inputs
         {
-            item 1 [Base.BakingPan] mode:destroy flags[IsEmpty],
+            item 1 [Base.BakingPan;Base.BakingTray] mode:destroy flags[IsEmpty],
             item 1 [Base.CakeBatter] flags[InheritFoodAge],
         }
         outputs
@@ -240,7 +240,7 @@ module Base
         {
             item 1 tags[base:mixingutensil] mode:keep flags[MayDegradeVeryLight],
             item 1 [Base.Bowl;Base.ClayBowl] mode:keep,
-            item 1 [Base.MuffinTray],
+            item 1 [Base.MuffinTray;Base.BakingTray],
             item 1 tags[base:flour],
             item 2 [Base.Salt;Base.SeasoningSalt],
             item 1 [Base.BakingSoda],
@@ -268,7 +268,7 @@ module Base
         outputs
         {
             item 6 Base.Biscuit,
-            item 1 Base.MuffinTray,
+            item 1 Base.BakingTray,
         }
     }
 
@@ -281,7 +281,7 @@ module Base
         xpAward = Cooking:3,
         inputs
         {
-            item 1 [Base.BakingPan] mode:destroy flags[IsEmpty],
+            item 1 [Base.BakingPan;Base.BakingTray] mode:destroy flags[IsEmpty],
             item 1 [Base.RollingPin] mode:keep flags[MayDegradeVeryLight],
             item 1 [Base.PieDough] flags[InheritFoodAge],
         }
@@ -308,7 +308,7 @@ module Base
         outputs
         {
             item 5 mapper:foodType,
-            item 1 Base.BakingPan,
+            item 1 Base.BakingTray,
         }
         itemMapper foodType
         {
@@ -504,7 +504,7 @@ module Base
         {
             item 1 tags[base:mixingutensil] mode:keep flags[MayDegradeVeryLight],
             item 1 [Base.Bowl;Base.ClayBowl] mode:keep,
-            item 1 [Base.MuffinTray],
+            item 1 [Base.MuffinTray;Base.BakingTray],
             item 2 tags[base:egg] flags[IsUncookedFoodItem;InheritFoodAge;ItemCount],
             item 2 tags[base:bakingfat],
             item 5 tags[base:sugar],
@@ -533,7 +533,7 @@ module Base
         outputs
         {
             item 6 Base.MuffinFruit,
-            item 1 Base.MuffinTray,
+            item 1 Base.BakingTray,
         }
     }
 }

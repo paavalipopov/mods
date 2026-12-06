@@ -93,7 +93,7 @@ module Base
         outputs
         {
             item 6 Base.Firewood,
-            item 1 Base.Splinters,
+            item 1 Base.Twigs,
         }
     }
 
@@ -111,7 +111,7 @@ module Base
         outputs
         {
             item 4 Base.Firewood,
-            item 1 Base.Splinters,
+            item 1 Base.Twigs,
         }
     }
 
