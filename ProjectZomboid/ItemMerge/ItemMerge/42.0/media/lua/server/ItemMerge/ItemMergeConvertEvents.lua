@@ -9,14 +9,30 @@ local function mayConvert()
     return not isClient() and ItemMerge.isOn("MergeVariants")
 end
 
+-- A multiplayer corpse rolls its loot on the server when a player first opens it, and clients
+-- already have what the body wears and carries. Right after this event the game sends them
+-- every item in the corpse, which brings the kept items; the swaps tell them to dress the body
+-- in those and drop their old copies (client/ItemMerge/ItemMergeCorpse.lua).
+local function convertCorpse(container)
+    local swaps = {}
+    ItemMerge.convertContainer(container, nil, false, swaps)
+    local body = container:getParent()
+    local square = #swaps > 0 and body and body:getSquare()
+    if square then
+        sendServerCommand("ItemMerge", "corpseSwaps",
+            { x = square:getX(), y = square:getY(), z = square:getZ(), swaps = swaps })
+    end
+end
+
 -- For a bag rolled inside a container the game passes the bag's loot table, not a container.
 -- That bag is converted with the container it lands in, whose event comes after it is filled.
--- Corpses are left alone. A corpse's container already holds what the body wears and
--- carries, and in multiplayer nearby clients have those items before its loot rolls, so
--- swapping them here would leave clients with both copies. Its rolled loot already spawns
--- as kept items (ItemMergeLoot.lua), and what a player takes converts once carried.
 local function onFillContainer(roomType, containerType, container)
-    if mayConvert() and instanceof(container, "ItemContainer") and not container:isCorpse() then
+    if not (mayConvert() and instanceof(container, "ItemContainer")) then
+        return
+    end
+    if isServer() and container:isCorpse() then
+        convertCorpse(container)
+    else
         ItemMerge.convertContainer(container, nil, false)
     end
 end
