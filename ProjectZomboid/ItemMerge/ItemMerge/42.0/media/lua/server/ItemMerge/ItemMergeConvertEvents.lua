@@ -13,8 +13,9 @@ end
 -- That bag is converted with the container it lands in, whose event comes after it is filled.
 -- Corpses are left alone. A corpse's container already holds what the body wears and
 -- carries, and in multiplayer nearby clients have those items before its loot rolls, so
--- swapping them here would leave clients with both copies. Its rolled loot already spawns
--- as kept items (ItemMergeLoot.lua), and what a player takes converts once carried.
+-- swapping them here would leave clients with both copies. Its loot and attached weapons
+-- already spawn as kept items (ItemMergeLoot.lua); its clothes, which the game ties to their
+-- own item types, convert once a player carries them.
 local function onFillContainer(roomType, containerType, container)
     if mayConvert() and instanceof(container, "ItemContainer") and not container:isCorpse() then
         ItemMerge.convertContainer(container, nil, false)
