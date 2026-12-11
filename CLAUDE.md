@@ -25,6 +25,6 @@ Game mods published as Dog, one folder per game. This repository is public and h
 
 ## Main PC
 
-- The checkout is `C:\Users\paava\mods`. Claude's shell there can't reach GitHub, so Claude updates it from `claude-sync.bundle` in the checkout, which `.git/info/exclude` hides from git.
+- The checkout is `C:\Users\paava\mods`. Claude's shell there can fetch from GitHub but can't push, so Claude pushes from a clone in its own session, then runs `git pull --ff-only` in the checkout. Git deletes its own lock files, so ask for delete permission on the folder first.
 - The game's `Mods\Deterrence` holds a clean release copy, not a development link. `RimWorld\Deterrence\Deterrence\Tools\Stage-Release.ps1` refreshes it.
 - The game's `Zomboid\mods\ItemMerge` holds a clean release copy of Item Merge. `ProjectZomboid\ItemMerge\Tools\Stage-Release.ps1` refreshes it.

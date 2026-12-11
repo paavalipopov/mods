@@ -9,7 +9,7 @@ Project Zomboid Build 42 mod that merges item variants that do the same job, rem
 
 ## Main PC
 
-- The game loads a clean release copy from `C:\Users\paava\Zomboid\mods\ItemMerge`. `Tools\Stage-Release.ps1` refreshes it.
+- The game loads a clean release copy from `C:\Users\paava\Zomboid\mods\ItemMerge`. `Tools\Stage-Release.ps1` refreshes it; from Claude's shell, with the game closed and delete permission on the Zomboid folder, `rsync -a --delete ItemMerge/ ~/mnt/Zomboid/mods/ItemMerge/` does the same.
 - Friends unpack a zip of that folder into their `Zomboid\mods`. The hosting preset has `DoLuaChecksum=true`, so their copy has to match the host's file for file: every change needs a new zip, and when a change removes files they delete their old folder first.
 - The test server runs in Claude's device shell: `bash Tools/server/setup.sh` once per session, then `bash Tools/server/start.sh <log name>`.
 
