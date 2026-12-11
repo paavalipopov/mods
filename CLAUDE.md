@@ -24,5 +24,5 @@ Game mods published as Dog, one folder per game. This repository is public and h
 
 ## Main PC
 
-- The checkout is `C:\Users\paava\mods`. Claude's shell there can't reach GitHub, so Claude updates it from a git bundle.
+- The checkout is `C:\Users\paava\mods`. Claude's shell there can't reach GitHub, so Claude updates it from `claude-sync.bundle` in the checkout, which `.git/info/exclude` hides from git.
 - The game's `Mods\Deterrence` holds a clean release copy, not a development link. `RimWorld\Deterrence\Deterrence\Tools\Stage-Release.ps1` refreshes it.
