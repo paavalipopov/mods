@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.portingdeadmods.indrec.mixins",
+  "refmap": "mixins.indrec.refmap.json",
+  "target": "@env(DEFAULT)",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CropBlockMixin",
+    "ItemStackMixin",
+    "LevelMixin",
+    "SlotMixin"
+  ],
+  "client": [
+    "ModelBakeryMixin"
+  ]
+}

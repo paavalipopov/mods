@@ -1,0 +1,15 @@
+package com.portingdeadmods.indrec.registries;
+
+import com.portingdeadmods.indrec.IndustrialRecrafted;
+import com.portingdeadmods.indrec.api.recipes.RecipeFlagType;
+import com.portingdeadmods.indrec.content.recipes.flags.FluidInputComponentFlag;
+import com.portingdeadmods.indrec.content.recipes.flags.FluidOutputComponentFlag;
+import com.portingdeadmods.indrec.content.recipes.flags.ItemInputComponentFlag;
+import com.portingdeadmods.indrec.content.recipes.flags.ItemOutputComponentFlag;
+
+public final class IRRecipeComponentFlags {
+    public static final RecipeFlagType<ItemInputComponentFlag> ITEM_INPUT = new RecipeFlagType<>(IndustrialRecrafted.rl("item_input"));
+    public static final RecipeFlagType<ItemOutputComponentFlag> ITEM_OUTPUT = new RecipeFlagType<>(IndustrialRecrafted.rl("item_output"));
+    public static final RecipeFlagType<FluidInputComponentFlag> FLUID_INPUT = new RecipeFlagType<>(IndustrialRecrafted.rl("fluid_input"));
+    public static final RecipeFlagType<FluidOutputComponentFlag> FLUID_OUTPUT = new RecipeFlagType<>(IndustrialRecrafted.rl("fluid_output"));
+}
