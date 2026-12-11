@@ -9,3 +9,7 @@ Game mods, one folder per game.
 ## Project Zomboid
 
 - [Item Merge and Hide](ProjectZomboid/ItemMerge): merges item variants that do the same job, removes clutter from loot, and lets each player hide groups of items in loot windows.
+
+## Minecraft
+
+- [Industrial Recrafted](Minecraft/IndustrialRecrafted): a personal fork of [Industrial Recrafted](https://github.com/Industrial-Reforged/industrial-recrafted), a remake of classic IndustrialCraft 2 for NeoForge 1.21.1.

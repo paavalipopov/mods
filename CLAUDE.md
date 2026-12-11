@@ -6,6 +6,7 @@ Game mods published as Dog, one folder per game. This repository is public and h
 
 - `RimWorld/Deterrence`: the Deterrence mod and its tools. Its own `CLAUDE.md` describes the mod, the build and the test machine.
 - `ProjectZomboid/ItemMerge`: the Item Merge and Hide mod and its tools. Its own `CLAUDE.md` describes the mod, the build and the test server.
+- `Minecraft/IndustrialRecrafted`: a fork of Industrial Recrafted, a remake of classic IndustrialCraft 2 for NeoForge 1.21.1. Its notes are in the section below, not inside the subtree.
 
 ## Deterrence's build repository
 
@@ -17,6 +18,15 @@ Game mods published as Dog, one folder per game. This repository is public and h
     3. `git push origin main`.
 - If `paavalipopov/deterrence` has commits this folder lacks, do step 2 before step 1, or the push is refused.
 - Never use `--squash`. The import commit's `git-subtree-*` lines let `subtree push` continue that repository's history; keep them.
+
+## Industrial Recrafted's upstream
+
+- `Minecraft/IndustrialRecrafted` is a git subtree of `Industrial-Reforged/industrial-recrafted` (MIT, branch `master`), imported with its full history.
+- Remote: `indrec-upstream` is `https://github.com/Industrial-Reforged/industrial-recrafted`.
+- Upstream changes: `git subtree pull --prefix=Minecraft/IndustrialRecrafted indrec-upstream master -m "Merge upstream Industrial Recrafted"`, then `git push origin main`.
+- Our own files for it (notes, test scripts) go in `Minecraft/`, outside the subtree, so they never reach a pull request upstream. A pull request needs a fork on GitHub, added as a remote for `git subtree push`; there is none yet.
+- Its `.github/workflows/build-and-release.yml` doesn't run here: GitHub only runs workflows at a repository's root.
+- Never use `--squash`; keep the import commit's `git-subtree-*` lines and upstream's `LICENSE`.
 
 ## Git
 
