@@ -5,6 +5,7 @@ Game mods published as Dog, one folder per game. This repository is public and h
 ## Layout
 
 - `RimWorld/Deterrence`: the Deterrence mod and its tools. Its own `CLAUDE.md` describes the mod, the build and the test machine.
+- `ProjectZomboid/ItemMerge`: the Item Merge and Hide mod and its tools. Its own `CLAUDE.md` describes the mod, the build and the test server.
 
 ## Deterrence's build repository
 
@@ -26,3 +27,4 @@ Game mods published as Dog, one folder per game. This repository is public and h
 
 - The checkout is `C:\Users\paava\mods`. Claude's shell there can't reach GitHub, so Claude updates it from `claude-sync.bundle` in the checkout, which `.git/info/exclude` hides from git.
 - The game's `Mods\Deterrence` holds a clean release copy, not a development link. `RimWorld\Deterrence\Deterrence\Tools\Stage-Release.ps1` refreshes it.
+- The game's `Zomboid\mods\ItemMerge` holds a clean release copy of Item Merge. `ProjectZomboid\ItemMerge\Tools\Stage-Release.ps1` refreshes it.
