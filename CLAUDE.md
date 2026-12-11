@@ -28,6 +28,13 @@ Game mods published as Dog, one folder per game. This repository is public and h
 - Its `.github/workflows/build-and-release.yml` doesn't run here: GitHub only runs workflows at a repository's root.
 - Never use `--squash`; keep the import commit's `git-subtree-*` lines and upstream's `LICENSE`.
 
+## Minecraft test environment
+
+- Claude's cloud workspace can't reach the Minecraft and Maven download sites, so the PC downloads for it.
+- `Minecraft/Tools/cache/prepare.sh`, run in WSL on the PC, builds a copy of Industrial Recrafted with a Gradle home of its own and packs that home into parts in `C:\Users\paava\mc-gradle-linux`. Rerun it when the mod's dependencies change.
+- In a session: ask for read access to that folder, stage its parts (at most 500 MB per call), then run `bash Minecraft/Tools/cache/unpack.sh /mnt/user-data/uploads/mc-gradle-linux`.
+- Then, in `Minecraft/IndustrialRecrafted`, run `gradle --offline -Porg.gradle.java.installations.paths=/usr/lib/jvm/java-21-openjdk-amd64` with `build`, `runData` or `runGameTestServer`. Gradle 8.14.3 is in `/opt/gradle`; stop its daemon with `gradle --stop` when done.
+
 ## Git
 
 - One branch: `main`.
