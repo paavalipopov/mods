@@ -1,0 +1,4304 @@
+[
+[
+"Action",
+"Kept item / group / new name",
+"Items",
+"Why",
+"Category",
+"Loot weight",
+"Note"
+],
+[
+"Remove",
+null,
+"Heavy Chain with Hook (HeavyChain_Hook); Scanner Module (ScannerModule); Tuning Fork (TuningFork); Crude Bench Vise (CrudeBenchVise); String (String)",
+"No use: no recipe, script, Lua or compiled code uses them.",
+"Misc - Junk",
+108.7,
+"You agreed (Dec 6). Never reviewed before."
+],
+[
+"Remove",
+null,
+"Stethoscope (Stethoscope); Heavy Chain (HeavyChain)",
+"No use: no recipe, script, Lua or compiled code uses them.",
+"Misc - Junk",
+529.5,
+"You agreed (Dec 6)."
+],
+[
+"Merge",
+"Scrap Metal (ScrapMetal)",
+"Bell (Bell); Latch (Latch)",
+"Rare, and their only use is smelting into small iron, which is what scrap metal does.",
+"Crafting - Blacksmithing",
+109.6,
+"Your idea (Dec 6). Bells spawn in antique stores; latches in carpentry crates, garages, tool stores and cars."
+],
+[
+"Merge",
+"Magnifying Glass (MagnifyingGlass)",
+"Loupe (Loupe)",
+"Same job: both only count as a magnifier, and the loupe is lighter.",
+"Tool - General",
+259.3,
+"You agreed (Dec 6)."
+],
+[
+"Merge",
+"Broom (Broom)",
+"Twig Broom (Broom_Twig)",
+"Carried item: different looks only",
+"Cleaning",
+72.2,
+null
+],
+[
+"Merge",
+"Dish Towel (DishCloth)",
+"Bath Towel (BathTowel)",
+"Carried item: different looks only",
+"Cleaning",
+2833.4,
+null
+],
+[
+"Merge",
+"Sponge (Sponge)",
+"Toilet Brush (ToiletBrush); Grill Brush (GrillBrush)",
+"Their only use is cleaning stains, which the sponge does too; it also makes gas mask filters.",
+"Cleaning",
+410.3,
+"You asked. The toilet brush's own tag only picks a scrubbing animation."
+],
+[
+"Merge",
+"ALICE Belt and Suspenders (Bag_ALICE_BeltSus_Camo)",
+"ALICE Belt and Suspenders (Bag_ALICE_BeltSus); ALICE Belt and Suspenders (Bag_ALICE_BeltSus_Green)",
+"Same job, different looks or brand",
+"Clothing - Accessory",
+39.4,
+null
+],
+[
+"Merge",
+"Bullets Bandolier (AmmoStrap_Bullets)",
+"Bullets Bandolier (AmmoStrap_Brown_Bullets); Bullets Bandolier (AmmoStrap_Bullets_308)",
+"Same job, different looks or brand",
+"Clothing - Accessory",
+260.0,
+null
+],
+[
+"Merge",
+"Digital Watch (WristWatch_Left_DigitalBlack)",
+"Wrist Watch - Classic (WristWatch_Left_ClassicBlack); Wrist Watch - Classic (WristWatch_Left_ClassicBrown); Wrist Watch - Gold (WristWatch_Left_ClassicGold); Wrist Watch - Military (WristWatch_Left_ClassicMilitary); Digital Watch - Metallic Dress Style (WristWatch_Left_DigitalDress); Digital Watch (WristWatch_Left_DigitalRed); Wrist Watch - Luthex (WristWatch_Left_Expensive); Wrist Watch - Classic (WristWatch_Right_ClassicBlack); Wrist Watch - Classic (WristWatch_Right_ClassicBrown); Wrist Watch - Gold (WristWatch_Right_ClassicGold); Wrist Watch - Military (WristWatch_Right_ClassicMilitary); Digital Watch (WristWatch_Right_DigitalBlack); Digital Watch - Metallic Dress Style (WristWatch_Right_DigitalDress); Digital Watch (WristWatch_Right_DigitalRed); Wrist Watch - Luthex (WristWatch_Right_Expensive)",
+"Watches: one kept (time and alarm)",
+"Clothing - Accessory",
+442.3,
+null
+],
+[
+"Merge",
+"Holster (HolsterSimple_Black)",
+"Holster (HolsterSimple); Holster (HolsterSimple_Brown); Holster (HolsterSimple_Green); Duct Tape Holster (Holster_DuctTape); Hide Holster (Holster_Hide)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Accessory",
+592.0,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: scrapasbelt."
+],
+[
+"Merge",
+"Ice Hockey Neck Guard (IceHockeyNeckGuard)",
+"Leather Neck Guard (Gorget_Leather)",
+"Same job, different looks or brand",
+"Clothing - Accessory",
+21.5,
+"clothing: also changes zombie and character looks. Differs: DiscomfortModifier 0.2-0.25 | tags: IceHockeyNeckGuard +ignorezombiedensity."
+],
+[
+"Merge",
+"Prescription Glasses (Glasses_Normal)",
+"Prescription Reflective Sunglasses (Glasses_Prescription); Prescription Aviator Glasses (Glasses_Prescription_Aviators); Prescription Shooting Glasses (Glasses_Prescription_Shooting); Prescription Sunglasses (Glasses_Prescription_Sun); Cat-Eye Prescription Glasses (Glasses_CatsEye); Cat-Eye Prescription Sunglasses (Glasses_Prescription_CatsEye_Sun); Horn Rimmed Prescription Glasses (Glasses_Normal_HornRimmed); Big Retro Prescription Sunglasses (Glasses_Prescription_JackieO); Round Prescription Glasses (Glasses_Round_Normal); Round Prescription Sunglasses (Glasses_Prescription_Round_Shades); Retro Gold-Framed Prescription Glasses (Glasses_70s_Gold); Half Moon Prescription Glasses (Glasses_HalfMoon); Prescription Monocle (Glasses_MonocleLeft); Prescription Monocle (Glasses_MonocleRight)",
+"Prescription glasses: one kept for Short-Sighted",
+"Clothing - Accessory",
+74.0,
+null
+],
+[
+"Merge",
+"Respirator Filters (RespiratorFilters)",
+"Gas Mask Filter - Crafted (GasmaskFilterCrafted)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Accessory",
+273.5,
+"Caution: differing tags the game checks: gasmaskfilter, respiratorfilter."
+],
+[
+"Merge",
+"Safety Goggles (Glasses_SafetyGoggles)",
+"Ski Goggles (Glasses_SkiGoggles)",
+"Same job, different looks or brand",
+"Clothing - Accessory",
+1129.6,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Scarf (Scarf_StripeBlackWhite)",
+"Scarf (Scarf_White); Scarf (Scarf_StripeRedWhite)",
+"Same job, different looks or brand",
+"Clothing - Accessory",
+45.6,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.5-1; WindResistance 0.55-1."
+],
+[
+"Merge",
+"Shells Bandolier (AmmoStrap_Shells)",
+"Shells Bandolier (AmmoStrap_Brown_Shells)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Accessory",
+268.5,
+null
+],
+[
+"Merge",
+"Sunglasses (Glasses_Sun)",
+"Reflective Sunglasses (Glasses); Aviator Glasses (Glasses_Aviators); Shooting Glasses (Glasses_Shooting); Cat-Eye Sunglasses (Glasses_CatsEye_Sun); Big Retro Sunglasses (Glasses_JackieO); Fancy Reflective Sunglasses (Glasses_Macho); Round Sunglasses (Glasses_Round_Shades); Cheap Sunglasses (Glasses_SunCheap); Venetian Sunglasses (Glasses_Venetian); New Wave Sunglasses (Glasses_NewWave)",
+"Sunglasses: one kept (disguise and glare)",
+"Clothing - Accessory",
+678.4,
+null
+],
+[
+"Merge",
+"Tie (Tie_Full)",
+"Bow Tie (Tie_BowTieFull); Bow Tie - Clip-on (Tie_BowTieWorn); Spiffo Tie (Tie_Full_Spiffo); Tie - Clip-on (Tie_Worn); Spiffo Tie - Clip-on (Tie_Worn_Spiffo)",
+"Ties: same job, different looks",
+"Clothing - Accessory",
+150.7,
+null
+],
+[
+"Merge",
+"Bone Forearm Armor (VambraceBone_Left)",
+"Wooden Forearm Armor (VambraceWood_Left)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Arms/Hands",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bone Forearm Armor (VambraceBone_Right)",
+"Wooden Forearm Armor (VambraceWood_Right)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Arms/Hands",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bone Shoulder Armor (Shoulderpad_Bone_L)",
+"Wooden Shoulder Armor (Shoulderpad_Wood_L)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Arms/Hands",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bone Shoulder Armor (Shoulderpad_Bone_R)",
+"Wooden Shoulder Armor (Shoulderpad_Wood_R)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Arms/Hands",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Boxing Gloves (Gloves_BoxingRed)",
+"Boxing Gloves (Gloves_BoxingBlue)",
+"Same job, different looks or brand",
+"Clothing - Arms/Hands",
+305.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bulletproof Vest Forearm Armor (Vambrace_BodyArmour_Left)",
+"Bulletproof Vest Forearm Armor (Vambrace_BodyArmour_Left_Police); Bulletproof Vest Forearm Armor (Vambrace_BodyArmour_Left_Army); Bulletproof Vest Forearm Armor (Vambrace_BodyArmour_Left_Civ); Bulletproof Vest Forearm Armor (Vambrace_BodyArmour_Left_SWAT); Bulletproof Vest Forearm Armor (Vambrace_BodyArmour_Left_Desert)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Arms/Hands",
+3.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bulletproof Vest Forearm Armor (Vambrace_BodyArmour_Right)",
+"Bulletproof Vest Forearm Armor (Vambrace_BodyArmour_Right_Police); Bulletproof Vest Forearm Armor (Vambrace_BodyArmour_Right_Army); Bulletproof Vest Forearm Armor (Vambrace_BodyArmour_Right_Civ); Bulletproof Vest Forearm Armor (Vambrace_BodyArmour_Right_SWAT); Bulletproof Vest Forearm Armor (Vambrace_BodyArmour_Right_Desert)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Arms/Hands",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Fingerless Gloves - Leather (Gloves_FingerlessLeatherGloves)",
+"Fingerless Gloves (Gloves_FingerlessGloves); Fingerless Gloves - Leather (Gloves_FingerlessLeatherGloves_Black); Fingerless Gloves - Leather (Gloves_FingerlessLeatherGloves_Brown)",
+"Same job, different looks or brand",
+"Clothing - Arms/Hands",
+161.2,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Gloves (Gloves_WhiteTINT)",
+"Gloves - Hunting Camo (Gloves_HuntingCamo)",
+"Same job, different looks or brand",
+"Clothing - Arms/Hands",
+74.8,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Ice Hockey Gloves (Gloves_IceHockeyGloves)",
+"Ice Hockey Gloves (Gloves_IceHockeyGloves_Black); Ice Hockey Gloves (Gloves_IceHockeyGloves_Blue); Ice Hockey Gloves (Gloves_IceHockeyGloves_White)",
+"Same job, different looks or brand",
+"Clothing - Arms/Hands",
+24.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Leather Gloves (Gloves_LeatherGloves)",
+"Leather Gloves (Gloves_LeatherGlovesBlack); Leather Gloves (Gloves_LeatherGlovesBrown)",
+"Same job, different looks or brand",
+"Clothing - Arms/Hands",
+1069.8,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Surgical Gloves (Gloves_Surgical)",
+"Rubber Gloves (Gloves_Dish)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Arms/Hands",
+1144.0,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: fitswallet."
+],
+[
+"Merge",
+"Cloth Gun Case (Bag_RifleCaseCloth)",
+"Cloth Gun Case (Bag_RifleCaseCloth2); Cloth Gun Case (Bag_ShotgunCaseCloth); Cloth Gun Case (Bag_ShotgunCaseCloth2); Cloth Gun Case (Bag_RifleCaseClothCamo)",
+"Same job, different looks or brand",
+"Clothing - Backpack",
+85.9,
+null
+],
+[
+"Merge",
+"Duffel Bag (Bag_DuffelBagTINT)",
+"Duffel Bag (Bag_DuffelBag); Duffel Bag (Bag_BreakdownBag); Police Duffel Bag (Bag_Police); Sheriff Duffel Bag (Bag_Sheriff); SWAT Duffel Bag (Bag_SWAT)",
+"Same job, different looks or brand",
+"Clothing - Backpack",
+71.9,
+null
+],
+[
+"Merge",
+"Golf Bag (Bag_GolfBag)",
+"Golf Bag (Bag_GolfBag_Melee)",
+"Same job, different looks or brand",
+"Clothing - Backpack",
+241.2,
+null
+],
+[
+"Merge",
+"Gun Case (Bag_RifleCase)",
+"Gun Case (Bag_RifleCase_Police); Gun Case (Bag_RifleCase_Police2); Gun Case (Bag_RifleCase_Police3); Gun Case (Bag_ShotgunCase_Police); Gun Case - Military (Bag_RifleCaseGreen); Gun Case - Military (Bag_RifleCaseGreen2); Gun Case - Military (Bag_ShotgunCaseGreen)",
+"Same job, different looks or brand",
+"Clothing - Backpack",
+105.0,
+null
+],
+[
+"Merge",
+"Military Backpack (Bag_ALICEpack_Army)",
+"Military Backpack (Bag_SurvivorBag); Military Backpack (Bag_ALICEpack); Military Backpack (Bag_ALICEpack_DesertCamo)",
+"Same job, different looks or brand",
+"Clothing - Backpack",
+30.3,
+null
+],
+[
+"Merge",
+"Simple Framepack (Bag_TarpFramepack_Large)",
+"Simple Framepack (Bag_CraftedFramepack_Large)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Clothing - Backpack",
+0.0,
+"Differs: RunSpeedModifier 0.96-0.97; WeightReduction 70-75."
+],
+[
+"Merge",
+"Small Backpack (Bag_Schoolbag)",
+"Small Backpack (Bag_Schoolbag_Kids)",
+"Same job, different looks or brand",
+"Clothing - Backpack",
+140.0,
+"removed or hidden separately: Bag_Schoolbag_Patches, Bag_Schoolbag_Travel."
+],
+[
+"Merge",
+"Small Simple Framepack (Bag_TarpFramepack_Small)",
+"Small Simple Framepack (Bag_CraftedFramepack_Small)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Clothing - Backpack",
+0.0,
+"Differs: RunSpeedModifier 0.97-0.98; WeightReduction 65-70."
+],
+[
+"Merge",
+"Small Tarp Backpack (Bag_CrudeTarpBag)",
+"Small Leather Backpack (Bag_CrudeLeatherBag)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Backpack",
+0.0,
+"Differs: RunSpeedModifier 0.96-0.97; WeightReduction 60-65."
+],
+[
+"Merge",
+"Trauma Bag (Bag_MedicalBag)",
+"Duffel Bag (Bag_WeaponBag); Duffel Bag (Bag_InmateEscapedBag); Duffel Bag (Bag_MoneyBag); Duffel Bag (Bag_WorkerBag); Duffel Bag (Bag_ShotgunBag); Duffel Bag (Bag_ShotgunSawnoffBag); Duffel Bag (Bag_ShotgunDblBag); Duffel Bag (Bag_ShotgunDblSawnoffBag); Duffel Bag (Bag_BurglarBag); Duffel Bag (Bag_BaseballBag); Duffel Bag (Bag_TennisBag); Duffel Bag (Bag_FoodCanned); Duffel Bag (Bag_FoodSnacks); Duffel Bag (Bag_Military); Duffel Bag (Bag_ToolBag)",
+"Same job, different looks or brand",
+"Clothing - Backpack",
+550.7,
+null
+],
+[
+"Merge",
+"Fanny Pack (Bag_FannyPackFront)",
+"Hide Fanny Pack (Bag_FannyPackFront_Hide); Tarp Fanny Pack (Bag_FannyPackFront_Tarp)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Bag",
+143.0,
+"Caution: differing tags the game checks: isfirefuel, isfiretinder. Differs: RunSpeedModifier 0.97-0.98; WeightReduction 60-85 | tags: Bag_FannyPackFront +isfirefuel*,isfiretinder*."
+],
+[
+"Merge",
+"Hide Fanny Pack (Bag_FannyPackBack_Hide)",
+"Fanny Pack (Bag_FannyPackBack); Tarp Fanny Pack - Back (Bag_FannyPackBack_Tarp)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Bag",
+30.0,
+"Caution: differing tags the game checks: isfirefuel, isfiretinder. Differs: RunSpeedModifier 0.97-0.98; WeightReduction 60-85 | tags: Bag_FannyPackBack +isfirefuel*,isfiretinder*."
+],
+[
+"Merge",
+"Mail Satchel (Bag_Satchel_Mail)",
+"Satchel (Bag_Satchel); Satchel (Bag_SatchelPhoto); Medical Satchel (Bag_Satchel_Medical); Military Satchel (Bag_Satchel_Military); Crafted Burlap Satchel (Bag_ClothSatchel_Burlap); Crafted Cotton Satchel (Bag_ClothSatchel_Cotton); Crafted Denim Satchel (Bag_ClothSatchel_Denim); Crafted Denim Satchel (Bag_ClothSatchel_DenimBlack); Crafted Denim Satchel (Bag_ClothSatchel_DenimLight); Crafted Hide Satchel (Bag_HideSatchel)",
+"Same job, different looks or brand",
+"Clothing - Bag",
+166.0,
+"removed or hidden separately: Bag_Satchel_Fishing."
+],
+[
+"Merge",
+"Apron (Apron_White)",
+"Apron (Apron_Black); Apron (Apron_BBQ); Server Apron - Ice Cream (Apron_IceCream); Server Apron - Jay's Chicken (Apron_Jay); Server Apron - Pile o' Crepe (Apron_PileOCrepe); Server Apron - Pizza Whirled (Apron_PizzaWhirled); Server Apron - Spiffo's (Apron_Spiffos); Apron - Tight Fit (Apron_WhiteTEXTURE)",
+"Same job, different looks or brand",
+"Clothing - Body",
+680.4,
+"includes Spiffo-branded version; clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bandeau (BoobTube)",
+"Bandeau - Small (BoobTubeSmall)",
+"Same job, different looks or brand",
+"Clothing - Body",
+27.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bikini (Bikini_TINT)",
+"Bikini (Bikini_Pattern01)",
+"Same job, different looks or brand",
+"Clothing - Body",
+61.4,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Blue LSU Football Jersey (Football_Jersey_Blue)",
+"White Football Jersey (Football_Jersey_White); Black Football Jersey (Football_Jersey_Black); Ice Hockey Jersey (Ice_Hockey_Jersey_White); Jets Ice Hockey Jersey (Ice_Hockey_Jersey_Black); LSU Ice Hockey Jersey (Ice_Hockey_Jersey_BlueUni); Foxes Ice Hockey Jersey (Ice_Hockey_Jersey_Red)",
+"Same job, different looks or brand",
+"Clothing - Body",
+52.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bone Body Armor (Cuirass_Bone)",
+"Wooden Body Armor (Cuirass_Wood)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bulletproof Vest - Civilian (Vest_BulletCivilian)",
+"Bulletproof Vest - Military (Vest_BulletArmy); Bulletproof Vest - Police (Vest_BulletPolice); Bulletproof Vest - SWAT (Vest_BulletSWAT); Bulletproof Vest - Military (Vest_BulletDesert); Bulletproof Vest - Military (Vest_BulletDesertNew); Bulletproof Vest - Military (Vest_BulletOliveDrab)",
+"Same job, different looks or brand",
+"Clothing - Body",
+497.5,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.6-0.75; WindResistance 0.25-0.45."
+],
+[
+"Merge",
+"Catcher's Vest (Vest_CatcherVest)",
+"Catcher's Vest (Vest_CatcherVest_Red); Catcher's Vest (Vest_CatcherVest_Blue); Catcher's Vest (Vest_CatcherVest_Green)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+70.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Coveralls (Boilersuit)",
+"Coveralls (Boilersuit_BlueRed); Coveralls - Air Force (Boilersuit_Flying); Coveralls (Boilersuit_SWAT); Coveralls (Boilersuit_Yellow)",
+"Same job, different looks or brand",
+"Clothing - Body",
+386.1,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.65-0.75; WindResistance 0.45-0.55."
+],
+[
+"Merge",
+"Crafted Denim Knee-length Dress (Dress_Knees_Crafted_DenimLight)",
+"Crafted Denim Knee-length Dress (Dress_Knees_Crafted_Denim); Crafted Denim Knee-length Dress (Dress_Knees_Crafted_DenimBlack)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+2.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Crafted Denim Long Dress (Dress_Long_Crafted_Denim)",
+"Crafted Denim Long Dress (Dress_Long_Crafted_DenimBlack); Crafted Denim Long Dress (Dress_Long_Crafted_DenimLight)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Crafted Denim Shirt (Shirt_Crafted_DenimRandom)",
+"Crafted Denim Shirt (Shirt_Crafted_Denim); Crafted Denim Shirt (Shirt_Crafted_DenimBlack); Crafted Denim Shirt (Shirt_Crafted_DenimLight)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+6.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Crafted Denim Shirt - Sleeveless (Shirt_NoSleeves_Crafted_Denim)",
+"Crafted Denim Shirt - Sleeveless (Shirt_NoSleeves_Crafted_DenimBlack); Crafted Denim Shirt - Sleeveless (Shirt_NoSleeves_Crafted_DenimLight)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Crafted Strapless Hide Dress (Dress_SmallHideStrapless)",
+"Crafted Strapless Deer Hide Dress (Dress_SmallDeerHideStrapless)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Crop Top - Arms (Shirt_CropTopTINT)",
+"Crop Top (Shirt_CropTopNoArmTINT)",
+"Same job, different looks or brand",
+"Clothing - Body",
+28.1,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Hide Bandeau (Bandeau_Hide)",
+"Fawn Hide Bandeau (Bandeau_FaunHide)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Hide Coat (JacketLong_Hide)",
+"Calfhide Coat (JacketLong_AngusCalfHide); Calfhide Coat (JacketLong_HolsteinCalfHide); Calfhide Coat (JacketLong_SimmentalCalfHide); Sheepskin Coat (JacketLong_SheepSkin)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+0.0,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.65-0.95; WaterResistance 0.45-0.6; WindResistance 0.35-0.5."
+],
+[
+"Merge",
+"Hide Jacket (Jacket_Hide)",
+"Calfhide Jacket (Jacket_AngusCalfHide); Deerhide Jacket (Jacket_DeerHide); Calfhide Jacket (Jacket_HolsteinCalfHide); Calfhide Jacket (Jacket_SimmentalCalfHide)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Hide Tank Top (Vest_Hide)",
+"Deer Hide Tank Top (Vest_DeerHide); Fawn Hide Tank Top (Vest_FawnHide); Cowhide Tank Top (Vest_AngusHide); Cowhide Tank Top (Vest_HolsteinHide); Cowhide Tank Top (Vest_SimmentalHide)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Hoodie (HoodieDOWN_WhiteTINT)",
+"Hoodie - Hunting Camo (Hoodie_HuntingCamo_DOWN)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Body",
+248.1,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed."
+],
+[
+"Merge",
+"Hoodie (HoodieUP_WhiteTINT)",
+"Hoodie - Hunting Camo (Hoodie_HuntingCamo_UP)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+0.0,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed."
+],
+[
+"Merge",
+"Hunting Vest - Green (Vest_Hunting_CamoGreen)",
+"Foreman Vest (Vest_Foreman); Hunting Vest - Gray (Vest_Hunting_Grey); Hunting Vest - Orange (Vest_Hunting_Orange); Hunting Vest - Camo (Vest_Hunting_Camo); Hunting Vest - Khaki (Vest_Hunting_Khaki)",
+"Same job, different looks or brand",
+"Clothing - Body",
+141.9,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.7-0.9; WindResistance 0.55-0.8."
+],
+[
+"Merge",
+"Jockey Silks - No. 1 (Shirt_Jockey01)",
+"Jockey Silks - No. 2 (Shirt_Jockey02); Jockey Silks - No. 3 (Shirt_Jockey03); Jockey Silks - No. 4 (Shirt_Jockey04); Jockey Silks - No. 5 (Shirt_Jockey05); Jockey Silks - No. 6 (Shirt_Jockey06)",
+"Same job, different looks or brand",
+"Clothing - Body",
+20.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Jumpsuit - Prisoner (Boilersuit_Prisoner)",
+"Jumpsuit - Prisoner (Boilersuit_PrisonerKhaki)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+300.0,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.4-0.45; WindResistance 0.3-0.35."
+],
+[
+"Merge",
+"Knee-length Dress (Dress_Knees)",
+"Knee-length Strapped Dress (DressKnees_Straps); Strapless Dress (Dress_SmallBlackStrapless); Short Strapped Dress (Dress_SmallBlackStraps); Strapless Dress (Dress_SmallStrapless); Short Strapped Dress (Dress_SmallStraps); Crafted Cotton Knee-length Dress (Dress_Knees_Crafted_Cotton)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Body",
+149.2,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed."
+],
+[
+"Merge",
+"Leather Coat (JacketLong_Random)",
+"Leather Coat (JacketLong_Black); Cowhide Coat (JacketLong_CowHide); Cowhide Coat (JacketLong_AngusHide); Cowhide Coat (JacketLong_HolsteinHide); Cowhide Coat (JacketLong_SimmentalHide)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+106.5,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Leather Jacket (Jacket_Leather)",
+"Leather Jacket (Jacket_Black); Leather Jacket - Wild Racoons (Jacket_LeatherWildRacoons); Leather Jacket - Iron Rodent (Jacket_LeatherIronRodent); Leather Jacket - Barrel Dogs (Jacket_LeatherBarrelDogs); Leather Jacket (Jacket_LeatherBlack); Leather Jacket (Jacket_LeatherBrown); Leather Jacket - Punk (Jacket_Leather_Punk); Cowhide Jacket (Jacket_CowHide); Cowhide Jacket (Jacket_AngusHide); Cowhide Jacket (Jacket_HolsteinHide); Cowhide Jacket (Jacket_SimmentalHide)",
+"Same job, different looks or brand",
+"Clothing - Body",
+154.2,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Leather Vest (Vest_Leather)",
+"Leather Vest - Barrel Dogs (Vest_Leather_BarrelDogs); Leather Vest - Iron Rodents (Vest_Leather_IronRodents); Leather Vest - Wild Raccoons (Vest_Leather_WildRaccoons)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Leather Vest with Patches (Vest_Leather_Biker)",
+"Leather Vest with Patches (Vest_Leather_Veteran)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Long Dress (Dress_Long)",
+"Long Strapped Dress (Dress_long_Straps); Dress (Dress_Normal); Strapped Dress (Dress_Straps); Crafted Cotton Long Dress (Dress_Long_Crafted_Cotton)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Body",
+113.0,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed. Differs: Insulation 0.2-0.3; RunSpeedModifier 0.9-0.93; WindResistance 0.15-0.2 | tags: Dress_Long +canbedyed*; Dress_Normal +canbedyed*; Dress_Straps +canbedyed*."
+],
+[
+"Merge",
+"Long Johns (LongJohns)",
+"Crafted Cotton Long Johns (LongJohns_Crafted_Cotton)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+43.2,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: long_johns."
+],
+[
+"Merge",
+"Metal Body Armor (Cuirass_Metal)",
+"Coat of Plates Body Armor (Cuirass_CoatOfPlates)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+0.0,
+"clothing: also changes zombie and character looks. Differs: BulletDefense 15-20; CombatSpeedModifier 0.95-0.97; DiscomfortModifier 0.15-0.2; RunSpeedModifier 0.9-0.95."
+],
+[
+"Merge",
+"Military Jacket - Desert Camo (Jacket_ArmyCamoDesert)",
+"Military Jacket - Desert Camo (Jacket_ArmyCamoDesertNew); Military Jacket - Foreign Camo (Jacket_ArmyCamoMilius); Military Jacket - Tiger Stripe Camo (Jacket_ArmyCamoTigerStripe)",
+"Same job, different looks or brand",
+"Clothing - Body",
+10.2,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Military Jacket - Green Camo (Jacket_ArmyCamoGreen)",
+"Military Jacket - Urban Camo (Jacket_ArmyCamoUrban); Military Jacket - Olive Drab (Jacket_ArmyOliveDrab); Jacket - Hunting Camo (Jacket_HuntingCamo)",
+"Same job, different looks or brand",
+"Clothing - Body",
+94.2,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Padded Jacket (Jacket_PaddedDOWN)",
+"Padded Jacket - Hunting Camo (Jacket_Padded_HuntingCamoDOWN)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+56.2,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Padded Jacket - Hunting Camo (Jacket_Padded_HuntingCamo)",
+"Padded Jacket (Jacket_Padded)",
+"Same job, different looks or brand",
+"Clothing - Body",
+12.2,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Police Jacket (Jacket_Police)",
+"Sheriff Deputy Jacket (Jacket_Sheriff)",
+"Same job, different looks or brand",
+"Clothing - Body",
+44.6,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Poncho (PonchoGreen)",
+"Poncho (PonchoYellow)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Body",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Poncho (PonchoGreenDOWN)",
+"Poncho (PonchoYellowDOWN)",
+"Same job, different looks or brand",
+"Clothing - Body",
+143.6,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Santa Jacket (JacketLong_Santa)",
+"Santa Jacket - Green (JacketLong_SantaGreen)",
+"Same job, different looks or brand",
+"Clothing - Body",
+20.6,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Shell Suit Jacket (Jacket_Shellsuit_TINT)",
+"Shell Suit Jacket (Jacket_Shellsuit_Black); Shell Suit Jacket (Jacket_Shellsuit_Blue); Shell Suit Jacket (Jacket_Shellsuit_Green); Shell Suit Jacket (Jacket_Shellsuit_Pink); Shell Suit Jacket (Jacket_Shellsuit_Teal)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Body",
+94.8,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed."
+],
+[
+"Merge",
+"Shirt - Formal (Shirt_FormalWhite)",
+"Military Shirt - Desert Camo (Shirt_CamoDesert); Military Shirt - Green Camo (Shirt_CamoGreen); Military Shirt - Urban Camo (Shirt_CamoUrban); Military Shirt - Olive Drab (Shirt_OliveDrab); Military Shirt - Desert Camo (Shirt_CamoDesertNew); Military Shirt - Foreign Camo (Shirt_CamoMilius); Military Shirt - Tiger Stripe Camo (Shirt_CamoTigerStripe); Shirt - Police (Shirt_OfficerWhite); Police Shirt - Deputy (Shirt_PoliceBlue); Sheriff Deputy Shirt (Shirt_Sheriff); Police Shirt - Trooper (Shirt_PoliceGrey); Shirt - Prison Guard (Shirt_PrisonGuard); Priest Shirt (Shirt_Priest); Shirt - Formal (Shirt_FormalTINT)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Body",
+496.8,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed. Differs: Insulation 0.15-0.3; WindResistance 0.1-0.25 | tags: Shirt_CamoDesertNew +ignorezombiedensity; Shirt_CamoMilius +ignorezombiedensity; Shirt_CamoTigerStripe +ignorezombiedensity; Shirt_FormalTINT +canbedyed*; Shirt_FormalWhite +canbedyed*."
+],
+[
+"Merge",
+"Shirt - Lumberjack (Shirt_Lumberjack_TINT)",
+"Shirt - Lumberjack (Shirt_Lumberjack); Shirt - Lumberjack (Shirt_Lumberjack_Green)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Body",
+318.0,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed."
+],
+[
+"Merge",
+"Short Sleeve Shirt (Shirt_FormalWhite_ShortSleeve)",
+"Shirt - Kentucky Baseball (Shirt_Baseball_KY); Shirt - Riverside Rangers Baseball (Shirt_Baseball_Rangers); Shirt - Z Hurricanes Baseball (Shirt_Baseball_Z); Short Sleeve Shirt (Shirt_FormalWhite_ShortSleeveTINT); Shirt - Hawaiian (Shirt_HawaiianRed); Shirt - Hawaiian (Shirt_HawaiianTINT); Bowling Shirt - Blue (Shirt_Bowling_Blue); Bowling Shirt - Brown (Shirt_Bowling_Brown); Bowling Shirt - Green (Shirt_Bowling_Green); Bowling Shirt - Lime Green (Shirt_Bowling_LimeGreen); Bowling Shirt - Pink (Shirt_Bowling_Pink); Bowling Shirt - White (Shirt_Bowling_White); Crafted Cotton Shirt - Sleeveless (Shirt_NoSleeves_Crafted_Cotton)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Body",
+461.4,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed. Differs: Insulation 0.1-0.2 | tags: Shirt_FormalWhite_ShortSleeve +canbedyed*; Shirt_FormalWhite_ShortSleeveTINT +canbedyed*; Shirt_HawaiianTINT +canbedyed*."
+],
+[
+"Merge",
+"Suit Jacket (Suit_Jacket)",
+"Suit Jacket (Suit_Jacket_White); Suit Jacket (Suit_JacketTINT)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Body",
+208.5,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed."
+],
+[
+"Merge",
+"Sweater - Round Neck (Jumper_RoundNeck)",
+"Sweater (Jumper_DiamondPatternTINT); Sweater - Turtleneck (Jumper_PoloNeck)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Body",
+176.3,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed. Differs: Insulation 0.4-0.55; WindResistance 0.35-0.5 | tags: Jumper_DiamondPatternTINT +canbedyed*."
+],
+[
+"Merge",
+"Sweater Vest - V-neck (Jumper_TankTopTINT)",
+"Sweater Vest (Jumper_TankTopDiamondTINT)",
+"Same job, different looks or brand",
+"Clothing - Body",
+64.2,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.4-0.45; WindResistance 0.15-0.2."
+],
+[
+"Merge",
+"T-shirt (Tshirt_WhiteTINT)",
+"Military T-shirt - Desert Camo (Tshirt_CamoDesert); Military T-shirt - Desert Camo (Tshirt_CamoDesertNew); Military T-shirt - Olive Drab (Tshirt_OliveDrab); Military T-shirt - Foreign Camo (Tshirt_CamoMilius); Military T-shirt - Tiger Stripe Camo (Tshirt_CamoTigerStripe); T-shirt - Fossoil (Tshirt_Fossoil); T-shirt - Gas-2-Go (Tshirt_Gas2Go); T-shirt - Thunder Gas (Tshirt_ThunderGas); T-shirt - Music (Tshirt_Rock); T-shirt - Music (Tshirt_Rock2); T-shirt - Music (Tshirt_BluesCountry); T-shirt - Music (Tshirt_Metal); T-shirt - Music (Tshirt_Punk); T-shirt - Music (Tshirt_HipHop); T-shirt - Music (Tshirt_Indie); T-shirt - McCoy's (Tshirt_McCoys); T-shirt - Pile o' Crepe (Tshirt_PileOCrepe); T-shirt - Pizza Whirled (Tshirt_PizzaWhirled); T-shirt - Spiffo (Tshirt_BusinessSpiffo); T-shirt - Valley Station (Tshirt_ValleyStation); T-shirt (Tshirt_DefaultDECAL); T-shirt (Tshirt_DefaultDECAL_TINT); T-shirt (Tshirt_DefaultTEXTURE); T-shirt (Tshirt_DefaultTEXTURE_TINT); T-shirt - Striped Polo (Tshirt_PoloStripedTINT); T-shirt - Polo (Tshirt_PoloTINT); Medical T-shirt (Tshirt_Scrubs); T-shirt - Sports (Tshirt_Sport); T-shirt - Sports (Tshirt_SportDECAL); T-shirt (Tshirt_SuperColor); T-shirt - Tie Dye (Tshirt_TieDye)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Body",
+1136.0,
+"removed or hidden separately: Tshirt_EMD. Caution: differing tags the game checks: canbedyed; game code names 2 of these. Differs: Insulation 0.1-0.25 | tags: Tshirt_CamoDesertNew +ignorezombiedensity; Tshirt_CamoMilius +ignorezombiedensity; Tshirt_CamoTigerStripe +ignorezombiedensity; Tshirt_Rock +ismemento; Tshirt_Rock2 +ismemento; Tshirt_BluesCountry +ismemento; Tshirt_Metal +ismemento; Tshirt_Punk +ismemento; Tshirt_HipHop +ismemento; Tshirt_Indie +ismemento; Tshirt_BusinessSpiffo +ismemento; Tshirt_DefaultDECAL_TINT +can."
+],
+[
+"Merge",
+"Tank Top (Vest_DefaultTEXTURE_TINT)",
+"Tank Top (Vest_DefaultTEXTURE)",
+"Same job, different looks or brand",
+"Clothing - Body",
+304.6,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Waistcoat (Vest_Waistcoat)",
+"Waistcoat - GigaMart (Vest_Waistcoat_GigaMart); Waistcoat (Vest_WaistcoatTINT)",
+"Same job, different looks or brand",
+"Clothing - Body",
+5.0,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.35-0.4; WindResistance 0.2-0.25."
+],
+[
+"Merge",
+"Bowling Shoes (Shoes_Bowling)",
+"Shoes (Shoes_Black); Fancy Shoes (Shoes_Fancy); Strapped Shoes (Shoes_Strapped)",
+"Same job, different looks or brand",
+"Clothing - Feet",
+567.5,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Long Socks (Socks_Long_White)",
+"Long Socks (Socks_Long); Long Socks (Socks_Long_Black)",
+"Same job, different looks or brand",
+"Clothing - Feet",
+421.4,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Sandals (Shoes_Sandals)",
+"Tire Sandals (Shoes_TireSandals)",
+"Same job, different looks or brand",
+"Clothing - Feet",
+43.5,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Sneakers (Shoes_TrainerTINT)",
+"Sneakers (Shoes_BlueTrainers); Sneakers (Shoes_RedTrainers)",
+"Same job, different looks or brand",
+"Clothing - Feet",
+380.1,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Socks (Socks_Ankle_White)",
+"Socks (Socks_Ankle); Socks (Socks_Ankle_Black)",
+"Same job, different looks or brand",
+"Clothing - Feet",
+487.4,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Work Boots (Shoes_WorkBoots)",
+"Military Boots (Shoes_ArmyBoots); Military Boots - Desert (Shoes_ArmyBootsDesert); Hiking Boots (Shoes_HikingBoots); Boots (Shoes_BlackBoots); Riding Boots (Shoes_RidingBoots); Rubber Boots (Shoes_Wellies); Western Boots (Shoes_CowboyBoots); Western Boots (Shoes_CowboyBoots_Brown); Western Boots (Shoes_CowboyBoots_Black); Western Boots - Embroidered (Shoes_CowboyBoots_Fancy); Western Boots - Snakeskin (Shoes_CowboyBoots_SnakeSkin)",
+"Same job, different looks or brand",
+"Clothing - Feet",
+1179.1,
+"clothing: also changes zombie and character looks. Differs: ConditionLowerChanceOneIn 12-20; ConditionMax 24-30; Insulation 0.5-1; StompPower 2.1-2.5; WaterResistance 0.45-1; WindResistance 0.6-1 | tags: Shoes_CowboyBoots_Fancy +ignorezombiedensity; Shoes_CowboyBoots_SnakeSkin +ignorezombiedensity."
+],
+[
+"Merge",
+"Army Beret (Hat_BeretArmy)",
+"Beret (Hat_Beret)",
+"Same job, different looks or brand",
+"Clothing - Head",
+113.4,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bandana (Hat_BandanaMask)",
+"Rag Bandana - Face (Hat_RagBandanaMask); Bandana (Hat_BandanaMask_Green); Bandana (Hat_BandanaMaskTINT)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bandana (Hat_BandanaTINT)",
+"Bandana (Hat_Bandana); Bandana (Hat_Bandana_Green); Bandana - Tied (Hat_BandanaTied); Bandana - Tied (Hat_BandanaTied_Green); Bandana - Tied (Hat_BandanaTiedTINT); Rag Bandana - Head (Hat_RagBandana); Rag Bandana - Tied (Hat_RagBandanaTied)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Head",
+397.2,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed, fitswallet."
+],
+[
+"Merge",
+"Baseball Cap - Army (Hat_BaseballCapArmy)",
+"Baseball Cap (Hat_BaseballCap); Baseball Cap (Hat_BaseballCap_Reverse); Baseball Cap - American Eats (Hat_BaseballCap_AmericanEats); Baseball Cap - American Eats (Hat_BaseballCap_AmericanEats_Reverse); Baseball Cap - 3N (Hat_BaseballCap_3N); Baseball Cap - 3N (Hat_BaseballCap_3N_Reverse); Baseball Cap - American Tire (Hat_BaseballCap_AmericanTire); Baseball Cap - American Tire (Hat_BaseballCap_AmericanTire_Reverse); Baseball Cap - Ameriglobe (Hat_BaseballCap_AmeriglobeCom); Baseball Cap - Ameriglobe (Hat_BaseballCap_AmeriglobeCom_Reverse); Baseball Cap - Body Chisel (Hat_BaseballCap_BodyChisel); Baseball Cap - Body Chisel (Hat_BaseballCap_BodyChisel_Reverse); Baseball Cap - Boxpop Brewery (Hat_BaseballCap_BoxpopBrewery); Baseball Cap - Boxpop Brewery (Hat_BaseballCap_BoxpopBrewery_Reverse); Baseball Cap - Fire Department (Hat_BaseballCap_FireDept); Baseball Cap - Fire Department (Hat_BaseballCap_FireDept_Reverse); Baseball Cap - Fossoil (Hat_BaseballCap_Fossoil); Baseball Cap - Fossoil (Hat_BaseballCap_Fossoil_Reverse); Baseball Cap - Fancy Fossoil (Hat_BaseballCap_Fossoil02); Baseball Cap - Fancy Fossoil (Hat_BaseballCap_Fossoil02_Reverse); Baseball Cap - Jay's Chicken (Hat_BaseballCap_JaysChicken); Baseball Cap - Jay's Chicken (Hat_BaseballCap_JaysChicken_Reverse); Baseball Cap - Knox Distillery (Hat_BaseballCap_KnoxDistillery); Baseball Cap - Knox Distillery (Hat_BaseballCap_KnoxDistillery_Reverse); Baseball Cap - KY Transit (Hat_BaseballCap_KYTransit); Baseball Cap - KY Transit (Hat_BaseballCap_KYTransit_Reverse); Baseball Cap - LBMW Radio (Hat_BaseballCap_LBMW); Baseball Cap - LBMW Radio (Hat_BaseballCap_LBMW_Reverse); Baseball Cap - Louisville Bruiser (Hat_BaseballCap_LouisvilleBruiser); Baseball Cap - Louisville Bruiser (Hat_BaseballCap_LouisvilleBruiser_Reverse); Baseball Cap - LSU (Hat_BaseballCap_LSU); Baseball Cap - LSU (Hat_BaseballCap_LSU_Reverse); Baseball Cap - Mass Genfac (Hat_BaseballCap_MassGenfac); Baseball Cap - Mass Genfac (Hat_BaseballCap_MassGenfac_Reverse); Baseball Cap - Police (Hat_BaseballCap_Police); Baseball Cap - Police (Hat_BaseballCap_Police_Reverse); Baseball Cap - Scarlet Oak (Hat_BaseballCap_ScarletOakDistillery); Baseball Cap - Scarlet Oak (Hat_BaseballCap_ScarletOakDistillery_Reverse); Baseball Cap - Sheriff (Hat_BaseballCap_Sheriff); Baseball Cap - Sheriff (Hat_BaseballCap_Sheriff_Reverse); Baseball Cap - SWAT (Hat_BaseballCap_SWAT); Baseball Cap - SWAT (Hat_BaseballCap_SWAT_Reverse); Baseball Cap - United Shipping Logistics (Hat_BaseballCap_USL); Baseball Cap - United Shipping Logistics (Hat_BaseballCap_USL_Reverse); Baseball Cap - West Maple Country Club (Hat_BaseballCap_WestMapleCountryClub); Baseball Cap - West Maple Country Club (Hat_BaseballCap_WestMapleCountryClub_Reverse); Baseball Cap - Pizza Whirled (Hat_BaseballCap_PizzaWhirled); Baseball Cap - Pizza Whirled (Hat_BaseballCap_PizzaWhirled_Reverse); Baseball Cap - Gas-2-Go (Hat_BaseballCap_Gas2Go); Baseball Cap - Gas-2-Go (Hat_BaseballCap_Gas2Go_Reverse); Baseball Cap - Kentucky (Hat_BaseballCapKY); Baseball Cap - Kentucky (Hat_BaseballCapKY_Reverse); Baseball Cap - Kentucky (Hat_BaseballCapKY_Red); Baseball Cap - Kentucky (Hat_BaseballCapKY_Red_Reverse); Baseball Cap (Hat_BaseballCapBlue); Baseball Cap (Hat_BaseballCapBlue_Reverse); Baseball Cap (Hat_BaseballCapRed); Baseball Cap (Hat_BaseballCapRed_Reverse); Baseball Cap (Hat_BaseballCapGreen); Baseball Cap (Hat_BaseballCapGreen_Reverse); Baseball Cap - Army (Hat_BaseballCapArmy_Reverse); Baseball Cap (Hat_BaseballCapTINT); Baseball Cap (Hat_BaseballCapTINT_Reverse); Baseball Cap - Hunting Camo (Hat_BaseballCap_HuntingCamo); Baseball Cap - Hunting Camo (Hat_BaseballCap_HuntingCamo_Reverse)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Head",
+591.2,
+"removed or hidden separately: Hat_BaseballCap_Spiffos, Hat_BaseballCap_Spiffos_Reverse, Hat_BaseballCap_SpiffosLogo, Hat_BaseballCap_SpiffosLogo_Reverse. Caution: differing tags the game checks: canbedyed. Differs: ChanceToFall 60-80 | tags: Hat_BaseballCapTINT +canbedyed*; Hat_BaseballCapTINT_Reverse +canbedyed*."
+],
+[
+"Merge",
+"Batting Helmet (Hat_BaseballHelmet)",
+"Batting Helmet - Kentucky (Hat_BaseballHelmet_KY); Batting Helmet - Riverside Rangers (Hat_BaseballHelmet_Rangers); Batting Helmet - Z Hurricanes (Hat_BaseballHelmet_Z)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+75.1,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Boonie Hat (Hat_BonnieHat)",
+"Bucket Hat (Hat_BucketHat); Boonie Hat (Hat_BonnieHat_CamoGreen); Boonie Hat (Hat_BonnieHat_OliveDrab); Boonie Hat (Hat_BonnieHat_DesertCamoNew); Boonie Hat (Hat_BonnieHat_MiliusCamo); Boonie Hat (Hat_BonnieHat_TigerStripeCamo); Boonie Hat (Hat_BonnieHat_DesertCamo)",
+"Same job, different looks or brand",
+"Clothing - Head",
+215.8,
+"removed or hidden separately: Hat_BucketHatFishing."
+],
+[
+"Merge",
+"Boxing Head Gear (Hat_BoxingRed)",
+"Boxing Head Gear (Hat_BoxingBlue)",
+"Same job, different looks or brand",
+"Clothing - Head",
+249.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bunny Ears (Hat_BunnyEarsBlack)",
+"Bunny Ears (Hat_BunnyEarsWhite); Furry Ears (Hat_FurryEars)",
+"Same job, different looks or brand",
+"Clothing - Head",
+38.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Burlap Headsack (Hat_HeadSack_Burlap)",
+"Tarp Headsack (Hat_HeadSack_Tarp)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+12.1,
+"clothing: also changes zombie and character looks. Differs: WaterResistance 0.75-1."
+],
+[
+"Merge",
+"Burlap Headwrap (Fully Closed) (Hat_ShemaghFull_Burlap)",
+"Burlap Headwrap (Open Face) (Hat_ShemaghFace_Burlap)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+0.0,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: caneat."
+],
+[
+"Merge",
+"Cloth Headwrap (Fully Closed) (Hat_ShemaghFull_Cotton)",
+"Cloth Headwrap (Open Face) (Hat_ShemaghFace_Cotton)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+0.0,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: caneat."
+],
+[
+"Merge",
+"Cowboy Hat (Hat_Cowboy)",
+"Cowboy Hat (Hat_Cowboy_Black); Cowboy Hat (Hat_Cowboy_White); Cowboy Hat - Cowhide (Hat_Cowboy_CowHide); Cowboy Hat - Angus Cowhide (Hat_Cowboy_Angus); Cowboy Hat - Holstein Cowhide (Hat_Cowboy_Holstein); Cowboy Hat - Simmental Cowhide (Hat_Cowboy_Simmental)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+109.3,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Crash Helmet (Hat_CrashHelmetFULL)",
+"Crash Helmet (Hat_CrashHelmetFULL_Black)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+0.0,
+"clothing: also changes zombie and character looks; spiked helmets stay separate (spikes hurt grabbing zombies)"
+],
+[
+"Merge",
+"Crash Helmet - Police (Hat_CrashHelmet_Police)",
+"Crash Helmet - USA (Hat_CrashHelmet_Stars)",
+"Same job, different looks or brand",
+"Clothing - Head",
+12.5,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Football Helmet (Hat_FootballHelmet)",
+"Football Helmet (Hat_FootballHelmet_Blue); Football Helmet (Hat_FootballHelmet_Red); Football Helmet (Hat_FootballHelmet_White)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+80.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Hockey Helmet (Hat_HockeyHelmet)",
+"Hockey Helmet (Hat_HockeyHelmet_TINT)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+59.2,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Jockey Helmet - No. 1 (Hat_JockeyHelmet01)",
+"Jockey Helmet - No. 2 (Hat_JockeyHelmet02); Jockey Helmet - No. 3 (Hat_JockeyHelmet03); Jockey Helmet - No. 4 (Hat_JockeyHelmet04); Jockey Helmet - No. 5 (Hat_JockeyHelmet05); Jockey Helmet - No. 6 (Hat_JockeyHelmet06)",
+"Same job, different looks or brand",
+"Clothing - Head",
+12.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Police Hat - Deputy (Hat_Police)",
+"Sheriff Deputy Hat (Hat_Sheriff); Police Hat - Trooper (Hat_Police_Grey)",
+"Same job, different looks or brand",
+"Clothing - Head",
+70.6,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Santa Hat (Hat_SantaHat)",
+"Santa Hat - Green (Hat_SantaHatGreen)",
+"Same job, different looks or brand",
+"Clothing - Head",
+24.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Server Hat - Fast Food (Hat_FastFood)",
+"Server Hat - Ice Cream (Hat_FastFood_IceCream)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+8.0,
+"removed or hidden separately: Hat_FastFood_Spiffo."
+],
+[
+"Merge",
+"Shemagh (Face Covering Scarf) (ShemaghScarfFace)",
+"Shemagh (Face Covering Scarf) (ShemaghScarfFace_Green)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Shemagh (Fully Closed) (Hat_ShemaghFull)",
+"Shemagh (Fully Closed) (Hat_ShemaghFull_Green)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Shemagh (Open Face) (Hat_ShemaghFace)",
+"Shemagh (Open Face) (Hat_ShemaghFace_Green)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Shemagh (Scarf) (ShemaghScarf)",
+"Shemagh (Scarf) (ShemaghScarf_Green)",
+"Same job, different looks or brand",
+"Clothing - Head",
+35.7,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Silver Mask (Hat_HockeyMask_Silver)",
+"Gold Mask (Hat_HockeyMask_Gold)",
+"Gold folds into silver: the same item in the one precious metal",
+"Clothing - Head",
+8.0,
+"material tags (smelting, scrap) stay the kept item's own; Metal and Copper Masks stay apart: they smelt into steel and copper. Caution: differing tags the game checks: goldscrap, silverscrap."
+],
+[
+"Merge",
+"Stovepipe Hat (Hat_Stovepipe)",
+"Stovepipe Hat (Hat_Stovepipe_Black)",
+"Same job, different looks or brand",
+"Clothing - Head",
+1.1,
+"removed or hidden separately: Hat_Pilgrim, Hat_Pirate, Hat_Stovepipe_UncleSam, Hat_Witch, Hat_Wizard."
+],
+[
+"Merge",
+"Summer Hat (Hat_SummerHat)",
+"Hide Hat (Hat_HideHat)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+93.7,
+"removed or hidden separately: Hat_SummerFlowerHat, Hat_StrawHat. Caution: differing tags the game checks: isfirefuel, isfiretinder."
+],
+[
+"Merge",
+"Surgical Cap (Hat_SurgicalCap)",
+"Golf Cap (Hat_GolfHat); Golf Cap (Hat_GolfHatTINT); Shower Cap (Hat_ShowerCap)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Head",
+295.3,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed. Differs: Weight 0.2-0.3 | tags: Hat_GolfHatTINT +canbedyed*."
+],
+[
+"Merge",
+"SWAT Helmet (Hat_SWAT)",
+"Military Helmet (Hat_Army); Military Helmet (Hat_ArmyDesertNew); Military Helmet (Hat_ArmyDesert)",
+"Same job, different looks or brand",
+"Clothing - Head",
+128.2,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Tin Foil Hat (Hat_TinFoilHat)",
+"Newspaper Hat (Hat_NewspaperHat)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+0.0,
+"removed or hidden separately: Hat_PartyHat_Stars, Hat_PartyHat_TINT. Caution: differing tags the game checks: isfirefuel, isfiretinder. Differs: ChanceToFall 60-80 | tags: Hat_NewspaperHat +isfirefuel*,isfiretinder*."
+],
+[
+"Merge",
+"Visor (Hat_Visor_WhiteTINT)",
+"Visor (Hat_VisorBlack); Visor (Hat_VisorRed)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Head",
+183.2,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed."
+],
+[
+"Merge",
+"Winter Hat (Hat_WinterHat)",
+"Winter Hat - Sheepskin (Hat_WinterHat_SheepSkin)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Head",
+11.1,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bone Shin Armor (GreaveBone_Left)",
+"Wooden Shin Armor (GreaveWood_Left)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bone Shin Armor (GreaveBone_Right)",
+"Wooden Shin Armor (GreaveWood_Right)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bone Thigh Armor (ThighBone_L)",
+"Wooden Thigh Armor (ThighWood_L)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bone Thigh Armor (ThighBone_R)",
+"Wooden Thigh Armor (ThighWood_R)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Boxing Shorts (Shorts_BoxingRed)",
+"Boxing Shorts (Shorts_BoxingBlue)",
+"Same job, different looks or brand",
+"Clothing - Legs",
+52.6,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bulletproof Vest Shin Armor (GreaveBodyArmour_Left)",
+"Bulletproof Vest Shin Armor (GreaveBodyArmour_Left_Police); Bulletproof Vest Shin Armor (GreaveBodyArmour_Left_Army); Bulletproof Vest Shin Armor (GreaveBodyArmour_Left_Civ); Bulletproof Vest Shin Armor (GreaveBodyArmour_Left_SWAT); Bulletproof Vest Shin Armor (GreaveBodyArmour_Left_Desert)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+3.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bulletproof Vest Shin Armor (GreaveBodyArmour_Right)",
+"Bulletproof Vest Shin Armor (GreaveBodyArmour_Right_Police); Bulletproof Vest Shin Armor (GreaveBodyArmour_Right_Army); Bulletproof Vest Shin Armor (GreaveBodyArmour_Right_Civ); Bulletproof Vest Shin Armor (GreaveBodyArmour_Right_SWAT); Bulletproof Vest Shin Armor (GreaveBodyArmour_Right_Desert)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bulletproof Vest Thigh Armor (ThighBodyArmour_L)",
+"Bulletproof Vest Thigh Armor (ThighBodyArmour_L_Police); Bulletproof Vest Thigh Armor (ThighBodyArmour_L_Army); Bulletproof Vest Thigh Armor (ThighBodyArmour_L_Civ); Bulletproof Vest Thigh Armor (ThighBodyArmour_L_SWAT); Bulletproof Vest Thigh Armor (ThighBodyArmour_L_Desert)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+3.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Bulletproof Vest Thigh Armor (ThighBodyArmour_R)",
+"Bulletproof Vest Thigh Armor (ThighBodyArmour_R_Police); Bulletproof Vest Thigh Armor (ThighBodyArmour_R_Army); Bulletproof Vest Thigh Armor (ThighBodyArmour_R_Civ); Bulletproof Vest Thigh Armor (ThighBodyArmour_R_SWAT); Bulletproof Vest Thigh Armor (ThighBodyArmour_R_Desert)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Crafted Denim Long Skirt (Skirt_Long_Crafted_Denim)",
+"Crafted Denim Long Skirt (Skirt_Long_Crafted_DenimBlack); Crafted Denim Long Skirt (Skirt_Long_Crafted_DenimLight)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Crafted Hide Pants (Trousers_Hide)",
+"Crafted Deer Hide Pants (Trousers_DeerHide); Crafted Fawn Hide Pants (Trousers_FaunHide)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: ripclothingleather."
+],
+[
+"Merge",
+"Crafted Jeans (Trousers_Crafted_DenimRandom)",
+"Crafted Jeans (Trousers_Crafted_Denim); Crafted Jeans (Trousers_Crafted_DenimLight); Crafted Jeans (Trousers_Crafted_DenimBlack)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+16.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Crafted Knee-length Denim Skirt (Skirt_Knees_Crafted_Denim)",
+"Crafted Knee-length Denim Skirt (Skirt_Knees_Crafted_DenimBlack); Crafted Knee-length Denim Skirt (Skirt_Knees_Crafted_DenimLight)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Jeans (Trousers_Denim)",
+"Jeans - Baggy (Trousers_JeanBaggy)",
+"Same job, different looks or brand",
+"Clothing - Legs",
+407.1,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.6-0.7; WindResistance 0.55-0.65."
+],
+[
+"Merge",
+"Jeans with Patches (Trousers_Denim_Punk)",
+"Jeans with Patches - Baggy (Trousers_JeanBaggy_Punk)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.6-0.7; WindResistance 0.55-0.65."
+],
+[
+"Merge",
+"Knee-length Skirt (Skirt_Knees)",
+"Mini Skirt (Skirt_Mini); Crafted Cotton Knee-length Skirt (Skirt_Knees_Crafted_Cotton)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Legs",
+32.0,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed."
+],
+[
+"Merge",
+"Knee-length Skirt - Hide (Skirt_Knees_Hide)",
+"Knee-length Skirt - Deer Hide (Skirt_Knees_DeerHide)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Leather Pants (Trousers_LeatherBlack)",
+"Crafted Leather Pants (Trousers_LeatherCrafted)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+51.5,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Long Johns Bottoms (LongJohns_Bottoms)",
+"Crafted Cotton Long Johns Bottoms (LongJohns_Bottoms_Crafted_Cotton)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+37.2,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: long_johns."
+],
+[
+"Merge",
+"Long Shorts - Denim (Shorts_LongDenim)",
+"Long Shorts - Denim with Patches (Shorts_LongDenim_Punk)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+26.6,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Long Shorts - Sport (Shorts_LongSport)",
+"Long Shorts - Sport (Shorts_LongSport_Red)",
+"Same job, different looks or brand",
+"Clothing - Legs",
+77.6,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Long Skirt (Skirt_Long)",
+"Crafted Cotton Long Skirt (Skirt_Long_Crafted_Cotton)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+26.1,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed."
+],
+[
+"Merge",
+"Military Pants - Desert Camo (Trousers_CamoDesert)",
+"Military Pants - Desert Camo (Trousers_CamoDesertNew)",
+"Same job, different looks or brand",
+"Clothing - Legs",
+28.7,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Military Pants - Green Camo (Trousers_CamoGreen)",
+"Military Pants - Urban Camo (Trousers_CamoUrban); Military Pants - Olive Drab (Trousers_OliveDrab); Military Pants - Foreign Camo (Trousers_CamoMilius); Military Pants - Tiger Stripe Camo (Trousers_CamoTigerStripe); Pants - Hunting Camo (Trousers_HuntingCamo)",
+"Same job, different looks or brand",
+"Clothing - Legs",
+140.4,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.45-0.6; WaterResistance 0.35-0.45 | tags: Trousers_CamoMilius +ignorezombiedensity; Trousers_CamoTigerStripe +ignorezombiedensity."
+],
+[
+"Merge",
+"Military Shorts - Green Camo (Shorts_CamoGreenLong)",
+"Military Shorts - Urban Camo (Shorts_CamoUrbanLong); Military Shorts - Olive Drab (Shorts_OliveDrabLong); Military Shorts - Desert Camo (Shorts_CamoDesertNewLong); Military Shorts - Foreign Camo (Shorts_CamoMiliusLong); Military Shorts - Tiger Stripe Camo (Shorts_CamoTigerStripeLong)",
+"Same job, different looks or brand",
+"Clothing - Legs",
+126.2,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Overalls (Dungarees)",
+"Overalls - Hunting Camo (Dungarees_HuntingCamo)",
+"Same job, different looks or brand",
+"Clothing - Legs",
+137.2,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Padded Football Pants (Shorts_FootballPants)",
+"Padded Football Pants (Shorts_FootballPants_Black); Padded Football Pants (Shorts_FootballPants_Gold); Padded Football Pants (Shorts_FootballPants_White)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+14.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Padded Ice Hockey Pants (Shorts_HockeyPants)",
+"Padded Ice Hockey Pants (Shorts_HockeyPants_Black); Padded Ice Hockey Pants (Shorts_HockeyPants_Red); Padded Ice Hockey Pants (Shorts_HockeyPants_UniBlue); Padded Ice Hockey Pants (Shorts_HockeyPants_White)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+12.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Padded Pants (Trousers_Padded)",
+"Padded Pants - Hunting Camo (Trousers_Padded_HuntingCamo)",
+"Same job, different looks or brand",
+"Clothing - Legs",
+36.3,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Pants (Trousers_DefaultTEXTURE_TINT)",
+"Pants (Trousers_DefaultTEXTURE); Pants (Trousers_DefaultTEXTURE_HUE)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Legs",
+133.8,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed."
+],
+[
+"Merge",
+"Police Pants - Deputy (Trousers_Police)",
+"Pants (Trousers); Pants - Sheriff Deputy (Trousers_Sheriff)",
+"Same job, different looks or brand",
+"Clothing - Legs",
+52.8,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.5-0.6; WindResistance 0.3-0.4."
+],
+[
+"Merge",
+"Santa Suit Pants (Trousers_Santa)",
+"Santa Suit Pants - Green (Trousers_SantaGreen)",
+"Same job, different looks or brand",
+"Clothing - Legs",
+20.6,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Shell Suit Pants (Trousers_Shellsuit_TINT)",
+"Shell Suit Pants (Trousers_Shellsuit_Black); Shell Suit Pants (Trousers_Shellsuit_Blue); Shell Suit Pants (Trousers_Shellsuit_Green); Shell Suit Pants (Trousers_Shellsuit_Pink); Shell Suit Pants (Trousers_Shellsuit_Teal)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Legs",
+78.6,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed."
+],
+[
+"Merge",
+"Short Skirt - Hide (Skirt_Short_Hide)",
+"Short Skirt - Fawn Hide (Skirt_Short_FaunHide)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Shorts (Shorts_ShortFormal)",
+"Shorts - Sport (Shorts_ShortSport); Boxing Shorts (Shorts_BoxingRed)",
+"Short shorts with no protection (warmth 0.10-0.15). Denim shorts (bite and scratch protection) and every long pair stay apart.",
+"Clothing - Legs",
+139.6,
+"You asked."
+],
+[
+"Merge",
+"Spiked Metal Shin Armor (GreaveSpike_Left)",
+"Spiked Articulated Metal Shin Armor (ShinKneeGuardSpike_L_Metal)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: smeltablesteelmediumplus, smeltablesteelsmall. Differs: BiteDefense 60-80; BulletDefense 15-20; ConditionLowerChanceOneIn 3-4; RunSpeedModifier 0.8-0.9; ScratchDefense 80-90; Weight 2-3 | tags: GreaveSpike_Left +smeltablesteelsmall*; ShinKneeGuardSpike_L_Metal +smeltablesteelmediumplus*."
+],
+[
+"Merge",
+"Spiked Metal Shin Armor (GreaveSpike_Right)",
+"Spiked Articulated Metal Shin Armor (ShinKneeGuardSpike_R_Metal)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: smeltablesteelmediumplus, smeltablesteelsmall. Differs: BiteDefense 60-80; BulletDefense 15-20; ConditionLowerChanceOneIn 3-4; RunSpeedModifier 0.8-0.9; ScratchDefense 80-90; Weight 2-3 | tags: GreaveSpike_Right +smeltablesteelsmall*; ShinKneeGuardSpike_R_Metal +smeltablesteelmediumplus*."
+],
+[
+"Merge",
+"Spiked Shin Guard (ShinKneeGuardSpike_L)",
+"Spiked Shin Guard (ShinKneeGuardSpike_L_Baseball); Spiked Shin Guard (ShinKneeGuardSpike_L_IceHockey); Spiked Shin Guard (ShinKneeGuardSpike_L_Protective)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Spiked Shin Guard (ShinKneeGuardSpike_R)",
+"Spiked Shin Guard (ShinKneeGuardSpike_R_Baseball); Spiked Shin Guard (ShinKneeGuardSpike_R_IceHockey); Spiked Shin Guard (ShinKneeGuardSpike_R_Protective)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Clothing - Legs",
+0.0,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Suit Pants (Trousers_Suit)",
+"Police Pants - Trooper (Trousers_PoliceGrey); Pants - Prison Guard (Trousers_PrisonGuard); Suit Pants (Trousers_SuitWhite); Suit Pants (Trousers_SuitWhite_White); Pants (Trousers_WhiteTINT); Military Pants (Trousers_ArmyService); Pants - Black (Trousers_Black); Pants - Navy Blue (Trousers_NavyBlue); Crafted Cotton Pants (Trousers_Crafted_Cotton)",
+"Same job, different looks or brand; kept item gets all tags",
+"Clothing - Legs",
+486.1,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed. Differs: Insulation 0.35-0.7; WindResistance 0.2-0.5 | tags: Trousers_SuitWhite +canbedyed*; Trousers_SuitWhite_White +canbedyed*; Trousers_WhiteTINT +canbedyed*."
+],
+[
+"Merge",
+"Suit Pants (Trousers_SuitTEXTURE)",
+"Pants (Trousers_WhiteTEXTURE)",
+"Same job, different looks or brand",
+"Clothing - Legs",
+140.7,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.4-0.55."
+],
+[
+"Merge",
+"Swim Trunks (SwimTrunks_Red)",
+"Swim Trunks (SwimTrunks_Blue); Swim Trunks (SwimTrunks_Green); Swim Trunks (SwimTrunks_Yellow)",
+"Same job, different looks or brand",
+"Clothing - Legs",
+98.8,
+"clothing: also changes zombie and character looks."
+],
+[
+"Merge",
+"Chinese Takeout Container (TakeoutBox_Chinese)",
+"Takeout Container (TakeoutBox_Styrofoam)",
+"Same job, different looks or brand",
+"Container - Basic",
+60.9,
+null
+],
+[
+"Merge",
+"Cigar Box (CigarBox)",
+"Cigar Box (CigarBox_Gaming); Cigar Box (CigarBox_Keepsakes); Cigar Box (CigarBox_Kids)",
+"Same job, different looks or brand",
+"Container - Basic",
+125.3,
+null
+],
+[
+"Merge",
+"Cookie Jar (CookieJar)",
+"Cookie Jar - Teddy Bear (CookieJar_Bear)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Container - Basic",
+4.2,
+null
+],
+[
+"Merge",
+"Jewelry Box (JewelleryBox)",
+"Jewelry Box (JewelleryBox_Fancy)",
+"Same job, different looks or brand",
+"Container - Basic",
+9.9,
+null
+],
+[
+"Merge",
+"Key Ring - Nolan's Used Cars (KeyRing_Nolans)",
+"Key Ring (KeyRing); Key Ring (KeyRing_CarDealer); Key Ring - Blue Fox (KeyRing_BlueFox); Key Ring - 12 (KeyRing_Racing12); Key Ring - 34 (KeyRing_Racing34); Key Ring - 58 (KeyRing_Racing58); Key Ring - Forged (KeyRing_Forged)",
+"Same job, different looks or brand; kept item gets all tags",
+"Container - Basic",
+288.5,
+"includes forged (crafted) versions; the silver forged key ring stays separate (it scraps into silver) and the gold one merges into it (row 622) Caution: differing tags the game checks: smallergoldscrap, smallersilverscrap."
+],
+[
+"Merge",
+"Key Ring - Nolan's Used Cars (KeyRing_Nolans)",
+"Security Pass Key Ring (KeyRing_SecurityPass); Key Ring - Praying Hands (KeyRing_PrayingHands); Key Ring - Sexy (KeyRing_Sexy); Key Ring - Bass (KeyRing_Bass); Key Ring - Pine Tree (KeyRing_PineTree); Key Ring - American Eagle (KeyRing_EagleFlag); Key Ring - Eight Ball (KeyRing_EightBall); Key Ring - Kitty (KeyRing_Kitty); Key Ring - Rainbow Star (KeyRing_RainbowStar); Key Ring - Rubber Duck (KeyRing_RubberDuck); Key Ring - Bug (KeyRing_Bug); Key Ring - Hotdog (KeyRing_Hotdog); Key Ring - Rabbit Foot (KeyRing_RabbitFoot); Key Ring - Panther (KeyRing_Panther); Key Ring - Spiffos (KeyRing_Spiffos); Key Ring - Four-Leaf Clover (KeyRing_Clover); Key Ring - West Maple Country Club (KeyRing_WestMaple); Key Ring - Stinky Face (KeyRing_StinkyFace)",
+"Every key ring holds one item at 85% weight reduction; only the charm differs.",
+"Container - Basic",
+1051.5,
+"Car keys stay inside when one converts."
+],
+[
+"Merge",
+"Key Ring - Silver (KeyRing_Forged_Silver)",
+"Key Ring - Gold (KeyRing_Forged_Gold)",
+"Gold folds into silver: the same item in the one precious metal",
+"Container - Basic",
+1.1,
+"material tags (smelting, scrap) stay the kept item's own; the other key rings stay apart: silver scraps into silver. Caution: differing tags the game checks: smallergoldscrap, smallersilverscrap."
+],
+[
+"Merge",
+"Paper Bag (PaperBag)",
+"Paper Bag (Paperbag_Jays)",
+"Same job, different looks or brand",
+"Container - Basic",
+667.8,
+"removed or hidden separately: Paperbag_Spiffos."
+],
+[
+"Merge",
+"Pencil Case (PencilCase)",
+"Pencil Case (PencilCase_Gaming)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Container - Basic",
+56.0,
+null
+],
+[
+"Merge",
+"Photo Album (PhotoAlbum)",
+"Photo Album (PhotoAlbum_Old)",
+"Same job, different looks or brand",
+"Container - Basic",
+62.6,
+null
+],
+[
+"Merge",
+"Tool Roll - Leather (ToolRoll_Leather)",
+"Tool Roll - Fabric (ToolRoll_Fabric)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Container - Basic",
+79.1,
+"Caution: differing tags the game checks: isfirefuel, isfiretinder."
+],
+[
+"Merge",
+"Wallet (Wallet)",
+"Wallet (Wallet_Female); Wallet (Wallet_Male); Hide Wallet (Wallet_Hide)",
+"Same job, different looks or brand",
+"Container - Basic",
+528.1,
+null
+],
+[
+"Merge",
+"Briefcase (Briefcase)",
+"Briefcase (Briefcase_Money)",
+"Same job, different looks or brand",
+"Container - Held",
+54.7,
+null
+],
+[
+"Merge",
+"Cooler (Cooler_Beer)",
+"Cooler (Cooler); Cooler (Cooler_Meat); Cooler (Cooler_Soda)",
+"Same job, different looks or brand",
+"Container - Held",
+340.5,
+null
+],
+[
+"Merge",
+"First Aid Kit (FirstAidKit)",
+"First Aid Kit (FirstAidKit_New); First Aid Kit (FirstAidKit_NewPro)",
+"Same job, different looks or brand",
+"Container - Held",
+284.3,
+null
+],
+[
+"Merge",
+"First Aid Kit - Military (FirstAidKit_Military)",
+"First Aid Kit - Camping (FirstAidKit_Camping); First Aid Kit - Camping (FirstAidKit_Camping_New)",
+"Same job, different looks or brand",
+"Container - Held",
+81.2,
+null
+],
+[
+"Merge",
+"Flight Case (Flightcase)",
+"Gun Case (RifleCase1); Gun Case (RifleCase2); Gun Case (RifleCase3); Gun Case (RifleCase4); Gun Case (ShotgunCase1); Gun Case (ShotgunCase2)",
+"Same job, different looks or brand",
+"Container - Held",
+84.6,
+null
+],
+[
+"Merge",
+"Flute Case (Bag_FluteCase)",
+"Violin Case (Bag_ViolinCase); Trumpet Case (Bag_TrumpetCase)",
+"Same job, different looks or brand",
+"Container - Held",
+361.5,
+null
+],
+[
+"Merge",
+"Garden Basket (Bag_GardenBasket)",
+"Picnic Basket (Bag_PicnicBasket); Basket (Bag_BirthdayBasket)",
+"Same job, different looks or brand",
+"Container - Held",
+92.8,
+null
+],
+[
+"Merge",
+"Gunny Sack (Bag_Gunny)",
+"Hide Sack (Bag_HideSack); Tarp Sack (Bag_TarpSack)",
+"Same job, different looks or brand; kept item gets all tags; merged-away items come from crafting or zombies, not loot",
+"Container - Held",
+0.0,
+"Caution: differing tags the game checks: cutheadsack, isfirefuel, isfiretinder, largesack."
+],
+[
+"Merge",
+"Handgun Case (PistolCase1)",
+"Handgun Case (PistolCase2); Handgun Case (PistolCase3); Handgun Case (RevolverCase1); Handgun Case (RevolverCase2); Handgun Case (RevolverCase3)",
+"Same job, different looks or brand",
+"Container - Held",
+33.0,
+null
+],
+[
+"Merge",
+"Laundry Bag (Bag_LaundryLinen)",
+"Laundry Bag (Bag_Laundry); Laundry Bag (Bag_LaundryHospital); Mail Bag (Bag_Mail)",
+"Same job, different looks or brand",
+"Container - Held",
+202.0,
+null
+],
+[
+"Merge",
+"Plastic Bag (GroceryBag1)",
+"Plastic Bag (GroceryBag2); Plastic Bag (GroceryBag3); Plastic Bag (GroceryBag4); Plastic Bag (GroceryBag5); Plastic Bag (GroceryBagGourmet)",
+"Same job, different looks or brand",
+"Container - Held",
+766.0,
+null
+],
+[
+"Merge",
+"Plastic Bag (Plasticbag)",
+"Plastic Bag (Plasticbag_Clothing); Plastic Bag (Plasticbag_Bags)",
+"Same job, different looks or brand",
+"Container - Held",
+580.0,
+null
+],
+[
+"Merge",
+"Pouch (SeedBag_Farming)",
+"Pouch (SeedBag)",
+"Same job, different looks or brand",
+"Container - Held",
+226.7,
+null
+],
+[
+"Merge",
+"Sack (EmptySandbag)",
+"Sack (Bag_DeadRats); Sack (Bag_DeadMice); Sack (Bag_DeadRoaches); Sack (Bag_TreasureBag)",
+"Same job, different looks or brand",
+"Container - Held",
+644.0,
+null
+],
+[
+"Merge",
+"Toolbox (Toolbox)",
+"Toolbox (Toolbox_Farming); Toolbox (Toolbox_Fishing); Toolbox (Toolbox_Gardening)",
+"Same job, different looks or brand",
+"Container - Held",
+153.5,
+null
+],
+[
+"Merge",
+"Toolbox (Toolbox_Mechanic)",
+"Toolbox (Bag_JanitorToolbox)",
+"Same job, different looks or brand",
+"Container - Held",
+40.0,
+null
+],
+[
+"Merge",
+"Tote Bag (Tote)",
+"Tote Bag (Tote_Clothing); Tote Bag (Tote_Bags); Tote Bag (Bag_Dancer)",
+"Same job, different looks or brand",
+"Container - Held",
+351.0,
+null
+],
+[
+"Merge",
+"Bucket (Bucket)",
+"Wooden Bucket (BucketWood); Bucket (BucketForged)",
+"Same job, different looks or brand; kept item gets all tags",
+"Container - Liquid",
+292.4,
+"includes forged (crafted) versions. Caution: differing tags the game checks: metalbucket."
+],
+[
+"Merge",
+"Drinking Glass (DrinkingGlass)",
+"Wine Glass (GlassWine); Champagne Glass (GlassChampagne); Tumbler (GlassTumbler)",
+"All hold 0.2 L and break into glass shards; the kept glass also gets the coffee maker and cooking tags.",
+"Container - Liquid",
+1108.3,
+"You asked. Replaces row 269 (champagne into wine glass)."
+],
+[
+"Merge",
+"Fountain Cup (FountainCup)",
+"Plastic Cup (PlasticCup)",
+"Plastic cups that only hold liquid (0.2 L vs 0.3 L).",
+"Container - Liquid",
+1130.5,
+"You asked."
+],
+[
+"Merge",
+"Pop Can (Pop2Empty)",
+"Pop Can (PopEmpty); Pop Can (Pop3Empty)",
+"Same job, different looks or brand",
+"Container - Liquid",
+391.0,
+null
+],
+[
+"Merge",
+"Silver Cup (SilverCup)",
+"Gold Cup (GoldCup)",
+"Gold folds into silver: the same item in the one precious metal",
+"Container - Liquid",
+1.2,
+"material tags (smelting, scrap) stay the kept item's own; the plain Metal Cup stays apart: it smelts into steel. Caution: differing tags the game checks: goldscrap, silverscrap."
+],
+[
+"Merge",
+"Silver Goblet (Goblet_Silver)",
+"Gold Goblet (Goblet_Gold)",
+"Gold folds into silver: the same item in the one precious metal",
+"Container - Liquid",
+16.2,
+"material tags (smelting, scrap) stay the kept item's own; the plain Goblet stays apart: it has no scrap value. Caution: differing tags the game checks: goldscrap, silverscrap."
+],
+[
+"Merge",
+"Tin Can (TinCanEmpty)",
+"Tin Can (WaterRationCanEmpty)",
+"Same job, different looks or brand; merged-away items come from crafting or zombies, not loot",
+"Container - Liquid",
+810.0,
+null
+],
+[
+"Merge",
+"Ammunition Box (Bag_AmmoBox)",
+"Ammunition Box (Bag_AmmoBox_308); Ammunition Box (Bag_AmmoBox_ShotgunShells); Ammunition Box (Bag_AmmoBox_9mm); Ammunition Box (Bag_AmmoBox_38); Ammunition Box (Bag_AmmoBox_44); Ammunition Box (Bag_AmmoBox_45); Ammunition Box (Bag_AmmoBox_Mixed); Ammunition Box (Bag_AmmoBox_Hunting)",
+"Same job, different looks or brand",
+"Container - Storage",
+875.0,
+null
+],
+[
+"Merge",
+"Book (HollowBook_Valuables)",
+"Book (HollowBook); Leatherbound Book (HollowFancyBook); Book (HollowBook_Handgun); Book (HollowBook_Kids); Book (HollowBook_Prison); Book (HollowBook_Whiskey)",
+"Same job, different looks or brand; kept item gets all tags",
+"Container - Storage",
+0.3,
+"Caution: differing tags the game checks: fancybook, hollowbook."
+],
+[
+"Merge",
+"Bulky Protective Container (Bag_ProtectiveCaseBulky)",
+"Bulky Protective Container (Bag_ProtectiveCaseBulky_SCBA); Bulky Protective Container (Bag_ProtectiveCaseBulky_Audio); Bulky Protective Container (Bag_ProtectiveCaseBulky_HAMRadio1); Bulky Ammo Container (Bag_ProtectiveCaseBulkyAmmo); Bulky Ammo Container (Bag_ProtectiveCaseBulkyAmmo_556); Bulky Ammo Container (Bag_ProtectiveCaseBulkyAmmo_308); Bulky Ammo Container (Bag_ProtectiveCaseBulkyAmmo_ShotgunShells); Bulky Ammo Container (Bag_ProtectiveCaseBulkyAmmo_9mm); Bulky Ammo Container (Bag_ProtectiveCaseBulkyAmmo_38); Bulky Ammo Container (Bag_ProtectiveCaseBulkyAmmo_44); Bulky Ammo Container (Bag_ProtectiveCaseBulkyAmmo_45); Bulky Ammo Container (Bag_ProtectiveCaseBulkyAmmo_Hunting); Bulky Military Container (Bag_ProtectiveCaseBulkyMilitary); Bulky Military Container (Bag_ProtectiveCaseBulky_Survivalist); Bulky Military Container (Bag_ProtectiveCaseBulkyMilitary_HAMRadio2); Biohazard Container (Bag_ProtectiveCaseBulkyHazard)",
+"Same job, different looks or brand",
+"Container - Storage",
+136.2,
+null
+],
+[
+"Merge",
+"Protective Case (Bag_ProtectiveCase)",
+"Protective Case (Bag_ProtectiveCase_Survivalist); Protective Case (Bag_ProtectiveCase_Tools); Protective Military Case (Bag_ProtectiveCaseMilitary); Protective Case - Military (Bag_ProtectiveCaseMilitary_Medical); Protective Case - Military (Bag_ProtectiveCaseMilitary_Tools)",
+"Same job, different looks or brand",
+"Container - Storage",
+132.0,
+null
+],
+[
+"Merge",
+"Small Protective Case (Bag_ProtectiveCaseSmall)",
+"Small Protective Case (Bag_ProtectiveCaseSmall_Armorer); Small Protective Case (Bag_ProtectiveCaseSmall_Electronics); Small Protective Case (Bag_ProtectiveCaseSmall_Survivalist); Small Protective Case (Bag_ProtectiveCaseSmall_WalkieTalkie); Small Protective Case (Bag_ProtectiveCaseSmall_WalkieTalkiePolice); Small Protective Case (Bag_ProtectiveCaseSmall_FirstAid); Small Protective Case (Bag_ProtectiveCaseSmall_Pistol1); Small Protective Case (Bag_ProtectiveCaseSmall_Pistol2); Small Protective Case (Bag_ProtectiveCaseSmall_Pistol3); Small Protective Case (Bag_ProtectiveCaseSmall_Revolver1); Small Protective Case (Bag_ProtectiveCaseSmall_Revolver2); Small Protective Case (Bag_ProtectiveCaseSmall_Revolver3); Small Protective Military Case (Bag_ProtectiveCaseSmallMilitary); Small Protective Case - Military (Bag_ProtectiveCaseSmallMilitary_WalkieTalkie); Small Protective Case - Military (Bag_ProtectiveCaseSmallMilitary_FirstAid); Small Protective Case - Military (Bag_ProtectiveCaseSmallMilitary_Pistol1); Small Protective Case (Bag_ProtectiveCaseSmall_KeyCutting)",
+"Same job, different looks or brand",
+"Container - Storage",
+415.7,
+null
+],
+[
+"Merge",
+"Baking Tray (BakingTray)",
+"Baking Pan (BakingPan); Muffin Tray (MuffinTray)",
+"One steel tray for all baking: cookies, cakes, pies, muffins and biscuits.",
+"Cooking - Implement",
+494.4,
+"You asked. The roasting pan stays: it starts the roasted vegetables recipe, which the mod can't redirect. The muffin tray had no metal; merged, it smelts into steel like the tray."
+],
+[
+"Merge",
+"Bowl (Bowl)",
+"Bowl (ClayBowl)",
+"Tool you may use: stats, tags or recipes differ",
+"Cooking - Implement",
+384.1,
+null
+],
+[
+"Merge",
+"Frying Pan (PanForged)",
+"Frying Pan (Pan)",
+"Tool: identical apart from looks",
+"Cooking - Implement",
+221.7,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Jar (EmptyJar)",
+"Jar (JarCrafted)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Cooking - Implement",
+152.0,
+null
+],
+[
+"Merge",
+"Meat Cleaver (MeatCleaver)",
+"Meat Cleaver (MeatCleaverForged)",
+"Forged or crafted copy of the same item",
+"Cooking - Implement",
+314.1,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Mug (MugWhite)",
+"Mug (Mugl); Mug (MugSpiffo); Mug (ClayMug)",
+"Tool you may use: stats, tags or recipes differ",
+"Cooking - Implement",
+472.2,
+"includes Spiffo-branded version."
+],
+[
+"Merge",
+"Plastic Spork (Spork)",
+"Plastic Fork (PlasticFork); Plastic Spoon (PlasticSpoon)",
+"The plastic spork already works as a fork, a spoon and a mixing utensil.",
+"Cooking - Implement",
+466.0,
+null
+],
+[
+"Merge",
+"Silver Spoon (Spoon_Silver)",
+"Gold Spoon (Spoon_Gold)",
+"Gold folds into silver: the same item in the one precious metal",
+"Cooking - Implement",
+28.3,
+"material tags (smelting, scrap) stay the kept item's own; the plain Spoon stays apart: silver scraps into silver. Caution: differing tags the game checks: smallgoldscrap, smallsilverscrap. Differs: ConditionMax; tags: Spoon_Silver +smallsilverscrap; Spoon_Gold +smallgoldscrap."
+],
+[
+"Merge",
+"Spoon (Spoon)",
+"Spatula (Spatula); Whisk (Whisk)",
+"Their only use is mixing in baking recipes, which spoons do too (spoons also eat, scoop and make screwdrivers).",
+"Cooking - Implement",
+850.5,
+"You asked."
+],
+[
+"Merge",
+"Spoon (Spoon)",
+"Fork (Fork)",
+"Same damage and metal; a spoon eats anything a fork does, and the kept spoon also counts as a fork for guacamole and pizza.",
+"Cooking - Implement",
+682.3,
+"You asked. Forging forks gives spoons."
+],
+[
+"Merge",
+"Teacup (Teacup)",
+"Ceramic Teacup (CeramicTeacup)",
+"Tool: identical apart from looks; merged-away items come from crafting or zombies, not loot",
+"Cooking - Implement",
+202.2,
+null
+],
+[
+"Merge",
+"Pasta (Pasta)",
+"Macaroni (Macaroni)",
+"Identical.",
+"Cooking - Ingredient",
+286.1,
+"Checked: the game cooks both into the same soups and stews, and neither names the dish."
+],
+[
+"Merge",
+"Cooking Pot with Pasta (WaterPotPasta)",
+"Cooking Pot with Pasta (WaterPotForgedPasta)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Cooking - Perishable Ingredient",
+0.0,
+null
+],
+[
+"Merge",
+"Cooking Pot with Rice (WaterPotRice)",
+"Cooking Pot with Rice (WaterPotForgedRice)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Cooking - Perishable Ingredient",
+0.0,
+null
+],
+[
+"Merge",
+"Pasta (PastaPot)",
+"Pasta (PastaPotForged)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Cooking - Perishable Ingredient",
+0.0,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Pie (PieWholeRaw)",
+"Pie (PieWholeRawSweet)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Cooking - Perishable Ingredient",
+0.0,
+null
+],
+[
+"Merge",
+"Plain Muffins (BakingTray_Muffin)",
+"Plain Muffins (BakingTray_Muffin_Recipe)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Cooking - Perishable Ingredient",
+4.0,
+null
+],
+[
+"Merge",
+"Pot of Soup (PotOfSoup)",
+"Pot of Soup (PotOfSoupRecipe); Pot of Soup (PotForgedSoupRecipe)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Cooking - Perishable Ingredient",
+0.0,
+"Differs: HungerChange -40--30; ThirstChange -40--30."
+],
+[
+"Merge",
+"Pot of Stew (PotOfStew)",
+"Pot of Stew (PotForgedStew)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Cooking - Perishable Ingredient",
+0.0,
+null
+],
+[
+"Merge",
+"Rice (RicePot)",
+"Rice (RicePotForged)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Cooking - Perishable Ingredient",
+0.0,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Ceramic Crude Bench Vise Parts Mold (ClayCrudeBenchVisePartsMold)",
+"Wooden Crude Bench Vise Parts Mold (WoodenCrudeBenchVisePartsMold)",
+"Tool: identical apart from looks; merged-away items come from crafting or zombies, not loot",
+"Crafting - Blacksmithing",
+0.0,
+null
+],
+[
+"Merge",
+"Charcoal (Charcoal)",
+"Wood Charcoal (CharcoalCrafted)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Crafting - Blacksmithing",
+232.1,
+null
+],
+[
+"Merge",
+"Scrap Metal (ScrapMetal)",
+"Strainer (Strainer); Cheese Grater (CheeseGrater)",
+"Their only use is smelting into a small amount of iron, exactly what Scrap Metal gives.",
+"Crafting - Blacksmithing",
+411.8,
+"You asked."
+],
+[
+"Merge",
+"Scrap Metal (ScrapMetal)",
+"Letter Opener (LetterOpener)",
+"As weak a weapon as a pen; it smelts into the same small amount of iron.",
+"Crafting - Blacksmithing",
+109.1,
+"You asked."
+],
+[
+"Merge",
+"Silver Coin (SilverCoin)",
+"Gold Coin (GoldCoin)",
+"Gold folds into silver: the same item in the one precious metal",
+"Crafting - Blacksmithing",
+29.3,
+"Caution: differing tags the game checks: smallestgoldscrap, smallestsilverscrap."
+],
+[
+"Merge",
+"Silver Fragments (SilverScrap)",
+"Gold Fragments (GoldScrap)",
+"Gold folds into silver: the same item in the one precious metal",
+"Crafting - Blacksmithing",
+24.0,
+null
+],
+[
+"Merge",
+"Silver Ingot (SilverBar)",
+"Gold Ingot (GoldBar)",
+"Gold folds into silver: the same item in the one precious metal",
+"Crafting - Blacksmithing",
+4.2,
+"material tags (smelting, scrap) stay the kept item's own. Differs: Weight."
+],
+[
+"Merge",
+"Silver Sheet (SilverSheet)",
+"Gold Sheet (GoldSheet)",
+"Gold folds into silver: the same item in the one precious metal",
+"Crafting - Blacksmithing",
+3.0,
+null
+],
+[
+"Merge",
+"Small Silver Ingot (SmallSilverBar)",
+"Small Gold Ingot (SmallGoldBar)",
+"Gold folds into silver: the same item in the one precious metal",
+"Crafting - Blacksmithing",
+231.0,
+"material tags (smelting, scrap) stay the kept item's own. Differs: Weight."
+],
+[
+"Merge",
+"Hacksaw Blade (HacksawBlade)",
+"Small Hacksaw Blade (SmallSawblade)",
+"Tool part: follows the saw merge",
+"Crafting - General",
+150.0,
+null
+],
+[
+"Merge",
+"Newspaper (Newspaper_New)",
+"Newspaper (Newspaper_Recent)",
+"Tool you may use: stats, tags or recipes differ",
+"Crafting - General",
+509.0,
+null
+],
+[
+"Merge",
+"Rooster Head (Chicken_Rooster_Head_Brown)",
+"Rooster Head (Chicken_Rooster_Head_White)",
+"Tool: identical apart from looks; merged-away items come from crafting or zombies, not loot",
+"Crafting - General",
+0.0,
+null
+],
+[
+"Merge",
+"Turkey Feather (TurkeyFeather)",
+"Chicken Feather (ChickenFeather)",
+"Tool: identical apart from looks; merged-away items come from crafting or zombies, not loot",
+"Crafting - General",
+14.0,
+null
+],
+[
+"Merge",
+"Twigs (Twigs)",
+"Chopsticks (Chopsticks); Wooden Skewers (SkewersWooden)",
+"Small wood whose only use is burning; twigs burn the same and also craft.",
+"Crafting - General",
+166.2,
+null
+],
+[
+"Merge",
+"Twigs (Twigs)",
+"Wood Splinters (Splinters)",
+"Same weight and the same 8 minutes of fire, and both light a fire; twigs also bundle and craft.",
+"Crafting - General",
+192.1,
+"You asked. Chopping a log or sawing a branch would give twigs instead."
+],
+[
+"Merge",
+"Angus Leather (Furred, Wet) (CowLeather_Angus_Fur_Tan_Wet)",
+"Holstein Leather (Furred, Wet) (CowLeather_Holstein_Fur_Tan_Wet); Simmental Leather (Furred, Wet) (CowLeather_Simmental_Fur_Tan_Wet)",
+"Tool: identical apart from looks; merged-away items come from crafting or zombies, not loot",
+"Crafting - Tailoring",
+0.0,
+null
+],
+[
+"Merge",
+"Angus Leather Half (Furred) (CowLeather_Angus_Fur_Tan_Medium)",
+"Holstein Leather Half (Furred) (CowLeather_Holstein_Fur_Tan_Medium); Simmental Leather Half (Furred) (CowLeather_Simmental_Fur_Tan_Medium)",
+"Tool: identical apart from looks; merged-away items come from crafting or zombies, not loot",
+"Crafting - Tailoring",
+0.0,
+null
+],
+[
+"Merge",
+"Angus Leather Quarter (Furred) (CowLeather_Angus_Fur_Tan_Small)",
+"Holstein Leather Quarter (Furred) (CowLeather_Holstein_Fur_Tan_Small); Simmental Leather Quarter (Furred) (CowLeather_Simmental_Fur_Tan_Small)",
+"Tool: identical apart from looks; merged-away items come from crafting or zombies, not loot",
+"Crafting - Tailoring",
+0.0,
+null
+],
+[
+"Merge",
+"Animal Brain (Animal_Brain)",
+"Small Animal Brain (Animal_Brain_Small)",
+"Tool: identical apart from looks; merged-away items come from crafting or zombies, not loot",
+"Crafting - Tailoring",
+0.0,
+null
+],
+[
+"Merge",
+"Blue Denim Fabric Roll (FabricRoll_DenimBlue)",
+"Black Denim Fabric Roll (FabricRoll_DenimBlack); Dark Blue Denim Fabric Roll (FabricRoll_DenimDarkBlue)",
+"Tool: identical apart from looks",
+"Crafting - Tailoring",
+420.0,
+null
+],
+[
+"Merge",
+"Knitting Needles (KnittingNeedles)",
+"Knitting Needles - Bone (KnittingNeedles_Bone); Knitting Needles - Wood (KnittingNeedles_Wood)",
+"Tool you may use: stats, tags or recipes differ",
+"Crafting - Tailoring",
+418.1,
+"Caution: differing tags the game checks: isfirefuel, isfiretinder."
+],
+[
+"Merge",
+"Sinew Thread (Thread_Sinew)",
+"Aramid Thread (Thread_Aramid)",
+"Tool: identical apart from looks",
+"Crafting - Tailoring",
+160.0,
+null
+],
+[
+"Merge",
+"Thread (Thread)",
+"Dental Floss (DentalFloss)",
+"Floss already counts as thread in every recipe; a spool holds 20 uses, floss 5.",
+"Crafting - Tailoring",
+1032.6,
+"You asked. Floss turns into a spool as full as it was."
+],
+[
+"Merge",
+"Rolled Cigarette (CigaretteRolled)",
+"Cigarette (CigaretteSingle)",
+"Food/medicine: effects or recipes differ",
+"Drugs",
+119.2,
+"Differs: StressChange -5--4."
+],
+[
+"Merge",
+"Smoking Pipe (SmokingPipe)",
+"Can Pipe (CanPipe)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Drugs",
+148.2,
+null
+],
+[
+"Merge",
+"Radio Receiver (RadioReceiver)",
+"Receiver (Receiver)",
+"Carried item: different looks only; merged-away items come from crafting or zombies, not loot",
+"Electronic - Component",
+84.0,
+null
+],
+[
+"Merge",
+"Calculator (Calculator)",
+"Hair Dryer (HairDryer); Hair Iron (HairIron); Microphone (Microphone); Handheld Game Console (VideoGame)",
+"Electronics whose only use is being taken apart for electronics scrap.",
+"Electronic - Junk",
+1367.2,
+"Pager, phones, headphones, earbuds, megaphone and electric shears stay: they have other uses."
+],
+[
+"Merge",
+"Camera (Camera)",
+"High-end Camera (CameraExpensive)",
+"Carried item: different looks only",
+"Electronic - Junk",
+502.6,
+null
+],
+[
+"Merge",
+"Light Bulb - Red (LightBulbRed)",
+"Light Bulb - Blue (LightBulbBlue); Light Bulb - Cyan (LightBulbCyan); Light Bulb - Green (LightBulbGreen); Light Bulb - Magenta (LightBulbMagenta); Light Bulb - Orange (LightBulbOrange); Light Bulb - Pink (LightBulbPink); Light Bulb - Purple (LightBulbPurple); Light Bulb - Yellow (LightBulbYellow)",
+"Merge has side effects (see Caution)",
+"Electronic - Light",
+302.1,
+null
+],
+[
+"Merge",
+"Beer Bottle (BeerBottle)",
+"Imported Beer (BeerImported)",
+"Same beer in the same 0.3 L bottle.",
+"Food - Alcohol",
+1219.0,
+"Beer cans stay: a different container."
+],
+[
+"Merge",
+"Bottle of Whiskey (Whiskey)",
+"Vodka (Vodka); Rum (Rum); Gin (Gin); Tequila (Tequila); Scotch (Scotch); Brandy (Brandy); Curacao (Curacao)",
+"40% spirits; the kept whiskey also works for disinfecting bandages and in fire traps.",
+"Food - Alcohol",
+1807.5,
+"Rum, gin, scotch and brandy could not do that before."
+],
+[
+"Merge",
+"Box of Red Wine (WineRed_Boxed)",
+"Box of White Wine (WineWhite_Boxed)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Alcohol",
+8.0,
+null
+],
+[
+"Merge",
+"Port (Port)",
+"Sherry (Sherry); Vermouth (Vermouth); Coffee Liqueur (CoffeeLiquer)",
+"15-20% fortified wines and liqueur.",
+"Food - Alcohol",
+331.0,
+null
+],
+[
+"Merge",
+"White Wine (Open) (WineOpen)",
+"Red Wine (Open) (Wine2Open)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Alcohol",
+0.2,
+null
+],
+[
+"Merge",
+"White Wine (Wine)",
+"Red Wine (Wine2); Cheap Red Wine (WineScrewtop); Bottle of Fine Red Wine (WineAged); Champagne (Champagne); Boxed Red Wine (WineBox)",
+"12% wines: same alcohol and unhappiness.",
+"Food - Alcohol",
+875.5,
+null
+],
+[
+"Merge",
+"Cola (Pop2)",
+"Diet Cola (Pop); Ginger Ale (Pop3); Can of Soda (SodaCan)",
+"Every soda is the same drink: thirst 30, hunger 12, unhappiness -10 (diet has no calories).",
+"Food - Beverage",
+1622.7,
+"Cans already found keep their flavor inside."
+],
+[
+"Merge",
+"Hot Drink (HotDrink)",
+"Hot Drink (HotDrinkClay); Hot Drink (HotDrinkRed); Hot Drink (HotDrinkSpiffo); Hot Drink (HotDrinkWhite)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Food - Beverage",
+0.0,
+"includes Spiffo-branded version."
+],
+[
+"Merge",
+"Hot Drink (HotDrinkTea)",
+"Hot Drink (HotDrinkTeaCeramic)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Food - Beverage",
+0.0,
+null
+],
+[
+"Merge",
+"HotDrinkSilver (HotDrinkSilver)",
+"HotDrinkGold (HotDrinkGold)",
+"Gold folds into silver: the same item in the one precious metal",
+"Food - Beverage",
+0.0,
+"material tags (smelting, scrap) stay the kept item's own; drinking it gives back the cup, so it follows the cups."
+],
+[
+"Merge",
+"Milk Carton (Milk)",
+"Bottle (MilkBottle)",
+"Both hold 1 L of milk.",
+"Food - Beverage",
+407.1,
+null
+],
+[
+"Merge",
+"Orange Soda (PopBottle)",
+"Bottle (PopBottleRare)",
+"2 L soda bottles; same drink.",
+"Food - Beverage",
+541.3,
+null
+],
+[
+"Merge",
+"Water Bottle (WaterBottle)",
+"Hot Water Bottle (HotWaterBottle)",
+"Both hold 1 L; the game gives the hot water bottle no other use.",
+"Food - Beverage",
+1075.1,
+"You asked."
+],
+[
+"Merge",
+"Box of Canned Vegetable Soup (TinnedSoup_Box)",
+"Box of Canned Mushroom Soup (CannedMushroomSoup_Box)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Non-Perishable",
+0.8,
+null
+],
+[
+"Merge",
+"Box of Unlabeled Cans of Food (MysteryCan_Box)",
+"Box of Dented Unlabeled Cans of Food (DentedCan_Box)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Non-Perishable",
+2.2,
+"dog food boxes stay separate."
+],
+[
+"Merge",
+"Candy Corn (CandyCorn)",
+"Licorice Allsorts (Allsorts); Modjeska (Modjeska)",
+"Bigger candy: hunger 10, unhappiness -10, 17-60 kcal.",
+"Food - Non-Perishable",
+107.1,
+null
+],
+[
+"Merge",
+"Chips - Plain (Crisps)",
+"Chips - Barbecue (Crisps2); Chips - Salt & Vinegar (Crisps3); Chips - Sour Cream & Onion (Crisps4)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Non-Perishable",
+1088.2,
+null
+],
+[
+"Merge",
+"Chips - Plain (Crisps)",
+"Tortilla Chips (TortillaChips)",
+"Same hunger (15) as chips; 420 vs 720 kcal.",
+"Food - Non-Perishable",
+564.7,
+null
+],
+[
+"Merge",
+"Choco Cakes (ChocoCakes)",
+"Quagga Cakes (QuaggaCakes)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Non-Perishable",
+145.1,
+null
+],
+[
+"Merge",
+"Chocolate Candy (Chocolate_Candy)",
+"Gummy Fish Candy (CandyGummyfish)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Non-Perishable",
+106.8,
+null
+],
+[
+"Merge",
+"Chocolate Candy (Chocolate_Candy)",
+"Caramel Candies (CandyCaramels); Novapops Candy (CandyNovapops); Halloween Candy (CandyMolasses)",
+"Same hunger (5) and unhappiness (-10) as small candy but richer: 110-170 kcal.",
+"Food - Non-Perishable",
+188.1,
+"You asked: the slightly different candies."
+],
+[
+"Merge",
+"Chocolate Chip Cookie (CookieChocolateChip)",
+"Raspberry Shortbread Cookie (CookieJelly); Oatmeal Cookie (CookiesOatmeal)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Non-Perishable",
+138.2,
+"Differs: Calories 110-160; Carbohydrates 20-22; Lipids 6-8."
+],
+[
+"Merge",
+"Chocolate Chip Cookie (CookieChocolateChip)",
+"Chocolate Cookie (CookiesChocolate); Gingerbread Man (Gingerbreadman)",
+"Cookies: hunger 5, unhappiness -10, 160-170 kcal; all fit a toaster.",
+"Food - Non-Perishable",
+112.1,
+null
+],
+[
+"Merge",
+"Chocolate Cookie (CookiesChocolate)",
+"Shortbread Cookie (CookiesShortbread); Sugar Cookie (CookiesSugar)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Non-Perishable",
+77.2,
+"Differs: Calories 120-170; Carbohydrates 22-25; Lipids 8-9."
+],
+[
+"Merge",
+"Crackers (Crackers)",
+"Graham Crackers (GrahamCrackers); Pretzels (Pretzel)",
+"Salty snacks: hunger 5, 70-80 kcal.",
+"Food - Non-Perishable",
+325.2,
+null
+],
+[
+"Merge",
+"Deux Bar (Chocolate_Deux)",
+"Butterchunkers Bar (Chocolate_Butterchunkers); Crackle Bar (Chocolate_Crackle); Galactic Dairy Bar (Chocolate_GalacticDairy)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Non-Perishable",
+146.0,
+"Differs: Calories 190-250; Carbohydrates 29-34; Lipids 8-12."
+],
+[
+"Merge",
+"Fruit Jam (JamFruit)",
+"Marmalade (JamMarmalade)",
+"Identical.",
+"Food - Non-Perishable",
+112.6,
+null
+],
+[
+"Merge",
+"Hard Candies (HardCandies)",
+"Gummy Bears (GummyBears); Gummy Worms (GummyWorms); Jellybeans (JellyBeans); Jujubes (Jujubes); Candied Fruit Slices (CandyFruitSlices); Rock Candy (RockCandy); Lollipop (Lollipop)",
+"Identical: hunger 5, 40 kcal, unhappiness -10, same cake and ice cream roles.",
+"Food - Non-Perishable",
+411.8,
+"You asked. Candy packages give hard candies instead of lollipops."
+],
+[
+"Merge",
+"Licorice (LicoriceRed)",
+"Licorice (LicoriceBlack)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Non-Perishable",
+108.2,
+null
+],
+[
+"Merge",
+"Peppermint Candy (Peppermint)",
+"Licorice (LicoriceRed); Mint Candy (MintCandy)",
+"Tiny candy: hunger 2, unhappiness -5, 17-60 kcal.",
+"Food - Non-Perishable",
+136.2,
+"Candy packages give peppermint candy instead of mint candy."
+],
+[
+"Merge",
+"Plonkies (Plonkies)",
+"Choco Cakes (ChocoCakes); Sno Globes (SnoGlobes); Hi His (HiHis); Crispy Rice Square (CrispyRiceSquare)",
+"Snack cakes: hunger 10, unhappiness -10, 140-200 kcal.",
+"Food - Non-Perishable",
+408.2,
+null
+],
+[
+"Merge",
+"SnikSnak Bar (Chocolate_SnikSnak)",
+"Deux Bar (Chocolate_Deux); Roy's Peanut Butter Pucks (Chocolate_RoysPBPucks); Smirkers Bar (Chocolate_Smirkers)",
+"Candy bars: hunger 20, unhappiness -10, 230-280 kcal, same baking roles.",
+"Food - Non-Perishable",
+146.0,
+"The Milk Chocolate Bar (850 kcal) and Box of Chocolates stay."
+],
+[
+"Merge",
+"Unlabeled Can of Food (MysteryCan)",
+"Dented Unlabeled Can of Food (DentedCan)",
+"Food/medicine: effects or recipes differ",
+"Food - Non-Perishable",
+213.0,
+null
+],
+[
+"Merge",
+"White Sugar (Sugar)",
+"Brown Sugar (SugarBrown)",
+"Same sugar tag and roles; 337 vs 387 kcal.",
+"Food - Non-Perishable",
+564.1,
+"Checked: both go into the same three recipes (hot drinks, toast, oatmeal) as a sweetener, name no dish, and no recipe asks for either by name."
+],
+[
+"Merge",
+"Apple Pie Slice (PieApple)",
+"Blueberry Pie Slice (PieBlueberry); Key Lime Pie Slice (PieKeyLime); Lemon Meringue Pie Slice (PieLemonMeringue); Pumpkin Pie Slice (PiePumpkin)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Perishable",
+135.5,
+null
+],
+[
+"Merge",
+"Bagel (BagelPlain)",
+"Poppy Bagel (BagelPoppy); Sesame Bagel (BagelSesame)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Perishable",
+115.2,
+null
+],
+[
+"Merge",
+"Baking Tray with Sugar Cookies (CookiesSugarDough)",
+"Baking Tray with Chocolate Cookies (CookiesChocolateDough); Baking Tray with Shortbread Cookies (CookiesShortbreadDough)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Food - Perishable",
+0.0,
+"Differs: Calories 720-1020; Carbohydrates 132-150; Lipids 48-54."
+],
+[
+"Merge",
+"Bowl of Pasta (PastaBowl)",
+"Bowl of Pasta (PastaBowlClay)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Food - Perishable",
+0.0,
+null
+],
+[
+"Merge",
+"Bowl of Rice (RiceBowl)",
+"Bowl of Rice (RiceBowlClay)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Food - Perishable",
+0.0,
+null
+],
+[
+"Merge",
+"Bowl of Soup (SoupBowl)",
+"Bowl of Soup (SoupBowlClay)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Food - Perishable",
+0.0,
+null
+],
+[
+"Merge",
+"Bowl of Stew (StewBowl)",
+"Bowl of Stew (StewBowlClay)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Food - Perishable",
+0.0,
+null
+],
+[
+"Merge",
+"Carrot Cake Slice (CakeCarrot)",
+"Black Forest Cake Slice (CakeBlackForest); Cheese Cake Slice (CakeCheeseCake); Chocolate Cake Slice (CakeChocolate); Red Velvet Cake Slice (CakeRedVelvet); Strawberry Cake Slice (CakeStrawberryShortcake)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Perishable",
+48.5,
+"Differs: Calories 70-90; HungerChange -10--7; UnhappyChange -15--10."
+],
+[
+"Merge",
+"Dented Unlabeled Can of Food (Open) (DentedCan_Open)",
+"Unlabeled Can of Food (Open) (MysteryCan_Open)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Food - Perishable",
+0.0,
+null
+],
+[
+"Merge",
+"Egg (Boiled) (EggBoiled)",
+"Egg (Poached) (EggPoached)",
+"Identical.",
+"Food - Perishable",
+0.1,
+"Only found as loot: no recipe makes them; the boiled egg already goes everywhere the poached one does."
+],
+[
+"Merge",
+"Fruit Muffin (MuffinFruit)",
+"Muffin (MuffinGeneric)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Perishable",
+148.1,
+null
+],
+[
+"Merge",
+"Hotdog Bun (BunsHotdog_single)",
+"Hamburger Bun (BunsHamburger_single)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Food - Perishable",
+0.0,
+null
+],
+[
+"Merge",
+"Ice Cream Cone (ConeIcecream)",
+"Ice Cream Cone (ConeIcecreamToppings)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Food - Perishable",
+0.0,
+null
+],
+[
+"Merge",
+"Jelly Donut (DoughnutJelly)",
+"Chocolate Donut (DoughnutChocolate); Frosted Donut (DoughnutFrosted); Donut (DoughnutPlain)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Perishable",
+204.1,
+null
+],
+[
+"Merge",
+"Omelette (EggOmelette)",
+"Egg (Scrambled) (EggScrambled)",
+"Identical.",
+"Food - Perishable",
+138.1,
+"Only found as loot: no recipe makes them, and they name no dish."
+],
+[
+"Merge",
+"Pack of Hotdog Buns (BunsHotdog)",
+"Pack of Hamburger Buns (BunsHamburger)",
+"Food: flavour or looks variants, nutrition within 35%",
+"Food - Perishable",
+388.1,
+"Differs: Calories 532-708; Carbohydrates 99-132; Lipids 6.66-8.88; Proteins 17.7-23.6; Weight 0.3-0.4."
+],
+[
+"Merge",
+"Popsicle (Popsicle)",
+"Creamocle (Creamocle); Fudgee Pop (FudgeePop); Ice Cream Sandwich (IcecreamSandwich)",
+"Frozen treats: hunger 15, unhappiness -10, 80-140 kcal.",
+"Food - Perishable",
+246.2,
+null
+],
+[
+"Merge",
+"Salad (Salad)",
+"Salad (SaladClay)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Food - Perishable",
+0.0,
+null
+],
+[
+"Merge",
+"Sandwich (Sandwich)",
+"Sandwich (BaguetteSandwich)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Food - Perishable",
+0.0,
+null
+],
+[
+"Merge",
+"Waffles (Waffles)",
+"Waffles (WafflesRecipe)",
+"Food: flavour or looks variants, nutrition within 35%; merged-away items come from crafting or zombies, not loot",
+"Food - Perishable",
+91.0,
+null
+],
+[
+"Merge",
+"Book (Book_Bible)",
+"Leatherbound Book (BookFancy_Bible)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+575.2,
+"Caution: differing tags the game checks: fancybook, hollowbook."
+],
+[
+"Merge",
+"Book (Book_Classic)",
+"Leatherbound Book (BookFancy_Classic)",
+"Carried item: different titles or looks only; merged-away items come from crafting or zombies, not loot",
+"Literature - Entertainment",
+0.0,
+"Caution: differing tags the game checks: fancybook, hollowbook."
+],
+[
+"Merge",
+"Book (Book_ClassicFiction)",
+"Leatherbound Book (BookFancy_ClassicFiction)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+27.0,
+"Caution: differing tags the game checks: fancybook, hollowbook."
+],
+[
+"Merge",
+"Book (Book_ClassicNonfiction)",
+"Leatherbound Book (BookFancy_ClassicNonfiction)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+23.0,
+"Caution: differing tags the game checks: fancybook, hollowbook."
+],
+[
+"Merge",
+"Book (Book_History)",
+"Leatherbound Book (BookFancy_History)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+414.0,
+"Caution: differing tags the game checks: fancybook, hollowbook."
+],
+[
+"Merge",
+"Book (Book_Legal)",
+"Leatherbound Book (BookFancy_Legal)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+378.5,
+"Caution: differing tags the game checks: fancybook, hollowbook."
+],
+[
+"Merge",
+"Book (Book_Medical)",
+"Leatherbound Book (BookFancy_Medical)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+373.0,
+"Caution: differing tags the game checks: fancybook, hollowbook."
+],
+[
+"Merge",
+"Book (Book_MilitaryHistory)",
+"Leatherbound Book (BookFancy_MilitaryHistory)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+163.0,
+"Caution: differing tags the game checks: fancybook, hollowbook."
+],
+[
+"Merge",
+"Book (Book_Occult)",
+"Leatherbound Book (BookFancy_Occult)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+202.0,
+"Caution: differing tags the game checks: fancybook, hollowbook."
+],
+[
+"Merge",
+"Book (Book_Philosophy)",
+"Leatherbound Book (BookFancy_Philosophy)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+110.0,
+"Caution: differing tags the game checks: fancybook, hollowbook."
+],
+[
+"Merge",
+"Book (Book_Politics)",
+"Leatherbound Book (BookFancy_Politics)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+247.0,
+"Caution: differing tags the game checks: fancybook, hollowbook."
+],
+[
+"Merge",
+"Book (Book_Religion)",
+"Leatherbound Book (BookFancy_Religion)",
+"Carried item: different titles or looks only; merged-away items come from crafting or zombies, not loot",
+"Literature - Entertainment",
+65.0,
+"Caution: differing tags the game checks: fancybook, hollowbook."
+],
+[
+"Merge",
+"Magazine (Magazine)",
+"Magazine (Magazine_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+573.1,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Art_New)",
+"Magazine (Magazine_Art)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+149.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Business)",
+"Magazine (Magazine_Business_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+331.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Car_New)",
+"Magazine (Magazine_Car)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+264.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Childs)",
+"Magazine (Magazine_Childs_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+177.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Cinema)",
+"Magazine (Magazine_Cinema_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+424.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Crime)",
+"Magazine (Magazine_Crime_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+170.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Fashion)",
+"Magazine (Magazine_Fashion_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+320.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Firearm)",
+"Magazine (Magazine_Firearm_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+289.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Gaming_New)",
+"Magazine (Magazine_Gaming)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+96.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Golf)",
+"Magazine (Magazine_Golf_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+223.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Health)",
+"Magazine (Magazine_Health_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+398.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Hobby_New)",
+"Magazine (Magazine_Hobby)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+112.1,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Horror_New)",
+"Magazine (Magazine_Horror)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+74.5,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Humor)",
+"Magazine (Magazine_Humor_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+126.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Military_New)",
+"Magazine (Magazine_Military)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+225.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Music)",
+"Magazine (Magazine_Music_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+335.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Outdoors_New)",
+"Magazine (Magazine_Outdoors)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+593.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Police)",
+"Magazine (Magazine_Police_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+185.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Popular)",
+"Magazine (Magazine_Popular_New)",
+"Carried item: different titles or looks only; merged-away items come from crafting or zombies, not loot",
+"Literature - Entertainment",
+561.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Rich)",
+"Magazine (Magazine_Rich_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+319.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Science)",
+"Magazine (Magazine_Science_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+114.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Sports)",
+"Magazine (Magazine_Sports_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+159.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Tech)",
+"Magazine (Magazine_Tech_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+362.0,
+null
+],
+[
+"Merge",
+"Magazine (Magazine_Teens_New)",
+"Magazine (Magazine_Teens)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+134.0,
+null
+],
+[
+"Merge",
+"Magazine: HottieZ (HottieZ)",
+"HottieZ (HottieZ_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+473.2,
+"Caution: differing tags the game checks: magazine."
+],
+[
+"Merge",
+"Magazine: TV Monthly (TVMagazine)",
+"Magazine: TV Monthly (TVMagazine_New)",
+"Carried item: different titles or looks only",
+"Literature - Entertainment",
+503.1,
+"Differs: Weight 0.3-0.4 | tags: TVMagazine_New +new."
+],
+[
+"Merge",
+"Diary (Diary2)",
+"Diary (Diary1)",
+"Carried item: different looks only",
+"Literature - Writing",
+446.9,
+null
+],
+[
+"Merge",
+"Marker - Black (MarkerBlack)",
+"Marker - Blue (MarkerBlue); Marker - Green (MarkerGreen); Marker - Red (MarkerRed)",
+"Merge has side effects (see Caution)",
+"Literature - Writing",
+743.1,
+"Caution: differing tags the game checks: bluepen, greenpen, pen, redpen."
+],
+[
+"Merge",
+"Pen - Black (Pen)",
+"Pen - Blue (BluePen); Pen - Green (GreenPen); Pen - Red (RedPen)",
+"Merge has side effects (see Caution)",
+"Literature - Writing",
+1840.5,
+"Caution: differing tags the game checks: bluepen, greenpen, pen, redpen."
+],
+[
+"Merge",
+"Pen - Black (Pen)",
+"Crayons (Crayons)",
+"Crayons write in every pen color and count as a pencil; the kept pen picks up those tags.",
+"Literature - Writing",
+1010.2,
+"You asked. Pencils stay: they erase."
+],
+[
+"Merge",
+"Pen - Black (Pen)",
+"Fountain Pen (PenFancy); Multi-Color Pen (PenMultiColor); Pen - Spiffo (PenSpiffo)",
+"Same job as the black pen: they write, and the kept pen already writes in every color.",
+"Literature - Writing",
+924.7,
+"You asked (Dec 6). Their memento tag isn't used by any recipe or script."
+],
+[
+"Merge",
+"Sheet of Paper (SheetPaper2)",
+"Graph Paper (GraphPaper); Menu (MenuCard); Paperwork (Paperwork); Mail (GenericMail); Handwritten Letter (LetterHandwritten); Stock Certificate (StockCertificate); Speeding Ticket (SpeedingTicket)",
+"Medium paper: every sheet-sized paper (0.1 kg) burns 1.5 minutes and fits the same paper trap; the sheet also takes writing.",
+"Literature - Writing",
+10353.4,
+"You asked: the middle of three paper sizes. Letters and mail can't be read, so nothing is lost."
+],
+[
+"Merge",
+"Lightbar - Red (LightbarRed)",
+"Lightbar - Blue (LightbarBlue); Lightbar - Red and Blue (LightbarRedBlue); Lightbar - Yellow (LightbarYellow)",
+"Tool: identical apart from looks",
+"Mechanics",
+145.0,
+null
+],
+[
+"Merge",
+"Tissue (Tissue)",
+"Toilet Paper (ToiletPaper)",
+"Both muffle sneezes and coughs while you're sick, with the same number of uses; the tissue is lighter and fits a wallet.",
+"Medical - Implement",
+1358.4,
+"You asked. Toilet paper burned 7.5 minutes, a tissue 1.5. A box of tissues stays: it holds 20."
+],
+[
+"Merge",
+"Tweezers (Tweezers)",
+"Tweezers (Tweezers_Forged)",
+"Forged or crafted copy of the same item",
+"Medical - Implement",
+611.1,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Pillow (Pillow)",
+"Crafted Pillow (Pillow_Crafted); Happy Face Pillow (Pillow_Happyface); Heart Pillow (Pillow_Heart); Star Pillow (Pillow_Star)",
+"Merge has side effects (see Caution)",
+"Misc",
+267.1,
+"Caution: differing tags the game checks: normalpillow."
+],
+[
+"Merge",
+"Bench Anvil (BenchAnvil)",
+"Block Anvil (BlockAnvil)",
+"Carried item: different looks only; merged-away items come from crafting or zombies, not loot",
+"Misc - Junk",
+6.1,
+"Differs: Weight 20-30."
+],
+[
+"Merge",
+"Cutting Board (CuttingBoardPlastic)",
+"Cutting Board (CuttingBoardWooden)",
+"Carried item: different looks only",
+"Misc - Junk",
+484.2,
+"removed or hidden separately: BackgammonBoard."
+],
+[
+"Merge",
+"ID Card (IDcard)",
+"ID Card (IDcard_Stolen)",
+"Carried item: different looks only; merged-away items come from crafting or zombies, not loot",
+"Misc - Junk",
+2718.0,
+null
+],
+[
+"Merge",
+"Perfume (Perfume)",
+"Cologne (Cologne)",
+"Both are 0.1 L bottles of scent that poisons you if drunk; only the scent and bottle differ.",
+"Misc - Junk",
+499.9,
+null
+],
+[
+"Merge",
+"Soccer Ball (SoccerBall)",
+"Pool Ball (PoolBall)",
+"Carried item: different looks only",
+"Misc - Junk",
+296.4,
+"Differs: Weight 0.8-1."
+],
+[
+"Merge",
+"Specimen Case - Beetles (Specimen_Beetles)",
+"Specimen Case - Butterflies (Specimen_Butterflies); Specimen Case - Insects (Specimen_Insects)",
+"Carried item: different looks only",
+"Misc - Junk",
+39.6,
+"removed or hidden separately: Specimen_Minerals."
+],
+[
+"Merge",
+"Teddy Bear (ToyBear)",
+"Crafted Cotton Teddy Bear (ToyBear_Crafted_Cotton); Crafted Burlap Teddy Bear (ToyBear_Crafted_Burlap)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Misc - Junk",
+341.1,
+null
+],
+[
+"Merge",
+"Trophy (TrophySilver)",
+"Trophy (TrophyGold); Trophy (TrophyBronze)",
+"Same job, different looks: one trophy",
+"Misc - Junk",
+152.3,
+"material tags (smelting, scrap) stay the kept item's own; all hold 0.5 L."
+],
+[
+"Merge",
+"Sleeping Bag (Packed) (SleepingBag_Green_Packed)",
+"Sleeping Bag (Packed) (SleepingBag_BluePlaid_Packed)",
+"Tool: identical apart from looks",
+"Survival - Camping",
+54.0,
+null
+],
+[
+"Merge",
+"Tent (Packed) (TentGreen_Packed)",
+"Tent (Packed) (TentYellow_Packed); Tent (Packed) (TentBlue_Packed); Tent (Packed) (TentBrown_Packed)",
+"Tool: identical apart from looks",
+"Survival - Camping",
+165.3,
+null
+],
+[
+"Merge",
+"Cow Dung (Dung_Cow)",
+"Pig Dung (Dung_Pig); Sheep Dung (Dung_Sheep)",
+"Tool you may use: stats, tags or recipes differ",
+"Survival - Farming",
+0.0,
+"Differs: Weight 0.5-1."
+],
+[
+"Merge",
+"Rat Droppings (Dung_Rat)",
+"Chicken Droppings (Dung_Chicken); Mouse Droppings (Dung_Mouse)",
+"Tool: identical apart from looks",
+"Survival - Farming",
+9.5,
+null
+],
+[
+"Merge",
+"Paintbrush (Paintbrush)",
+"Crafted Paintbrush (PaintbrushCrafted)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Tool - Building",
+281.1,
+null
+],
+[
+"Merge",
+"Sledgehammer (Sledgehammer)",
+"Sledgehammer (Sledgehammer2); Sledgehammer (SledgehammerForged)",
+"Tool you may use: stats, tags or recipes differ",
+"Tool - Building",
+34.4,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Ceramic Mortar and Pestle (CeramicMortarandPestle)",
+"Mortar and Pestle (MortarPestle)",
+"Tool: identical apart from looks",
+"Tool - Crafting",
+138.2,
+null
+],
+[
+"Merge",
+"Claw Hammer (Hammer)",
+"Ball-peen Hammer (BallPeenHammer); Ball-peen Hammer (BallPeenHammerForged); Club Hammer (ClubHammer); Club Hammer (ClubHammerForged); Claw Hammer (HammerForged); Smithing Hammer (SmithingHammer)",
+"Hammers: one kept with all hammer tags",
+"Tool - Crafting",
+1145.2,
+"includes forged (crafted) versions. Caution: differing tags the game checks: ballpeenhammer, clubhammer, hammer, removebarricade, smithinghammer. Differs: ConditionLowerChanceOneIn 25-30; CritDmgMultiplier 2-3; MaxRange 1-1.1; MinAngle 0.65-0.67; Weight 1.5-2 | tags: BallPeenHammer +ballpeenhammer*,hammer*,smithinghammer*; BallPeenHammerForged +ballpeenhammer*,hammer*,smithinghammer*; ClubHammer +clubhammer*; ClubHammerForged +clubhammer*; Hammer +hammer*,removebarricade*; HammerForged +hammer*,removebarricade*; SmithingHammer +hammer*,smithinghamme."
+],
+[
+"Merge",
+"File (File)",
+"Small File Set (SmallFileSet)",
+"Crafting tool, same job: kept item gets all tags",
+"Tool - Crafting",
+775.0,
+"material tags (smelting, scrap) stay the kept item's own. Caution: differing tags the game checks: smallfiles, smeltableironmedium, smeltablesteelmedium. Differs: ConditionLowerChanceOneIn 15/8; MaxDamage 0.8/-; MinDamage 0.4/- | tags: File +smeltableironmedium*; SmallFileSet +showcondition,smallfiles*,smeltablesteelmedium*."
+],
+[
+"Merge",
+"Hacksaw (Saw)",
+"Small Hacksaw (SmallSaw); Wood Saw (GardenSaw); Simple Wood Saw (CrudeSaw)",
+"Crafting tool, same job: kept item gets all tags",
+"Tool - Crafting",
+1201.2,
+"Flint Saw kept as the primitive tier; material tags (smelting, scrap) stay the kept item's own; the kept item could be renamed 'Saw'. Caution: differing tags the game checks: metalsaw, saw, smallsaw, smeltableironmedium, smeltablesteelsmall; game code names 1 of these. Differs: ConditionLowerChanceOneIn 10/5/10/5; ConditionMax 10/10/10/5; Weight 1.0/0.7/1.0/1.0 | tags: Saw +metalsaw*,saw*; SmallSaw +hasmetal,smallsaw*,smeltablesteelsmall*; GardenSaw +hasmetal,saw*; CrudeSaw +hasmetal,saw*,smeltableironmedium*."
+],
+[
+"Merge",
+"Hunting Knife (HuntingKnife)",
+"Hunting Knife (HuntingKnifeForged)",
+"Forged or crafted copy of the same item",
+"Tool - Crafting",
+327.6,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Kitchen Knife (KitchenKnife)",
+"Kitchen Knife (KitchenKnifeForged); Sushi Knife (KnifeSushi)",
+"Tool you may use: stats, tags or recipes differ",
+"Tool - Crafting",
+725.0,
+"includes forged (crafted) versions. Differs: ConditionLowerChanceOneIn 2-3; ConditionMax 10-15; Weight 0.6-0.7 | tags: KnifeSushi +ignorezombiedensity."
+],
+[
+"Merge",
+"Large Knife (LargeKnife)",
+"Machete Blade Knife (MacheteKnife)",
+"Tool: identical apart from looks; merged-away items come from crafting or zombies, not loot",
+"Tool - Crafting",
+162.3,
+null
+],
+[
+"Merge",
+"Mason's Chisel (MasonsChisel)",
+"Carpentry Chisel (CarpentryChisel); Metalworking Chisel (MetalworkingChisel)",
+"Tool you may use: stats, tags or recipes differ",
+"Tool - Crafting",
+695.6,
+"Caution: differing tags the game checks: carpentrychisel, masonschisel, metalworkingchisel."
+],
+[
+"Merge",
+"Pliers (Pliers)",
+"Metalworking Pliers (MetalworkingPliers)",
+"Crafting tool, same job: kept item gets all tags",
+"Tool - Crafting",
+1271.4,
+"material tags (smelting, scrap) stay the kept item's own. Caution: differing tags the game checks: metalworkingpliers, removebullet, removeglass, smeltableironsmall. Differs: Weight 0.3/0.5 | tags: Pliers +removebullet*,removeglass*; MetalworkingPliers +hasmetal,metalworkingpliers*,smeltableironsmall*."
+],
+[
+"Merge",
+"Scissors (Scissors)",
+"Safety Scissors (ScissorsBlunt)",
+"Crafting tool, same job: kept item gets all tags",
+"Tool - Crafting",
+466.7,
+"material tags (smelting, scrap) stay the kept item's own; Medical Shears stay separate; Crude Scissors stay apart: forged from iron, merged they would smelt as steel. Caution: differing tags the game checks: smeltableironsmall, smeltablesteelsmall; game code names 1 of these. Differs: ConditionLowerChanceOneIn 1/1/5; ConditionMax 10/10/5; MaxDamage 0.1/0.1/-; MinDamage 0.1/0.1/-; Weight 0.5/0.5/0.2 | tags: Scissors +hasmetal,smeltablesteelsmall*; ScissorsForged +hasmetal,smeltableironsmall*; ScissorsBlunt +showcondition."
+],
+[
+"Merge",
+"Screwdriver (Screwdriver)",
+"Screwdriver (Screwdriver_Old)",
+"Tool: identical apart from looks; merged-away items come from crafting or zombies, not loot",
+"Tool - Crafting",
+1256.5,
+null
+],
+[
+"Merge",
+"Silver Butter Knife (ButterKnife_Silver)",
+"Gold Butter Knife (ButterKnife_Gold)",
+"Gold folds into silver: the same item in the one precious metal",
+"Tool - Crafting",
+24.3,
+"material tags (smelting, scrap) stay the kept item's own; the plain Butter Knife stays apart: silver scraps into silver. Caution: differing tags the game checks: smallgoldscrap, smallsilverscrap. Differs: ConditionMax; tags: ButterKnife_Silver +smallsilverscrap; ButterKnife_Gold +smallgoldscrap."
+],
+[
+"Merge",
+"Silver Fork (Fork_Silver)",
+"Gold Fork (Fork_Gold)",
+"Gold folds into silver: the same item in the one precious metal",
+"Tool - Crafting",
+28.3,
+"material tags (smelting, scrap) stay the kept item's own; the plain Fork stays apart: silver scraps into silver. Caution: differing tags the game checks: smallgoldscrap, smallsilverscrap. Differs: ConditionMax; tags: Fork_Silver +smallsilverscrap; Fork_Gold +smallgoldscrap."
+],
+[
+"Merge",
+"Wrench (Wrench)",
+"Ratchet Wrench (Ratchet)",
+"Tool you may use: stats, tags or recipes differ",
+"Tool - Crafting",
+1052.5,
+"Differs: ConditionLowerChanceOneIn 10-15."
+],
+[
+"Merge",
+"Lighter (Lighter)",
+"Lighter - Disposable (LighterDisposable); Lighter - BBQ (LighterBBQ)",
+"Crafting tool, same job: kept item gets all tags",
+"Tool - Firestarter",
+667.3,
+"quality of life: every lighter refills; the improvised battery lighter is left alone. Caution: merged-away lighters become refillable (with Lighter Fluid) Differs: LightStrength 0.8/0.6/0.6; UseDelta 0.031/0.015/0.015; Weight 0.1/0.1/0.3 | tags: Lighter +refillablelighter*."
+],
+[
+"Merge",
+"Barbell (BarBell)",
+"Barbell (BarBell_Forged)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Tool - General",
+80.8,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Can Opener (TinOpener)",
+"Can Opener - Old-Fashioned (TinOpener_Old)",
+"Same job (opens cans), same weight; the old one only counts as a weapon for 0.3-0.4 damage, which is why the first pass never paired them.",
+"Tool - General",
+199.2,
+"You asked. The P38 stays apart: it fits on a key ring."
+],
+[
+"Merge",
+"Crowbar (Crowbar)",
+"Crowbar (CrowbarForged)",
+"Forged or crafted copy of the same item",
+"Tool - General",
+413.2,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Dumbbell (DumbBell)",
+"Dumbbell (DumbBell_Forged)",
+"Forged or crafted copy of the same item; merged-away items come from crafting or zombies, not loot",
+"Tool - General",
+175.8,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Umbrella (Closed) (ClosedUmbrellaRed)",
+"Umbrella (Closed) (ClosedUmbrellaBlack); Umbrella (Closed) (ClosedUmbrellaBlue); Umbrella (Closed) (ClosedUmbrellaWhite)",
+"Tool: identical apart from looks",
+"Tool - General",
+3.2,
+null
+],
+[
+"Merge",
+"Umbrella (UmbrellaRed)",
+"Umbrella (UmbrellaBlack); Umbrella (UmbrellaBlue); Umbrella (UmbrellaWhite)",
+"Tool: identical apart from looks; merged-away items come from crafting or zombies, not loot",
+"Tool - General",
+0.0,
+null
+],
+[
+"Merge",
+"Garden Fork (GardenFork)",
+"Garden Fork (GardenFork_Forged)",
+"Forged or crafted copy of the same item",
+"Tool - Harvesting",
+84.9,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Garden Hoe (GardenHoe)",
+"Garden Hoe (GardenHoeForged)",
+"Forged or crafted copy of the same item",
+"Tool - Harvesting",
+59.3,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Gardening Trowel (HandShovel)",
+"Hand Fork (HandFork)",
+"The trowel already does everything the fork does (furrows, worms) plus taking dirt and clearing ashes; same weapon stats.",
+"Tool - Harvesting",
+307.4,
+"You asked. Hand forks no longer smelt into a little iron; the trowel now also makes the hand fork spear."
+],
+[
+"Merge",
+"Hand Scythe (HandScythe)",
+"Hand Scythe (HandScytheForged)",
+"Forged or crafted copy of the same item",
+"Tool - Harvesting",
+105.3,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Scythe (Scythe)",
+"Scythe (ScytheForged)",
+"Forged or crafted copy of the same item",
+"Tool - Harvesting",
+107.2,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Shears (SheepShears)",
+"Shears (SheepShearsForged)",
+"Forged or crafted copy of the same item",
+"Tool - Harvesting",
+74.1,
+"includes forged (crafted) versions. Differs: ConditionLowerStandard 20-25."
+],
+[
+"Merge",
+"Spade (Shovel)",
+"Spade (SpadeForged)",
+"Crafting tool, same job: kept item gets all tags",
+"Tool - Harvesting",
+149.0,
+"Caution: game code names 1 of these."
+],
+[
+"Merge",
+"Wood Axe (WoodAxe)",
+"Wood Axe (WoodAxeForged)",
+"Crafting tool, same job: kept item gets all tags",
+"Tool - Harvesting",
+108.2,
+"Differs: ConditionLowerChanceOneIn 40/25 | tags: WoodAxe +hasmetal."
+],
+[
+"Merge",
+"Flashlight (HandTorch)",
+"Flashlight - Angle Headed (FlashLight_AngleHead); Flashlight - Angle Headed (FlashLight_AngleHead_Army)",
+"Crafting tool, same job: kept item gets all tags",
+"Tool - Lightsource",
+834.2,
+"Caution: game code names 1 of these. Differs: LightStrength 1.8/1.5/1.5; UseDelta 0.006/0.006/0.0057."
+],
+[
+"Merge",
+"Hurricane Lantern (Lantern_Hurricane)",
+"Hurricane Lantern (Lantern_Hurricane_Forged)",
+"Forged copy of the same item",
+"Tool - Lightsource",
+55.3,
+"material tags (smelting, scrap) stay the kept item's own; both steel; copper and silver lanterns stay apart. Caution: differing tags the game checks: smeltablesteellarge."
+],
+[
+"Merge",
+"Hurricane Lantern (Lit) (Lantern_HurricaneLit)",
+"Hurricane Lantern (Lit) (Lantern_Hurricane_ForgedLit)",
+"Forged copy of the same item",
+"Tool - Lightsource",
+0.0,
+"material tags (smelting, scrap) stay the kept item's own; lit state of the row above."
+],
+[
+"Merge",
+"Hurricane Lantern - Silver (Lantern_Hurricane_Silver)",
+"Hurricane Lantern - Gold (Lantern_Hurricane_Gold)",
+"Gold folds into silver: the same item in the one precious metal",
+"Tool - Lightsource",
+0.0,
+"material tags (smelting, scrap) stay the kept item's own; plain and copper lanterns stay apart: steel and copper. Caution: differing tags the game checks: goldscrap, silverscrap."
+],
+[
+"Merge",
+"Hurricane Lantern - Silver (Lit) (Lantern_Hurricane_SilverLit)",
+"Hurricane Lantern - Gold (Lit) (Lantern_Hurricane_GoldLit)",
+"Gold folds into silver: the same item in the one precious metal",
+"Tool - Lightsource",
+0.0,
+"material tags (smelting, scrap) stay the kept item's own; lit state of the row above."
+],
+[
+"Merge",
+"Hatchet (HandAxe)",
+"Hatchet (HandAxeForged)",
+"Forged or crafted copy of the same item",
+"Weapon - Melee Axe",
+371.8,
+"includes forged (crafted) versions."
+],
+[
+"Merge",
+"Pickaxe (PickAxe)",
+"Pickaxe (PickAxeForged)",
+"Forged or crafted copy of the same item",
+"Weapon - Melee Axe",
+68.0,
+"includes forged (crafted) versions."
+],
+[
+"Hide",
+"Jewelry",
+"Gold Belly Button Dangle (BellyButton_DangleGold); Gold Belly Button Dangle with Ruby (BellyButton_DangleGoldRuby); Silver Belly Button Dangle (BellyButton_DangleSilver); Silver Belly Button Dangle with Diamond (BellyButton_DangleSilverDiamond); Gold Belly Button Ring (BellyButton_RingGold); Gold Belly Button Ring with Diamond (BellyButton_RingGoldDiamond); Gold Belly Button Ring with Ruby (BellyButton_RingGoldRuby); Silver Belly Button Ring (BellyButton_RingSilver); Silver Belly Button Ring with Amethyst (BellyButton_RingSilverAmethyst); Silver Belly Button Ring with Diamond (BellyButton_RingSilverDiamond); Silver Belly Button Ring with Ruby (BellyButton_RingSilverRuby); Gold Belly Button Stud (BellyButton_StudGold); Gold Belly Button Stud with Diamond (BellyButton_StudGoldDiamond); Silver Belly Button Stud (BellyButton_StudSilver); Silver Belly Button Stud with Diamond (BellyButton_StudSilverDiamond); Gold Bangle (Bracelet_BangleLeftGold); Silver Bangle (Bracelet_BangleLeftSilver); Gold Bangle (Bracelet_BangleRightGold); Silver Bangle (Bracelet_BangleRightSilver); Gold Chain Bracelet (Bracelet_ChainLeftGold); Silver Chain Bracelet (Bracelet_ChainLeftSilver); Gold Chain Bracelet (Bracelet_ChainRightGold); Silver Chain Bracelet (Bracelet_ChainRightSilver); Friendship Bracelet (Bracelet_LeftFriendshipTINT); Friendship Bracelet (Bracelet_RightFriendshipTINT); Earrings - Bird Skulls (Earring_BirdSkull); Earrings - Pig Tusk (Earring_BoarTusk); Dangly Earrings - Diamond (Earring_Dangly_Diamond); Dangly Earrings - Emerald (Earring_Dangly_Emerald); Dangly Earrings - Pearl (Earring_Dangly_Pearl); Dangly Earrings - Ruby (Earring_Dangly_Ruby); Dangly Earrings - Sapphire Stone (Earring_Dangly_Sapphire); Gold Earrings - Large Looped (Earring_LoopLrg_Gold); Silver Earrings - Large Looped (Earring_LoopLrg_Silver); Gold Earrings - Medium Looped (Earring_LoopMed_Gold); Silver Earrings - Medium Looped (Earring_LoopMed_Silver); Gold Earrings - Small Looped (Earring_LoopSmall_Gold_Both); Gold Earrings - Small Looped, Top (Earring_LoopSmall_Gold_Top); Silver Earrings - Small Looped (Earring_LoopSmall_Silver_Both); Silver Earrings - Small Looped, Top (Earring_LoopSmall_Silver_Top); Earrings - Pearl (Earring_Pearl); Earrings - Emerald (Earring_Stone_Emerald); Earrings - Ruby (Earring_Stone_Ruby); Earrings - Sapphire Stone (Earring_Stone_Sapphire); Gold Earrings - Stud (Earring_Stud_Gold); Silver Earrings - Stud (Earring_Stud_Silver); Locket (Locket); Bronze Sports Medal (Medal_Bronze); Gold Sports Medal (Medal_Gold); Silver Sports Medal (Medal_Silver); Long Necklace with Amber Stone (NecklaceLong_Amber); Gold Long Necklace (NecklaceLong_Gold); Gold Long Necklace with Diamond (NecklaceLong_GoldDiamond); Silver Long Necklace (NecklaceLong_Silver); Silver Long Necklace with Diamond (NecklaceLong_SilverDiamond); Silver Long Necklace with Emerald (NecklaceLong_SilverEmerald); Silver Long Necklace with Sapphire Stone (NecklaceLong_SilverSapphire); Long Animal Skull Necklace (NecklaceLong_SkullMammal); Long Animal Skulls Necklace (NecklaceLong_SkullMammal_Multi); Long Small Animal Skull Necklace (NecklaceLong_SkullSmall); Long Small Animal Skulls Necklace (NecklaceLong_SkullSmall_Multi); Long Teeth Necklace (NecklaceLong_Teeth); Tusk Necklace (Necklace_BoarTusk); Tusks Necklace (Necklace_BoarTusk_Multi); Choker (Necklace_Choker); Choker with Amber Stone (Necklace_Choker_Amber); Choker with Diamond (Necklace_Choker_Diamond); Choker with Sapphire Stone (Necklace_Choker_Sapphire); Necklace - Crucifix (Necklace_Crucifix); Gold Necklace (Necklace_Gold); Gold Necklace with Diamond (Necklace_GoldDiamond); Gold Necklace with Ruby Stone (Necklace_GoldRuby); Pearl Necklace (Necklace_Pearl); Silver Necklace (Necklace_Silver); Silver Necklace with Crucifix (Necklace_SilverCrucifix); Silver Necklace with Diamond (Necklace_SilverDiamond); Silver Necklace with Sapphire Stone (Necklace_SilverSapphire); Animal Skull Necklace (Necklace_SkullMammal); Animal Skulls Necklace (Necklace_SkullMammal_Multi); Small Animal Skull Necklace (Necklace_SkullSmall); Small Animal Skulls Necklace (Necklace_SkullSmall_Multi); Teeth Necklace (Necklace_Teeth); Necklace - Yin and Yang Symbol (Necklace_YingYang); Gold Nose Ring (NoseRing_Gold); Silver Nose Ring (NoseRing_Silver); Gold Nose Stud (NoseStud_Gold); Silver Nose Stud (NoseStud_Silver); Gold Ring (Ring_Left_MiddleFinger_Gold); Gold Ring with Diamond (Ring_Left_MiddleFinger_GoldDiamond); Gold Ring with Ruby (Ring_Left_MiddleFinger_GoldRuby); Signet Ring (Ring_Left_MiddleFinger_Signet); Silver Ring (Ring_Left_MiddleFinger_Silver); Silver Ring with Diamond (Ring_Left_MiddleFinger_SilverDiamond); Gold Ring (Ring_Left_RingFinger_Gold); Gold Ring with Diamond (Ring_Left_RingFinger_GoldDiamond); Gold Ring with Ruby (Ring_Left_RingFinger_GoldRuby); Signet Ring (Ring_Left_RingFinger_Signet); Silver Ring (Ring_Left_RingFinger_Silver); Silver Ring with Diamond (Ring_Left_RingFinger_SilverDiamond); Gold Ring (Ring_Right_MiddleFinger_Gold); Gold Ring with Diamond (Ring_Right_MiddleFinger_GoldDiamond); Gold Ring with Ruby (Ring_Right_MiddleFinger_GoldRuby); Signet Ring (Ring_Right_MiddleFinger_Signet); Silver Ring (Ring_Right_MiddleFinger_Silver); Silver Ring with Diamond (Ring_Right_MiddleFinger_SilverDiamond); Gold Ring (Ring_Right_RingFinger_Gold); Gold Ring with Diamond (Ring_Right_RingFinger_GoldDiamond); Gold Ring with Ruby (Ring_Right_RingFinger_GoldRuby); Signet Ring (Ring_Right_RingFinger_Signet); Silver Ring (Ring_Right_RingFinger_Silver); Silver Ring with Diamond (Ring_Right_RingFinger_SilverDiamond)",
+"Jewelry and gems: personal looks. Zombies still wear it, and it still scraps for gold, silver and gems.",
+"Clothing - Jewelry",
+2684.3,
+null
+],
+[
+"Hide",
+"Jewelry",
+"Amethyst (Amethyst); Diamond (Diamond); Emerald (Emerald); Ruby (Ruby); Sapphire (Sapphire)",
+"Jewelry and gems: personal looks. Zombies still wear it, and it still scraps for gold, silver and gems.",
+"Collectable",
+632.0,
+null
+],
+[
+"Hide",
+"Underwear",
+"Bikini (Bikini_TINT); Swimsuit (Swimsuit_TINT); Swim Trunks (SwimTrunks_Red); Bandeau (BoobTube)",
+"Swimwear with no effect, worn in the underwear slots.",
+"Clothing - Body",
+98.9,
+null
+],
+[
+"Hide",
+"Underwear",
+"Garter (Garter); Boxers (Boxers_Hearts); Boxers (Boxers_RedStripes); Boxers (Boxers_Silk_Black); Boxers (Boxers_Silk_Red); Boxers (Boxers_White); Bra (Bra_Straps_AnimalPrint); Bra (Bra_Straps_Black); Bra (Bra_Straps_FrillyBlack); Bra (Bra_Straps_FrillyPink); Bra (Bra_Straps_FrillyRed); Bra (Bra_Straps_White); Bra - Strapless (Bra_Strapless_AnimalPrint); Bra - Strapless (Bra_Strapless_Black); Bra - Strapless (Bra_Strapless_FrillyBlack); Bra - Strapless (Bra_Strapless_FrillyPink); Bra - Strapless (Bra_Strapless_FrillyRed); Bra - Strapless (Bra_Strapless_RedSpots); Bra - Strapless (Bra_Strapless_White); Briefs (Briefs_AnimalPrints); Briefs (Briefs_White); Corset (Corset); Corset (Corset_Black); Corset (Corset_Medical); Corset (Corset_Red); Stockings - Black (StockingsBlack); Stockings - Semi-Transparent (StockingsBlackSemiTrans); Stockings - Transparent (StockingsBlackTrans); Stockings - White (StockingsWhite); Tights - Black (TightsBlack); Tights - Fishnet (TightsFishnets); Tights - Semi-Transparent (TightsBlackSemiTrans); Tights - Transparent (TightsBlackTrans); Trunks (Briefs_SmallTrunks_Black); Trunks (Briefs_SmallTrunks_Blue); Trunks (Briefs_SmallTrunks_Red); Trunks (Briefs_SmallTrunks_WhiteTINT); Underpants (FrillyUnderpants_Black); Underpants (FrillyUnderpants_Pink); Underpants (FrillyUnderpants_Red); Underpants (Underpants_AnimalPrint); Underpants (Underpants_Black); Underpants (Underpants_RedSpots); Underpants (Underpants_White)",
+"Underwear: worn under clothes for looks only; kept apart and hidden instead of merged.",
+"Clothing - Underwear",
+1576.7,
+null
+],
+[
+"Hide",
+"Cosmetics",
+"Bottle of Hair Dye (HairDyeCommon); Bottle of Hair Dye (HairDyeRare); Bottle of Hair Dye (HairDyeUncommon); Hair Gel (Hairgel); Hair Spray (Hairspray2); Lipstick (Lipstick); Eye Makeup (MakeupEyeshadow); Foundation Makeup (MakeupFoundation)",
+"Makeup and hair dye: personal looks.",
+"Appearance - Cosmetics",
+1989.6,
+null
+],
+[
+"Hide",
+"Cosmetics",
+"Mirror (Mirror); Perfume (Perfume)",
+"A mirror is needed only to put on makeup, which already hides with cosmetics; perfume is scent.",
+"Misc - Junk",
+704.5,
+"You asked."
+],
+[
+"Hide",
+"Novelty",
+"3D Glasses (Glasses_3dGlasses); Retro Gold-Framed Cosmetic Glasses (Glasses_Cosmetic_70s_Gold); Cat-Eye Cosmetic Glasses (Glasses_Cosmetic_CatsEye); Half Moon Cosmetic Glasses (Glasses_Cosmetic_HalfMoon); Cosmetic Monocle (Glasses_Cosmetic_MonocleLeft); Cosmetic Monocle (Glasses_Cosmetic_MonocleRight); Cosmetic Glasses (Glasses_Cosmetic_Normal); Horn Rimmed Cosmetic Glasses (Glasses_Cosmetic_Normal_HornRimmed); Round Cosmetic Glasses (Glasses_Cosmetic_Round_Normal); Novelty Glasses (Glasses_Groucho); Novelty X-ray Glasses (Glasses_Novelty_Xray); Hologram Skull Sunglasses (Glasses_Round_HoloSkulls); Spiffo Tie (Tie_Full_Spiffo); Spiffo Tie - Clip-on (Tie_Worn_Spiffo)",
+"Costumes and novelty wear: no protection or warmth worth wearing.",
+"Clothing - Accessory",
+151.7,
+null
+],
+[
+"Hide",
+"Novelty",
+"Bunny Suit (BunnySuitBlack); Bunny Suit (BunnySuitPink); Spiffo Suit (SpiffoSuit); T-shirt - Music (Tshirt_EMD); T-shirt - TIS (Tshirt_IndieStoneDECAL)",
+"Costumes and novelty wear: no protection or warmth worth wearing.",
+"Clothing - Body",
+42.6,
+null
+],
+[
+"Hide",
+"Novelty",
+"Antler Boppers (Hat_Antlers); Baseball Cap - Spiffo's (Hat_BaseballCap_Spiffos); Baseball Cap - Spiffo's Logo (Hat_BaseballCap_SpiffosLogo); Baseball Cap - Spiffo's Logo (Hat_BaseballCap_SpiffosLogo_Reverse); Baseball Cap - Spiffo's (Hat_BaseballCap_Spiffos_Reverse); Plastic Cowboy Hat with Whistle (Hat_Cowboy_Plastic); Server Hat - Spiffo's (Hat_FastFood_Spiffo); Gold Star Boppers (Hat_GoldStar); Halloween Mask - Devil (Hat_HalloweenMaskDevil); Halloween Mask - Monster (Hat_HalloweenMaskMonster); Halloween Mask - Pumpkin (Hat_HalloweenMaskPumpkin); Halloween Mask - Skeleton (Hat_HalloweenMaskSkeleton); Halloween Mask - Vampire (Hat_HalloweenMaskVampire); Halloween Mask - Witch (Hat_HalloweenMaskWitch); Chicken Hat - Jay's (Hat_Jay); Joke Hat - Arrow (Hat_JokeArrow); Joke Hat - Knife (Hat_JokeKnife); Party Hat (Hat_PartyHat_Stars); Party Hat (Hat_PartyHat_TINT); Pilgrim Hat (Hat_Pilgrim); Pirate Hat (Hat_Pirate); Spiffo Suit Head (Hat_Spiffo); Uncle Sam Stovepipe Hat (Hat_Stovepipe_UncleSam); Witch Hat (Hat_Witch); Wizard Hat (Hat_Wizard)",
+"Costumes and novelty wear: no protection or warmth worth wearing.",
+"Clothing - Head",
+131.5,
+null
+],
+[
+"Hide",
+"Novelty",
+"Surgical Cap (Hat_SurgicalCap); Chef's Hat (Hat_ChefHat); Visor (Hat_Visor_WhiteTINT); Server Hat - Fast Food (Hat_FastFood); Wedding Veil (Hat_WeddingVeil); Tie (Tie_Full); Apron (Apron_White); Crop Top - Arms (Shirt_CropTopTINT)",
+"Clothing with no warmth, protection or other effect: looks only.",
+"Clothing - Head",
+1133.0,
+"You asked about the surgical cap; these are all such clothes not hidden yet."
+],
+[
+"Hide",
+"Keepsakes",
+"Eye of Cthulhu (EyeOfCthulhu)",
+"A joke collectible from car glove boxes, very rare.",
+"Collectable",
+0.2,
+"You asked."
+],
+[
+"Hide",
+"Keepsakes",
+"Wallet (Wallet)",
+"Wallets now hold little but money and keepsakes; their women's, men's and hide versions merge into it.",
+"Container - Basic",
+270.1,
+"You asked. They still spawn; Show filtered, or switching Hide keepsakes off, brings them back."
+],
+[
+"Hide",
+"Keepsakes",
+"Photograph (Photo); Photograph of Judge Matt Hass (Autographed) (Photo_Hass); Photograph (Photo_Racy); Photograph (Photo_Secret); Old Photograph (Photo_VeryOld); Postcard (Postcard)",
+"Keepsakes and toys: no use.",
+"Literature - Entertainment",
+2657.7,
+null
+],
+[
+"Hide",
+"Keepsakes",
+"Dice (Dice); Dice - Percentile (Dice_00); Dice - 10-sided (Dice_10); Dice - 12-sided (Dice_12); Dice - 20-sided (Dice_20); Dice - 4-sided (Dice_4); Dice - 6-sided (Dice_6); Dice - 8-sided (Dice_8); Dice - Bone (Dice_Bone); Dice - Wood (Dice_Wood)",
+"Keepsakes and toys: no use.",
+"Misc",
+1479.2,
+null
+],
+[
+"Hide",
+"Keepsakes",
+"Backgammon Board (BackgammonBoard); Picture of Bob (BobPic); Prop Leatherbound Book (BookFancy_Prop); Prop Book (Book_Prop); Brick Toys (Bricktoys); Birthday Card (Card_Birthday); Christmas Card (Card_Christmas); Easter Card (Card_Easter); Halloween Card (Card_Halloween); Hanukkah Card (Card_Hanukkah); Lunar New Year Card (Card_LunarYear); St. Patrick's Day Card (Card_StPatrick); Sympathy Card (Card_Sympathy); Valentine's Card (Card_Valentine); Picture of Casey-Jo (CaseyPic); Mouse Toy (CatToy); Checkerboard (CheckerBoard); Chess Pieces (ChessBlack); Chess Pieces (ChessWhite); Picture of Chris Bailey (ChrisPic); Christmas Garland (ChristmasHanging); Christmas Ornament (ChristmasOrnament_Gold1); Christmas Ornament (ChristmasOrnament_Gold2); Christmas Ornament (ChristmasOrnament_Gold3); Christmas Ornament (ChristmasOrnament_Green1); Christmas Ornament (ChristmasOrnament_Green2); Christmas Ornament (ChristmasOrnament_Green3); Christmas Ornament (ChristmasOrnament_Red1); Christmas Ornament (ChristmasOrnament_Red2); Christmas Ornament (ChristmasOrnament_Red3); Christmas Wreath (ChristmasWreath); Picture of Dr. Cortman (CortmanPic); Crystal (Crystal); Large Crystal (Crystal_Large); Puzzle Cube (Cube); Dog Chew Toy (DogChew); Doll (Doll); Game Pieces (GamePieceBlack); Game Pieces (GamePieceRed); Game Pieces (GamePieceWhite); Picture of Hank (HankPic); Hominid Skull Fossil (Hominid_Skull); Hominid Skull Fossil Fragment (Hominid_Skull_Fragment); Partial Hominid Skull Fossil (Hominid_Skull_Partial); Picture of James Garcia (JamesPic); Picture of Kate (KatePic); Large Meteorite (LargeMeteorite); Picture of Marianne Brown (MariannePic); Military Medal (MilitaryMedal); Ouja Board (OujaBoard); Poker Chips (PokerChips); Toy Cap Pistol (Revolver_CapGun); Toy Cap Rifle (Rifle_CapGun); Snow Globe (SnowGlobe); Specimen Jar - Brain (Specimen_Brain); Specimen Jar - Fetal Calf (Specimen_FetalCalf); Specimen Jar - Fetal Lamb (Specimen_FetalLamb); Specimen Jar - Fetal Piglet (Specimen_FetalPiglet); Specimen Case - Minerals (Specimen_Minerals); Specimen Jar - Monkey Head (Specimen_MonkeyHead); Specimen Jar - Octopus (Specimen_Octopus); Specimen Jar - Tapeworm (Specimen_Tapeworm); Suspicious Package (SuspiciousPackage); Tarot Cards (TarotCardDeck); Toy Badge (ToyBadge); Toy Car (ToyCar); Toy Plane (ToyPlane); Yoyo (Yoyo)",
+"Keepsakes and toys: no use.",
+"Misc - Junk",
+3634.4,
+null
+],
+[
+"Hide",
+"Keepsakes",
+"Golf Ball (GolfBall); Tennis Ball (TennisBall); Baseball (Baseball); Football (Football); Basketball (Basketball); Soccer Ball (SoccerBall); Dart (Dart); Rubber Spider (RubberSpider); Rubber Duck (Rubberducky); Teddy Bear (ToyBear); Freddy The Fox (FreddyFox); Moley The Mole (MoleyMole); Boris The Badger (BorisBadger); Fluffyfoot The Bunny (FluffyfootBunny); Furbert The Squirrel (FurbertSquirrel); Jacques The Beaver (JacquesBeaver); Pancake The Hedgehog (PancakeHedgehog); Spiffo (Spiffo); Pancho the Dog (PanchoDog); Plumpabug the Aphid (Plushabug)",
+"Toys and balls with no use: into the Keepsakes filter (hidden by default, still spawn).",
+"Misc - Junk",
+3195.3,
+null
+],
+[
+"Hide",
+"Keepsakes",
+"Trophy (TrophySilver); Specimen Case - Beetles (Specimen_Beetles); Specimen Jar - Centipedes (Specimen_Centipedes); Ceramic Pot Scrubber Frog (PotScrubberFrog); Trash Goblin (TrashGoblin); Big Spiffo (SpiffoBig); Badminton Birdie (Birdie)",
+"Decorations and a badminton birdie with no use.",
+"Misc - Junk",
+183.1,
+null
+],
+[
+"Remove",
+null,
+"Bunny Tail (BunnyTail); Spiffo Suit Tail (SpiffoTail)",
+"Clutter: no use, or named by the game for removal.",
+"Clothing - Accessory",
+10.0,
+null
+],
+[
+"Remove",
+null,
+"Dog Tags (Necklace_DogTag); Dog Tags (Necklace_DogTag_Female); Dog Tags (Necklace_DogTag_Male)",
+"Clutter: no use, or named by the game for removal.",
+"Clothing - Jewelry",
+34.0,
+null
+],
+[
+"Remove",
+null,
+"Flier (Flier_Nolans)",
+"Clutter: no use, or named by the game for removal.",
+"Crafting - General",
+200.0,
+null
+],
+[
+"Remove",
+null,
+"Bowtie (Animal_BowtieGold); Bowtie (Animal_BowtieRed); Bowtie (Animal_BowtieGreen)",
+"Animal bowties: the game's code names three of them, so they stop spawning instead of merging.",
+"Misc",
+0.0,
+null
+],
+[
+"Remove",
+null,
+"Badge (Badge); Business Card (BusinessCard); Business Card (BusinessCard_Nolans); Business Card (BusinessCard_Personal); Camera Film (CameraFilm); Glitter (Clitter); Comb (Comb); Cork (Cork); Credit Card (CreditCard); Credit Card (CreditCard_Stolen); Dog Tag (DogTag_Pet); Dog Tag (DogTag_Pet_Blank); Dryer Lint (DryerLint); Frame (Frame); Fur Tuft - Black (FurTuft_Black); Fur Tuft - Dark Brown (FurTuft_Browndark); Fur Tuft - Light Brown (FurTuft_Brownlight); Fur Tuft - Gray (FurTuft_Grey); Fur Tuft - White (FurTuft_White); Hole Puncher (HolePuncher); ID Card - Blank (IDcard_Blank); Index Card (IndexCard); Note (Note); Document (OfficialDocument); Paper Napkins (PaperNapkins2); Parking Ticket (ParkingTicket); Pine Cone (Pinecone); Plastic Pipe (Pipe); Plastic Tray (PlasticTray); Press Badge (PressID); Razor (Razor); Receipt (Receipt); Rubber Band (RubberBand); Scratch Ticket - Loser (ScratchTicket_Loser); Scratch Ticket (ScratchTicket_Winner); Stapler (Stapler); Staples (Staples); Stock Certificate (StockCertificate); Straw (Straw2); Tongue Depressor (TongueDepressor); Box of Tongue Depressors (TongueDepressorBox); Toothpaste (Toothpaste); T-square (Tsquare)",
+"Clutter: no use, or named by the game for removal.",
+"Misc - Junk",
+14158.4,
+null
+],
+[
+"Remove",
+null,
+"Cutting Board (CuttingBoardPlastic); Oven Mitt (OvenMitt); Cocktail Umbrella (CocktailUmbrella); Golf Tee (GolfTee); Basting Brush (BastingBrush); Guitar Pick (GuitarPick)",
+"No use except burning, or none at all.",
+"Misc - Junk",
+2396.8,
+null
+],
+[
+"Remove",
+null,
+"Doily (Doily)",
+"A lace table mat: no use but burning.",
+"Misc - Junk",
+38.0,
+"You asked."
+],
+[
+"Remove",
+null,
+"ID Card (IDcard); ID Card (IDcard_Female); ID Card (IDcard_Male); Passport (Passport)",
+"Their only use is making a blank ID, which stopped spawning already. Your character's own starting ID card stays.",
+"Misc - Junk",
+2903.5,
+"The most common thing in wallets after money."
+],
+[
+"Remove",
+null,
+"Ladle (Ladle); Clipboard (Clipboard)",
+"No use at all in the game files.",
+"Misc - Junk",
+1190.1,
+"You asked."
+],
+[
+"Remove",
+null,
+"Measuring Tape (MeasuringTape); Thimble (Thimble)",
+"No use: no recipe or game script uses them.",
+"Misc - Junk",
+1244.2,
+"You asked (Dec 6)."
+],
+[
+"Rename",
+"Baseball Cap",
+"Baseball Cap - Army (Hat_BaseballCapArmy)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Head",
+76.5,
+null
+],
+[
+"Rename",
+"Bottle of Liquor",
+"Bottle of Whiskey (Whiskey)",
+"Kept item for a whole tier; a plain name fits it better.",
+"Food - Alcohol",
+817.4,
+null
+],
+[
+"Rename",
+"Box of Wine",
+"Box of Red Wine (WineRed_Boxed)",
+"Kept item for a whole tier; a plain name fits it better.",
+"Food - Alcohol",
+4.0,
+null
+],
+[
+"Rename",
+"Bulletproof Vest",
+"Bulletproof Vest - Civilian (Vest_BulletCivilian)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Body",
+266.5,
+null
+],
+[
+"Rename",
+"Can of Soda",
+"Cola (Pop2)",
+"Kept item for a whole tier; a plain name fits it better.",
+"Food - Beverage",
+469.6,
+null
+],
+[
+"Rename",
+"Candy Bar",
+"SnikSnak Bar (Chocolate_SnikSnak)",
+"Kept item for a whole tier; a plain name fits it better.",
+"Food - Non-Perishable",
+36.5,
+null
+],
+[
+"Rename",
+"Chips",
+"Chips - Plain (Crisps)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Food - Non-Perishable",
+283.6,
+null
+],
+[
+"Rename",
+"Cookie",
+"Chocolate Chip Cookie (CookieChocolateChip)",
+"Kept item for a whole tier; a plain name fits it better.",
+"Food - Non-Perishable",
+65.0,
+null
+],
+[
+"Rename",
+"Crash Helmet",
+"Crash Helmet - Police (Hat_CrashHelmet_Police)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Head",
+11.0,
+null
+],
+[
+"Rename",
+"First Aid Kit",
+"First Aid Kit - Military (FirstAidKit_Military)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Container - Held",
+40.0,
+null
+],
+[
+"Rename",
+"Fortified Wine",
+"Port (Port)",
+"Kept item for a whole tier; a plain name fits it better.",
+"Food - Alcohol",
+92.0,
+null
+],
+[
+"Rename",
+"Frozen Treat",
+"Popsicle (Popsicle)",
+"Kept item for a whole tier; a plain name fits it better.",
+"Food - Perishable",
+54.0,
+null
+],
+[
+"Rename",
+"Hunting Vest",
+"Hunting Vest - Green (Vest_Hunting_CamoGreen)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Body",
+37.9,
+null
+],
+[
+"Rename",
+"Jockey Helmet",
+"Jockey Helmet - No. 1 (Hat_JockeyHelmet01)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Head",
+2.0,
+null
+],
+[
+"Rename",
+"Jockey Silks",
+"Jockey Silks - No. 1 (Shirt_Jockey01)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Body",
+4.0,
+null
+],
+[
+"Rename",
+"Key Ring",
+"Key Ring - Nolan's Used Cars (KeyRing_Nolans)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Container - Basic",
+202.0,
+null
+],
+[
+"Rename",
+"Lightbar",
+"Lightbar - Red (LightbarRed)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Mechanics",
+62.0,
+null
+],
+[
+"Rename",
+"Marker",
+"Marker - Black (MarkerBlack)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Literature - Writing",
+611.0,
+null
+],
+[
+"Rename",
+"Military Jacket",
+"Military Jacket - Green Camo (Jacket_ArmyCamoGreen)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Body",
+50.6,
+null
+],
+[
+"Rename",
+"Military Pants",
+"Military Pants - Green Camo (Trousers_CamoGreen)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Legs",
+75.8,
+null
+],
+[
+"Rename",
+"Military Shorts",
+"Military Shorts - Green Camo (Shorts_CamoGreenLong)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Legs",
+116.5,
+null
+],
+[
+"Rename",
+"Pen",
+"Pen - Black (Pen)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Literature - Writing",
+697.0,
+null
+],
+[
+"Rename",
+"Police Hat",
+"Police Hat - Deputy (Hat_Police)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Head",
+38.2,
+null
+],
+[
+"Rename",
+"Police Pants",
+"Police Pants - Deputy (Trousers_Police)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Legs",
+42.3,
+null
+],
+[
+"Rename",
+"Saw",
+"Hacksaw (Saw)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Tool - Crafting",
+620.4,
+null
+],
+[
+"Rename",
+"Server Hat",
+"Server Hat - Fast Food (Hat_FastFood)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Head",
+8.0,
+null
+],
+[
+"Rename",
+"Snack Cake",
+"Plonkies (Plonkies)",
+"Kept item for a whole tier; a plain name fits it better.",
+"Food - Non-Perishable",
+178.1,
+null
+],
+[
+"Rename",
+"Specimen Case",
+"Specimen Case - Beetles (Specimen_Beetles)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Misc - Junk",
+13.2,
+null
+],
+[
+"Rename",
+"Sugar",
+"White Sugar (Sugar)",
+"Kept item for a whole tier; a plain name fits it better.",
+"Food - Non-Perishable",
+327.1,
+null
+],
+[
+"Rename",
+"Sweater",
+"Sweater - Round Neck (Jumper_RoundNeck)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Body",
+83.0,
+null
+],
+[
+"Rename",
+"Tool Roll",
+"Tool Roll - Leather (ToolRoll_Leather)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Container - Basic",
+79.1,
+null
+],
+[
+"Rename",
+"Wine",
+"White Wine (Wine)",
+"Kept item for a whole tier; a plain name fits it better.",
+"Food - Alcohol",
+249.2,
+null
+],
+[
+"Rename",
+"Wine (Open)",
+"White Wine (Open) (WineOpen)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Food - Alcohol",
+0.1,
+null
+],
+[
+"Water",
+"Water (Water)",
+"Seltzer Water (CarbonatedWater)",
+"A fluid, not an item: same thirst value and the same water category. Water bottles would spawn with water only (now half get seltzer).",
+"Fluid",
+0.0,
+"You asked. Bottles already found keep their seltzer."
+]
+]

@@ -1,0 +1,16 @@
+#!/bin/bash
+# Prepares the Linux test server in Claude's device shell, once per session.
+# - Unpacks server.tar from the pzserver-linux folder into $HOME/pzserver.
+# - Writes a server profile that loads the tutorial map and this mod.
+set -e
+S="$HOME/pzserver"; C="$HOME/pzcache"
+
+# Unpack the server unless it is already there
+if [ ! -x "$S/jre64/bin/java" ]; then
+    mkdir -p "$S"
+    tar -xf "$HOME/mnt/pzserver-linux/server.tar" -C "$S"
+fi
+
+# Write the profile; the server fills in the other settings
+mkdir -p "$C/Server"
+printf 'Map=challengemaps/Tutorial\nMods=ItemMerge\nUPnP=false\n' > "$C/Server/itemmerge.ini"

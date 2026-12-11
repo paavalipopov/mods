@@ -1,0 +1,15 @@
+# Game files: the copy of the game's media folder and what build_data.py takes from it
+pz_media_src/
+data/
+bettersort_keep/
+
+# Made by the scripts from those files
+items.json
+spawns.json
+groups.json
+rows_merge.json
+rows_distinct.json
+pz_item_merge_review.xlsx
+item_changes.txt
+recipe_changes.txt
+__pycache__/

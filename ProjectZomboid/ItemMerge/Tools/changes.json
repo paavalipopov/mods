@@ -1,0 +1,3589 @@
+{
+ "merge": [
+  {
+   "keep": "ScrapMetal",
+   "away": [
+    "Bell",
+    "Latch"
+   ]
+  },
+  {
+   "keep": "MagnifyingGlass",
+   "away": [
+    "Loupe"
+   ]
+  },
+  {
+   "keep": "Broom",
+   "away": [
+    "Broom_Twig"
+   ]
+  },
+  {
+   "keep": "DishCloth",
+   "away": [
+    "BathTowel"
+   ]
+  },
+  {
+   "keep": "Sponge",
+   "away": [
+    "ToiletBrush",
+    "GrillBrush"
+   ]
+  },
+  {
+   "keep": "Bag_ALICE_BeltSus_Camo",
+   "away": [
+    "Bag_ALICE_BeltSus",
+    "Bag_ALICE_BeltSus_Green"
+   ]
+  },
+  {
+   "keep": "AmmoStrap_Bullets",
+   "away": [
+    "AmmoStrap_Brown_Bullets",
+    "AmmoStrap_Bullets_308"
+   ]
+  },
+  {
+   "keep": "WristWatch_Left_DigitalBlack",
+   "away": [
+    "WristWatch_Left_ClassicBlack",
+    "WristWatch_Left_ClassicBrown",
+    "WristWatch_Left_ClassicGold",
+    "WristWatch_Left_ClassicMilitary",
+    "WristWatch_Left_DigitalDress",
+    "WristWatch_Left_DigitalRed",
+    "WristWatch_Left_Expensive",
+    "WristWatch_Right_ClassicBlack",
+    "WristWatch_Right_ClassicBrown",
+    "WristWatch_Right_ClassicGold",
+    "WristWatch_Right_ClassicMilitary",
+    "WristWatch_Right_DigitalBlack",
+    "WristWatch_Right_DigitalDress",
+    "WristWatch_Right_DigitalRed",
+    "WristWatch_Right_Expensive"
+   ]
+  },
+  {
+   "keep": "HolsterSimple_Black",
+   "away": [
+    "HolsterSimple",
+    "HolsterSimple_Brown",
+    "HolsterSimple_Green",
+    "Holster_DuctTape",
+    "Holster_Hide"
+   ]
+  },
+  {
+   "keep": "IceHockeyNeckGuard",
+   "away": [
+    "Gorget_Leather"
+   ]
+  },
+  {
+   "keep": "Glasses_Normal",
+   "away": [
+    "Glasses_Prescription",
+    "Glasses_Prescription_Aviators",
+    "Glasses_Prescription_Shooting",
+    "Glasses_Prescription_Sun",
+    "Glasses_CatsEye",
+    "Glasses_Prescription_CatsEye_Sun",
+    "Glasses_Normal_HornRimmed",
+    "Glasses_Prescription_JackieO",
+    "Glasses_Round_Normal",
+    "Glasses_Prescription_Round_Shades",
+    "Glasses_70s_Gold",
+    "Glasses_HalfMoon",
+    "Glasses_MonocleLeft",
+    "Glasses_MonocleRight"
+   ]
+  },
+  {
+   "keep": "RespiratorFilters",
+   "away": [
+    "GasmaskFilterCrafted"
+   ]
+  },
+  {
+   "keep": "Glasses_SafetyGoggles",
+   "away": [
+    "Glasses_SkiGoggles"
+   ]
+  },
+  {
+   "keep": "Scarf_StripeBlackWhite",
+   "away": [
+    "Scarf_White",
+    "Scarf_StripeRedWhite"
+   ]
+  },
+  {
+   "keep": "AmmoStrap_Shells",
+   "away": [
+    "AmmoStrap_Brown_Shells"
+   ]
+  },
+  {
+   "keep": "Glasses_Sun",
+   "away": [
+    "Glasses",
+    "Glasses_Aviators",
+    "Glasses_Shooting",
+    "Glasses_CatsEye_Sun",
+    "Glasses_JackieO",
+    "Glasses_Macho",
+    "Glasses_Round_Shades",
+    "Glasses_SunCheap",
+    "Glasses_Venetian",
+    "Glasses_NewWave"
+   ]
+  },
+  {
+   "keep": "Tie_Full",
+   "away": [
+    "Tie_BowTieFull",
+    "Tie_BowTieWorn",
+    "Tie_Full_Spiffo",
+    "Tie_Worn",
+    "Tie_Worn_Spiffo"
+   ]
+  },
+  {
+   "keep": "VambraceBone_Left",
+   "away": [
+    "VambraceWood_Left"
+   ]
+  },
+  {
+   "keep": "VambraceBone_Right",
+   "away": [
+    "VambraceWood_Right"
+   ]
+  },
+  {
+   "keep": "Shoulderpad_Bone_L",
+   "away": [
+    "Shoulderpad_Wood_L"
+   ]
+  },
+  {
+   "keep": "Shoulderpad_Bone_R",
+   "away": [
+    "Shoulderpad_Wood_R"
+   ]
+  },
+  {
+   "keep": "Gloves_BoxingRed",
+   "away": [
+    "Gloves_BoxingBlue"
+   ]
+  },
+  {
+   "keep": "Vambrace_BodyArmour_Left",
+   "away": [
+    "Vambrace_BodyArmour_Left_Police",
+    "Vambrace_BodyArmour_Left_Army",
+    "Vambrace_BodyArmour_Left_Civ",
+    "Vambrace_BodyArmour_Left_SWAT",
+    "Vambrace_BodyArmour_Left_Desert"
+   ]
+  },
+  {
+   "keep": "Vambrace_BodyArmour_Right",
+   "away": [
+    "Vambrace_BodyArmour_Right_Police",
+    "Vambrace_BodyArmour_Right_Army",
+    "Vambrace_BodyArmour_Right_Civ",
+    "Vambrace_BodyArmour_Right_SWAT",
+    "Vambrace_BodyArmour_Right_Desert"
+   ]
+  },
+  {
+   "keep": "Gloves_FingerlessLeatherGloves",
+   "away": [
+    "Gloves_FingerlessGloves",
+    "Gloves_FingerlessLeatherGloves_Black",
+    "Gloves_FingerlessLeatherGloves_Brown"
+   ]
+  },
+  {
+   "keep": "Gloves_WhiteTINT",
+   "away": [
+    "Gloves_HuntingCamo"
+   ]
+  },
+  {
+   "keep": "Gloves_IceHockeyGloves",
+   "away": [
+    "Gloves_IceHockeyGloves_Black",
+    "Gloves_IceHockeyGloves_Blue",
+    "Gloves_IceHockeyGloves_White"
+   ]
+  },
+  {
+   "keep": "Gloves_LeatherGloves",
+   "away": [
+    "Gloves_LeatherGlovesBlack",
+    "Gloves_LeatherGlovesBrown"
+   ]
+  },
+  {
+   "keep": "Gloves_Surgical",
+   "away": [
+    "Gloves_Dish"
+   ]
+  },
+  {
+   "keep": "Bag_RifleCaseCloth",
+   "away": [
+    "Bag_RifleCaseCloth2",
+    "Bag_ShotgunCaseCloth",
+    "Bag_ShotgunCaseCloth2",
+    "Bag_RifleCaseClothCamo"
+   ]
+  },
+  {
+   "keep": "Bag_DuffelBagTINT",
+   "away": [
+    "Bag_DuffelBag",
+    "Bag_BreakdownBag",
+    "Bag_Police",
+    "Bag_Sheriff",
+    "Bag_SWAT"
+   ]
+  },
+  {
+   "keep": "Bag_GolfBag",
+   "away": [
+    "Bag_GolfBag_Melee"
+   ]
+  },
+  {
+   "keep": "Bag_RifleCase",
+   "away": [
+    "Bag_RifleCase_Police",
+    "Bag_RifleCase_Police2",
+    "Bag_RifleCase_Police3",
+    "Bag_ShotgunCase_Police",
+    "Bag_RifleCaseGreen",
+    "Bag_RifleCaseGreen2",
+    "Bag_ShotgunCaseGreen"
+   ]
+  },
+  {
+   "keep": "Bag_ALICEpack_Army",
+   "away": [
+    "Bag_SurvivorBag",
+    "Bag_ALICEpack",
+    "Bag_ALICEpack_DesertCamo"
+   ]
+  },
+  {
+   "keep": "Bag_TarpFramepack_Large",
+   "away": [
+    "Bag_CraftedFramepack_Large"
+   ]
+  },
+  {
+   "keep": "Bag_Schoolbag",
+   "away": [
+    "Bag_Schoolbag_Kids"
+   ]
+  },
+  {
+   "keep": "Bag_TarpFramepack_Small",
+   "away": [
+    "Bag_CraftedFramepack_Small"
+   ]
+  },
+  {
+   "keep": "Bag_CrudeTarpBag",
+   "away": [
+    "Bag_CrudeLeatherBag"
+   ]
+  },
+  {
+   "keep": "Bag_MedicalBag",
+   "away": [
+    "Bag_WeaponBag",
+    "Bag_InmateEscapedBag",
+    "Bag_MoneyBag",
+    "Bag_WorkerBag",
+    "Bag_ShotgunBag",
+    "Bag_ShotgunSawnoffBag",
+    "Bag_ShotgunDblBag",
+    "Bag_ShotgunDblSawnoffBag",
+    "Bag_BurglarBag",
+    "Bag_BaseballBag",
+    "Bag_TennisBag",
+    "Bag_FoodCanned",
+    "Bag_FoodSnacks",
+    "Bag_Military",
+    "Bag_ToolBag"
+   ]
+  },
+  {
+   "keep": "Bag_FannyPackFront",
+   "away": [
+    "Bag_FannyPackFront_Hide",
+    "Bag_FannyPackFront_Tarp"
+   ]
+  },
+  {
+   "keep": "Bag_FannyPackBack_Hide",
+   "away": [
+    "Bag_FannyPackBack",
+    "Bag_FannyPackBack_Tarp"
+   ]
+  },
+  {
+   "keep": "Bag_Satchel_Mail",
+   "away": [
+    "Bag_Satchel",
+    "Bag_SatchelPhoto",
+    "Bag_Satchel_Medical",
+    "Bag_Satchel_Military",
+    "Bag_ClothSatchel_Burlap",
+    "Bag_ClothSatchel_Cotton",
+    "Bag_ClothSatchel_Denim",
+    "Bag_ClothSatchel_DenimBlack",
+    "Bag_ClothSatchel_DenimLight",
+    "Bag_HideSatchel"
+   ]
+  },
+  {
+   "keep": "Apron_White",
+   "away": [
+    "Apron_Black",
+    "Apron_BBQ",
+    "Apron_IceCream",
+    "Apron_Jay",
+    "Apron_PileOCrepe",
+    "Apron_PizzaWhirled",
+    "Apron_Spiffos",
+    "Apron_WhiteTEXTURE"
+   ]
+  },
+  {
+   "keep": "BoobTube",
+   "away": [
+    "BoobTubeSmall"
+   ]
+  },
+  {
+   "keep": "Bikini_TINT",
+   "away": [
+    "Bikini_Pattern01"
+   ]
+  },
+  {
+   "keep": "Football_Jersey_Blue",
+   "away": [
+    "Football_Jersey_White",
+    "Football_Jersey_Black",
+    "Ice_Hockey_Jersey_White",
+    "Ice_Hockey_Jersey_Black",
+    "Ice_Hockey_Jersey_BlueUni",
+    "Ice_Hockey_Jersey_Red"
+   ]
+  },
+  {
+   "keep": "Cuirass_Bone",
+   "away": [
+    "Cuirass_Wood"
+   ]
+  },
+  {
+   "keep": "Vest_BulletCivilian",
+   "away": [
+    "Vest_BulletArmy",
+    "Vest_BulletPolice",
+    "Vest_BulletSWAT",
+    "Vest_BulletDesert",
+    "Vest_BulletDesertNew",
+    "Vest_BulletOliveDrab"
+   ]
+  },
+  {
+   "keep": "Vest_CatcherVest",
+   "away": [
+    "Vest_CatcherVest_Red",
+    "Vest_CatcherVest_Blue",
+    "Vest_CatcherVest_Green"
+   ]
+  },
+  {
+   "keep": "Boilersuit",
+   "away": [
+    "Boilersuit_BlueRed",
+    "Boilersuit_Flying",
+    "Boilersuit_SWAT",
+    "Boilersuit_Yellow"
+   ]
+  },
+  {
+   "keep": "Dress_Knees_Crafted_DenimLight",
+   "away": [
+    "Dress_Knees_Crafted_Denim",
+    "Dress_Knees_Crafted_DenimBlack"
+   ]
+  },
+  {
+   "keep": "Dress_Long_Crafted_Denim",
+   "away": [
+    "Dress_Long_Crafted_DenimBlack",
+    "Dress_Long_Crafted_DenimLight"
+   ]
+  },
+  {
+   "keep": "Shirt_Crafted_DenimRandom",
+   "away": [
+    "Shirt_Crafted_Denim",
+    "Shirt_Crafted_DenimBlack",
+    "Shirt_Crafted_DenimLight"
+   ]
+  },
+  {
+   "keep": "Shirt_NoSleeves_Crafted_Denim",
+   "away": [
+    "Shirt_NoSleeves_Crafted_DenimBlack",
+    "Shirt_NoSleeves_Crafted_DenimLight"
+   ]
+  },
+  {
+   "keep": "Dress_SmallHideStrapless",
+   "away": [
+    "Dress_SmallDeerHideStrapless"
+   ]
+  },
+  {
+   "keep": "Shirt_CropTopTINT",
+   "away": [
+    "Shirt_CropTopNoArmTINT"
+   ]
+  },
+  {
+   "keep": "Bandeau_Hide",
+   "away": [
+    "Bandeau_FaunHide"
+   ]
+  },
+  {
+   "keep": "JacketLong_Hide",
+   "away": [
+    "JacketLong_AngusCalfHide",
+    "JacketLong_HolsteinCalfHide",
+    "JacketLong_SimmentalCalfHide",
+    "JacketLong_SheepSkin"
+   ]
+  },
+  {
+   "keep": "Jacket_Hide",
+   "away": [
+    "Jacket_AngusCalfHide",
+    "Jacket_DeerHide",
+    "Jacket_HolsteinCalfHide",
+    "Jacket_SimmentalCalfHide"
+   ]
+  },
+  {
+   "keep": "Vest_Hide",
+   "away": [
+    "Vest_DeerHide",
+    "Vest_FawnHide",
+    "Vest_AngusHide",
+    "Vest_HolsteinHide",
+    "Vest_SimmentalHide"
+   ]
+  },
+  {
+   "keep": "HoodieDOWN_WhiteTINT",
+   "away": [
+    "Hoodie_HuntingCamo_DOWN"
+   ]
+  },
+  {
+   "keep": "HoodieUP_WhiteTINT",
+   "away": [
+    "Hoodie_HuntingCamo_UP"
+   ]
+  },
+  {
+   "keep": "Vest_Hunting_CamoGreen",
+   "away": [
+    "Vest_Foreman",
+    "Vest_Hunting_Grey",
+    "Vest_Hunting_Orange",
+    "Vest_Hunting_Camo",
+    "Vest_Hunting_Khaki"
+   ]
+  },
+  {
+   "keep": "Shirt_Jockey01",
+   "away": [
+    "Shirt_Jockey02",
+    "Shirt_Jockey03",
+    "Shirt_Jockey04",
+    "Shirt_Jockey05",
+    "Shirt_Jockey06"
+   ]
+  },
+  {
+   "keep": "Boilersuit_Prisoner",
+   "away": [
+    "Boilersuit_PrisonerKhaki"
+   ]
+  },
+  {
+   "keep": "Dress_Knees",
+   "away": [
+    "DressKnees_Straps",
+    "Dress_SmallBlackStrapless",
+    "Dress_SmallBlackStraps",
+    "Dress_SmallStrapless",
+    "Dress_SmallStraps",
+    "Dress_Knees_Crafted_Cotton"
+   ]
+  },
+  {
+   "keep": "JacketLong_Random",
+   "away": [
+    "JacketLong_Black",
+    "JacketLong_CowHide",
+    "JacketLong_AngusHide",
+    "JacketLong_HolsteinHide",
+    "JacketLong_SimmentalHide"
+   ]
+  },
+  {
+   "keep": "Jacket_Leather",
+   "away": [
+    "Jacket_Black",
+    "Jacket_LeatherWildRacoons",
+    "Jacket_LeatherIronRodent",
+    "Jacket_LeatherBarrelDogs",
+    "Jacket_LeatherBlack",
+    "Jacket_LeatherBrown",
+    "Jacket_Leather_Punk",
+    "Jacket_CowHide",
+    "Jacket_AngusHide",
+    "Jacket_HolsteinHide",
+    "Jacket_SimmentalHide"
+   ]
+  },
+  {
+   "keep": "Vest_Leather",
+   "away": [
+    "Vest_Leather_BarrelDogs",
+    "Vest_Leather_IronRodents",
+    "Vest_Leather_WildRaccoons"
+   ]
+  },
+  {
+   "keep": "Vest_Leather_Biker",
+   "away": [
+    "Vest_Leather_Veteran"
+   ]
+  },
+  {
+   "keep": "Dress_Long",
+   "away": [
+    "Dress_long_Straps",
+    "Dress_Normal",
+    "Dress_Straps",
+    "Dress_Long_Crafted_Cotton"
+   ]
+  },
+  {
+   "keep": "LongJohns",
+   "away": [
+    "LongJohns_Crafted_Cotton"
+   ]
+  },
+  {
+   "keep": "Cuirass_Metal",
+   "away": [
+    "Cuirass_CoatOfPlates"
+   ]
+  },
+  {
+   "keep": "Jacket_ArmyCamoDesert",
+   "away": [
+    "Jacket_ArmyCamoDesertNew",
+    "Jacket_ArmyCamoMilius",
+    "Jacket_ArmyCamoTigerStripe"
+   ]
+  },
+  {
+   "keep": "Jacket_ArmyCamoGreen",
+   "away": [
+    "Jacket_ArmyCamoUrban",
+    "Jacket_ArmyOliveDrab",
+    "Jacket_HuntingCamo"
+   ]
+  },
+  {
+   "keep": "Jacket_PaddedDOWN",
+   "away": [
+    "Jacket_Padded_HuntingCamoDOWN"
+   ]
+  },
+  {
+   "keep": "Jacket_Padded_HuntingCamo",
+   "away": [
+    "Jacket_Padded"
+   ]
+  },
+  {
+   "keep": "Jacket_Police",
+   "away": [
+    "Jacket_Sheriff"
+   ]
+  },
+  {
+   "keep": "PonchoGreen",
+   "away": [
+    "PonchoYellow"
+   ]
+  },
+  {
+   "keep": "PonchoGreenDOWN",
+   "away": [
+    "PonchoYellowDOWN"
+   ]
+  },
+  {
+   "keep": "JacketLong_Santa",
+   "away": [
+    "JacketLong_SantaGreen"
+   ]
+  },
+  {
+   "keep": "Jacket_Shellsuit_TINT",
+   "away": [
+    "Jacket_Shellsuit_Black",
+    "Jacket_Shellsuit_Blue",
+    "Jacket_Shellsuit_Green",
+    "Jacket_Shellsuit_Pink",
+    "Jacket_Shellsuit_Teal"
+   ]
+  },
+  {
+   "keep": "Shirt_FormalWhite",
+   "away": [
+    "Shirt_CamoDesert",
+    "Shirt_CamoGreen",
+    "Shirt_CamoUrban",
+    "Shirt_OliveDrab",
+    "Shirt_CamoDesertNew",
+    "Shirt_CamoMilius",
+    "Shirt_CamoTigerStripe",
+    "Shirt_OfficerWhite",
+    "Shirt_PoliceBlue",
+    "Shirt_Sheriff",
+    "Shirt_PoliceGrey",
+    "Shirt_PrisonGuard",
+    "Shirt_Priest",
+    "Shirt_FormalTINT"
+   ]
+  },
+  {
+   "keep": "Shirt_Lumberjack_TINT",
+   "away": [
+    "Shirt_Lumberjack",
+    "Shirt_Lumberjack_Green"
+   ]
+  },
+  {
+   "keep": "Shirt_FormalWhite_ShortSleeve",
+   "away": [
+    "Shirt_Baseball_KY",
+    "Shirt_Baseball_Rangers",
+    "Shirt_Baseball_Z",
+    "Shirt_FormalWhite_ShortSleeveTINT",
+    "Shirt_HawaiianRed",
+    "Shirt_HawaiianTINT",
+    "Shirt_Bowling_Blue",
+    "Shirt_Bowling_Brown",
+    "Shirt_Bowling_Green",
+    "Shirt_Bowling_LimeGreen",
+    "Shirt_Bowling_Pink",
+    "Shirt_Bowling_White",
+    "Shirt_NoSleeves_Crafted_Cotton"
+   ]
+  },
+  {
+   "keep": "Suit_Jacket",
+   "away": [
+    "Suit_Jacket_White",
+    "Suit_JacketTINT"
+   ]
+  },
+  {
+   "keep": "Jumper_RoundNeck",
+   "away": [
+    "Jumper_DiamondPatternTINT",
+    "Jumper_PoloNeck"
+   ]
+  },
+  {
+   "keep": "Jumper_TankTopTINT",
+   "away": [
+    "Jumper_TankTopDiamondTINT"
+   ]
+  },
+  {
+   "keep": "Tshirt_WhiteTINT",
+   "away": [
+    "Tshirt_CamoDesert",
+    "Tshirt_CamoDesertNew",
+    "Tshirt_OliveDrab",
+    "Tshirt_CamoMilius",
+    "Tshirt_CamoTigerStripe",
+    "Tshirt_Fossoil",
+    "Tshirt_Gas2Go",
+    "Tshirt_ThunderGas",
+    "Tshirt_Rock",
+    "Tshirt_Rock2",
+    "Tshirt_BluesCountry",
+    "Tshirt_Metal",
+    "Tshirt_Punk",
+    "Tshirt_HipHop",
+    "Tshirt_Indie",
+    "Tshirt_McCoys",
+    "Tshirt_PileOCrepe",
+    "Tshirt_PizzaWhirled",
+    "Tshirt_BusinessSpiffo",
+    "Tshirt_ValleyStation",
+    "Tshirt_DefaultDECAL",
+    "Tshirt_DefaultDECAL_TINT",
+    "Tshirt_DefaultTEXTURE",
+    "Tshirt_DefaultTEXTURE_TINT",
+    "Tshirt_PoloStripedTINT",
+    "Tshirt_PoloTINT",
+    "Tshirt_Scrubs",
+    "Tshirt_Sport",
+    "Tshirt_SportDECAL",
+    "Tshirt_SuperColor",
+    "Tshirt_TieDye"
+   ]
+  },
+  {
+   "keep": "Vest_DefaultTEXTURE_TINT",
+   "away": [
+    "Vest_DefaultTEXTURE"
+   ]
+  },
+  {
+   "keep": "Vest_Waistcoat",
+   "away": [
+    "Vest_Waistcoat_GigaMart",
+    "Vest_WaistcoatTINT"
+   ]
+  },
+  {
+   "keep": "Shoes_Bowling",
+   "away": [
+    "Shoes_Black",
+    "Shoes_Fancy",
+    "Shoes_Strapped"
+   ]
+  },
+  {
+   "keep": "Socks_Long_White",
+   "away": [
+    "Socks_Long",
+    "Socks_Long_Black"
+   ]
+  },
+  {
+   "keep": "Shoes_Sandals",
+   "away": [
+    "Shoes_TireSandals"
+   ]
+  },
+  {
+   "keep": "Shoes_TrainerTINT",
+   "away": [
+    "Shoes_BlueTrainers",
+    "Shoes_RedTrainers"
+   ]
+  },
+  {
+   "keep": "Socks_Ankle_White",
+   "away": [
+    "Socks_Ankle",
+    "Socks_Ankle_Black"
+   ]
+  },
+  {
+   "keep": "Shoes_WorkBoots",
+   "away": [
+    "Shoes_ArmyBoots",
+    "Shoes_ArmyBootsDesert",
+    "Shoes_HikingBoots",
+    "Shoes_BlackBoots",
+    "Shoes_RidingBoots",
+    "Shoes_Wellies",
+    "Shoes_CowboyBoots",
+    "Shoes_CowboyBoots_Brown",
+    "Shoes_CowboyBoots_Black",
+    "Shoes_CowboyBoots_Fancy",
+    "Shoes_CowboyBoots_SnakeSkin"
+   ]
+  },
+  {
+   "keep": "Hat_BeretArmy",
+   "away": [
+    "Hat_Beret"
+   ]
+  },
+  {
+   "keep": "Hat_BandanaMask",
+   "away": [
+    "Hat_RagBandanaMask",
+    "Hat_BandanaMask_Green",
+    "Hat_BandanaMaskTINT"
+   ]
+  },
+  {
+   "keep": "Hat_BandanaTINT",
+   "away": [
+    "Hat_Bandana",
+    "Hat_Bandana_Green",
+    "Hat_BandanaTied",
+    "Hat_BandanaTied_Green",
+    "Hat_BandanaTiedTINT",
+    "Hat_RagBandana",
+    "Hat_RagBandanaTied"
+   ]
+  },
+  {
+   "keep": "Hat_BaseballCapArmy",
+   "away": [
+    "Hat_BaseballCap",
+    "Hat_BaseballCap_Reverse",
+    "Hat_BaseballCap_AmericanEats",
+    "Hat_BaseballCap_AmericanEats_Reverse",
+    "Hat_BaseballCap_3N",
+    "Hat_BaseballCap_3N_Reverse",
+    "Hat_BaseballCap_AmericanTire",
+    "Hat_BaseballCap_AmericanTire_Reverse",
+    "Hat_BaseballCap_AmeriglobeCom",
+    "Hat_BaseballCap_AmeriglobeCom_Reverse",
+    "Hat_BaseballCap_BodyChisel",
+    "Hat_BaseballCap_BodyChisel_Reverse",
+    "Hat_BaseballCap_BoxpopBrewery",
+    "Hat_BaseballCap_BoxpopBrewery_Reverse",
+    "Hat_BaseballCap_FireDept",
+    "Hat_BaseballCap_FireDept_Reverse",
+    "Hat_BaseballCap_Fossoil",
+    "Hat_BaseballCap_Fossoil_Reverse",
+    "Hat_BaseballCap_Fossoil02",
+    "Hat_BaseballCap_Fossoil02_Reverse",
+    "Hat_BaseballCap_JaysChicken",
+    "Hat_BaseballCap_JaysChicken_Reverse",
+    "Hat_BaseballCap_KnoxDistillery",
+    "Hat_BaseballCap_KnoxDistillery_Reverse",
+    "Hat_BaseballCap_KYTransit",
+    "Hat_BaseballCap_KYTransit_Reverse",
+    "Hat_BaseballCap_LBMW",
+    "Hat_BaseballCap_LBMW_Reverse",
+    "Hat_BaseballCap_LouisvilleBruiser",
+    "Hat_BaseballCap_LouisvilleBruiser_Reverse",
+    "Hat_BaseballCap_LSU",
+    "Hat_BaseballCap_LSU_Reverse",
+    "Hat_BaseballCap_MassGenfac",
+    "Hat_BaseballCap_MassGenfac_Reverse",
+    "Hat_BaseballCap_Police",
+    "Hat_BaseballCap_Police_Reverse",
+    "Hat_BaseballCap_ScarletOakDistillery",
+    "Hat_BaseballCap_ScarletOakDistillery_Reverse",
+    "Hat_BaseballCap_Sheriff",
+    "Hat_BaseballCap_Sheriff_Reverse",
+    "Hat_BaseballCap_SWAT",
+    "Hat_BaseballCap_SWAT_Reverse",
+    "Hat_BaseballCap_USL",
+    "Hat_BaseballCap_USL_Reverse",
+    "Hat_BaseballCap_WestMapleCountryClub",
+    "Hat_BaseballCap_WestMapleCountryClub_Reverse",
+    "Hat_BaseballCap_PizzaWhirled",
+    "Hat_BaseballCap_PizzaWhirled_Reverse",
+    "Hat_BaseballCap_Gas2Go",
+    "Hat_BaseballCap_Gas2Go_Reverse",
+    "Hat_BaseballCapKY",
+    "Hat_BaseballCapKY_Reverse",
+    "Hat_BaseballCapKY_Red",
+    "Hat_BaseballCapKY_Red_Reverse",
+    "Hat_BaseballCapBlue",
+    "Hat_BaseballCapBlue_Reverse",
+    "Hat_BaseballCapRed",
+    "Hat_BaseballCapRed_Reverse",
+    "Hat_BaseballCapGreen",
+    "Hat_BaseballCapGreen_Reverse",
+    "Hat_BaseballCapArmy_Reverse",
+    "Hat_BaseballCapTINT",
+    "Hat_BaseballCapTINT_Reverse",
+    "Hat_BaseballCap_HuntingCamo",
+    "Hat_BaseballCap_HuntingCamo_Reverse"
+   ]
+  },
+  {
+   "keep": "Hat_BaseballHelmet",
+   "away": [
+    "Hat_BaseballHelmet_KY",
+    "Hat_BaseballHelmet_Rangers",
+    "Hat_BaseballHelmet_Z"
+   ]
+  },
+  {
+   "keep": "Hat_BonnieHat",
+   "away": [
+    "Hat_BucketHat",
+    "Hat_BonnieHat_CamoGreen",
+    "Hat_BonnieHat_OliveDrab",
+    "Hat_BonnieHat_DesertCamoNew",
+    "Hat_BonnieHat_MiliusCamo",
+    "Hat_BonnieHat_TigerStripeCamo",
+    "Hat_BonnieHat_DesertCamo"
+   ]
+  },
+  {
+   "keep": "Hat_BoxingRed",
+   "away": [
+    "Hat_BoxingBlue"
+   ]
+  },
+  {
+   "keep": "Hat_BunnyEarsBlack",
+   "away": [
+    "Hat_BunnyEarsWhite",
+    "Hat_FurryEars"
+   ]
+  },
+  {
+   "keep": "Hat_HeadSack_Burlap",
+   "away": [
+    "Hat_HeadSack_Tarp"
+   ]
+  },
+  {
+   "keep": "Hat_ShemaghFull_Burlap",
+   "away": [
+    "Hat_ShemaghFace_Burlap"
+   ]
+  },
+  {
+   "keep": "Hat_ShemaghFull_Cotton",
+   "away": [
+    "Hat_ShemaghFace_Cotton"
+   ]
+  },
+  {
+   "keep": "Hat_Cowboy",
+   "away": [
+    "Hat_Cowboy_Black",
+    "Hat_Cowboy_White",
+    "Hat_Cowboy_CowHide",
+    "Hat_Cowboy_Angus",
+    "Hat_Cowboy_Holstein",
+    "Hat_Cowboy_Simmental"
+   ]
+  },
+  {
+   "keep": "Hat_CrashHelmetFULL",
+   "away": [
+    "Hat_CrashHelmetFULL_Black"
+   ]
+  },
+  {
+   "keep": "Hat_CrashHelmet_Police",
+   "away": [
+    "Hat_CrashHelmet_Stars"
+   ]
+  },
+  {
+   "keep": "Hat_FootballHelmet",
+   "away": [
+    "Hat_FootballHelmet_Blue",
+    "Hat_FootballHelmet_Red",
+    "Hat_FootballHelmet_White"
+   ]
+  },
+  {
+   "keep": "Hat_HockeyHelmet",
+   "away": [
+    "Hat_HockeyHelmet_TINT"
+   ]
+  },
+  {
+   "keep": "Hat_JockeyHelmet01",
+   "away": [
+    "Hat_JockeyHelmet02",
+    "Hat_JockeyHelmet03",
+    "Hat_JockeyHelmet04",
+    "Hat_JockeyHelmet05",
+    "Hat_JockeyHelmet06"
+   ]
+  },
+  {
+   "keep": "Hat_Police",
+   "away": [
+    "Hat_Sheriff",
+    "Hat_Police_Grey"
+   ]
+  },
+  {
+   "keep": "Hat_SantaHat",
+   "away": [
+    "Hat_SantaHatGreen"
+   ]
+  },
+  {
+   "keep": "Hat_FastFood",
+   "away": [
+    "Hat_FastFood_IceCream"
+   ]
+  },
+  {
+   "keep": "ShemaghScarfFace",
+   "away": [
+    "ShemaghScarfFace_Green"
+   ]
+  },
+  {
+   "keep": "Hat_ShemaghFull",
+   "away": [
+    "Hat_ShemaghFull_Green"
+   ]
+  },
+  {
+   "keep": "Hat_ShemaghFace",
+   "away": [
+    "Hat_ShemaghFace_Green"
+   ]
+  },
+  {
+   "keep": "ShemaghScarf",
+   "away": [
+    "ShemaghScarf_Green"
+   ]
+  },
+  {
+   "keep": "Hat_HockeyMask_Silver",
+   "away": [
+    "Hat_HockeyMask_Gold"
+   ]
+  },
+  {
+   "keep": "Hat_Stovepipe",
+   "away": [
+    "Hat_Stovepipe_Black"
+   ]
+  },
+  {
+   "keep": "Hat_SummerHat",
+   "away": [
+    "Hat_HideHat"
+   ]
+  },
+  {
+   "keep": "Hat_SurgicalCap",
+   "away": [
+    "Hat_GolfHat",
+    "Hat_GolfHatTINT",
+    "Hat_ShowerCap"
+   ]
+  },
+  {
+   "keep": "Hat_SWAT",
+   "away": [
+    "Hat_Army",
+    "Hat_ArmyDesertNew",
+    "Hat_ArmyDesert"
+   ]
+  },
+  {
+   "keep": "Hat_TinFoilHat",
+   "away": [
+    "Hat_NewspaperHat"
+   ]
+  },
+  {
+   "keep": "Hat_Visor_WhiteTINT",
+   "away": [
+    "Hat_VisorBlack",
+    "Hat_VisorRed"
+   ]
+  },
+  {
+   "keep": "Hat_WinterHat",
+   "away": [
+    "Hat_WinterHat_SheepSkin"
+   ]
+  },
+  {
+   "keep": "GreaveBone_Left",
+   "away": [
+    "GreaveWood_Left"
+   ]
+  },
+  {
+   "keep": "GreaveBone_Right",
+   "away": [
+    "GreaveWood_Right"
+   ]
+  },
+  {
+   "keep": "ThighBone_L",
+   "away": [
+    "ThighWood_L"
+   ]
+  },
+  {
+   "keep": "ThighBone_R",
+   "away": [
+    "ThighWood_R"
+   ]
+  },
+  {
+   "keep": "Shorts_BoxingRed",
+   "away": [
+    "Shorts_BoxingBlue"
+   ]
+  },
+  {
+   "keep": "GreaveBodyArmour_Left",
+   "away": [
+    "GreaveBodyArmour_Left_Police",
+    "GreaveBodyArmour_Left_Army",
+    "GreaveBodyArmour_Left_Civ",
+    "GreaveBodyArmour_Left_SWAT",
+    "GreaveBodyArmour_Left_Desert"
+   ]
+  },
+  {
+   "keep": "GreaveBodyArmour_Right",
+   "away": [
+    "GreaveBodyArmour_Right_Police",
+    "GreaveBodyArmour_Right_Army",
+    "GreaveBodyArmour_Right_Civ",
+    "GreaveBodyArmour_Right_SWAT",
+    "GreaveBodyArmour_Right_Desert"
+   ]
+  },
+  {
+   "keep": "ThighBodyArmour_L",
+   "away": [
+    "ThighBodyArmour_L_Police",
+    "ThighBodyArmour_L_Army",
+    "ThighBodyArmour_L_Civ",
+    "ThighBodyArmour_L_SWAT",
+    "ThighBodyArmour_L_Desert"
+   ]
+  },
+  {
+   "keep": "ThighBodyArmour_R",
+   "away": [
+    "ThighBodyArmour_R_Police",
+    "ThighBodyArmour_R_Army",
+    "ThighBodyArmour_R_Civ",
+    "ThighBodyArmour_R_SWAT",
+    "ThighBodyArmour_R_Desert"
+   ]
+  },
+  {
+   "keep": "Skirt_Long_Crafted_Denim",
+   "away": [
+    "Skirt_Long_Crafted_DenimBlack",
+    "Skirt_Long_Crafted_DenimLight"
+   ]
+  },
+  {
+   "keep": "Trousers_Hide",
+   "away": [
+    "Trousers_DeerHide",
+    "Trousers_FaunHide"
+   ]
+  },
+  {
+   "keep": "Trousers_Crafted_DenimRandom",
+   "away": [
+    "Trousers_Crafted_Denim",
+    "Trousers_Crafted_DenimLight",
+    "Trousers_Crafted_DenimBlack"
+   ]
+  },
+  {
+   "keep": "Skirt_Knees_Crafted_Denim",
+   "away": [
+    "Skirt_Knees_Crafted_DenimBlack",
+    "Skirt_Knees_Crafted_DenimLight"
+   ]
+  },
+  {
+   "keep": "Trousers_Denim",
+   "away": [
+    "Trousers_JeanBaggy"
+   ]
+  },
+  {
+   "keep": "Trousers_Denim_Punk",
+   "away": [
+    "Trousers_JeanBaggy_Punk"
+   ]
+  },
+  {
+   "keep": "Skirt_Knees",
+   "away": [
+    "Skirt_Mini",
+    "Skirt_Knees_Crafted_Cotton"
+   ]
+  },
+  {
+   "keep": "Skirt_Knees_Hide",
+   "away": [
+    "Skirt_Knees_DeerHide"
+   ]
+  },
+  {
+   "keep": "Trousers_LeatherBlack",
+   "away": [
+    "Trousers_LeatherCrafted"
+   ]
+  },
+  {
+   "keep": "LongJohns_Bottoms",
+   "away": [
+    "LongJohns_Bottoms_Crafted_Cotton"
+   ]
+  },
+  {
+   "keep": "Shorts_LongDenim",
+   "away": [
+    "Shorts_LongDenim_Punk"
+   ]
+  },
+  {
+   "keep": "Shorts_LongSport",
+   "away": [
+    "Shorts_LongSport_Red"
+   ]
+  },
+  {
+   "keep": "Skirt_Long",
+   "away": [
+    "Skirt_Long_Crafted_Cotton"
+   ]
+  },
+  {
+   "keep": "Trousers_CamoDesert",
+   "away": [
+    "Trousers_CamoDesertNew"
+   ]
+  },
+  {
+   "keep": "Trousers_CamoGreen",
+   "away": [
+    "Trousers_CamoUrban",
+    "Trousers_OliveDrab",
+    "Trousers_CamoMilius",
+    "Trousers_CamoTigerStripe",
+    "Trousers_HuntingCamo"
+   ]
+  },
+  {
+   "keep": "Shorts_CamoGreenLong",
+   "away": [
+    "Shorts_CamoUrbanLong",
+    "Shorts_OliveDrabLong",
+    "Shorts_CamoDesertNewLong",
+    "Shorts_CamoMiliusLong",
+    "Shorts_CamoTigerStripeLong"
+   ]
+  },
+  {
+   "keep": "Dungarees",
+   "away": [
+    "Dungarees_HuntingCamo"
+   ]
+  },
+  {
+   "keep": "Shorts_FootballPants",
+   "away": [
+    "Shorts_FootballPants_Black",
+    "Shorts_FootballPants_Gold",
+    "Shorts_FootballPants_White"
+   ]
+  },
+  {
+   "keep": "Shorts_HockeyPants",
+   "away": [
+    "Shorts_HockeyPants_Black",
+    "Shorts_HockeyPants_Red",
+    "Shorts_HockeyPants_UniBlue",
+    "Shorts_HockeyPants_White"
+   ]
+  },
+  {
+   "keep": "Trousers_Padded",
+   "away": [
+    "Trousers_Padded_HuntingCamo"
+   ]
+  },
+  {
+   "keep": "Trousers_DefaultTEXTURE_TINT",
+   "away": [
+    "Trousers_DefaultTEXTURE",
+    "Trousers_DefaultTEXTURE_HUE"
+   ]
+  },
+  {
+   "keep": "Trousers_Police",
+   "away": [
+    "Trousers",
+    "Trousers_Sheriff"
+   ]
+  },
+  {
+   "keep": "Trousers_Santa",
+   "away": [
+    "Trousers_SantaGreen"
+   ]
+  },
+  {
+   "keep": "Trousers_Shellsuit_TINT",
+   "away": [
+    "Trousers_Shellsuit_Black",
+    "Trousers_Shellsuit_Blue",
+    "Trousers_Shellsuit_Green",
+    "Trousers_Shellsuit_Pink",
+    "Trousers_Shellsuit_Teal"
+   ]
+  },
+  {
+   "keep": "Skirt_Short_Hide",
+   "away": [
+    "Skirt_Short_FaunHide"
+   ]
+  },
+  {
+   "keep": "Shorts_ShortFormal",
+   "away": [
+    "Shorts_ShortSport",
+    "Shorts_BoxingRed"
+   ]
+  },
+  {
+   "keep": "GreaveSpike_Left",
+   "away": [
+    "ShinKneeGuardSpike_L_Metal"
+   ]
+  },
+  {
+   "keep": "GreaveSpike_Right",
+   "away": [
+    "ShinKneeGuardSpike_R_Metal"
+   ]
+  },
+  {
+   "keep": "ShinKneeGuardSpike_L",
+   "away": [
+    "ShinKneeGuardSpike_L_Baseball",
+    "ShinKneeGuardSpike_L_IceHockey",
+    "ShinKneeGuardSpike_L_Protective"
+   ]
+  },
+  {
+   "keep": "ShinKneeGuardSpike_R",
+   "away": [
+    "ShinKneeGuardSpike_R_Baseball",
+    "ShinKneeGuardSpike_R_IceHockey",
+    "ShinKneeGuardSpike_R_Protective"
+   ]
+  },
+  {
+   "keep": "Trousers_Suit",
+   "away": [
+    "Trousers_PoliceGrey",
+    "Trousers_PrisonGuard",
+    "Trousers_SuitWhite",
+    "Trousers_SuitWhite_White",
+    "Trousers_WhiteTINT",
+    "Trousers_ArmyService",
+    "Trousers_Black",
+    "Trousers_NavyBlue",
+    "Trousers_Crafted_Cotton"
+   ]
+  },
+  {
+   "keep": "Trousers_SuitTEXTURE",
+   "away": [
+    "Trousers_WhiteTEXTURE"
+   ]
+  },
+  {
+   "keep": "SwimTrunks_Red",
+   "away": [
+    "SwimTrunks_Blue",
+    "SwimTrunks_Green",
+    "SwimTrunks_Yellow"
+   ]
+  },
+  {
+   "keep": "TakeoutBox_Chinese",
+   "away": [
+    "TakeoutBox_Styrofoam"
+   ]
+  },
+  {
+   "keep": "CigarBox",
+   "away": [
+    "CigarBox_Gaming",
+    "CigarBox_Keepsakes",
+    "CigarBox_Kids"
+   ]
+  },
+  {
+   "keep": "CookieJar",
+   "away": [
+    "CookieJar_Bear"
+   ]
+  },
+  {
+   "keep": "JewelleryBox",
+   "away": [
+    "JewelleryBox_Fancy"
+   ]
+  },
+  {
+   "keep": "KeyRing_Nolans",
+   "away": [
+    "KeyRing",
+    "KeyRing_CarDealer",
+    "KeyRing_BlueFox",
+    "KeyRing_Racing12",
+    "KeyRing_Racing34",
+    "KeyRing_Racing58",
+    "KeyRing_Forged"
+   ]
+  },
+  {
+   "keep": "KeyRing_Nolans",
+   "away": [
+    "KeyRing_SecurityPass",
+    "KeyRing_PrayingHands",
+    "KeyRing_Sexy",
+    "KeyRing_Bass",
+    "KeyRing_PineTree",
+    "KeyRing_EagleFlag",
+    "KeyRing_EightBall",
+    "KeyRing_Kitty",
+    "KeyRing_RainbowStar",
+    "KeyRing_RubberDuck",
+    "KeyRing_Bug",
+    "KeyRing_Hotdog",
+    "KeyRing_RabbitFoot",
+    "KeyRing_Panther",
+    "KeyRing_Spiffos",
+    "KeyRing_Clover",
+    "KeyRing_WestMaple",
+    "KeyRing_StinkyFace"
+   ]
+  },
+  {
+   "keep": "KeyRing_Forged_Silver",
+   "away": [
+    "KeyRing_Forged_Gold"
+   ]
+  },
+  {
+   "keep": "PaperBag",
+   "away": [
+    "Paperbag_Jays"
+   ]
+  },
+  {
+   "keep": "PencilCase",
+   "away": [
+    "PencilCase_Gaming"
+   ]
+  },
+  {
+   "keep": "PhotoAlbum",
+   "away": [
+    "PhotoAlbum_Old"
+   ]
+  },
+  {
+   "keep": "ToolRoll_Leather",
+   "away": [
+    "ToolRoll_Fabric"
+   ]
+  },
+  {
+   "keep": "Wallet",
+   "away": [
+    "Wallet_Female",
+    "Wallet_Male",
+    "Wallet_Hide"
+   ]
+  },
+  {
+   "keep": "Briefcase",
+   "away": [
+    "Briefcase_Money"
+   ]
+  },
+  {
+   "keep": "Cooler_Beer",
+   "away": [
+    "Cooler",
+    "Cooler_Meat",
+    "Cooler_Soda"
+   ]
+  },
+  {
+   "keep": "FirstAidKit",
+   "away": [
+    "FirstAidKit_New",
+    "FirstAidKit_NewPro"
+   ]
+  },
+  {
+   "keep": "FirstAidKit_Military",
+   "away": [
+    "FirstAidKit_Camping",
+    "FirstAidKit_Camping_New"
+   ]
+  },
+  {
+   "keep": "Flightcase",
+   "away": [
+    "RifleCase1",
+    "RifleCase2",
+    "RifleCase3",
+    "RifleCase4",
+    "ShotgunCase1",
+    "ShotgunCase2"
+   ]
+  },
+  {
+   "keep": "Bag_FluteCase",
+   "away": [
+    "Bag_ViolinCase",
+    "Bag_TrumpetCase"
+   ]
+  },
+  {
+   "keep": "Bag_GardenBasket",
+   "away": [
+    "Bag_PicnicBasket",
+    "Bag_BirthdayBasket"
+   ]
+  },
+  {
+   "keep": "Bag_Gunny",
+   "away": [
+    "Bag_HideSack",
+    "Bag_TarpSack"
+   ]
+  },
+  {
+   "keep": "PistolCase1",
+   "away": [
+    "PistolCase2",
+    "PistolCase3",
+    "RevolverCase1",
+    "RevolverCase2",
+    "RevolverCase3"
+   ]
+  },
+  {
+   "keep": "Bag_LaundryLinen",
+   "away": [
+    "Bag_Laundry",
+    "Bag_LaundryHospital",
+    "Bag_Mail"
+   ]
+  },
+  {
+   "keep": "GroceryBag1",
+   "away": [
+    "GroceryBag2",
+    "GroceryBag3",
+    "GroceryBag4",
+    "GroceryBag5",
+    "GroceryBagGourmet"
+   ]
+  },
+  {
+   "keep": "Plasticbag",
+   "away": [
+    "Plasticbag_Clothing",
+    "Plasticbag_Bags"
+   ]
+  },
+  {
+   "keep": "SeedBag_Farming",
+   "away": [
+    "SeedBag"
+   ]
+  },
+  {
+   "keep": "EmptySandbag",
+   "away": [
+    "Bag_DeadRats",
+    "Bag_DeadMice",
+    "Bag_DeadRoaches",
+    "Bag_TreasureBag"
+   ]
+  },
+  {
+   "keep": "Toolbox",
+   "away": [
+    "Toolbox_Farming",
+    "Toolbox_Fishing",
+    "Toolbox_Gardening"
+   ]
+  },
+  {
+   "keep": "Toolbox_Mechanic",
+   "away": [
+    "Bag_JanitorToolbox"
+   ]
+  },
+  {
+   "keep": "Tote",
+   "away": [
+    "Tote_Clothing",
+    "Tote_Bags",
+    "Bag_Dancer"
+   ]
+  },
+  {
+   "keep": "Bucket",
+   "away": [
+    "BucketWood",
+    "BucketForged"
+   ]
+  },
+  {
+   "keep": "DrinkingGlass",
+   "away": [
+    "GlassWine",
+    "GlassChampagne",
+    "GlassTumbler"
+   ]
+  },
+  {
+   "keep": "FountainCup",
+   "away": [
+    "PlasticCup"
+   ]
+  },
+  {
+   "keep": "Pop2Empty",
+   "away": [
+    "PopEmpty",
+    "Pop3Empty"
+   ]
+  },
+  {
+   "keep": "SilverCup",
+   "away": [
+    "GoldCup"
+   ]
+  },
+  {
+   "keep": "Goblet_Silver",
+   "away": [
+    "Goblet_Gold"
+   ]
+  },
+  {
+   "keep": "TinCanEmpty",
+   "away": [
+    "WaterRationCanEmpty"
+   ]
+  },
+  {
+   "keep": "Bag_AmmoBox",
+   "away": [
+    "Bag_AmmoBox_308",
+    "Bag_AmmoBox_ShotgunShells",
+    "Bag_AmmoBox_9mm",
+    "Bag_AmmoBox_38",
+    "Bag_AmmoBox_44",
+    "Bag_AmmoBox_45",
+    "Bag_AmmoBox_Mixed",
+    "Bag_AmmoBox_Hunting"
+   ]
+  },
+  {
+   "keep": "HollowBook_Valuables",
+   "away": [
+    "HollowBook",
+    "HollowFancyBook",
+    "HollowBook_Handgun",
+    "HollowBook_Kids",
+    "HollowBook_Prison",
+    "HollowBook_Whiskey"
+   ]
+  },
+  {
+   "keep": "Bag_ProtectiveCaseBulky",
+   "away": [
+    "Bag_ProtectiveCaseBulky_SCBA",
+    "Bag_ProtectiveCaseBulky_Audio",
+    "Bag_ProtectiveCaseBulky_HAMRadio1",
+    "Bag_ProtectiveCaseBulkyAmmo",
+    "Bag_ProtectiveCaseBulkyAmmo_556",
+    "Bag_ProtectiveCaseBulkyAmmo_308",
+    "Bag_ProtectiveCaseBulkyAmmo_ShotgunShells",
+    "Bag_ProtectiveCaseBulkyAmmo_9mm",
+    "Bag_ProtectiveCaseBulkyAmmo_38",
+    "Bag_ProtectiveCaseBulkyAmmo_44",
+    "Bag_ProtectiveCaseBulkyAmmo_45",
+    "Bag_ProtectiveCaseBulkyAmmo_Hunting",
+    "Bag_ProtectiveCaseBulkyMilitary",
+    "Bag_ProtectiveCaseBulky_Survivalist",
+    "Bag_ProtectiveCaseBulkyMilitary_HAMRadio2",
+    "Bag_ProtectiveCaseBulkyHazard"
+   ]
+  },
+  {
+   "keep": "Bag_ProtectiveCase",
+   "away": [
+    "Bag_ProtectiveCase_Survivalist",
+    "Bag_ProtectiveCase_Tools",
+    "Bag_ProtectiveCaseMilitary",
+    "Bag_ProtectiveCaseMilitary_Medical",
+    "Bag_ProtectiveCaseMilitary_Tools"
+   ]
+  },
+  {
+   "keep": "Bag_ProtectiveCaseSmall",
+   "away": [
+    "Bag_ProtectiveCaseSmall_Armorer",
+    "Bag_ProtectiveCaseSmall_Electronics",
+    "Bag_ProtectiveCaseSmall_Survivalist",
+    "Bag_ProtectiveCaseSmall_WalkieTalkie",
+    "Bag_ProtectiveCaseSmall_WalkieTalkiePolice",
+    "Bag_ProtectiveCaseSmall_FirstAid",
+    "Bag_ProtectiveCaseSmall_Pistol1",
+    "Bag_ProtectiveCaseSmall_Pistol2",
+    "Bag_ProtectiveCaseSmall_Pistol3",
+    "Bag_ProtectiveCaseSmall_Revolver1",
+    "Bag_ProtectiveCaseSmall_Revolver2",
+    "Bag_ProtectiveCaseSmall_Revolver3",
+    "Bag_ProtectiveCaseSmallMilitary",
+    "Bag_ProtectiveCaseSmallMilitary_WalkieTalkie",
+    "Bag_ProtectiveCaseSmallMilitary_FirstAid",
+    "Bag_ProtectiveCaseSmallMilitary_Pistol1",
+    "Bag_ProtectiveCaseSmall_KeyCutting"
+   ]
+  },
+  {
+   "keep": "BakingTray",
+   "away": [
+    "BakingPan",
+    "MuffinTray"
+   ]
+  },
+  {
+   "keep": "Bowl",
+   "away": [
+    "ClayBowl"
+   ]
+  },
+  {
+   "keep": "PanForged",
+   "away": [
+    "Pan"
+   ]
+  },
+  {
+   "keep": "EmptyJar",
+   "away": [
+    "JarCrafted"
+   ]
+  },
+  {
+   "keep": "MeatCleaver",
+   "away": [
+    "MeatCleaverForged"
+   ]
+  },
+  {
+   "keep": "MugWhite",
+   "away": [
+    "Mugl",
+    "MugSpiffo",
+    "ClayMug"
+   ]
+  },
+  {
+   "keep": "Spork",
+   "away": [
+    "PlasticFork",
+    "PlasticSpoon"
+   ]
+  },
+  {
+   "keep": "Spoon_Silver",
+   "away": [
+    "Spoon_Gold"
+   ]
+  },
+  {
+   "keep": "Spoon",
+   "away": [
+    "Spatula",
+    "Whisk"
+   ]
+  },
+  {
+   "keep": "Spoon",
+   "away": [
+    "Fork"
+   ]
+  },
+  {
+   "keep": "Teacup",
+   "away": [
+    "CeramicTeacup"
+   ]
+  },
+  {
+   "keep": "Pasta",
+   "away": [
+    "Macaroni"
+   ]
+  },
+  {
+   "keep": "WaterPotPasta",
+   "away": [
+    "WaterPotForgedPasta"
+   ]
+  },
+  {
+   "keep": "WaterPotRice",
+   "away": [
+    "WaterPotForgedRice"
+   ]
+  },
+  {
+   "keep": "PastaPot",
+   "away": [
+    "PastaPotForged"
+   ]
+  },
+  {
+   "keep": "PieWholeRaw",
+   "away": [
+    "PieWholeRawSweet"
+   ]
+  },
+  {
+   "keep": "BakingTray_Muffin",
+   "away": [
+    "BakingTray_Muffin_Recipe"
+   ]
+  },
+  {
+   "keep": "PotOfSoup",
+   "away": [
+    "PotOfSoupRecipe",
+    "PotForgedSoupRecipe"
+   ]
+  },
+  {
+   "keep": "PotOfStew",
+   "away": [
+    "PotForgedStew"
+   ]
+  },
+  {
+   "keep": "RicePot",
+   "away": [
+    "RicePotForged"
+   ]
+  },
+  {
+   "keep": "ClayCrudeBenchVisePartsMold",
+   "away": [
+    "WoodenCrudeBenchVisePartsMold"
+   ]
+  },
+  {
+   "keep": "Charcoal",
+   "away": [
+    "CharcoalCrafted"
+   ]
+  },
+  {
+   "keep": "ScrapMetal",
+   "away": [
+    "Strainer",
+    "CheeseGrater"
+   ]
+  },
+  {
+   "keep": "ScrapMetal",
+   "away": [
+    "LetterOpener"
+   ]
+  },
+  {
+   "keep": "SilverCoin",
+   "away": [
+    "GoldCoin"
+   ]
+  },
+  {
+   "keep": "SilverScrap",
+   "away": [
+    "GoldScrap"
+   ]
+  },
+  {
+   "keep": "SilverBar",
+   "away": [
+    "GoldBar"
+   ]
+  },
+  {
+   "keep": "SilverSheet",
+   "away": [
+    "GoldSheet"
+   ]
+  },
+  {
+   "keep": "SmallSilverBar",
+   "away": [
+    "SmallGoldBar"
+   ]
+  },
+  {
+   "keep": "HacksawBlade",
+   "away": [
+    "SmallSawblade"
+   ]
+  },
+  {
+   "keep": "Newspaper_New",
+   "away": [
+    "Newspaper_Recent"
+   ]
+  },
+  {
+   "keep": "Chicken_Rooster_Head_Brown",
+   "away": [
+    "Chicken_Rooster_Head_White"
+   ]
+  },
+  {
+   "keep": "TurkeyFeather",
+   "away": [
+    "ChickenFeather"
+   ]
+  },
+  {
+   "keep": "Twigs",
+   "away": [
+    "Chopsticks",
+    "SkewersWooden"
+   ]
+  },
+  {
+   "keep": "Twigs",
+   "away": [
+    "Splinters"
+   ]
+  },
+  {
+   "keep": "CowLeather_Angus_Fur_Tan_Wet",
+   "away": [
+    "CowLeather_Holstein_Fur_Tan_Wet",
+    "CowLeather_Simmental_Fur_Tan_Wet"
+   ]
+  },
+  {
+   "keep": "CowLeather_Angus_Fur_Tan_Medium",
+   "away": [
+    "CowLeather_Holstein_Fur_Tan_Medium",
+    "CowLeather_Simmental_Fur_Tan_Medium"
+   ]
+  },
+  {
+   "keep": "CowLeather_Angus_Fur_Tan_Small",
+   "away": [
+    "CowLeather_Holstein_Fur_Tan_Small",
+    "CowLeather_Simmental_Fur_Tan_Small"
+   ]
+  },
+  {
+   "keep": "Animal_Brain",
+   "away": [
+    "Animal_Brain_Small"
+   ]
+  },
+  {
+   "keep": "FabricRoll_DenimBlue",
+   "away": [
+    "FabricRoll_DenimBlack",
+    "FabricRoll_DenimDarkBlue"
+   ]
+  },
+  {
+   "keep": "KnittingNeedles",
+   "away": [
+    "KnittingNeedles_Bone",
+    "KnittingNeedles_Wood"
+   ]
+  },
+  {
+   "keep": "Thread_Sinew",
+   "away": [
+    "Thread_Aramid"
+   ]
+  },
+  {
+   "keep": "Thread",
+   "away": [
+    "DentalFloss"
+   ]
+  },
+  {
+   "keep": "CigaretteRolled",
+   "away": [
+    "CigaretteSingle"
+   ]
+  },
+  {
+   "keep": "SmokingPipe",
+   "away": [
+    "CanPipe"
+   ]
+  },
+  {
+   "keep": "RadioReceiver",
+   "away": [
+    "Receiver"
+   ]
+  },
+  {
+   "keep": "Calculator",
+   "away": [
+    "HairDryer",
+    "HairIron",
+    "Microphone",
+    "VideoGame"
+   ]
+  },
+  {
+   "keep": "Camera",
+   "away": [
+    "CameraExpensive"
+   ]
+  },
+  {
+   "keep": "LightBulbRed",
+   "away": [
+    "LightBulbBlue",
+    "LightBulbCyan",
+    "LightBulbGreen",
+    "LightBulbMagenta",
+    "LightBulbOrange",
+    "LightBulbPink",
+    "LightBulbPurple",
+    "LightBulbYellow"
+   ]
+  },
+  {
+   "keep": "BeerBottle",
+   "away": [
+    "BeerImported"
+   ]
+  },
+  {
+   "keep": "Whiskey",
+   "away": [
+    "Vodka",
+    "Rum",
+    "Gin",
+    "Tequila",
+    "Scotch",
+    "Brandy",
+    "Curacao"
+   ]
+  },
+  {
+   "keep": "WineRed_Boxed",
+   "away": [
+    "WineWhite_Boxed"
+   ]
+  },
+  {
+   "keep": "Port",
+   "away": [
+    "Sherry",
+    "Vermouth",
+    "CoffeeLiquer"
+   ]
+  },
+  {
+   "keep": "WineOpen",
+   "away": [
+    "Wine2Open"
+   ]
+  },
+  {
+   "keep": "Wine",
+   "away": [
+    "Wine2",
+    "WineScrewtop",
+    "WineAged",
+    "Champagne",
+    "WineBox"
+   ]
+  },
+  {
+   "keep": "Pop2",
+   "away": [
+    "Pop",
+    "Pop3",
+    "SodaCan"
+   ]
+  },
+  {
+   "keep": "HotDrink",
+   "away": [
+    "HotDrinkClay",
+    "HotDrinkRed",
+    "HotDrinkSpiffo",
+    "HotDrinkWhite"
+   ]
+  },
+  {
+   "keep": "HotDrinkTea",
+   "away": [
+    "HotDrinkTeaCeramic"
+   ]
+  },
+  {
+   "keep": "HotDrinkSilver",
+   "away": [
+    "HotDrinkGold"
+   ]
+  },
+  {
+   "keep": "Milk",
+   "away": [
+    "MilkBottle"
+   ]
+  },
+  {
+   "keep": "PopBottle",
+   "away": [
+    "PopBottleRare"
+   ]
+  },
+  {
+   "keep": "WaterBottle",
+   "away": [
+    "HotWaterBottle"
+   ]
+  },
+  {
+   "keep": "TinnedSoup_Box",
+   "away": [
+    "CannedMushroomSoup_Box"
+   ]
+  },
+  {
+   "keep": "MysteryCan_Box",
+   "away": [
+    "DentedCan_Box"
+   ]
+  },
+  {
+   "keep": "CandyCorn",
+   "away": [
+    "Allsorts",
+    "Modjeska"
+   ]
+  },
+  {
+   "keep": "Crisps",
+   "away": [
+    "Crisps2",
+    "Crisps3",
+    "Crisps4"
+   ]
+  },
+  {
+   "keep": "Crisps",
+   "away": [
+    "TortillaChips"
+   ]
+  },
+  {
+   "keep": "ChocoCakes",
+   "away": [
+    "QuaggaCakes"
+   ]
+  },
+  {
+   "keep": "Chocolate_Candy",
+   "away": [
+    "CandyGummyfish"
+   ]
+  },
+  {
+   "keep": "Chocolate_Candy",
+   "away": [
+    "CandyCaramels",
+    "CandyNovapops",
+    "CandyMolasses"
+   ]
+  },
+  {
+   "keep": "CookieChocolateChip",
+   "away": [
+    "CookieJelly",
+    "CookiesOatmeal"
+   ]
+  },
+  {
+   "keep": "CookieChocolateChip",
+   "away": [
+    "CookiesChocolate",
+    "Gingerbreadman"
+   ]
+  },
+  {
+   "keep": "CookiesChocolate",
+   "away": [
+    "CookiesShortbread",
+    "CookiesSugar"
+   ]
+  },
+  {
+   "keep": "Crackers",
+   "away": [
+    "GrahamCrackers",
+    "Pretzel"
+   ]
+  },
+  {
+   "keep": "Chocolate_Deux",
+   "away": [
+    "Chocolate_Butterchunkers",
+    "Chocolate_Crackle",
+    "Chocolate_GalacticDairy"
+   ]
+  },
+  {
+   "keep": "JamFruit",
+   "away": [
+    "JamMarmalade"
+   ]
+  },
+  {
+   "keep": "HardCandies",
+   "away": [
+    "GummyBears",
+    "GummyWorms",
+    "JellyBeans",
+    "Jujubes",
+    "CandyFruitSlices",
+    "RockCandy",
+    "Lollipop"
+   ]
+  },
+  {
+   "keep": "LicoriceRed",
+   "away": [
+    "LicoriceBlack"
+   ]
+  },
+  {
+   "keep": "Peppermint",
+   "away": [
+    "LicoriceRed",
+    "MintCandy"
+   ]
+  },
+  {
+   "keep": "Plonkies",
+   "away": [
+    "ChocoCakes",
+    "SnoGlobes",
+    "HiHis",
+    "CrispyRiceSquare"
+   ]
+  },
+  {
+   "keep": "Chocolate_SnikSnak",
+   "away": [
+    "Chocolate_Deux",
+    "Chocolate_RoysPBPucks",
+    "Chocolate_Smirkers"
+   ]
+  },
+  {
+   "keep": "MysteryCan",
+   "away": [
+    "DentedCan"
+   ]
+  },
+  {
+   "keep": "Sugar",
+   "away": [
+    "SugarBrown"
+   ]
+  },
+  {
+   "keep": "PieApple",
+   "away": [
+    "PieBlueberry",
+    "PieKeyLime",
+    "PieLemonMeringue",
+    "PiePumpkin"
+   ]
+  },
+  {
+   "keep": "BagelPlain",
+   "away": [
+    "BagelPoppy",
+    "BagelSesame"
+   ]
+  },
+  {
+   "keep": "CookiesSugarDough",
+   "away": [
+    "CookiesChocolateDough",
+    "CookiesShortbreadDough"
+   ]
+  },
+  {
+   "keep": "PastaBowl",
+   "away": [
+    "PastaBowlClay"
+   ]
+  },
+  {
+   "keep": "RiceBowl",
+   "away": [
+    "RiceBowlClay"
+   ]
+  },
+  {
+   "keep": "SoupBowl",
+   "away": [
+    "SoupBowlClay"
+   ]
+  },
+  {
+   "keep": "StewBowl",
+   "away": [
+    "StewBowlClay"
+   ]
+  },
+  {
+   "keep": "CakeCarrot",
+   "away": [
+    "CakeBlackForest",
+    "CakeCheeseCake",
+    "CakeChocolate",
+    "CakeRedVelvet",
+    "CakeStrawberryShortcake"
+   ]
+  },
+  {
+   "keep": "DentedCan_Open",
+   "away": [
+    "MysteryCan_Open"
+   ]
+  },
+  {
+   "keep": "EggBoiled",
+   "away": [
+    "EggPoached"
+   ]
+  },
+  {
+   "keep": "MuffinFruit",
+   "away": [
+    "MuffinGeneric"
+   ]
+  },
+  {
+   "keep": "BunsHotdog_single",
+   "away": [
+    "BunsHamburger_single"
+   ]
+  },
+  {
+   "keep": "ConeIcecream",
+   "away": [
+    "ConeIcecreamToppings"
+   ]
+  },
+  {
+   "keep": "DoughnutJelly",
+   "away": [
+    "DoughnutChocolate",
+    "DoughnutFrosted",
+    "DoughnutPlain"
+   ]
+  },
+  {
+   "keep": "EggOmelette",
+   "away": [
+    "EggScrambled"
+   ]
+  },
+  {
+   "keep": "BunsHotdog",
+   "away": [
+    "BunsHamburger"
+   ]
+  },
+  {
+   "keep": "Popsicle",
+   "away": [
+    "Creamocle",
+    "FudgeePop",
+    "IcecreamSandwich"
+   ]
+  },
+  {
+   "keep": "Salad",
+   "away": [
+    "SaladClay"
+   ]
+  },
+  {
+   "keep": "Sandwich",
+   "away": [
+    "BaguetteSandwich"
+   ]
+  },
+  {
+   "keep": "Waffles",
+   "away": [
+    "WafflesRecipe"
+   ]
+  },
+  {
+   "keep": "Book_Bible",
+   "away": [
+    "BookFancy_Bible"
+   ]
+  },
+  {
+   "keep": "Book_Classic",
+   "away": [
+    "BookFancy_Classic"
+   ]
+  },
+  {
+   "keep": "Book_ClassicFiction",
+   "away": [
+    "BookFancy_ClassicFiction"
+   ]
+  },
+  {
+   "keep": "Book_ClassicNonfiction",
+   "away": [
+    "BookFancy_ClassicNonfiction"
+   ]
+  },
+  {
+   "keep": "Book_History",
+   "away": [
+    "BookFancy_History"
+   ]
+  },
+  {
+   "keep": "Book_Legal",
+   "away": [
+    "BookFancy_Legal"
+   ]
+  },
+  {
+   "keep": "Book_Medical",
+   "away": [
+    "BookFancy_Medical"
+   ]
+  },
+  {
+   "keep": "Book_MilitaryHistory",
+   "away": [
+    "BookFancy_MilitaryHistory"
+   ]
+  },
+  {
+   "keep": "Book_Occult",
+   "away": [
+    "BookFancy_Occult"
+   ]
+  },
+  {
+   "keep": "Book_Philosophy",
+   "away": [
+    "BookFancy_Philosophy"
+   ]
+  },
+  {
+   "keep": "Book_Politics",
+   "away": [
+    "BookFancy_Politics"
+   ]
+  },
+  {
+   "keep": "Book_Religion",
+   "away": [
+    "BookFancy_Religion"
+   ]
+  },
+  {
+   "keep": "Magazine",
+   "away": [
+    "Magazine_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Art_New",
+   "away": [
+    "Magazine_Art"
+   ]
+  },
+  {
+   "keep": "Magazine_Business",
+   "away": [
+    "Magazine_Business_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Car_New",
+   "away": [
+    "Magazine_Car"
+   ]
+  },
+  {
+   "keep": "Magazine_Childs",
+   "away": [
+    "Magazine_Childs_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Cinema",
+   "away": [
+    "Magazine_Cinema_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Crime",
+   "away": [
+    "Magazine_Crime_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Fashion",
+   "away": [
+    "Magazine_Fashion_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Firearm",
+   "away": [
+    "Magazine_Firearm_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Gaming_New",
+   "away": [
+    "Magazine_Gaming"
+   ]
+  },
+  {
+   "keep": "Magazine_Golf",
+   "away": [
+    "Magazine_Golf_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Health",
+   "away": [
+    "Magazine_Health_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Hobby_New",
+   "away": [
+    "Magazine_Hobby"
+   ]
+  },
+  {
+   "keep": "Magazine_Horror_New",
+   "away": [
+    "Magazine_Horror"
+   ]
+  },
+  {
+   "keep": "Magazine_Humor",
+   "away": [
+    "Magazine_Humor_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Military_New",
+   "away": [
+    "Magazine_Military"
+   ]
+  },
+  {
+   "keep": "Magazine_Music",
+   "away": [
+    "Magazine_Music_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Outdoors_New",
+   "away": [
+    "Magazine_Outdoors"
+   ]
+  },
+  {
+   "keep": "Magazine_Police",
+   "away": [
+    "Magazine_Police_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Popular",
+   "away": [
+    "Magazine_Popular_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Rich",
+   "away": [
+    "Magazine_Rich_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Science",
+   "away": [
+    "Magazine_Science_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Sports",
+   "away": [
+    "Magazine_Sports_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Tech",
+   "away": [
+    "Magazine_Tech_New"
+   ]
+  },
+  {
+   "keep": "Magazine_Teens_New",
+   "away": [
+    "Magazine_Teens"
+   ]
+  },
+  {
+   "keep": "HottieZ",
+   "away": [
+    "HottieZ_New"
+   ]
+  },
+  {
+   "keep": "TVMagazine",
+   "away": [
+    "TVMagazine_New"
+   ]
+  },
+  {
+   "keep": "Diary2",
+   "away": [
+    "Diary1"
+   ]
+  },
+  {
+   "keep": "MarkerBlack",
+   "away": [
+    "MarkerBlue",
+    "MarkerGreen",
+    "MarkerRed"
+   ]
+  },
+  {
+   "keep": "Pen",
+   "away": [
+    "BluePen",
+    "GreenPen",
+    "RedPen"
+   ]
+  },
+  {
+   "keep": "Pen",
+   "away": [
+    "Crayons"
+   ]
+  },
+  {
+   "keep": "Pen",
+   "away": [
+    "PenFancy",
+    "PenMultiColor",
+    "PenSpiffo"
+   ]
+  },
+  {
+   "keep": "SheetPaper2",
+   "away": [
+    "GraphPaper",
+    "MenuCard",
+    "Paperwork",
+    "GenericMail",
+    "LetterHandwritten",
+    "StockCertificate",
+    "SpeedingTicket"
+   ]
+  },
+  {
+   "keep": "LightbarRed",
+   "away": [
+    "LightbarBlue",
+    "LightbarRedBlue",
+    "LightbarYellow"
+   ]
+  },
+  {
+   "keep": "Tissue",
+   "away": [
+    "ToiletPaper"
+   ]
+  },
+  {
+   "keep": "Tweezers",
+   "away": [
+    "Tweezers_Forged"
+   ]
+  },
+  {
+   "keep": "Pillow",
+   "away": [
+    "Pillow_Crafted",
+    "Pillow_Happyface",
+    "Pillow_Heart",
+    "Pillow_Star"
+   ]
+  },
+  {
+   "keep": "BenchAnvil",
+   "away": [
+    "BlockAnvil"
+   ]
+  },
+  {
+   "keep": "CuttingBoardPlastic",
+   "away": [
+    "CuttingBoardWooden"
+   ]
+  },
+  {
+   "keep": "IDcard",
+   "away": [
+    "IDcard_Stolen"
+   ]
+  },
+  {
+   "keep": "Perfume",
+   "away": [
+    "Cologne"
+   ]
+  },
+  {
+   "keep": "SoccerBall",
+   "away": [
+    "PoolBall"
+   ]
+  },
+  {
+   "keep": "Specimen_Beetles",
+   "away": [
+    "Specimen_Butterflies",
+    "Specimen_Insects"
+   ]
+  },
+  {
+   "keep": "ToyBear",
+   "away": [
+    "ToyBear_Crafted_Cotton",
+    "ToyBear_Crafted_Burlap"
+   ]
+  },
+  {
+   "keep": "TrophySilver",
+   "away": [
+    "TrophyGold",
+    "TrophyBronze"
+   ]
+  },
+  {
+   "keep": "SleepingBag_Green_Packed",
+   "away": [
+    "SleepingBag_BluePlaid_Packed"
+   ]
+  },
+  {
+   "keep": "TentGreen_Packed",
+   "away": [
+    "TentYellow_Packed",
+    "TentBlue_Packed",
+    "TentBrown_Packed"
+   ]
+  },
+  {
+   "keep": "Dung_Cow",
+   "away": [
+    "Dung_Pig",
+    "Dung_Sheep"
+   ]
+  },
+  {
+   "keep": "Dung_Rat",
+   "away": [
+    "Dung_Chicken",
+    "Dung_Mouse"
+   ]
+  },
+  {
+   "keep": "Paintbrush",
+   "away": [
+    "PaintbrushCrafted"
+   ]
+  },
+  {
+   "keep": "Sledgehammer",
+   "away": [
+    "Sledgehammer2",
+    "SledgehammerForged"
+   ]
+  },
+  {
+   "keep": "CeramicMortarandPestle",
+   "away": [
+    "MortarPestle"
+   ]
+  },
+  {
+   "keep": "Hammer",
+   "away": [
+    "BallPeenHammer",
+    "BallPeenHammerForged",
+    "ClubHammer",
+    "ClubHammerForged",
+    "HammerForged",
+    "SmithingHammer"
+   ]
+  },
+  {
+   "keep": "File",
+   "away": [
+    "SmallFileSet"
+   ]
+  },
+  {
+   "keep": "Saw",
+   "away": [
+    "SmallSaw",
+    "GardenSaw",
+    "CrudeSaw"
+   ]
+  },
+  {
+   "keep": "HuntingKnife",
+   "away": [
+    "HuntingKnifeForged"
+   ]
+  },
+  {
+   "keep": "KitchenKnife",
+   "away": [
+    "KitchenKnifeForged",
+    "KnifeSushi"
+   ]
+  },
+  {
+   "keep": "LargeKnife",
+   "away": [
+    "MacheteKnife"
+   ]
+  },
+  {
+   "keep": "MasonsChisel",
+   "away": [
+    "CarpentryChisel",
+    "MetalworkingChisel"
+   ]
+  },
+  {
+   "keep": "Pliers",
+   "away": [
+    "MetalworkingPliers"
+   ]
+  },
+  {
+   "keep": "Scissors",
+   "away": [
+    "ScissorsBlunt"
+   ]
+  },
+  {
+   "keep": "Screwdriver",
+   "away": [
+    "Screwdriver_Old"
+   ]
+  },
+  {
+   "keep": "ButterKnife_Silver",
+   "away": [
+    "ButterKnife_Gold"
+   ]
+  },
+  {
+   "keep": "Fork_Silver",
+   "away": [
+    "Fork_Gold"
+   ]
+  },
+  {
+   "keep": "Wrench",
+   "away": [
+    "Ratchet"
+   ]
+  },
+  {
+   "keep": "Lighter",
+   "away": [
+    "LighterDisposable",
+    "LighterBBQ"
+   ]
+  },
+  {
+   "keep": "BarBell",
+   "away": [
+    "BarBell_Forged"
+   ]
+  },
+  {
+   "keep": "TinOpener",
+   "away": [
+    "TinOpener_Old"
+   ]
+  },
+  {
+   "keep": "Crowbar",
+   "away": [
+    "CrowbarForged"
+   ]
+  },
+  {
+   "keep": "DumbBell",
+   "away": [
+    "DumbBell_Forged"
+   ]
+  },
+  {
+   "keep": "ClosedUmbrellaRed",
+   "away": [
+    "ClosedUmbrellaBlack",
+    "ClosedUmbrellaBlue",
+    "ClosedUmbrellaWhite"
+   ]
+  },
+  {
+   "keep": "UmbrellaRed",
+   "away": [
+    "UmbrellaBlack",
+    "UmbrellaBlue",
+    "UmbrellaWhite"
+   ]
+  },
+  {
+   "keep": "GardenFork",
+   "away": [
+    "GardenFork_Forged"
+   ]
+  },
+  {
+   "keep": "GardenHoe",
+   "away": [
+    "GardenHoeForged"
+   ]
+  },
+  {
+   "keep": "HandShovel",
+   "away": [
+    "HandFork"
+   ]
+  },
+  {
+   "keep": "HandScythe",
+   "away": [
+    "HandScytheForged"
+   ]
+  },
+  {
+   "keep": "Scythe",
+   "away": [
+    "ScytheForged"
+   ]
+  },
+  {
+   "keep": "SheepShears",
+   "away": [
+    "SheepShearsForged"
+   ]
+  },
+  {
+   "keep": "Shovel",
+   "away": [
+    "SpadeForged"
+   ]
+  },
+  {
+   "keep": "WoodAxe",
+   "away": [
+    "WoodAxeForged"
+   ]
+  },
+  {
+   "keep": "HandTorch",
+   "away": [
+    "FlashLight_AngleHead",
+    "FlashLight_AngleHead_Army"
+   ]
+  },
+  {
+   "keep": "Lantern_Hurricane",
+   "away": [
+    "Lantern_Hurricane_Forged"
+   ]
+  },
+  {
+   "keep": "Lantern_HurricaneLit",
+   "away": [
+    "Lantern_Hurricane_ForgedLit"
+   ]
+  },
+  {
+   "keep": "Lantern_Hurricane_Silver",
+   "away": [
+    "Lantern_Hurricane_Gold"
+   ]
+  },
+  {
+   "keep": "Lantern_Hurricane_SilverLit",
+   "away": [
+    "Lantern_Hurricane_GoldLit"
+   ]
+  },
+  {
+   "keep": "HandAxe",
+   "away": [
+    "HandAxeForged"
+   ]
+  },
+  {
+   "keep": "PickAxe",
+   "away": [
+    "PickAxeForged"
+   ]
+  }
+ ],
+ "remove": [
+  "HeavyChain_Hook",
+  "ScannerModule",
+  "TuningFork",
+  "CrudeBenchVise",
+  "String",
+  "Stethoscope",
+  "HeavyChain",
+  "BunnyTail",
+  "SpiffoTail",
+  "Necklace_DogTag",
+  "Necklace_DogTag_Female",
+  "Necklace_DogTag_Male",
+  "Flier_Nolans",
+  "Animal_BowtieGold",
+  "Animal_BowtieRed",
+  "Animal_BowtieGreen",
+  "Badge",
+  "BusinessCard",
+  "BusinessCard_Nolans",
+  "BusinessCard_Personal",
+  "CameraFilm",
+  "Clitter",
+  "Comb",
+  "Cork",
+  "CreditCard",
+  "CreditCard_Stolen",
+  "DogTag_Pet",
+  "DogTag_Pet_Blank",
+  "DryerLint",
+  "Frame",
+  "FurTuft_Black",
+  "FurTuft_Browndark",
+  "FurTuft_Brownlight",
+  "FurTuft_Grey",
+  "FurTuft_White",
+  "HolePuncher",
+  "IDcard_Blank",
+  "IndexCard",
+  "Note",
+  "OfficialDocument",
+  "PaperNapkins2",
+  "ParkingTicket",
+  "Pinecone",
+  "Pipe",
+  "PlasticTray",
+  "PressID",
+  "Razor",
+  "Receipt",
+  "RubberBand",
+  "ScratchTicket_Loser",
+  "ScratchTicket_Winner",
+  "Stapler",
+  "Staples",
+  "StockCertificate",
+  "Straw2",
+  "TongueDepressor",
+  "TongueDepressorBox",
+  "Toothpaste",
+  "Tsquare",
+  "CuttingBoardPlastic",
+  "OvenMitt",
+  "CocktailUmbrella",
+  "GolfTee",
+  "BastingBrush",
+  "GuitarPick",
+  "Doily",
+  "IDcard",
+  "IDcard_Female",
+  "IDcard_Male",
+  "Passport",
+  "Ladle",
+  "Clipboard",
+  "MeasuringTape",
+  "Thimble"
+ ],
+ "hide": {
+  "Jewelry": [
+   "BellyButton_DangleGold",
+   "BellyButton_DangleGoldRuby",
+   "BellyButton_DangleSilver",
+   "BellyButton_DangleSilverDiamond",
+   "BellyButton_RingGold",
+   "BellyButton_RingGoldDiamond",
+   "BellyButton_RingGoldRuby",
+   "BellyButton_RingSilver",
+   "BellyButton_RingSilverAmethyst",
+   "BellyButton_RingSilverDiamond",
+   "BellyButton_RingSilverRuby",
+   "BellyButton_StudGold",
+   "BellyButton_StudGoldDiamond",
+   "BellyButton_StudSilver",
+   "BellyButton_StudSilverDiamond",
+   "Bracelet_BangleLeftGold",
+   "Bracelet_BangleLeftSilver",
+   "Bracelet_BangleRightGold",
+   "Bracelet_BangleRightSilver",
+   "Bracelet_ChainLeftGold",
+   "Bracelet_ChainLeftSilver",
+   "Bracelet_ChainRightGold",
+   "Bracelet_ChainRightSilver",
+   "Bracelet_LeftFriendshipTINT",
+   "Bracelet_RightFriendshipTINT",
+   "Earring_BirdSkull",
+   "Earring_BoarTusk",
+   "Earring_Dangly_Diamond",
+   "Earring_Dangly_Emerald",
+   "Earring_Dangly_Pearl",
+   "Earring_Dangly_Ruby",
+   "Earring_Dangly_Sapphire",
+   "Earring_LoopLrg_Gold",
+   "Earring_LoopLrg_Silver",
+   "Earring_LoopMed_Gold",
+   "Earring_LoopMed_Silver",
+   "Earring_LoopSmall_Gold_Both",
+   "Earring_LoopSmall_Gold_Top",
+   "Earring_LoopSmall_Silver_Both",
+   "Earring_LoopSmall_Silver_Top",
+   "Earring_Pearl",
+   "Earring_Stone_Emerald",
+   "Earring_Stone_Ruby",
+   "Earring_Stone_Sapphire",
+   "Earring_Stud_Gold",
+   "Earring_Stud_Silver",
+   "Locket",
+   "Medal_Bronze",
+   "Medal_Gold",
+   "Medal_Silver",
+   "NecklaceLong_Amber",
+   "NecklaceLong_Gold",
+   "NecklaceLong_GoldDiamond",
+   "NecklaceLong_Silver",
+   "NecklaceLong_SilverDiamond",
+   "NecklaceLong_SilverEmerald",
+   "NecklaceLong_SilverSapphire",
+   "NecklaceLong_SkullMammal",
+   "NecklaceLong_SkullMammal_Multi",
+   "NecklaceLong_SkullSmall",
+   "NecklaceLong_SkullSmall_Multi",
+   "NecklaceLong_Teeth",
+   "Necklace_BoarTusk",
+   "Necklace_BoarTusk_Multi",
+   "Necklace_Choker",
+   "Necklace_Choker_Amber",
+   "Necklace_Choker_Diamond",
+   "Necklace_Choker_Sapphire",
+   "Necklace_Crucifix",
+   "Necklace_Gold",
+   "Necklace_GoldDiamond",
+   "Necklace_GoldRuby",
+   "Necklace_Pearl",
+   "Necklace_Silver",
+   "Necklace_SilverCrucifix",
+   "Necklace_SilverDiamond",
+   "Necklace_SilverSapphire",
+   "Necklace_SkullMammal",
+   "Necklace_SkullMammal_Multi",
+   "Necklace_SkullSmall",
+   "Necklace_SkullSmall_Multi",
+   "Necklace_Teeth",
+   "Necklace_YingYang",
+   "NoseRing_Gold",
+   "NoseRing_Silver",
+   "NoseStud_Gold",
+   "NoseStud_Silver",
+   "Ring_Left_MiddleFinger_Gold",
+   "Ring_Left_MiddleFinger_GoldDiamond",
+   "Ring_Left_MiddleFinger_GoldRuby",
+   "Ring_Left_MiddleFinger_Signet",
+   "Ring_Left_MiddleFinger_Silver",
+   "Ring_Left_MiddleFinger_SilverDiamond",
+   "Ring_Left_RingFinger_Gold",
+   "Ring_Left_RingFinger_GoldDiamond",
+   "Ring_Left_RingFinger_GoldRuby",
+   "Ring_Left_RingFinger_Signet",
+   "Ring_Left_RingFinger_Silver",
+   "Ring_Left_RingFinger_SilverDiamond",
+   "Ring_Right_MiddleFinger_Gold",
+   "Ring_Right_MiddleFinger_GoldDiamond",
+   "Ring_Right_MiddleFinger_GoldRuby",
+   "Ring_Right_MiddleFinger_Signet",
+   "Ring_Right_MiddleFinger_Silver",
+   "Ring_Right_MiddleFinger_SilverDiamond",
+   "Ring_Right_RingFinger_Gold",
+   "Ring_Right_RingFinger_GoldDiamond",
+   "Ring_Right_RingFinger_GoldRuby",
+   "Ring_Right_RingFinger_Signet",
+   "Ring_Right_RingFinger_Silver",
+   "Ring_Right_RingFinger_SilverDiamond",
+   "Amethyst",
+   "Diamond",
+   "Emerald",
+   "Ruby",
+   "Sapphire"
+  ],
+  "Underwear": [
+   "Bikini_TINT",
+   "Swimsuit_TINT",
+   "SwimTrunks_Red",
+   "BoobTube",
+   "Garter",
+   "Boxers_Hearts",
+   "Boxers_RedStripes",
+   "Boxers_Silk_Black",
+   "Boxers_Silk_Red",
+   "Boxers_White",
+   "Bra_Straps_AnimalPrint",
+   "Bra_Straps_Black",
+   "Bra_Straps_FrillyBlack",
+   "Bra_Straps_FrillyPink",
+   "Bra_Straps_FrillyRed",
+   "Bra_Straps_White",
+   "Bra_Strapless_AnimalPrint",
+   "Bra_Strapless_Black",
+   "Bra_Strapless_FrillyBlack",
+   "Bra_Strapless_FrillyPink",
+   "Bra_Strapless_FrillyRed",
+   "Bra_Strapless_RedSpots",
+   "Bra_Strapless_White",
+   "Briefs_AnimalPrints",
+   "Briefs_White",
+   "Corset",
+   "Corset_Black",
+   "Corset_Medical",
+   "Corset_Red",
+   "StockingsBlack",
+   "StockingsBlackSemiTrans",
+   "StockingsBlackTrans",
+   "StockingsWhite",
+   "TightsBlack",
+   "TightsFishnets",
+   "TightsBlackSemiTrans",
+   "TightsBlackTrans",
+   "Briefs_SmallTrunks_Black",
+   "Briefs_SmallTrunks_Blue",
+   "Briefs_SmallTrunks_Red",
+   "Briefs_SmallTrunks_WhiteTINT",
+   "FrillyUnderpants_Black",
+   "FrillyUnderpants_Pink",
+   "FrillyUnderpants_Red",
+   "Underpants_AnimalPrint",
+   "Underpants_Black",
+   "Underpants_RedSpots",
+   "Underpants_White"
+  ],
+  "Cosmetics": [
+   "HairDyeCommon",
+   "HairDyeRare",
+   "HairDyeUncommon",
+   "Hairgel",
+   "Hairspray2",
+   "Lipstick",
+   "MakeupEyeshadow",
+   "MakeupFoundation",
+   "Mirror",
+   "Perfume"
+  ],
+  "Novelty": [
+   "Glasses_3dGlasses",
+   "Glasses_Cosmetic_70s_Gold",
+   "Glasses_Cosmetic_CatsEye",
+   "Glasses_Cosmetic_HalfMoon",
+   "Glasses_Cosmetic_MonocleLeft",
+   "Glasses_Cosmetic_MonocleRight",
+   "Glasses_Cosmetic_Normal",
+   "Glasses_Cosmetic_Normal_HornRimmed",
+   "Glasses_Cosmetic_Round_Normal",
+   "Glasses_Groucho",
+   "Glasses_Novelty_Xray",
+   "Glasses_Round_HoloSkulls",
+   "Tie_Full_Spiffo",
+   "Tie_Worn_Spiffo",
+   "BunnySuitBlack",
+   "BunnySuitPink",
+   "SpiffoSuit",
+   "Tshirt_EMD",
+   "Tshirt_IndieStoneDECAL",
+   "Hat_Antlers",
+   "Hat_BaseballCap_Spiffos",
+   "Hat_BaseballCap_SpiffosLogo",
+   "Hat_BaseballCap_SpiffosLogo_Reverse",
+   "Hat_BaseballCap_Spiffos_Reverse",
+   "Hat_Cowboy_Plastic",
+   "Hat_FastFood_Spiffo",
+   "Hat_GoldStar",
+   "Hat_HalloweenMaskDevil",
+   "Hat_HalloweenMaskMonster",
+   "Hat_HalloweenMaskPumpkin",
+   "Hat_HalloweenMaskSkeleton",
+   "Hat_HalloweenMaskVampire",
+   "Hat_HalloweenMaskWitch",
+   "Hat_Jay",
+   "Hat_JokeArrow",
+   "Hat_JokeKnife",
+   "Hat_PartyHat_Stars",
+   "Hat_PartyHat_TINT",
+   "Hat_Pilgrim",
+   "Hat_Pirate",
+   "Hat_Spiffo",
+   "Hat_Stovepipe_UncleSam",
+   "Hat_Witch",
+   "Hat_Wizard",
+   "Hat_SurgicalCap",
+   "Hat_ChefHat",
+   "Hat_Visor_WhiteTINT",
+   "Hat_FastFood",
+   "Hat_WeddingVeil",
+   "Tie_Full",
+   "Apron_White",
+   "Shirt_CropTopTINT"
+  ],
+  "Keepsakes": [
+   "EyeOfCthulhu",
+   "Wallet",
+   "Photo",
+   "Photo_Hass",
+   "Photo_Racy",
+   "Photo_Secret",
+   "Photo_VeryOld",
+   "Postcard",
+   "Dice",
+   "Dice_00",
+   "Dice_10",
+   "Dice_12",
+   "Dice_20",
+   "Dice_4",
+   "Dice_6",
+   "Dice_8",
+   "Dice_Bone",
+   "Dice_Wood",
+   "BackgammonBoard",
+   "BobPic",
+   "BookFancy_Prop",
+   "Book_Prop",
+   "Bricktoys",
+   "Card_Birthday",
+   "Card_Christmas",
+   "Card_Easter",
+   "Card_Halloween",
+   "Card_Hanukkah",
+   "Card_LunarYear",
+   "Card_StPatrick",
+   "Card_Sympathy",
+   "Card_Valentine",
+   "CaseyPic",
+   "CatToy",
+   "CheckerBoard",
+   "ChessBlack",
+   "ChessWhite",
+   "ChrisPic",
+   "ChristmasHanging",
+   "ChristmasOrnament_Gold1",
+   "ChristmasOrnament_Gold2",
+   "ChristmasOrnament_Gold3",
+   "ChristmasOrnament_Green1",
+   "ChristmasOrnament_Green2",
+   "ChristmasOrnament_Green3",
+   "ChristmasOrnament_Red1",
+   "ChristmasOrnament_Red2",
+   "ChristmasOrnament_Red3",
+   "ChristmasWreath",
+   "CortmanPic",
+   "Crystal",
+   "Crystal_Large",
+   "Cube",
+   "DogChew",
+   "Doll",
+   "GamePieceBlack",
+   "GamePieceRed",
+   "GamePieceWhite",
+   "HankPic",
+   "Hominid_Skull",
+   "Hominid_Skull_Fragment",
+   "Hominid_Skull_Partial",
+   "JamesPic",
+   "KatePic",
+   "LargeMeteorite",
+   "MariannePic",
+   "MilitaryMedal",
+   "OujaBoard",
+   "PokerChips",
+   "Revolver_CapGun",
+   "Rifle_CapGun",
+   "SnowGlobe",
+   "Specimen_Brain",
+   "Specimen_FetalCalf",
+   "Specimen_FetalLamb",
+   "Specimen_FetalPiglet",
+   "Specimen_Minerals",
+   "Specimen_MonkeyHead",
+   "Specimen_Octopus",
+   "Specimen_Tapeworm",
+   "SuspiciousPackage",
+   "TarotCardDeck",
+   "ToyBadge",
+   "ToyCar",
+   "ToyPlane",
+   "Yoyo",
+   "GolfBall",
+   "TennisBall",
+   "Baseball",
+   "Football",
+   "Basketball",
+   "SoccerBall",
+   "Dart",
+   "RubberSpider",
+   "Rubberducky",
+   "ToyBear",
+   "FreddyFox",
+   "MoleyMole",
+   "BorisBadger",
+   "FluffyfootBunny",
+   "FurbertSquirrel",
+   "JacquesBeaver",
+   "PancakeHedgehog",
+   "Spiffo",
+   "PanchoDog",
+   "Plushabug",
+   "TrophySilver",
+   "Specimen_Beetles",
+   "Specimen_Centipedes",
+   "PotScrubberFrog",
+   "TrashGoblin",
+   "SpiffoBig",
+   "Birdie"
+  ]
+ },
+ "rename": {
+  "Hat_BaseballCapArmy": "Baseball Cap",
+  "Whiskey": "Bottle of Liquor",
+  "WineRed_Boxed": "Box of Wine",
+  "Vest_BulletCivilian": "Bulletproof Vest",
+  "Pop2": "Can of Soda",
+  "Chocolate_SnikSnak": "Candy Bar",
+  "Crisps": "Chips",
+  "CookieChocolateChip": "Cookie",
+  "Hat_CrashHelmet_Police": "Crash Helmet",
+  "FirstAidKit_Military": "First Aid Kit",
+  "Port": "Fortified Wine",
+  "Popsicle": "Frozen Treat",
+  "Vest_Hunting_CamoGreen": "Hunting Vest",
+  "Hat_JockeyHelmet01": "Jockey Helmet",
+  "Shirt_Jockey01": "Jockey Silks",
+  "KeyRing_Nolans": "Key Ring",
+  "LightbarRed": "Lightbar",
+  "MarkerBlack": "Marker",
+  "Jacket_ArmyCamoGreen": "Military Jacket",
+  "Trousers_CamoGreen": "Military Pants",
+  "Shorts_CamoGreenLong": "Military Shorts",
+  "Pen": "Pen",
+  "Hat_Police": "Police Hat",
+  "Trousers_Police": "Police Pants",
+  "Saw": "Saw",
+  "Hat_FastFood": "Server Hat",
+  "Plonkies": "Snack Cake",
+  "Specimen_Beetles": "Specimen Case",
+  "Sugar": "Sugar",
+  "Jumper_RoundNeck": "Sweater",
+  "ToolRoll_Leather": "Tool Roll",
+  "Wine": "Wine",
+  "WineOpen": "Wine (Open)"
+ },
+ "water": [
+  {
+   "keep": "Water",
+   "away": [
+    "CarbonatedWater"
+   ]
+  }
+ ]
+}
