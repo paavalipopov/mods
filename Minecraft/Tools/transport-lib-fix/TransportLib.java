@@ -1,4 +1,5 @@
 // Transport-Lib 1.1.0's main class, from github.com/Thepigcat76/transport-lib at ad355ab (MIT, by Thepigcat76).
+// Changed: the debug renderer is registered only on clients, so development servers start.
 package com.thepigcat.transportlib;
 
 import com.mojang.logging.LogUtils;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -62,7 +64,10 @@ public final class TransportLib {
             ExampleItemRegistry.ITEMS.register(modEventbus);
             ExampleBlockEntityRegistry.BLOCK_ENTITIES.register(modEventbus);
 
-            NeoForge.EVENT_BUS.addListener(TransportNetworkRenderer::renderNetworkNodes);
+            // Servers lack the renderer's client classes
+            if (FMLEnvironment.dist.isClient()) {
+                NeoForge.EVENT_BUS.addListener(TransportNetworkRenderer::renderNetworkNodes);
+            }
         }
 
         NeoForge.EVENT_BUS.addListener(this::onPlayerJoin);
