@@ -1,6 +1,6 @@
 # Industrial Recrafted on vanilla ores
 
-A data pack for Industrial Recrafted (Minecraft 1.21.1, NeoForge) that needs no ore of its own except iridium, so it suits worlds that already exist. It was tested with the mod's source from November 15, 2026, a few days older than the 1.1.0 release.
+A data pack for Industrial Recrafted 1.1.0 (Minecraft 1.21.1, NeoForge) that needs no ore of its own except iridium, so it suits worlds that already exist.
 
 ## Changes
 
