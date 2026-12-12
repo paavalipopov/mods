@@ -189,6 +189,14 @@ public class IRBlockStateProvider extends BlockStateProvider {
                 .horizontalFacing()
                 .create();
 
+        modelBuilder(IRMachines.PUMP.getBlock())
+                .defaultTexture(blockTexture(IRBlocks.MACHINE_FRAME.get()))
+                .front(this::blockTextureSuffix, "_front")
+                .bottom(this::blockTextureSuffix, "_bottom")
+                .horizontalFacing()
+                .active()
+                .create();
+
         modelBuilder(IRMachines.EXTRACTOR.getBlock())
                 .defaultTexture(blockTexture(IRBlocks.MACHINE_FRAME.get()))
                 .front(this::blockTextureSuffix, "_front")

@@ -154,6 +154,7 @@ public class IRRuRuLangProvider extends LanguageProvider {
 
         add(IRMachines.BASIC_GENERATOR.getBlock(), "Генератор");
         add(IRMachines.GEOTHERMAL_GENERATOR.getBlock(), "Геотермальный генератор");
+        add(IRMachines.PUMP.getBlock(), "Помпа");
         add(IRMachines.WIND_MILL.getBlock(), "Ветряная мельница");
         add(IRMachines.WATER_MILL.getBlock(), "Водяная мельница");
         add(IRMachines.ELECTRIC_FURNACE.getBlock(), "Электрическая печь");
@@ -253,6 +254,14 @@ public class IRRuRuLangProvider extends LanguageProvider {
 
         translate(IRTranslations.BASIC_GENERATOR, "Генератор");
         translate(IRTranslations.GEOTHERMAL_GENERATOR, "Геотермальный генератор");
+        translate(IRTranslations.PUMP, "Помпа");
+        translate(IRTranslations.PUMP_AREA_CHUNK, "1 чанк");
+        translate(IRTranslations.PUMP_AREA_CHUNKS_3X3, "3x3 чанка");
+        translate(IRTranslations.PUMP_AREA_TOOLTIP, "Откуда помпа откачивает жидкость: из своего чанка или из 3x3 чанков вокруг. Бесконечные источники, как лавовые моря Незера, не осушаются");
+        translate(IRTranslations.PUMP_NO_FLUID, "Нет жидкости");
+        translate(IRTranslations.PUMP_REMAINING, "Осталось %d");
+        translate(IRTranslations.PUMP_ENDLESS, "Бесконечно");
+        translate(IRTranslations.PUMP_DRAINED, "Осушено");
         translate(IRTranslations.ELECTRIC_FURNACE, "Электрическая печь");
         translate(IRTranslations.BASIC_SOLAR_PANEL, "Солнечная панель");
         translate(IRTranslations.COMPRESSOR, "Сжиматель");

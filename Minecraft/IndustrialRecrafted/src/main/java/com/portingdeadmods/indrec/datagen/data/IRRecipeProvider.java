@@ -634,6 +634,19 @@ public class IRRecipeProvider extends RecipeProvider {
     }
 
     private void machineCraftingRecipes(RecipeOutput output) {
+        // IC2's recipe, with refined iron where IC2 used mining pipes
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, IRMachines.PUMP.getBlock())
+                .pattern("FCF")
+                .pattern("FMF")
+                .pattern("ITI")
+                .define('F', IRItems.FLUID_CELL)
+                .define('C', IRItems.BASIC_CIRCUIT)
+                .define('M', IRBlocks.MACHINE_FRAME)
+                .define('I', IRItems.REFINED_IRON_INGOT)
+                .define('T', IRItems.TREETAP)
+                .unlockedBy("has_basic_circuit", has(IRItems.BASIC_CIRCUIT))
+                .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, IRMachines.EXTRACTOR.getBlock())
                 .pattern("TMT")
                 .pattern("TCT")

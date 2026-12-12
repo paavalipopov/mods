@@ -178,6 +178,7 @@ public class IREnUsLangProvider extends LanguageProvider {
         addBlock(IRMachines.MATTER_FABRICATOR.getBlockSupplier(), "Matter Fabricator");
         addBlock(IRBlocks.NUCLEAR_REACTOR_CHAMBER, "Nuclear Reactor Chamber");
         addBlock(IRMachines.CROP_MANAGER.getBlockSupplier(), "Crop Manager");
+        addBlock(IRMachines.PUMP.getBlockSupplier(), "Pump");
 
         addBlock(IRBlocks.TIN_CABLE, "Tin Cable");
         addBlock(IRBlocks.COPPER_CABLE, "Copper Cable");
