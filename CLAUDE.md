@@ -38,6 +38,8 @@ Game mods published as Dog, one folder per game. This repository is public and h
 - Development runs set `SharedConstants.IS_RUNNING_IN_IDE`. That makes Transport-Lib 1.1.0 register a client-only debug renderer, so `runServer` and `runGameTestServer` crash on it; release servers don't take that path. For those runs, build the fixed jar with `bash Minecraft/Tools/transport-lib-fix/build.sh <jar>` and add `--init-script ../Tools/transport-lib-fix/fix.gradle -PtransportLibJar=<jar>`.
 - The same flag makes development servers accept Mojang's EULA by themselves, so they need no `eula.txt`.
 - To test a data pack, copy it into `run/world/datapacks` before the world's first start, set `level-seed` in `run/server.properties`, and compare with a world made without it. `python3 Minecraft/Tools/count_blocks.py <dimension folder> <block id>...` counts blocks in its generated chunks.
+- Gradle doesn't pass console input to `runServer`. For commands, set `enable-rcon=true` and an `rcon.password` in `run/server.properties`, run `python3 ../Tools/rcon.py '<command>'...` from `Minecraft/IndustrialRecrafted`, and undo the settings afterwards.
+- With nobody online, block entities stop 15 seconds after start unless a chunk is force-loaded (`forceload add`), and random ticks (crop growth, crossbreeding) don't run at all.
 
 ## Git
 
