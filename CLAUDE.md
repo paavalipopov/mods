@@ -7,6 +7,7 @@ Game mods published as Dog, one folder per game. This repository is public and h
 - `RimWorld/Deterrence`: the Deterrence mod and its tools. Its own `CLAUDE.md` describes the mod, the build and the test machine.
 - `ProjectZomboid/ItemMerge`: the Item Merge and Hide mod and its tools. Its own `CLAUDE.md` describes the mod, the build and the test server.
 - `Minecraft/IndustrialRecrafted`: a fork of Industrial Recrafted, a remake of classic IndustrialCraft 2 for NeoForge 1.21.1. Its notes are in the section below, not inside the subtree.
+- `KerbalSpaceProgram/ZZZ_PavelPatches`: personal ModuleManager patches for KSP. Its own `CLAUDE.md` describes the patches and the game install.
 
 ## Deterrence's build repository
 
@@ -47,3 +48,4 @@ Game mods published as Dog, one folder per game. This repository is public and h
 - The checkout is `C:\Users\paava\mods`. Claude's shell there can fetch from GitHub but can't push, so Claude pushes from a clone in its own session, then runs `git pull --ff-only` in the checkout. Git deletes its own lock files, so ask for delete permission on the folder first.
 - The game's `Mods\Deterrence` holds a clean release copy, not a development link. `RimWorld\Deterrence\Deterrence\Tools\Stage-Release.ps1` refreshes it.
 - The game's `Zomboid\mods\ItemMerge` holds a clean release copy of Item Merge. `ProjectZomboid\ItemMerge\Tools\Stage-Release.ps1` refreshes it.
+- KSP's `GameData\ZZZ_PavelPatches` is a junction to `KerbalSpaceProgram\ZZZ_PavelPatches`, so the game loads the checkout directly.
