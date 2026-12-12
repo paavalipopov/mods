@@ -28,6 +28,7 @@ Game mods published as Dog, one folder per game. This repository is public and h
 - Our own files for it (notes, test scripts) go in `Minecraft/`, outside the subtree, so they never reach a pull request upstream. A pull request needs a fork on GitHub, added as a remote for `git subtree push`; there is none yet.
 - Its `.github/workflows/build-and-release.yml` doesn't run here: GitHub only runs workflows at a repository's root.
 - Never use `--squash`; keep the import commit's `git-subtree-*` lines and upstream's `LICENSE`.
+- The fork's `mod_version` in `gradle.properties` ends in `-fork.N` so its jars can't be mistaken for upstream's; keep the suffix when merging upstream changes.
 
 ## Minecraft test environment
 
@@ -40,6 +41,7 @@ Game mods published as Dog, one folder per game. This repository is public and h
 - To test a data pack, copy it into `run/world/datapacks` before the world's first start, set `level-seed` in `run/server.properties`, and compare with a world made without it. `python3 Minecraft/Tools/count_blocks.py <dimension folder> <block id>...` counts blocks in its generated chunks.
 - Gradle doesn't pass console input to `runServer`. For commands, set `enable-rcon=true` and an `rcon.password` in `run/server.properties`, run `python3 ../Tools/rcon.py '<command>'...` from `Minecraft/IndustrialRecrafted`, and undo the settings afterwards.
 - With nobody online, block entities stop 15 seconds after start unless a chunk is force-loaded (`forceload add`), and random ticks (crop growth, crossbreeding) don't run at all.
+- GameTests live in `Minecraft/Tools/gametests`, outside the subtree and its jars. Add `--init-script ../Tools/gametests/gametests.gradle` to a `runGameTestServer` run (with the Transport-Lib fix); `make_template.py` writes the empty structures they build in.
 
 ## Git
 
