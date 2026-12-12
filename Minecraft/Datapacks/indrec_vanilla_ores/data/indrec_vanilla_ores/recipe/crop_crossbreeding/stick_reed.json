@@ -1,0 +1,9 @@
+{
+  "type": "indrec:crop_crossbreeding",
+  "chance": 0.25,
+  "parents": [
+    "indrec:stick_reed",
+    "indrec:stick_reed"
+  ],
+  "result": "indrec:stick_reed"
+}
