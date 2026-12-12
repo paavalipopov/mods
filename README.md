@@ -13,6 +13,7 @@ Game mods, one folder per game.
 ## Minecraft
 
 - [Industrial Recrafted](Minecraft/IndustrialRecrafted): a personal fork of [Industrial Recrafted](https://github.com/Industrial-Reforged/industrial-recrafted), a remake of classic IndustrialCraft 2 for NeoForge 1.21.1.
+- [Industrial Recrafted on vanilla ores](Minecraft/Datapacks/indrec_vanilla_ores): a data pack that makes tin craftable from iron and gold, uses copper instead of bronze, and stops tin and uranium ore from generating.
 
 ## Kerbal Space Program
 
