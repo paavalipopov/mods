@@ -1,0 +1,19 @@
+// Gradle init script for development runs of Industrial Recrafted with the fixed Transport-Lib.
+// - Adds printCompileClasspath, which build.sh uses to compile the fix.
+// - With -PtransportLibJar=<jar>, swaps Transport-Lib 1.1.0 for that jar.
+allprojects {
+    afterEvaluate {
+        def classpath = sourceSets.main.compileClasspath
+        tasks.register('printCompileClasspath') {
+            doLast { println classpath.asPath }
+        }
+
+        // Swap the dependency before Gradle resolves it
+        def fixedJar = findProperty('transportLibJar')
+        if (fixedJar) {
+            def deps = configurations.implementation.dependencies
+            deps.removeAll(deps.findAll { it.group == 'curse.maven' && it.name.startsWith('transport-lib-') })
+            dependencies.add('implementation', files(fixedJar))
+        }
+    }
+}
