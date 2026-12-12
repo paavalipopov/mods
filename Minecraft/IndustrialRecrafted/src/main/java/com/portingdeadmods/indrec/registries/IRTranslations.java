@@ -104,6 +104,14 @@ public final class IRTranslations {
     public static final DeferredTranslation<TranslatableConstant> GEOTHERMAL_GENERATOR = MENUS_CATEGORY.registerWithDefault("geothermal_generator", "Geothermal Generator");
     public static final DeferredTranslation<TranslatableConstant> ELECTRIC_FURNACE = MENUS_CATEGORY.registerWithDefault("electric_furnace", "Electric Furnace");
     public static final DeferredTranslation<TranslatableConstant> CROP_MANAGER = MENUS_CATEGORY.registerWithDefault("crop_manager", "Crop Manager");
+    public static final DeferredTranslation<TranslatableConstant> PUMP = MENUS_CATEGORY.registerWithDefault("pump", "Pump");
+    public static final DeferredTranslation<TranslatableConstant> PUMP_AREA_CHUNK = MENUS_CATEGORY.registerWithDefault("pump.area.chunk", "1 chunk");
+    public static final DeferredTranslation<TranslatableConstant> PUMP_AREA_CHUNKS_3X3 = MENUS_CATEGORY.registerWithDefault("pump.area.chunks_3x3", "3x3 chunks");
+    public static final DeferredTranslation<TranslatableConstant> PUMP_AREA_TOOLTIP = MENUS_CATEGORY.registerWithDefault("pump.area.tooltip", "Where the Pump drains fluid: its own chunk, or the 3x3 chunks around it. Endless sources like Nether lava seas are never drained");
+    public static final DeferredTranslation<TranslatableConstant> PUMP_NO_FLUID = MENUS_CATEGORY.registerWithDefault("pump.status.no_fluid", "No fluid");
+    public static final DeferredTranslation<TranslatableConstant> PUMP_REMAINING = MENUS_CATEGORY.registerWithDefault("pump.status.remaining", "%d left");
+    public static final DeferredTranslation<TranslatableConstant> PUMP_ENDLESS = MENUS_CATEGORY.registerWithDefault("pump.status.endless", "Endless");
+    public static final DeferredTranslation<TranslatableConstant> PUMP_DRAINED = MENUS_CATEGORY.registerWithDefault("pump.status.drained", "Drained");
     public static final DeferredTranslation<TranslatableConstant> BASIC_SOLAR_PANEL = MENUS_CATEGORY.registerWithDefault("basic_solar_panel", "Basic Solar Panel");
     public static final DeferredTranslation<TranslatableConstant> COMPRESSOR = MENUS_CATEGORY.registerWithDefault("compressor", "Compressor");
     public static final DeferredTranslation<TranslatableConstant> MACERATOR = MENUS_CATEGORY.registerWithDefault("macerator", "Macerator");

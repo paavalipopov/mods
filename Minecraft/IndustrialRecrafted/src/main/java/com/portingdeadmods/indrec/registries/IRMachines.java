@@ -44,6 +44,15 @@ public final class IRMachines {
             .energy(() -> IRConfig.cropManagerEnergyCapacity, true, false)
             .blockEntity(CropManagerBlockEntity::new)
             .menu(CropManagerMenu::new, CropManagerMenu::new, IRTranslations.CROP_MANAGER::component));
+    public static final IRMachine PUMP = HELPER.registerMachine("pump", IRMachine.builder(IREnergyTiers.LOW)
+            .block(MachineBlock::new, MachineBlock.builder()
+                    .activatable()
+                    .rotatableHorizontal()
+                    .ticking()
+            )
+            .energy(() -> IRConfig.pumpEnergyCapacity, true, false)
+            .blockEntity(PumpBlockEntity::new)
+            .menu(PumpMenu::new, PumpMenu::new, IRTranslations.PUMP::component));
     public static final IRMachine COMPRESSOR = HELPER.registerMachine("compressor", IRMachine.builder(IREnergyTiers.LOW)
             .block(MachineBlock::new, MachineBlock.builder()
                     .activatable()

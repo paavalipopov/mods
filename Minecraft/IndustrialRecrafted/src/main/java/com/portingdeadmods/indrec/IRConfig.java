@@ -45,6 +45,8 @@ public final class IRConfig {
     public static int chargePadEnergyCapacity = 1_000_000;
     @ConfigValue(key = "crop_manager", name = "Crop Manager Energy Capacity", comment = "The Energy Capacity of the Crop Manager", category = BLOCKS_ENERGY_CAPACITY)
     public static int cropManagerEnergyCapacity = 16_000;
+    @ConfigValue(key = "pump", name = "Pump Energy Capacity", comment = "The Energy Capacity of the Pump", category = BLOCKS_ENERGY_CAPACITY)
+    public static int pumpEnergyCapacity = 4_000;
 
     private static final String BLOCKS_ENERGY_PRODUCTION = "blocks.energy.production";
 
@@ -68,6 +70,8 @@ public final class IRConfig {
 
     @ConfigValue(key = "geothermal_generator", name = "Geothermal Generator Fluid Capacity", comment = "The Fluid Capacity of the Geothermal Generator", category = BLOCKS_FLUID_CAPACITY)
     public static int geothermalGeneratorFluidCapacity = 1_000;
+    @ConfigValue(key = "pump", name = "Pump Fluid Capacity", comment = "The Fluid Capacity of the Pump", category = BLOCKS_FLUID_CAPACITY)
+    public static int pumpFluidCapacity = 8_000;
 
     private static final String CROP_MANAGER = "blocks.crop_manager";
 
@@ -83,6 +87,19 @@ public final class IRConfig {
     public static int cropManagerBonemealEnergyUsage = 20;
     @ConfigValue(key = "weed_removal_energy_usage", name = "Crop Manager Weed Removal Energy Usage", comment = "The Energy used by the Crop Manager to remove a weed", category = CROP_MANAGER)
     public static int cropManagerWeedRemovalEnergyUsage = 10;
+
+    private static final String PUMP = "blocks.pump";
+
+    @ConfigValue(key = "interval", name = "Pump Interval", comment = "The amount of ticks the Pump takes to pump one bucket", category = PUMP)
+    public static int pumpInterval = 20;
+    @ConfigValue(key = "energy_usage", name = "Pump Energy Usage", comment = "The Energy used by the Pump to pump one bucket", category = PUMP)
+    public static int pumpEnergyUsage = 20;
+    @ConfigValue(key = "endless_threshold", name = "Pump Endless Source Threshold", comment = "How many connected source blocks make a fluid body endless, so the Pump takes from it without removing blocks (like Nether lava seas). 0 makes the Pump always remove blocks", category = PUMP)
+    public static int pumpEndlessThreshold = 4_096;
+    @ConfigValue(key = "search_range", name = "Pump Search Range", comment = "How far sideways the Pump follows a fluid body when counting its source blocks", category = PUMP)
+    public static int pumpSearchRange = 64;
+    @ConfigValue(key = "max_depth", name = "Pump Maximum Depth", comment = "How many blocks of air below it the Pump looks through to find fluid", category = PUMP)
+    public static int pumpMaxDepth = 32;
 
     private static final String ITEMS_ENERGY_CAPACITY = "items.energy.capacity";
 
