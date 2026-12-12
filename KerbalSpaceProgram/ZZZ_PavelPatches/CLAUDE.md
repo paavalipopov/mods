@@ -1,17 +1,18 @@
-# ZZZ_PavelPatches — current state
+# ZZZ_PavelPatches
 
-Checked on 2026-11-29 against the cfg files here and the last full Module Manager run (2026-11-04).
+Personal ModuleManager patches for Kerbal Space Program 1.12.5: the Cheeky cheat kit and a vanilla tank-contents switch. Stats below were checked on 2026-11-29 against the last full Module Manager run (2026-11-04).
 
 ## Install
 
 - KSP 1.12.5 (GOG) at `C:\Games\Kerbal Space Program`.
-- All other mods are installed and updated through CKAN (39 modules); edit them only through patches here.
+- `GameData\ZZZ_PavelPatches` is a junction to this folder in `C:\Users\paava\mods`, so edits here are what the game loads. KSP ignores the `.md` files.
+- Edit through the `mods` checkout, not through the game's folder.
+- All other mods are installed and updated through CKAN (39 modules); change them only through patches here.
 - Mods these patches depend on:
   - ModuleManager 4.2.3
   - B9PartSwitch
   - ReStock / ReStock+
   - TweakScale (+ Companion, KSP-Recall)
-- This folder is the only hand-written content in `GameData`.
 
 ## Files
 
@@ -91,6 +92,8 @@ How the cockpit seat works:
 
 ## Crafts (`saves\default\Ships\VAB\`)
 
+The crafts stay in the game's save folder and are not in this repository.
+
 | Craft | Notes |
 |-------|-------|
 | `TinyProbe.craft` | The original: stock parts, sized with TweakScale |
@@ -105,7 +108,7 @@ How the cockpit seat works:
 
 - After editing a cfg:
   - Close KSP.
-  - Run `C:\Games\Kerbal Space Program\clear-mm-cache.bat`; it deletes `ModuleManager.ConfigCache`, `ConfigSHA`, `Physics` and `TechTree`.
+  - Delete `ModuleManager.ConfigCache`, `ConfigSHA`, `Physics` and `TechTree` from `GameData`. `clear-mm-cache.bat` in the game root (not in this repository) does it; from Claude's shell, ask for delete permission on the game folder first.
   - Launch KSP.
 - To check that the patches applied:
   - In `Logs\ModuleManager\ModuleManager.log`, look for `Applying … ZZZ_PavelPatches` lines.
