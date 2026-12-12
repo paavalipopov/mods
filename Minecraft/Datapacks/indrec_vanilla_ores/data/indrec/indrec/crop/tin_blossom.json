@@ -1,0 +1,20 @@
+{
+  "loot": "indrec:crops/tin_blossom",
+  "models": {
+    "type": "models_for_age",
+    "age=0": "indrec:block/crop/tin_blossom_stage0",
+    "age=1": "indrec:block/crop/tin_blossom_stage1",
+    "age=2": "indrec:block/crop/tin_blossom_stage2",
+    "age=3": "indrec:block/crop/tin_blossom_stage3",
+    "age=4": "indrec:block/crop/tin_blossom_stage4",
+    "age=5": "indrec:block/crop/tin_blossom_stage5"
+  },
+  "requirements": [
+    {
+      "type": "indrec:block_below_soil",
+      "blocks": "indrec:tin_block"
+    }
+  ],
+  "seed": "indrec:tin_blossom",
+  "stages": 6
+}
