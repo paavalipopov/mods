@@ -10,7 +10,7 @@ A data pack for Industrial Recrafted 1.1.0 (Minecraft 1.21.1, NeoForge) that nee
 - The tin blossom crop grows above a tin block instead of tin ore.
 - Harvesting stick reed gives 2–3 sticky resin instead of stick reed, so rubber needs only a furnace. Cross-breeding sticks between two stick reeds grow more stick reed, besides the mod's sugar cane + wheat cross.
 - Iridium and uranium also still come from UU-matter, as in the mod.
-- With Pipez, its wrench can't be crafted: Industrial Recrafted's wrench does the same on pipes, since Pipez takes any item tagged `c:tools/wrench`. Pipez wrenches made earlier keep working.
+- With Pipez, its wrench can't be crafted and recipe viewers like JEI hide it: Industrial Recrafted's wrench does the same on pipes, since Pipez takes any item tagged `c:tools/wrench`. Pipez wrenches made earlier keep working.
 
 ## Install
 
