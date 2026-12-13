@@ -1,11 +1,17 @@
 // Adds the GameTests in Minecraft/Tools/gametests to Industrial Recrafted for one Gradle run, so they stay out of
 // the subtree and its jars. From Minecraft/IndustrialRecrafted:
 //   gradle --offline --init-script ../Tools/gametests/gametests.gradle runGameTestServer
+// With -PpipezJar=<Pipez jar>, Pipez loads too, for the wrench test.
 def testsDir = new File(buildscript.sourceFile.parentFile, 'src')
 
 allprojects {
     afterEvaluate {
         sourceSets.main.java.srcDir(new File(testsDir, 'java'))
         sourceSets.main.resources.srcDir(new File(testsDir, 'resources'))
+
+        def pipezJar = findProperty('pipezJar')
+        if (pipezJar) {
+            dependencies.add('runtimeOnly', files(pipezJar))
+        }
     }
 }
