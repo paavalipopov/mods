@@ -42,7 +42,7 @@ Game mods published as Dog, one folder per game. This repository is public and h
 - `python3 Minecraft/Tools/inhabited_report.py <dimension folder> [map.png]` reads a world without changing it: it counts chunks by how long players have been near them and maps them, to find chunks worth deleting so they generate again.
 - Gradle doesn't pass console input to `runServer`. For commands, set `enable-rcon=true` and an `rcon.password` in `run/server.properties`, run `python3 ../Tools/rcon.py '<command>'...` from `Minecraft/IndustrialRecrafted`, and undo the settings afterwards.
 - With nobody online, block entities stop 15 seconds after start unless a chunk is force-loaded (`forceload add`), and random ticks (crop growth, crossbreeding) don't run at all.
-- GameTests live in `Minecraft/Tools/gametests`, outside the subtree and its jars. Add `--init-script ../Tools/gametests/gametests.gradle` to a `runGameTestServer` run (with the Transport-Lib fix); `make_template.py` writes the empty structures they build in.
+- GameTests live in `Minecraft/Tools/gametests`, outside the subtree and its jars. Add `--init-script ../Tools/gametests/gametests.gradle` to a `runGameTestServer` run (with the Transport-Lib fix); `make_template.py` writes the empty structures they build in. Tests that depend on the time of day run in batches of their own, since the time is shared. The wrench test needs Pipez: add `-PpipezJar=<Pipez jar>`, or it passes without checking anything.
 
 ## Git
 
