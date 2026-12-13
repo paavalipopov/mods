@@ -4,7 +4,7 @@ A data pack for Industrial Recrafted 1.1.0 (Minecraft 1.21.1, NeoForge) that nee
 
 ## Changes
 
-- Tin is crafted: 1 iron ingot + 1 gold ingot make 4 tin ingots.
+- Tin is crafted: 1 iron ingot + 1 gold ingot make 9 tin ingots, a tin block's worth.
 - Copper replaces bronze in the wrench, the toolbox and the mixed metal ingot. The bronze recipes are off.
 - Tin ore and uranium ore no longer generate. Iridium ore and rubber trees still do, in chunks generated after the mod was added.
 - The tin blossom crop grows above a tin block instead of tin ore.
