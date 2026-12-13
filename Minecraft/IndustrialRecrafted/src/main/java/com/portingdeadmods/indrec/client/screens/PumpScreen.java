@@ -24,6 +24,7 @@ public class PumpScreen extends MachineScreen<PumpMenu> {
     private static final int SIDE_WIDTH = 58;
 
     private Button areaButton;
+    private FluidTankWidget tank;
 
     public PumpScreen(PumpMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -43,7 +44,17 @@ public class PumpScreen extends MachineScreen<PumpMenu> {
         addPanelWidget(new RedstonePanelWidget(this.leftPos + this.imageWidth, this.topPos + 2));
         addRenderableOnly(new BatterySlotWidget(this.leftPos + 8, this.topPos + 14 + energyBarWidget.getHeight() + 5));
 
-        addRenderableWidget(new FluidTankWidget(this.leftPos + (this.imageWidth - 18) / 2 + 10, this.topPos + 23, FluidTankWidget.TankVariants.SMALL, menu.blockEntity));
+        this.tank = addRenderableWidget(new FluidTankWidget(this.leftPos + (this.imageWidth - 18) / 2 + 10, this.topPos + 23, FluidTankWidget.TankVariants.SMALL, menu.blockEntity) {
+            @Override
+            protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+                // The widget draws its tooltip as soon as it's drawn, so the button, the labels and the slots drawn
+                // after it covered the tooltip. Draw the tank alone here; render() draws the tooltip last.
+                boolean hovered = this.isHovered;
+                this.isHovered = false;
+                super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+                this.isHovered = hovered;
+            }
+        });
 
         this.areaButton = addRenderableWidget(Button.builder(this.getAreaLabel(), button -> this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, PumpMenu.CYCLE_AREA_BUTTON))
                 .bounds(this.leftPos + SIDE_X, this.topPos + 20, SIDE_WIDTH, 20)
@@ -81,6 +92,14 @@ public class PumpScreen extends MachineScreen<PumpMenu> {
 
         Component status = this.getStatus();
         guiGraphics.drawString(this.font, status, SIDE_X + (SIDE_WIDTH - this.font.width(status)) / 2, 48, 0x404040, false);
+    }
+
+    @Override
+    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        if (this.tank.isHovered()) {
+            guiGraphics.renderComponentTooltip(this.font, this.tank.getFluidTooltip(), mouseX, mouseY);
+        }
     }
 
     @Override
