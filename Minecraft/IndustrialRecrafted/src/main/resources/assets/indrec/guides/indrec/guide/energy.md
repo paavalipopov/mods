@@ -28,6 +28,9 @@ item_ids:
   
   - indrec:basic_generator
   - indrec:basic_solar_panel
+  - indrec:lv_solar_array
+  - indrec:mv_solar_array
+  - indrec:hv_solar_array
   - indrec:geothermal_generator
   - indrec:water_mill
   - indrec:wind_mill
@@ -53,6 +56,7 @@ Energy can be generated using generators. The most basic of which is the <ItemIm
 The Basic Generator is required to craft all the other generators.
 
 - <ItemImage id="indrec:basic_solar_panel" scale="0.5" /> Solar Panel - Generates energy from the sun, only works at day, when exposed to the sky
+- <ItemImage id="indrec:lv_solar_array" scale="0.5" /> <ItemImage id="indrec:mv_solar_array" scale="0.5" /> <ItemImage id="indrec:hv_solar_array" scale="0.5" /> Solar Arrays - Work like the Solar Panel, eight at a time: 8 Solar Panels around a Low Transformer make an LV Solar Array (8 EU per tick, Tier **Low**), 8 of those around a Medium Transformer an MV Solar Array (64 EU per tick, Tier **Medium**), and 8 of those around a High Transformer an HV Solar Array (512 EU per tick, Tier **High**)
 - <ItemImage id="indrec:geothermal_generator" scale="0.5" /> Geothermal Generator - Generates energy from hot fluids like Lava
 - <ItemImage id="indrec:water_mill" scale="0.5" /> Water Mill - Place the wooden wheel in flowing water, passively generates small amounts of energy
 - <ItemImage id="indrec:wind_mill" scale="0.5" /> Wind Mill - Generates energy from wind, place it farther up to generate more energy
