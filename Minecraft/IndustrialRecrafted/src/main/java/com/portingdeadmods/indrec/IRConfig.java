@@ -15,6 +15,12 @@ public final class IRConfig {
     public static int waterMillEnergyCapacity = 16_000;
     @ConfigValue(key = "basic_solar_panel", name = "Basic Solar Panel Energy Capacity", comment = "The Energy Capacity of the Basic Solar Panel", category = BLOCKS_ENERGY_CAPACITY)
     public static int basicSolarPanelEnergyCapacity = 4_000;
+    @ConfigValue(key = "lv_solar_array", name = "LV Solar Array Energy Capacity", comment = "The Energy Capacity of the LV Solar Array", category = BLOCKS_ENERGY_CAPACITY)
+    public static int lvSolarArrayEnergyCapacity = 32_000;
+    @ConfigValue(key = "mv_solar_array", name = "MV Solar Array Energy Capacity", comment = "The Energy Capacity of the MV Solar Array", category = BLOCKS_ENERGY_CAPACITY)
+    public static int mvSolarArrayEnergyCapacity = 256_000;
+    @ConfigValue(key = "hv_solar_array", name = "HV Solar Array Energy Capacity", comment = "The Energy Capacity of the HV Solar Array", category = BLOCKS_ENERGY_CAPACITY)
+    public static int hvSolarArrayEnergyCapacity = 2_048_000;
     @ConfigValue(key = "nuclear_reactor", name = "Nuclear Reactor Energy Capacity", comment = "The Energy Capacity of the Nuclear Reactor", category = BLOCKS_ENERGY_CAPACITY)
     public static int nuclearReactorEnergyCapacity = 1_000_000;
 
@@ -56,6 +62,12 @@ public final class IRConfig {
     public static int geothermalGeneratorEnergyProduction = 20;
     @ConfigValue(key = "basic_solar_panel", name = "Basic Solar Panel Energy Production", comment = "The amount of Energy produced by the Basic Solar Panel", category = BLOCKS_ENERGY_PRODUCTION)
     public static int basicSolarPanelEnergyProduction = 1;
+    @ConfigValue(key = "lv_solar_array", name = "LV Solar Array Energy Production", comment = "The amount of Energy produced by the LV Solar Array", category = BLOCKS_ENERGY_PRODUCTION)
+    public static int lvSolarArrayEnergyProduction = 8;
+    @ConfigValue(key = "mv_solar_array", name = "MV Solar Array Energy Production", comment = "The amount of Energy produced by the MV Solar Array", category = BLOCKS_ENERGY_PRODUCTION)
+    public static int mvSolarArrayEnergyProduction = 64;
+    @ConfigValue(key = "hv_solar_array", name = "HV Solar Array Energy Production", comment = "The amount of Energy produced by the HV Solar Array", category = BLOCKS_ENERGY_PRODUCTION)
+    public static int hvSolarArrayEnergyProduction = 512;
     @ConfigValue(key = "water_mill", name = "Water Mill", comment = "The amount of Energy produced by the Water Mill", category = BLOCKS_ENERGY_PRODUCTION)
     public static int waterMillEnergyProduction = 6;
     @ConfigValue(key = "wind_mill", name = "Wind Mill", comment = "The amount of Energy produced by the Wind Mill", category = BLOCKS_ENERGY_PRODUCTION)

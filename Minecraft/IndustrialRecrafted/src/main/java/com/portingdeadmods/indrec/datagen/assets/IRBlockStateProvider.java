@@ -152,6 +152,24 @@ public class IRBlockStateProvider extends BlockStateProvider {
                 .horizontalFacing()
                 .create();
 
+        modelBuilder(IRMachines.LV_SOLAR_ARRAY.getBlock())
+                .defaultTexture(blockTexture(IRBlocks.MACHINE_FRAME.get()))
+                .top(this::blockTextureSuffix, "_top")
+                .horizontalFacing()
+                .create();
+
+        modelBuilder(IRMachines.MV_SOLAR_ARRAY.getBlock())
+                .defaultTexture(blockTexture(IRBlocks.MACHINE_FRAME.get()))
+                .top(this::blockTextureSuffix, "_top")
+                .horizontalFacing()
+                .create();
+
+        modelBuilder(IRMachines.HV_SOLAR_ARRAY.getBlock())
+                .defaultTexture(blockTexture(IRBlocks.ADVANCED_MACHINE_FRAME.get()))
+                .top(this::blockTextureSuffix, "_top")
+                .horizontalFacing()
+                .create();
+
         modelBuilder(IRMachines.ELECTRIC_FURNACE.getBlock())
                 .defaultTexture(blockTexture(IRBlocks.MACHINE_FRAME.get()))
                 .front(this::blockTextureSuffix, "_front")

@@ -113,6 +113,9 @@ public final class IRTranslations {
     public static final DeferredTranslation<TranslatableConstant> PUMP_ENDLESS = MENUS_CATEGORY.registerWithDefault("pump.status.endless", "Endless");
     public static final DeferredTranslation<TranslatableConstant> PUMP_DRAINED = MENUS_CATEGORY.registerWithDefault("pump.status.drained", "Drained");
     public static final DeferredTranslation<TranslatableConstant> BASIC_SOLAR_PANEL = MENUS_CATEGORY.registerWithDefault("basic_solar_panel", "Basic Solar Panel");
+    public static final DeferredTranslation<TranslatableConstant> LV_SOLAR_ARRAY = MENUS_CATEGORY.registerWithDefault("lv_solar_array", "LV Solar Array");
+    public static final DeferredTranslation<TranslatableConstant> MV_SOLAR_ARRAY = MENUS_CATEGORY.registerWithDefault("mv_solar_array", "MV Solar Array");
+    public static final DeferredTranslation<TranslatableConstant> HV_SOLAR_ARRAY = MENUS_CATEGORY.registerWithDefault("hv_solar_array", "HV Solar Array");
     public static final DeferredTranslation<TranslatableConstant> COMPRESSOR = MENUS_CATEGORY.registerWithDefault("compressor", "Compressor");
     public static final DeferredTranslation<TranslatableConstant> MACERATOR = MENUS_CATEGORY.registerWithDefault("macerator", "Macerator");
     public static final DeferredTranslation<TranslatableConstant> EXTRACTOR = MENUS_CATEGORY.registerWithDefault("extractor", "Extractor");

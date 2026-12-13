@@ -165,6 +165,9 @@ public class IRRuRuLangProvider extends LanguageProvider {
         add(IRMachines.EXTRACTOR.getBlock(), "Экстрактор");
         add(IRMachines.CANNING_MACHINE.getBlock(), "Наполнитель");
         add(IRMachines.BASIC_SOLAR_PANEL.getBlock(), "Солнечная панель");
+        add(IRMachines.LV_SOLAR_ARRAY.getBlock(), "Солнечный массив НН");
+        add(IRMachines.MV_SOLAR_ARRAY.getBlock(), "Солнечный массив СН");
+        add(IRMachines.HV_SOLAR_ARRAY.getBlock(), "Солнечный массив ВН");
 
         addBlock(IRBlocks.TIN_BLOCK, "Оловянный блок");
         addBlock(IRBlocks.URANIUM_BLOCK, "Урановый блок");
@@ -264,6 +267,9 @@ public class IRRuRuLangProvider extends LanguageProvider {
         translate(IRTranslations.PUMP_DRAINED, "Осушено");
         translate(IRTranslations.ELECTRIC_FURNACE, "Электрическая печь");
         translate(IRTranslations.BASIC_SOLAR_PANEL, "Солнечная панель");
+        translate(IRTranslations.LV_SOLAR_ARRAY, "Солнечный массив НН");
+        translate(IRTranslations.MV_SOLAR_ARRAY, "Солнечный массив СН");
+        translate(IRTranslations.HV_SOLAR_ARRAY, "Солнечный массив ВН");
         translate(IRTranslations.COMPRESSOR, "Сжиматель");
         translate(IRTranslations.MACERATOR, "Дробитель");
         translate(IRTranslations.EXTRACTOR, "Экстрактор");

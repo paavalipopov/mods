@@ -96,6 +96,9 @@ public final class IndustrialRecraftedClient {
         event.register(IRMachines.RECYCLER.getMenuType(), RecyclerScreen::new);
         event.register(IRMachines.CANNING_MACHINE.getMenuType(), CanningMachineScreen::new);
         event.register(IRMachines.BASIC_SOLAR_PANEL.getMenuType(), SolarPanelScreen::new);
+        event.register(IRMachines.LV_SOLAR_ARRAY.getMenuType(), SolarPanelScreen::new);
+        event.register(IRMachines.MV_SOLAR_ARRAY.getMenuType(), SolarPanelScreen::new);
+        event.register(IRMachines.HV_SOLAR_ARRAY.getMenuType(), SolarPanelScreen::new);
         event.register(IRMachines.CROP_MANAGER.getMenuType(), CropManagerScreen::new);
         event.register(IRMachines.PUMP.getMenuType(), PumpScreen::new);
         event.register(IRMachines.BATTERY_BOX.getMenuType(), BatteryBoxScreen::new);

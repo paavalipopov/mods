@@ -1421,6 +1421,33 @@ public class IRRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_basic_circuit", has(IRItems.BASIC_CIRCUIT))
                 .save(output);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, IRMachines.LV_SOLAR_ARRAY.getBlockItem())
+                .pattern("SSS")
+                .pattern("STS")
+                .pattern("SSS")
+                .define('S', IRMachines.BASIC_SOLAR_PANEL.getBlockItem())
+                .define('T', IRMachines.LOW_TRANSFORMER.getBlockItem())
+                .unlockedBy("has_basic_solar_panel", has(IRMachines.BASIC_SOLAR_PANEL.getBlockItem()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, IRMachines.MV_SOLAR_ARRAY.getBlockItem())
+                .pattern("SSS")
+                .pattern("STS")
+                .pattern("SSS")
+                .define('S', IRMachines.LV_SOLAR_ARRAY.getBlockItem())
+                .define('T', IRMachines.MEDIUM_TRANSFORMER.getBlockItem())
+                .unlockedBy("has_lv_solar_array", has(IRMachines.LV_SOLAR_ARRAY.getBlockItem()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, IRMachines.HV_SOLAR_ARRAY.getBlockItem())
+                .pattern("SSS")
+                .pattern("STS")
+                .pattern("SSS")
+                .define('S', IRMachines.MV_SOLAR_ARRAY.getBlockItem())
+                .define('T', IRMachines.HIGH_TRANSFORMER.getBlockItem())
+                .unlockedBy("has_mv_solar_array", has(IRMachines.MV_SOLAR_ARRAY.getBlockItem()))
+                .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, IRMachines.BASIC_GENERATOR.getBlock())
                 .pattern("B")
                 .pattern("M")

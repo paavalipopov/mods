@@ -213,6 +213,9 @@ public class IREnUsLangProvider extends LanguageProvider {
         add(IRMachines.EXTRACTOR.getBlock(), "Extractor");
         add(IRMachines.CANNING_MACHINE.getBlock(), "Canning Machine");
         add(IRMachines.BASIC_SOLAR_PANEL.getBlock(), "Basic Solar Panel");
+        add(IRMachines.LV_SOLAR_ARRAY.getBlock(), "LV Solar Array");
+        add(IRMachines.MV_SOLAR_ARRAY.getBlock(), "MV Solar Array");
+        add(IRMachines.HV_SOLAR_ARRAY.getBlock(), "HV Solar Array");
 
         addBlock(IRBlocks.TIN_BLOCK, "Tin Block");
         addBlock(IRBlocks.URANIUM_BLOCK, "Uranium Block");
