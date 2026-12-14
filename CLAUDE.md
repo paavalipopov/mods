@@ -29,6 +29,7 @@ Game mods published as Dog, one folder per game. This repository is public and h
 - Its `.github/workflows/build-and-release.yml` doesn't run here: GitHub only runs workflows at a repository's root.
 - Never use `--squash`; keep the import commit's `git-subtree-*` lines and upstream's `LICENSE`.
 - The fork's `mod_version` in `gradle.properties` ends in `-fork.N` so its jars can't be mistaken for upstream's; keep the suffix when merging upstream changes.
+- Releases: `Minecraft/Releases/IndustrialRecrafted/` holds the published jar and `latest.json`, which name the version that the players' Prism instances and the Research Lab 191 server install before each start with `update-fork.ps1`, also kept there. GitHub releases can't be made from Claude's sessions, so the jar lives in the repository. Its README gives the release steps; push a release only when the user says the server is about to restart.
 
 ## Minecraft test environment
 
