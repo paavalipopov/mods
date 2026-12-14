@@ -115,6 +115,7 @@ public final class IRTranslations {
     public static final DeferredTranslation<TranslatableConstant> PUMP_PICK_FLUID = MENUS_CATEGORY.registerWithDefault("pump.status.pick_fluid", "Pick a fluid");
     public static final DeferredTranslation<TranslatableConstant> PUMP_FLUID_DEPTH = MENUS_CATEGORY.registerWithDefault("pump.fluid.depth", "%s, depth %s");
     public static final DeferredTranslation<TranslatableConstant> PUMP_FLUID_PUMPING = MENUS_CATEGORY.registerWithDefault("pump.fluid.pumping", "Pumping this fluid");
+    public static final DeferredTranslation<TranslatableConstant> MAX_OUTPUT = MENUS_CATEGORY.registerWithDefault("max_output", "Max %1$s EU/t (%2$s)");
     public static final DeferredTranslation<TranslatableConstant> MINER = MENUS_CATEGORY.registerWithDefault("miner", "Miner");
     public static final DeferredTranslation<TranslatableConstant> MINER_DEPTH = MENUS_CATEGORY.registerWithDefault("miner.depth", "Depth %d");
     public static final DeferredTranslation<TranslatableConstant> MINER_IDLE = MENUS_CATEGORY.registerWithDefault("miner.status.idle", "Put a drill in");

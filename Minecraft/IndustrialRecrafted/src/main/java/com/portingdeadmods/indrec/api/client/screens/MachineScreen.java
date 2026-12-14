@@ -1,5 +1,8 @@
 package com.portingdeadmods.indrec.api.client.screens;
 
+import com.portingdeadmods.indrec.api.energy.EnergyTier;
+import com.portingdeadmods.indrec.registries.IRTranslations;
+import net.minecraft.client.gui.GuiGraphics;
 import com.portingdeadmods.indrec.api.menus.MachineMenu;
 import com.portingdeadmods.portingdeadlibs.api.client.screens.PDLAbstractContainerScreen;
 import com.portingdeadmods.portingdeadlibs.api.client.screens.widgets.MenuWidgetContext;
@@ -58,4 +61,11 @@ public abstract class MachineScreen<T extends MachineMenu<?>> extends PDLAbstrac
         return this.panelWidgets.stream().map(PanelWidget::getBounds).toList();
     }
 
+    /**
+     * A line with the most energy the machine gives out per tick and its tier, centered on centerX
+     */
+    protected void renderMaxOutput(GuiGraphics guiGraphics, int centerX, int y, int perTick, EnergyTier tier) {
+        Component line = IRTranslations.MAX_OUTPUT.component(perTick, tier.getDisplayName());
+        guiGraphics.drawString(this.font, line, centerX - this.font.width(line) / 2, y, 0x404040, false);
+    }
 }

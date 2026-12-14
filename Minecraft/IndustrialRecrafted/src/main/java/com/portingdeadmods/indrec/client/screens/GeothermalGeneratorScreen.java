@@ -1,5 +1,6 @@
 package com.portingdeadmods.indrec.client.screens;
 
+import net.minecraft.client.gui.GuiGraphics;
 import com.portingdeadmods.indrec.IndustrialRecrafted;
 import com.portingdeadmods.indrec.api.client.screens.MachineScreen;
 import com.portingdeadmods.indrec.client.screens.widgets.BatterySlotWidget;
@@ -44,5 +45,12 @@ public class GeothermalGeneratorScreen extends MachineScreen<GeothermalGenerator
     @Override
     public @NotNull ResourceLocation getBackgroundTexture() {
         return TEXTURE;
+    }
+
+    @Override
+    protected void renderLabels(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        super.renderLabels(guiGraphics, mouseX, mouseY);
+        // Below the machine's slots, above the inventory
+        this.renderMaxOutput(guiGraphics, 99, 83, this.menu.blockEntity.getGenerationAmount(), this.menu.blockEntity.getEuStorage().getEnergyTier());
     }
 }

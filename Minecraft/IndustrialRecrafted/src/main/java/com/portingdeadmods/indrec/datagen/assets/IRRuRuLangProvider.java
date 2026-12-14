@@ -270,6 +270,7 @@ public class IRRuRuLangProvider extends LanguageProvider {
         translate(IRTranslations.PUMP_ENDLESS, "Бесконечно");
         translate(IRTranslations.PUMP_DRAINED, "Осушено");
         translate(IRTranslations.PUMP_PICK_FLUID, "Выберите жидкость");
+        translate(IRTranslations.MAX_OUTPUT, "Макс. %1$s EU/t (%2$s)");
         translate(IRTranslations.MINER, "Буровая установка");
         translate(IRTranslations.MINER_DEPTH, "Глубина %d");
         translate(IRTranslations.MINER_IDLE, "Вставьте бур");

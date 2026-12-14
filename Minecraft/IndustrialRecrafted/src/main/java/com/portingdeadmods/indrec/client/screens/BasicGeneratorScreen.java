@@ -58,4 +58,11 @@ public class BasicGeneratorScreen extends MachineScreen<BasicGeneratorMenu> {
             pGuiGraphics.blitSprite(LIT_PROGRESS_SPRITE, 14, 14, 0, 14 - j1, i + 80, j + 37 + 14 - j1, 14, j1);
         }
     }
+
+    @Override
+    protected void renderLabels(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        super.renderLabels(guiGraphics, mouseX, mouseY);
+        // Below the machine's slots, above the inventory
+        this.renderMaxOutput(guiGraphics, 99, 83, this.menu.blockEntity.getGenerationAmount(), this.menu.blockEntity.getEuStorage().getEnergyTier());
+    }
 }
