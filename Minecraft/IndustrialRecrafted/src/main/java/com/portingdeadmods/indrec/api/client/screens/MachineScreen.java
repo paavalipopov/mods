@@ -1,5 +1,8 @@
 package com.portingdeadmods.indrec.api.client.screens;
 
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import com.portingdeadmods.indrec.api.energy.EnergyHandler;
 import com.portingdeadmods.indrec.api.energy.EnergyTier;
 import com.portingdeadmods.indrec.registries.IRTranslations;
 import net.minecraft.client.gui.GuiGraphics;
@@ -61,11 +64,41 @@ public abstract class MachineScreen<T extends MachineMenu<?>> extends PDLAbstrac
         return this.panelWidgets.stream().map(PanelWidget::getBounds).toList();
     }
 
+    @Override
+    protected void renderLabels(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        super.renderLabels(guiGraphics, mouseX, mouseY);
+
+        // The same line on every machine's screen, just above the inventory
+        Component line = this.getEnergyLine();
+        if (line != null) {
+            int centerX = (this.getEnergyLineLeft() + this.imageWidth - 8) / 2;
+            guiGraphics.drawString(this.font, line, centerX - this.font.width(line) / 2, this.getEnergyLineY(), 0x404040, false);
+        }
+    }
+
     /**
-     * A line with the most energy the machine gives out per tick and its tier, centered on centerX
+     * What the energy line says. Machines take energy, so by default it's the most they take per tick and their
+     * tier, which follows a Transformer Upgrade; generators and storage override it with what they give out
      */
-    protected void renderMaxOutput(GuiGraphics guiGraphics, int centerX, int y, int perTick, EnergyTier tier) {
-        Component line = IRTranslations.MAX_OUTPUT.component(perTick, tier.getDisplayName());
-        guiGraphics.drawString(this.font, line, centerX - this.font.width(line) / 2, y, 0x404040, false);
+    protected @Nullable Component getEnergyLine() {
+        EnergyHandler storage = this.menu.blockEntity.getEuStorage();
+        if (storage == null) return null;
+        EnergyTier tier = storage.getEnergyTier();
+        return IRTranslations.ENERGY_INPUT.component(tier.maxInput(), tier.getDisplayName());
+    }
+
+    protected static Component outputLine(int perTick, EnergyTier tier) {
+        return IRTranslations.ENERGY_OUTPUT.component(perTick, tier.getDisplayName());
+    }
+
+    /**
+     * Where the line's space starts: right of the battery slot under the energy bar on most screens
+     */
+    protected int getEnergyLineLeft() {
+        return 30;
+    }
+
+    protected int getEnergyLineY() {
+        return this.inventoryLabelY - 9;
     }
 }

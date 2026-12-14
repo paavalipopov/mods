@@ -48,9 +48,8 @@ public class GeothermalGeneratorScreen extends MachineScreen<GeothermalGenerator
     }
 
     @Override
-    protected void renderLabels(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        super.renderLabels(guiGraphics, mouseX, mouseY);
-        // Below the machine's slots, above the inventory
-        this.renderMaxOutput(guiGraphics, 99, 83, this.menu.blockEntity.getGenerationAmount(), this.menu.blockEntity.getEuStorage().getEnergyTier());
+    protected Component getEnergyLine() {
+        // What it makes while running
+        return outputLine(this.menu.blockEntity.getGenerationAmount(), this.menu.blockEntity.getEuStorage().getEnergyTier());
     }
 }

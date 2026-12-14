@@ -38,9 +38,14 @@ public class SolarPanelScreen extends MachineScreen<SolarPanelMenu> {
     }
 
     @Override
-    protected void renderLabels(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        super.renderLabels(guiGraphics, mouseX, mouseY);
-        // Below the machine's slots, above the inventory
-        this.renderMaxOutput(guiGraphics, this.imageWidth / 2, 64, this.menu.blockEntity.getGenerationAmount(), this.menu.blockEntity.getEuStorage().getEnergyTier());
+    protected Component getEnergyLine() {
+        // What it makes while running
+        return outputLine(this.menu.blockEntity.getGenerationAmount(), this.menu.blockEntity.getEuStorage().getEnergyTier());
+    }
+
+    @Override
+    protected int getEnergyLineLeft() {
+        // No battery slot under an energy bar on the left here
+        return 8;
     }
 }

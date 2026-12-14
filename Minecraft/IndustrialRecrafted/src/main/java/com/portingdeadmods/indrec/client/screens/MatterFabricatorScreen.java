@@ -39,4 +39,15 @@ public class MatterFabricatorScreen extends MachineScreen<MatterFabricatorMenu> 
     public @NotNull ResourceLocation getBackgroundTexture() {
         return TEXTURE;
     }
+
+    @Override
+    protected int getEnergyLineLeft() {
+        return 8;
+    }
+
+    @Override
+    protected int getEnergyLineY() {
+        // A row lower, clear of the slot under the energy bar
+        return this.inventoryLabelY - 8;
+    }
 }

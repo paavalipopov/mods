@@ -42,9 +42,14 @@ public class BatteryBoxScreen extends MachineScreen<BatteryBoxMenu> {
     }
 
     @Override
-    protected void renderLabels(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        super.renderLabels(guiGraphics, mouseX, mouseY);
-        // Below the machine's slots, above the inventory
-        this.renderMaxOutput(guiGraphics, this.imageWidth / 2, 80, this.menu.blockEntity.getEuStorage().getEnergyTier().maxOutput(), this.menu.blockEntity.getEuStorage().getEnergyTier());
+    protected Component getEnergyLine() {
+        // Storage units send at most their tier's maximum per tick
+        return outputLine(this.menu.blockEntity.getEuStorage().getEnergyTier().maxOutput(), this.menu.blockEntity.getEuStorage().getEnergyTier());
+    }
+
+    @Override
+    protected int getEnergyLineLeft() {
+        // No battery slot under an energy bar on the left here
+        return 8;
     }
 }
