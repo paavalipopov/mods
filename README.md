@@ -12,7 +12,7 @@ Game mods, one folder per game.
 
 ## Minecraft
 
-- [Industrial Recrafted](Minecraft/IndustrialRecrafted): a personal fork of [Industrial Recrafted](https://github.com/Industrial-Reforged/industrial-recrafted), a remake of classic IndustrialCraft 2 for NeoForge 1.21.1. It adds an IC2-style pump that leaves endless sources like Nether lava seas intact, and LV, MV and HV solar arrays, each made of 8 of the tier below. The current build is in [Minecraft/Releases/IndustrialRecrafted](Minecraft/Releases/IndustrialRecrafted), with a script that keeps a Prism instance or a server on it.
+- [Industrial Recrafted](Minecraft/IndustrialRecrafted): a personal fork of [Industrial Recrafted](https://github.com/Industrial-Reforged/industrial-recrafted), a remake of classic IndustrialCraft 2 for NeoForge 1.21.1. It adds an IC2-style pump that reaches down through blocks like a well, lets you choose which fluid below it to pump, takes upgrades and leaves endless sources like Nether lava seas intact, and LV, MV and HV solar arrays, each made of 8 of the tier below. The current build is in [Minecraft/Releases/IndustrialRecrafted](Minecraft/Releases/IndustrialRecrafted), with a script that keeps a Prism instance or a server on it.
 - [Industrial Recrafted on vanilla ores](Minecraft/Datapacks/indrec_vanilla_ores): a data pack that makes tin craftable from iron and gold, uses copper instead of bronze, stops tin and uranium ore from generating, and makes the stick reed crop give sticky resin.
 
 ## Kerbal Space Program
