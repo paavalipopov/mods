@@ -13,6 +13,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
@@ -61,29 +63,51 @@ public class BatteryItem extends SimpleEnergyItem {
     }
 
     @Override
-    public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected) {
-        if (pEntity instanceof Player player && pStack.getOrDefault(IRDataComponents.ACTIVE, false)) {
-            if (pLevel.getGameTime() % 3 != 0) return;
-            EnergyHandler batteryHandler = getEnergyCap(pStack);
-            if (batteryHandler.getEnergyStored() <= 0) return;
-            for (ItemStack itemStack : player.getInventory().items) {
-                if (pStack.equals(itemStack)) continue;
-                EnergyHandler energyStorage = getEnergyCap(itemStack);
-                if (energyStorage != null) {
-                    int canAccept = energyStorage.fillEnergy(getEnergyTier().maxOutput(), true);
-                    if (canAccept > 0) {
-                        int drained = batteryHandler.drainEnergy(canAccept, false);
-                        energyStorage.fillEnergy(drained, false);
-                    }
-                } else {
-                    IEnergyStorage feEnergyStorage = itemStack.getCapability(Capabilities.EnergyStorage.ITEM);
-                    if (feEnergyStorage == null) continue;
-                    int canAccept = feEnergyStorage.receiveEnergy(getEnergyTier().maxOutput(), true);
-                    if (canAccept > 0) {
-                        int drained = batteryHandler.drainEnergy(canAccept, false);
-                        feEnergyStorage.receiveEnergy(drained, false);
-                    }
-                }
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (level.isClientSide() || !(entity instanceof Player player) || !stack.getOrDefault(IRDataComponents.ACTIVE, false)) return;
+        if (level.getGameTime() % 3 != 0) return;
+
+        EnergyHandler battery = getEnergyCap(stack);
+        for (ItemStack target : chargeTargets(player.getInventory())) {
+            if (battery.getEnergyStored() <= 0) return;
+            this.charge(battery, target);
+        }
+    }
+
+    /**
+     * What an active battery charges, the items in use first: the held item, the offhand, worn armor, then the rest of
+     * the inventory. Batteries are left out, so two active ones don't pass energy back and forth
+     */
+    private static List<ItemStack> chargeTargets(Inventory inventory) {
+        List<ItemStack> targets = new ArrayList<>();
+        targets.add(inventory.getSelected());
+        targets.addAll(inventory.offhand);
+        targets.addAll(inventory.armor);
+        for (int i = 0; i < inventory.items.size(); i++) {
+            if (i != inventory.selected) {
+                targets.add(inventory.items.get(i));
+            }
+        }
+        targets.removeIf(target -> target.isEmpty() || target.getItem() instanceof BatteryItem);
+        return targets;
+    }
+
+    private void charge(EnergyHandler battery, ItemStack target) {
+        int maxOutput = this.getEnergyTier().maxOutput();
+        EnergyHandler euStorage = getEnergyCap(target);
+        if (euStorage != null) {
+            int canAccept = euStorage.fillEnergy(maxOutput, true);
+            if (canAccept > 0) {
+                euStorage.fillEnergy(battery.drainEnergy(canAccept, false), false);
+            }
+            return;
+        }
+
+        IEnergyStorage feStorage = target.getCapability(Capabilities.EnergyStorage.ITEM);
+        if (feStorage != null) {
+            int canAccept = feStorage.receiveEnergy(maxOutput, true);
+            if (canAccept > 0) {
+                feStorage.receiveEnergy(battery.drainEnergy(canAccept, false), false);
             }
         }
     }
