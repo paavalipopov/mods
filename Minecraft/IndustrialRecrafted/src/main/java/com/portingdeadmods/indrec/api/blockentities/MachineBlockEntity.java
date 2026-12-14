@@ -411,10 +411,11 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
         this.chargingSlots.add(chargingSlot);
     }
 
+    // Like energy: items of this machine's tier or lower, and up to MAX_TIER_DIFFERENCE tiers above
     protected boolean isValidChargingItem(ItemStack stack) {
         EnergyHandler itemEnergyStorage = stack.getCapability(IRCapabilities.ENERGY_ITEM);
         return itemEnergyStorage != null
-                && Math.abs(itemEnergyStorage.getEnergyTier().order() - this.getEuStorage().getEnergyTier().order()) <= EnergyTier.MAX_TIER_DIFFERENCE;
+                && itemEnergyStorage.getEnergyTier().order() - this.getEuStorage().getEnergyTier().order() <= EnergyTier.MAX_TIER_DIFFERENCE;
     }
 
     protected void tickChargingSlot(ChargingSlot slot) {

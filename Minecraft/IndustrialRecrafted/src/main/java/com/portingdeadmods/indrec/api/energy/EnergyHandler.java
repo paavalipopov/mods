@@ -86,8 +86,14 @@ public interface EnergyHandler {
         return getEnergyTier().maxOutput();
     }
 
+    /**
+     * Whether this handler takes energy of this tier at all. As in IndustrialCraft 2, energy of a lower tier is always
+     * taken. Energy of a higher tier is taken too: up to {@link EnergyTier#MAX_TIER_DIFFERENCE} tiers above is
+     * tolerated, and more burns machines ({@link com.portingdeadmods.indrec.api.blockentities.MachineBlockEntity#tryBurn})
+     * and cables
+     */
     default boolean isValidTier(EnergyTier energyTier) {
-        return this.getEnergyTier().order() - energyTier.order() <= EnergyTier.MAX_TIER_DIFFERENCE;
+        return true;
     }
 
     default boolean canFillEnergy() {

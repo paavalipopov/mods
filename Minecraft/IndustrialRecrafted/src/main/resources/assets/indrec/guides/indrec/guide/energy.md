@@ -91,9 +91,10 @@ The energy storage upgrade can be installed in most machines to increase the amo
 
 ## Energy Tiers
 
-Energy Tiers are like Voltage in real life. Machines require energy of a specific Tier to work. This is indicated by the machine's tooltip. Most machines, except for Transformers have
-an Energy Tier threshold, accepting one Tier above and below their specified tier as well. The <ItemImage id="indrec:canning_machine" scale="0.5" /> Canning Machine for example, is of Tier **Medium**.
-This means that energy of both the **Low** Tier and the **High** Tier is accepted besides the regular **Medium** Tier energy.
+Energy Tiers are like Voltage in real life. Every machine has a Tier, indicated by its tooltip. As in IndustrialCraft 2, machines and Energy Storage Units take energy of their own Tier and of
+any lower Tier, and they tolerate energy one Tier above theirs. The <ItemImage id="indrec:canning_machine" scale="0.5" /> Canning Machine for example, is of Tier **Medium**.
+This means that it takes **Low** and **Medium** energy, and **High** energy as well. Transformers are the exception: each side takes only energy of its own Tier.
+Batteries and other electric items follow the same rule in a machine's slots: a machine charges and uses items of its own Tier or lower, and of one Tier above.
 
 If a Machine, Transformer or Energy Storage Unit is supplied with a tier that is too high, it will burn. To use the machine again, remove the energy supply and repair the burnt machine using a <ItemImage id="indrec:fuse" scale="0.5" /> Fuse.
 
