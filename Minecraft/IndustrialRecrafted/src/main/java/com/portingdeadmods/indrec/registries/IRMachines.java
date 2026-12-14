@@ -44,6 +44,15 @@ public final class IRMachines {
             .energy(() -> IRConfig.cropManagerEnergyCapacity, true, false)
             .blockEntity(CropManagerBlockEntity::new)
             .menu(CropManagerMenu::new, CropManagerMenu::new, IRTranslations.CROP_MANAGER::component));
+    public static final IRMachine MINER = HELPER.registerMachine("miner", IRMachine.builder(IREnergyTiers.LOW)
+            .block(MachineBlock::new, MachineBlock.builder()
+                    .activatable()
+                    .rotatableHorizontal()
+                    .ticking()
+            )
+            .energy(() -> IRConfig.minerEnergyCapacity, true, false)
+            .blockEntity(MinerBlockEntity::new)
+            .menu(MinerMenu::new, MinerMenu::new, IRTranslations.MINER::component));
     public static final IRMachine PUMP = HELPER.registerMachine("pump", IRMachine.builder(IREnergyTiers.LOW)
             .block(MachineBlock::new, MachineBlock.builder()
                     .activatable()

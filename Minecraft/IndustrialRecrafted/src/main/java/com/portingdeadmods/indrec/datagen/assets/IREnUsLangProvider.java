@@ -108,6 +108,8 @@ public class IREnUsLangProvider extends LanguageProvider {
         //addItem(IRItems.ELECTRIC_WRENCH, "Electric Wrench");
         addItem(IRItems.ELECTRIC_HOE, "Electric Hoe");
         addItem(IRItems.MINING_LASER, "Mining Laser");
+        addItem(IRItems.OD_SCANNER, "OD Scanner");
+        addItem(IRItems.OV_SCANNER, "OV Scanner");
         addItem(IRItems.NANO_SABER, "Nano Saber");
         addItem(IRItems.BASIC_DRILL, "Basic Drill");
         addItem(IRItems.ADVANCED_DRILL, "Advanced Drill");
@@ -179,6 +181,8 @@ public class IREnUsLangProvider extends LanguageProvider {
         addBlock(IRBlocks.NUCLEAR_REACTOR_CHAMBER, "Nuclear Reactor Chamber");
         addBlock(IRMachines.CROP_MANAGER.getBlockSupplier(), "Crop Manager");
         addBlock(IRMachines.PUMP.getBlockSupplier(), "Pump");
+        addBlock(IRMachines.MINER.getBlockSupplier(), "Miner");
+        addBlock(IRBlocks.MINING_PIPE, "Mining Pipe");
 
         addBlock(IRBlocks.TIN_CABLE, "Tin Cable");
         addBlock(IRBlocks.COPPER_CABLE, "Copper Cable");

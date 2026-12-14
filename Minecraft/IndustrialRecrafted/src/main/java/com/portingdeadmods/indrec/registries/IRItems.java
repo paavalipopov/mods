@@ -3,6 +3,7 @@ package com.portingdeadmods.indrec.registries;
 import com.portingdeadmods.indrec.IndustrialRecrafted;
 import com.portingdeadmods.indrec.content.items.*;
 import com.portingdeadmods.indrec.content.items.electric.*;
+import com.portingdeadmods.indrec.content.items.electric.ScannerItem;
 import com.portingdeadmods.indrec.content.items.upgrades.EnergyUpgradeItem;
 import com.portingdeadmods.indrec.content.items.upgrades.OverclockerUpgradeItem;
 import com.portingdeadmods.indrec.content.items.upgrades.TransformerUpgradeItem;
@@ -28,6 +29,8 @@ public final class IRItems {
     public static final DeferredItem<NanoSaberItem> NANO_SABER = ITEMS.registerItem("nano_saber", NanoSaberItem::defaultItem);
     public static final DeferredItem<ElectricDrillItem> BASIC_DRILL = ITEMS.registerItem("basic_drill", ElectricDrillItem::basicItem);
     public static final DeferredItem<ElectricDrillItem> ADVANCED_DRILL = ITEMS.registerItem("advanced_drill", ElectricDrillItem::advancedItem);
+    public static final DeferredItem<ScannerItem> OD_SCANNER = ITEMS.registerItem("od_scanner", ScannerItem::odScanner);
+    public static final DeferredItem<ScannerItem> OV_SCANNER = ITEMS.registerItem("ov_scanner", ScannerItem::ovScanner);
     public static final DeferredItem<ElectricChainsawItem> BASIC_CHAINSAW = ITEMS.registerItem("basic_chainsaw", ElectricChainsawItem::basicItem);
     public static final DeferredItem<ElectricChainsawItem> ADVANCED_CHAINSAW = ITEMS.registerItem("advanced_chainsaw", ElectricChainsawItem::advancedItem);
     public static final DeferredItem<CropAnalyzerItem> CROP_ANALYZER = ITEMS.registerItem("crop_analyzer", CropAnalyzerItem::defaultItem);

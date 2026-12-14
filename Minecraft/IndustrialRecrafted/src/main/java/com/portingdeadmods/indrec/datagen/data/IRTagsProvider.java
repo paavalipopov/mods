@@ -84,6 +84,7 @@ public class IRTagsProvider {
                 .add(IRBlocks.INDUSTRIAL_TNT.get())
                 .add(IRBlocks.MACHINE_FRAME.get())
                 .add(IRBlocks.ADVANCED_MACHINE_FRAME.get())
+                .add(IRBlocks.MINING_PIPE.get())
                 .add(IRBlocks.TIN_BLOCK.get())
                 .add(IRBlocks.BRONZE_BLOCK.get())
                 .add(IRBlocks.URANIUM_BLOCK.get())

@@ -115,6 +115,19 @@ public final class IRTranslations {
     public static final DeferredTranslation<TranslatableConstant> PUMP_PICK_FLUID = MENUS_CATEGORY.registerWithDefault("pump.status.pick_fluid", "Pick a fluid");
     public static final DeferredTranslation<TranslatableConstant> PUMP_FLUID_DEPTH = MENUS_CATEGORY.registerWithDefault("pump.fluid.depth", "%s, depth %s");
     public static final DeferredTranslation<TranslatableConstant> PUMP_FLUID_PUMPING = MENUS_CATEGORY.registerWithDefault("pump.fluid.pumping", "Pumping this fluid");
+    public static final DeferredTranslation<TranslatableConstant> MINER = MENUS_CATEGORY.registerWithDefault("miner", "Miner");
+    public static final DeferredTranslation<TranslatableConstant> MINER_DEPTH = MENUS_CATEGORY.registerWithDefault("miner.depth", "Depth %d");
+    public static final DeferredTranslation<TranslatableConstant> MINER_IDLE = MENUS_CATEGORY.registerWithDefault("miner.status.idle", "Put a drill in");
+    public static final DeferredTranslation<TranslatableConstant> MINER_WORKING = MENUS_CATEGORY.registerWithDefault("miner.status.working", "Mining");
+    public static final DeferredTranslation<TranslatableConstant> MINER_NO_ENERGY = MENUS_CATEGORY.registerWithDefault("miner.status.no_energy", "Needs energy");
+    public static final DeferredTranslation<TranslatableConstant> MINER_NO_PIPES = MENUS_CATEGORY.registerWithDefault("miner.status.no_pipes", "Out of pipes");
+    public static final DeferredTranslation<TranslatableConstant> MINER_OUTPUT_FULL = MENUS_CATEGORY.registerWithDefault("miner.status.output_full", "Output full");
+    public static final DeferredTranslation<TranslatableConstant> MINER_BLOCKED = MENUS_CATEGORY.registerWithDefault("miner.status.blocked", "Blocked");
+    public static final DeferredTranslation<TranslatableConstant> MINER_DONE = MENUS_CATEGORY.registerWithDefault("miner.status.done", "Reached bedrock");
+    public static final DeferredTranslation<TranslatableConstant> MINER_RETRACTING = MENUS_CATEGORY.registerWithDefault("miner.status.retracting", "Pulling pipes up");
+    public static final DeferredTranslation<TranslatableConstant> MINER_PIPE_SLOT = MENUS_CATEGORY.registerWithDefault("miner.slot.pipes", "Mining Pipes, or blocks to fill the shaft with while the pipes come up");
+    public static final DeferredTranslation<TranslatableConstant> MINER_DRILL_SLOT = MENUS_CATEGORY.registerWithDefault("miner.slot.drill", "A drill or a Mining Laser. Take it out to pull the pipes up");
+    public static final DeferredTranslation<TranslatableConstant> MINER_SCANNER_SLOT = MENUS_CATEGORY.registerWithDefault("miner.slot.scanner", "OD Scanner: mines the ores in a 5x5 area, OV Scanner: in 9x9. Without one it only digs the shaft");
     public static final DeferredTranslation<TranslatableConstant> PUMP_FLUID_CHOOSE = MENUS_CATEGORY.registerWithDefault("pump.fluid.choose", "Click to pump this fluid");
     public static final DeferredTranslation<TranslatableConstant> BASIC_SOLAR_PANEL = MENUS_CATEGORY.registerWithDefault("basic_solar_panel", "Basic Solar Panel");
     public static final DeferredTranslation<TranslatableConstant> LV_SOLAR_ARRAY = MENUS_CATEGORY.registerWithDefault("lv_solar_array", "LV Solar Array");
@@ -130,6 +143,10 @@ public final class IRTranslations {
     public static final DeferredTranslation<TranslatableConstant> TOOLBOX_FILTER = MENUS_CATEGORY.registerWithDefault("toolbox_filter", "Set Toolbox Filter");
 
     private static final DefaultTranslationCategory MESSAGES_CATEGORY = TRANSLATIONS.createCategory("messages");
+    public static final DeferredTranslation<TranslatableConstant> SCANNER_ORES = MESSAGES_CATEGORY.registerWithDefault("scanner.ores", "Ores below you in %1$sx%1$s: %2$s");
+    public static final DeferredTranslation<TranslatableConstant> SCANNER_ORE_COUNT = MESSAGES_CATEGORY.registerWithDefault("scanner.ore_count", "%s: %s");
+    public static final DeferredTranslation<TranslatableConstant> SCANNER_NO_ENERGY = MESSAGES_CATEGORY.registerWithDefault("scanner.no_energy", "The scanner needs %s EU to scan");
+    public static final DeferredTranslation<TranslatableConstant> SCANNER_TOOLTIP = TOOLTIP_CATEGORY.registerWithDefault("scanner", "Use it to count the ores below you in a %1$sx%1$s area. In a Miner, it mines that area");
     public static final DeferredTranslation<TranslatableConstant> GUIDE_ME_MISSING = MESSAGES_CATEGORY.registerWithDefault("guide_me_missing", "GuideME must be installed to access the guide book!");
     public static final DeferredTranslation<TranslatableConstant> TOGGLED_AOE = MESSAGES_CATEGORY.registerWithDefault("toggled_aoe", "Toggled AOE Mining: %s");
     public static final DeferredTranslation<TranslatableConstant> TOGGLED_TREE_CUTTER = MESSAGES_CATEGORY.registerWithDefault("toggled_tree_cutter", "Toggled Tree Cutter: %s");

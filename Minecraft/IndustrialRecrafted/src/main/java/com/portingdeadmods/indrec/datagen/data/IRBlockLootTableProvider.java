@@ -39,6 +39,8 @@ public class IRBlockLootTableProvider extends BlockLootSubProvider {
         }
 
         dropSelf(IRBlocks.MACHINE_FRAME.get());
+        // The tip and the rest of the shaft drop a pipe alike
+        dropSelf(IRBlocks.MINING_PIPE.get());
         dropSelf(IRBlocks.ADVANCED_MACHINE_FRAME.get());
 
         dropSelf(IRBlocks.NUCLEAR_REACTOR_CHAMBER.get());

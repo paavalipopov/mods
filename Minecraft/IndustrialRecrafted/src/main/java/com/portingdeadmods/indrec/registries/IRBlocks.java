@@ -17,6 +17,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
 import java.util.Set;
+import com.portingdeadmods.indrec.content.blocks.MiningPipeBlock;
 import java.util.function.Supplier;
 
 public final class IRBlocks {
@@ -30,6 +31,7 @@ public final class IRBlocks {
     public static final Set<Supplier<? extends Block>> CUSTOM_ITEM_MODELS;
 
     public static final DeferredBlock<Block> MACHINE_FRAME = BLOCKS.registerBlockWithItem("machine_frame", Block::new, MACHINE_FRAME_PROPS);
+    public static final DeferredBlock<MiningPipeBlock> MINING_PIPE = BLOCKS.registerBlockWithItem("mining_pipe", MiningPipeBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2F, 6F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<Block> ADVANCED_MACHINE_FRAME = BLOCKS.registerBlockWithItem("advanced_machine_frame", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK));
 
     // Generators
@@ -172,7 +174,7 @@ public final class IRBlocks {
 
     static {
         CUSTOM_ITEM_MODELS = Set.of(
-                RUBBER_TREE_FENCE, RUBBER_TREE_TRAPDOOR, RUBBER_TREE_BUTTON, RUBBER_TREE_SAPLING, GOLDEN_DANDELION, IRON_VINES, TIN_BLOSSOM, COPRIUM, EXPOSED_COPRIUM, WEATHERED_COPRIUM, OXIDIZED_COPRIUM, WAXED_COPRIUM, WAXED_EXPOSED_COPRIUM, WAXED_WEATHERED_COPRIUM, WAXED_OXIDIZED_COPRIUM, ENDER_LILY, RUBBER_TREE_DOOR, REINFORCED_DOOR, RUBBER_SHEET, STICKY_RESIN_SHEET, TIN_CABLE, COPPER_CABLE, GOLD_CABLE, HV_CABLE, GLASS_FIBRE_CABLE, BURNT_CABLE, IRMachines.BATTERY_BOX.getBlockSupplier(), IRMachines.BASIC_ENERGY_STORAGE_UNIT.getBlockSupplier(), IRMachines.ADVANCED_ENERGY_STORAGE_UNIT.getBlockSupplier()
+                MINING_PIPE, RUBBER_TREE_FENCE, RUBBER_TREE_TRAPDOOR, RUBBER_TREE_BUTTON, RUBBER_TREE_SAPLING, GOLDEN_DANDELION, IRON_VINES, TIN_BLOSSOM, COPRIUM, EXPOSED_COPRIUM, WEATHERED_COPRIUM, OXIDIZED_COPRIUM, WAXED_COPRIUM, WAXED_EXPOSED_COPRIUM, WAXED_WEATHERED_COPRIUM, WAXED_OXIDIZED_COPRIUM, ENDER_LILY, RUBBER_TREE_DOOR, REINFORCED_DOOR, RUBBER_SHEET, STICKY_RESIN_SHEET, TIN_CABLE, COPPER_CABLE, GOLD_CABLE, HV_CABLE, GLASS_FIBRE_CABLE, BURNT_CABLE, IRMachines.BATTERY_BOX.getBlockSupplier(), IRMachines.BASIC_ENERGY_STORAGE_UNIT.getBlockSupplier(), IRMachines.ADVANCED_ENERGY_STORAGE_UNIT.getBlockSupplier()
         );
     }
 

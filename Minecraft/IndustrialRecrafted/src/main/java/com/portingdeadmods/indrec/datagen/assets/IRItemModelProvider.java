@@ -88,6 +88,10 @@ public class IRItemModelProvider extends ItemModelProvider {
         //handheldItem(IRItems.ELECTRIC_WRENCH.get());
         handheldItem(IRItems.ELECTRIC_TREETAP.get());
         handheldItem(IRItems.MINING_LASER.get());
+        basicItem(IRItems.OD_SCANNER.get());
+        basicItem(IRItems.OV_SCANNER.get());
+        // The pipe's block model is a thin column, so its item gets a flat texture
+        basicItem(IRBlocks.MINING_PIPE.get().asItem());
         activeModel(IRItems.NANO_SABER);
         activeModel(IRItems.BASIC_CHAINSAW);
         activeModel(IRItems.ADVANCED_CHAINSAW);

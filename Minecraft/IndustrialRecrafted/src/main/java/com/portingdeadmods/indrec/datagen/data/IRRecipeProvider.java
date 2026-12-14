@@ -647,6 +647,50 @@ public class IRRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_basic_circuit", has(IRItems.BASIC_CIRCUIT))
                 .save(output);
 
+        // IC2 Classic: 6 refined iron and a treetap make 8 mining pipes
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IRBlocks.MINING_PIPE.get(), 8)
+                .pattern("I I")
+                .pattern("I I")
+                .pattern("ITI")
+                .define('I', IRItems.REFINED_IRON_INGOT)
+                .define('T', IRItems.TREETAP)
+                .unlockedBy("has_refined_iron", has(IRItems.REFINED_IRON_INGOT))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, IRMachines.MINER.getBlock())
+                .pattern(" C ")
+                .pattern("PMP")
+                .pattern(" P ")
+                .define('C', IRItems.BASIC_CIRCUIT)
+                .define('M', IRBlocks.MACHINE_FRAME)
+                .define('P', IRBlocks.MINING_PIPE)
+                .unlockedBy("has_mining_pipe", has(IRBlocks.MINING_PIPE))
+                .save(output);
+
+        // IC2's ingredients: circuits, cables, glowstone and a battery; the OV Scanner adds gold cables and an
+        // advanced circuit to an OD Scanner
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, IRItems.OD_SCANNER.get())
+                .pattern(" G ")
+                .pattern("CBC")
+                .pattern("WWW")
+                .define('G', Items.GLOWSTONE_DUST)
+                .define('C', IRItems.BASIC_CIRCUIT)
+                .define('B', IRItems.REDSTONE_BATTERY)
+                .define('W', IRBlocks.COPPER_CABLE)
+                .unlockedBy("has_basic_circuit", has(IRItems.BASIC_CIRCUIT))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, IRItems.OV_SCANNER.get())
+                .pattern("GAG")
+                .pattern("WSW")
+                .pattern("GWG")
+                .define('G', Items.GLOWSTONE_DUST)
+                .define('A', IRItems.ADVANCED_CIRCUIT)
+                .define('S', IRItems.OD_SCANNER)
+                .define('W', IRBlocks.GOLD_CABLE)
+                .unlockedBy("has_od_scanner", has(IRItems.OD_SCANNER))
+                .save(output);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, IRMachines.EXTRACTOR.getBlock())
                 .pattern("TMT")
                 .pattern("TCT")

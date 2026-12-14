@@ -53,6 +53,8 @@ public final class IRConfig {
     public static int cropManagerEnergyCapacity = 16_000;
     @ConfigValue(key = "pump", name = "Pump Energy Capacity", comment = "The Energy Capacity of the Pump", category = BLOCKS_ENERGY_CAPACITY)
     public static int pumpEnergyCapacity = 4_000;
+    @ConfigValue(key = "miner", name = "Miner Energy Capacity", comment = "The Energy Capacity of the Miner", category = BLOCKS_ENERGY_CAPACITY)
+    public static int minerEnergyCapacity = 10_000;
 
     private static final String BLOCKS_ENERGY_PRODUCTION = "blocks.energy.production";
 
@@ -99,6 +101,37 @@ public final class IRConfig {
     public static int cropManagerBonemealEnergyUsage = 20;
     @ConfigValue(key = "weed_removal_energy_usage", name = "Crop Manager Weed Removal Energy Usage", comment = "The Energy used by the Crop Manager to remove a weed", category = CROP_MANAGER)
     public static int cropManagerWeedRemovalEnergyUsage = 10;
+
+    private static final String MINER = "blocks.miner";
+
+    // IC2 Classic's times: the Mining Drill takes 200 ticks per block, the Diamond Drill 66 and the Mining Laser 2
+    @ConfigValue(key = "basic_drill_ticks", name = "Miner Basic Drill Ticks", comment = "The amount of ticks the Miner takes to dig a block with a Basic Drill", category = MINER)
+    public static int minerBasicDrillTicks = 200;
+    @ConfigValue(key = "advanced_drill_ticks", name = "Miner Advanced Drill Ticks", comment = "The amount of ticks the Miner takes to dig a block with an Advanced Drill", category = MINER)
+    public static int minerAdvancedDrillTicks = 66;
+    @ConfigValue(key = "mining_laser_ticks", name = "Miner Mining Laser Ticks", comment = "The amount of ticks the Miner takes to dig a block with a Mining Laser", category = MINER)
+    public static int minerMiningLaserTicks = 2;
+    @ConfigValue(key = "basic_drill_energy_usage", name = "Miner Basic Drill Energy Usage", comment = "The Energy used by the Miner to dig a block with a Basic Drill", category = MINER)
+    public static int minerBasicDrillEnergyUsage = 200;
+    @ConfigValue(key = "advanced_drill_energy_usage", name = "Miner Advanced Drill Energy Usage", comment = "The Energy used by the Miner to dig a block with an Advanced Drill", category = MINER)
+    public static int minerAdvancedDrillEnergyUsage = 330;
+    @ConfigValue(key = "mining_laser_energy_usage", name = "Miner Mining Laser Energy Usage", comment = "The Energy used by the Miner to dig a block with a Mining Laser", category = MINER)
+    public static int minerMiningLaserEnergyUsage = 250;
+    @ConfigValue(key = "pipe_ticks", name = "Miner Pipe Ticks", comment = "The amount of ticks the Miner takes to lay a pipe through air or fluid, or to pull one up", category = MINER)
+    public static int minerPipeTicks = 10;
+    @ConfigValue(key = "pipe_energy_usage", name = "Miner Pipe Energy Usage", comment = "The Energy used by the Miner to lay a pipe through air or fluid, or to pull one up", category = MINER)
+    public static int minerPipeEnergyUsage = 10;
+
+    private static final String SCANNER = "items.scanner";
+
+    @ConfigValue(key = "od_scanner_capacity", name = "OD Scanner Energy Capacity", comment = "The Energy Capacity of the OD Scanner", category = SCANNER)
+    public static int odScannerCapacity = 10_000;
+    @ConfigValue(key = "od_scanner_energy_usage", name = "OD Scanner Energy Usage", comment = "The Energy the OD Scanner uses per scan", category = SCANNER)
+    public static int odScannerEnergyUsage = 50;
+    @ConfigValue(key = "ov_scanner_capacity", name = "OV Scanner Energy Capacity", comment = "The Energy Capacity of the OV Scanner", category = SCANNER)
+    public static int ovScannerCapacity = 10_000;
+    @ConfigValue(key = "ov_scanner_energy_usage", name = "OV Scanner Energy Usage", comment = "The Energy the OV Scanner uses per scan", category = SCANNER)
+    public static int ovScannerEnergyUsage = 250;
 
     private static final String PUMP = "blocks.pump";
 
