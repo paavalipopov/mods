@@ -83,6 +83,9 @@ Like all machines each of these have an Energy Tier specified in their tooltip.
 Every Energy Storage Unit has a dot on one of its sides. This is the output side. All other sides can be used to input energy to the Energy Storage Unit.
 The 'plus' slot charges electric items, while the 'minus' slot discharges items.
 
+Shift + Right-Click a battery to switch its charging on. While it's on, the battery charges the electric tools and armor you carry:
+the held item first, then the offhand, worn armor and the rest of the inventory. Batteries never charge other batteries.
+
 ### Energy Storage Upgrade
 
 <ItemImage id="indrec:energy_upgrade" scale="3" />
