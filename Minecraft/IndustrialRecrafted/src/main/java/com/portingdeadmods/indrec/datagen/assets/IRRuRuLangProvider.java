@@ -229,6 +229,8 @@ public class IRRuRuLangProvider extends LanguageProvider {
         translate(IRTranslations.TREE_CUTTER_STATUS, "Валка деревьев: %s");
         translate(IRTranslations.ACTIVE, "Активен");
         translate(IRTranslations.INACTIVE, "Неактивен");
+        translate(IRTranslations.BATTERY_CHARGING, "Режим зарядки: %s");
+        translate(IRTranslations.BATTERY_CHARGING_HINT, "Shift + ПКМ, чтобы переключить");
         translate(IRTranslations.SCRAP_BOX_TOOLTIP, "ПКМ, чтобы открыть коробку");
         translate(IRTranslations.SCRAP_TOOLTIP, "Может быть произведено в утилизаторе из любого предмета");
 

@@ -9,7 +9,6 @@ import com.portingdeadmods.indrec.registries.IREnergyTiers;
 import com.portingdeadmods.indrec.registries.IRTranslations;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -116,24 +115,25 @@ public class BatteryItem extends SimpleEnergyItem {
     public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pUsedHand) {
         ItemStack itemStack = pPlayer.getItemInHand(pUsedHand);
         if (pPlayer.isShiftKeyDown()) {
-            itemStack.set(IRDataComponents.ACTIVE, !itemStack.getOrDefault(IRDataComponents.ACTIVE, false));
+            boolean active = !itemStack.getOrDefault(IRDataComponents.ACTIVE, false);
+            itemStack.set(IRDataComponents.ACTIVE, active);
+            pPlayer.displayClientMessage(chargingStatus(active), true);
             return InteractionResultHolder.success(itemStack);
         }
         return InteractionResultHolder.fail(itemStack);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag p41424) {
-        MutableComponent activeTooltip = Component.literal("Charging: ").withStyle(ChatFormatting.GRAY);
+    public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(chargingStatus(stack.getOrDefault(IRDataComponents.ACTIVE, false)));
+        tooltip.add(IRTranslations.BATTERY_CHARGING_HINT.component().withStyle(ChatFormatting.DARK_GRAY));
+        super.appendHoverText(stack, ctx, tooltip, flag);
+    }
 
-        if (stack.getOrDefault(IRDataComponents.ACTIVE, false)) {
-            activeTooltip.append(IRTranslations.ACTIVE.component().withStyle(ChatFormatting.GREEN));
-        } else {
-            activeTooltip.append(IRTranslations.INACTIVE.component().withStyle(ChatFormatting.RED));
-        }
-
-        tooltip.add(activeTooltip);
-
-        super.appendHoverText(stack, ctx, tooltip, p41424);
+    private static Component chargingStatus(boolean active) {
+        Component state = active
+                ? IRTranslations.ACTIVE.component().withStyle(ChatFormatting.GREEN)
+                : IRTranslations.INACTIVE.component().withStyle(ChatFormatting.RED);
+        return IRTranslations.BATTERY_CHARGING.component(state).withStyle(ChatFormatting.GRAY);
     }
 }

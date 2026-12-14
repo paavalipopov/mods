@@ -27,6 +27,8 @@ public final class IRTranslations {
     public static final DeferredTranslation<TranslatableConstant> TREE_CUTTER_STATUS = TOOLTIP_CATEGORY.registerWithDefault("tree_cutter_status", "Tree Cutter: %s");
     public static final DeferredTranslation<TranslatableConstant> ACTIVE = TOOLTIP_CATEGORY.registerWithDefault("active", "Active");
     public static final DeferredTranslation<TranslatableConstant> INACTIVE = TOOLTIP_CATEGORY.registerWithDefault("inactive", "Inactive");
+    public static final DeferredTranslation<TranslatableConstant> BATTERY_CHARGING = TOOLTIP_CATEGORY.registerWithDefault("battery.charging", "Charging: %s");
+    public static final DeferredTranslation<TranslatableConstant> BATTERY_CHARGING_HINT = TOOLTIP_CATEGORY.registerWithDefault("battery.charging_hint", "Shift + Right-Click to switch");
     public static final DeferredTranslation<TranslatableConstant> SCRAP_BOX_TOOLTIP = TOOLTIP_CATEGORY.registerWithDefault("scrap_box_tooltip", "Right-Click to unbox the scrap");
     public static final DeferredTranslation<TranslatableConstant> SCRAP_TOOLTIP = TOOLTIP_CATEGORY.registerWithDefault("scrap_tooltip", "Can be produced in the recycler from any item");
 
