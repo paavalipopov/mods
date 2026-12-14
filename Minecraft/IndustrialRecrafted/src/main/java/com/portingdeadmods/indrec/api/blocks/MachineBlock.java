@@ -115,7 +115,9 @@ public class MachineBlock extends ContainerBlock implements EnergyTierBlock {
             double z = pos.getZ();
 
             if (be.isBurnt()) {
-                if (random.nextInt(8) == 0) {
+                // Flames and fire sounds for a while after burning, then only smoke
+                boolean burning = be.isBurning();
+                if (burning && random.nextInt(8) == 0) {
                     level.playLocalSound(x + 0.5D, y + 0.5D, z + 0.5D, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 1.0F + random.nextFloat(), random.nextFloat() * 0.7F + 0.3F, false);
                 }
 
@@ -127,24 +129,26 @@ public class MachineBlock extends ContainerBlock implements EnergyTierBlock {
                     level.addParticle(ParticleTypes.SMOKE, x + random.nextFloat(), y + 0.05D + random.nextFloat(), z, 0D, 0D, 0D);
                     level.addParticle(ParticleTypes.SMOKE, x + random.nextFloat(), y + 0.05D + random.nextFloat(), z + 1D, 0D, 0D, 0D);
 
-                    if (random.nextInt(8) == 0) {
+                    if (burning && random.nextInt(8) == 0) {
                         level.addParticle(ParticleTypes.FLAME, x, y + 0.05D + random.nextFloat(), z + random.nextFloat(), 0D, 0D, 0D);
                     }
 
-                    if (random.nextInt(8) == 0) {
+                    if (burning && random.nextInt(8) == 0) {
                         level.addParticle(ParticleTypes.FLAME, x + 1D, y + 0.05D + random.nextFloat(), z + random.nextFloat(), 0D, 0D, 0D);
                     }
 
-                    if (random.nextInt(8) == 0) {
+                    if (burning && random.nextInt(8) == 0) {
                         level.addParticle(ParticleTypes.FLAME, x + random.nextFloat(), y + 0.05D + random.nextFloat(), z, 0D, 0D, 0D);
                     }
 
-                    if (random.nextInt(8) == 0) {
+                    if (burning && random.nextInt(8) == 0) {
                         level.addParticle(ParticleTypes.FLAME, x + random.nextFloat(), y + 0.05D + random.nextFloat(), z + 1D, 0D, 0D, 0D);
                     }
                 }
 
-                level.addParticle(ParticleTypes.FLAME, x + random.nextFloat(), y + 1.1D, z + random.nextFloat(), 0D, 0D, 0D);
+                if (burning) {
+                    level.addParticle(ParticleTypes.FLAME, x + random.nextFloat(), y + 1.1D, z + random.nextFloat(), 0D, 0D, 0D);
+                }
                 level.addParticle(ParticleTypes.LARGE_SMOKE, x + 0.5D, y + 1D, z + 0.5D, 0D, 0D, 0D);
             }
         }

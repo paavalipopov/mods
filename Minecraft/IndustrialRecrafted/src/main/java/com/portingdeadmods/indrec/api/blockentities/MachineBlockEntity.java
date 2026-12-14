@@ -80,6 +80,9 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
     private ResourceLocation loadedRecipe;
     protected float progress;
     protected float maxProgress;
+    // How long a burnt machine burns with flames and fire sounds before it only smoulders
+    public static final int BURNING_TICKS = 300;
+
     protected float progressIncrement;
     protected float energyUsageMultiplier;
     protected boolean burnt;
@@ -87,6 +90,8 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
     protected boolean syncEnergyThisTick;
     protected boolean syncFluidsThisTick;
     private @Nullable ItemStackHandler upgradeItemHandler;
+    // The game time it burnt at
+    private long burntTime;
     // What the upgrade items have last been told about, to tell additions and removals apart
     private ItemStack @Nullable [] appliedUpgrades;
 
@@ -209,9 +214,17 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
         if (burnt && !this.burnt) {
             BlockUtils.playBurnSound(this.level, this.worldPosition);
             this.setActive(false);
+            this.burntTime = this.level.getGameTime();
         }
         this.burnt = burnt;
         this.updateData();
+    }
+
+    /**
+     * Whether the machine burnt recently enough to still be in flames. After {@link #BURNING_TICKS} it only smoulders
+     */
+    public boolean isBurning() {
+        return this.burnt && this.level != null && this.level.getGameTime() - this.burntTime < BURNING_TICKS;
     }
 
     protected int getResultSlot() {
@@ -613,6 +626,8 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
         }
 
         this.burnt = tag.getBoolean("burnt");
+        // Machines that burnt before this was saved count as burnt long ago, so they only smoulder
+        this.burntTime = tag.getLong("burnt_time");
         this.redstoneSignalStrength = tag.getInt("signal_strength");
         this.redstoneSignalType = RedstoneSignalType.CODEC.decode(NbtOps.INSTANCE, tag.get("redstone_signal")).result().orElse(Pair.of(RedstoneSignalType.IGNORED, new CompoundTag())).getFirst();
         this.progress = tag.getFloat("progress");
@@ -626,6 +641,7 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
         super.saveData(tag, provider);
 
         tag.putBoolean("burnt", this.burnt);
+        tag.putLong("burnt_time", this.burntTime);
         tag.putFloat("progress", this.progress);
         tag.putInt("signal_strength", this.redstoneSignalStrength);
         if (this.hasCachedRecipe()) {

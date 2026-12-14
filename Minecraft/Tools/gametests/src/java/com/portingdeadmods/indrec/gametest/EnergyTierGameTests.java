@@ -57,6 +57,19 @@ public final class EnergyTierGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void burntMachinesStopBurningAfterAWhile(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(3, 1, 3), IRMachines.ELECTRIC_FURNACE.getBlock());
+        MachineBlockEntity furnace = helper.getBlockEntity(new BlockPos(3, 1, 3));
+        furnace.setBurnt(true);
+        helper.assertTrue(furnace.isBurning(), "A machine that just burnt isn't in flames");
+
+        helper.runAfterDelay(MachineBlockEntity.BURNING_TICKS + 1, () -> {
+            helper.assertTrue(furnace.isBurnt() && !furnace.isBurning(), "Still in flames, or no longer burnt, after " + MachineBlockEntity.BURNING_TICKS + " ticks");
+            helper.succeed();
+        });
+    }
+
     private static MachineBlockEntity placeFacingEast(GameTestHelper helper, BlockPos pos, Block block, int energy) {
         helper.setBlock(pos, block.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
         MachineBlockEntity machine = helper.getBlockEntity(pos);
