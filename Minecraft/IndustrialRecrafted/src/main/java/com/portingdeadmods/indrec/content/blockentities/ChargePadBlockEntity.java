@@ -27,7 +27,9 @@ public class ChargePadBlockEntity extends MachineBlockEntity {
             for (ItemStack armorItem : player.getArmorSlots()) {
                 EnergyHandler euStorage = armorItem.getCapability(IRCapabilities.ENERGY_ITEM);
                 if (euStorage != null) {
-                    int filled = euStorage.fillEnergy(IRConfig.chargePadEnergyTransfer, false);
+                    // Only what the pad holds, or it would charge armor without any energy of its own
+                    int available = this.getEuStorage().forceDrainEnergy(IRConfig.chargePadEnergyTransfer, true);
+                    int filled = euStorage.fillEnergy(available, false);
                     this.getEuStorage().forceDrainEnergy(filled, false);
                 }
             }
