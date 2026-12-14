@@ -110,8 +110,9 @@ public final class IRConfig {
     public static int pumpEndlessThreshold = 4_096;
     @ConfigValue(key = "search_range", name = "Pump Search Range", comment = "How far sideways the Pump follows a fluid body when counting its source blocks", category = PUMP)
     public static int pumpSearchRange = 64;
-    @ConfigValue(key = "max_depth", name = "Pump Maximum Depth", comment = "How many blocks of air below it the Pump looks through to find fluid", category = PUMP)
-    public static int pumpMaxDepth = 32;
+    // A new key rather than "max_depth", which counted only air: existing configs get the new default
+    @ConfigValue(key = "depth", name = "Pump Depth", comment = "How many blocks straight below it the Pump reaches through, solid blocks included, to find fluid", category = PUMP)
+    public static int pumpMaxDepth = 128;
 
     private static final String ITEMS_ENERGY_CAPACITY = "items.energy.capacity";
 

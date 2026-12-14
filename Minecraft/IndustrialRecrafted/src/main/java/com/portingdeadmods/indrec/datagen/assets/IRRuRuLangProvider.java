@@ -265,6 +265,10 @@ public class IRRuRuLangProvider extends LanguageProvider {
         translate(IRTranslations.PUMP_REMAINING, "Осталось %d");
         translate(IRTranslations.PUMP_ENDLESS, "Бесконечно");
         translate(IRTranslations.PUMP_DRAINED, "Осушено");
+        translate(IRTranslations.PUMP_PICK_FLUID, "Выберите жидкость");
+        translate(IRTranslations.PUMP_FLUID_DEPTH, "%s, глубина %s");
+        translate(IRTranslations.PUMP_FLUID_PUMPING, "Помпа качает эту жидкость");
+        translate(IRTranslations.PUMP_FLUID_CHOOSE, "Нажмите, чтобы качать эту жидкость");
         translate(IRTranslations.ELECTRIC_FURNACE, "Электрическая печь");
         translate(IRTranslations.BASIC_SOLAR_PANEL, "Солнечная панель");
         translate(IRTranslations.LV_SOLAR_ARRAY, "Солнечный массив НН");

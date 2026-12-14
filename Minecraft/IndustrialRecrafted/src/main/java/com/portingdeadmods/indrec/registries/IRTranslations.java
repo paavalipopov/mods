@@ -112,6 +112,10 @@ public final class IRTranslations {
     public static final DeferredTranslation<TranslatableConstant> PUMP_REMAINING = MENUS_CATEGORY.registerWithDefault("pump.status.remaining", "%d left");
     public static final DeferredTranslation<TranslatableConstant> PUMP_ENDLESS = MENUS_CATEGORY.registerWithDefault("pump.status.endless", "Endless");
     public static final DeferredTranslation<TranslatableConstant> PUMP_DRAINED = MENUS_CATEGORY.registerWithDefault("pump.status.drained", "Drained");
+    public static final DeferredTranslation<TranslatableConstant> PUMP_PICK_FLUID = MENUS_CATEGORY.registerWithDefault("pump.status.pick_fluid", "Pick a fluid");
+    public static final DeferredTranslation<TranslatableConstant> PUMP_FLUID_DEPTH = MENUS_CATEGORY.registerWithDefault("pump.fluid.depth", "%s, depth %s");
+    public static final DeferredTranslation<TranslatableConstant> PUMP_FLUID_PUMPING = MENUS_CATEGORY.registerWithDefault("pump.fluid.pumping", "Pumping this fluid");
+    public static final DeferredTranslation<TranslatableConstant> PUMP_FLUID_CHOOSE = MENUS_CATEGORY.registerWithDefault("pump.fluid.choose", "Click to pump this fluid");
     public static final DeferredTranslation<TranslatableConstant> BASIC_SOLAR_PANEL = MENUS_CATEGORY.registerWithDefault("basic_solar_panel", "Basic Solar Panel");
     public static final DeferredTranslation<TranslatableConstant> LV_SOLAR_ARRAY = MENUS_CATEGORY.registerWithDefault("lv_solar_array", "LV Solar Array");
     public static final DeferredTranslation<TranslatableConstant> MV_SOLAR_ARRAY = MENUS_CATEGORY.registerWithDefault("mv_solar_array", "MV Solar Array");

@@ -2,6 +2,7 @@ package com.portingdeadmods.indrec.content.blockentities;
 
 import com.portingdeadmods.indrec.IRConfig;
 import com.portingdeadmods.indrec.api.blockentities.MachineBlockEntity;
+import com.portingdeadmods.indrec.api.blockentities.UpgradeBlockEntity;
 import com.portingdeadmods.indrec.handlers.energy.EnergyHandlerImpl;
 import com.portingdeadmods.indrec.handlers.items.LimitedItemHandler;
 import com.portingdeadmods.indrec.registries.IRMachines;
@@ -15,7 +16,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
@@ -25,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -41,20 +47,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Pumps the fluid below it, one bucket per operation, into its tank and pushes it into neighboring fluid handlers.
+ * Pumps a fluid from below it, one bucket per operation, into its tank and pushes it into neighboring fluid handlers.
+ * Like a well, it reaches straight down through any blocks, up to {@link IRConfig#pumpMaxDepth}; the fluids found in
+ * that column are listed in its menu, and the player picks which one it pumps (the nearest one at first).
  * A fluid body with at least {@link IRConfig#pumpEndlessThreshold} connected source blocks counts as endless and is
  * never drained (like Nether lava seas). Other bodies are drained farthest block first, but only inside the pump's
  * {@link Area}, so the rest of the pool stays connected to the intake until the end.
+ * Takes overclocker, energy and transformer upgrades, which work like on the processing machines.
  */
-public class PumpBlockEntity extends MachineBlockEntity {
+public class PumpBlockEntity extends MachineBlockEntity implements UpgradeBlockEntity {
     public static final int INPUT_SLOT = 0;
     public static final int OUTPUT_SLOT = 1;
     public static final int BATTERY_SLOT = 2;
+    public static final int MAX_LISTED_FLUIDS = 3;
     private static final int BUCKET = FluidType.BUCKET_VOLUME;
     // How often an endless body gets counted again, and how often an idle pump looks for new fluid
     private static final int RESCAN_INTERVAL = 6_000;
     private static final int IDLE_RESCAN_INTERVAL = 100;
     private static final int OUTPUT_RATE = 1_000;
+    // How often the column below gets checked for fluids
+    private static final int COLUMN_SCAN_INTERVAL = 20;
 
     private final IItemHandler exposedItemHandler;
     private final IFluidHandler exposedFluidHandler;
@@ -67,7 +79,11 @@ public class PumpBlockEntity extends MachineBlockEntity {
     private @Nullable BlockPos intake;
     private @Nullable Fluid intakeFluid;
     private long nextScanTime;
-    private int pumpTimer;
+    private float pumpProgress;
+    // The fluids in the column below, nearest first, and the one the player chose to pump
+    private List<ColumnFluid> columnFluids;
+    private @Nullable Fluid selectedFluid;
+    private int columnScanTimer;
 
     public PumpBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(IRMachines.PUMP, blockPos, blockState);
@@ -97,11 +113,17 @@ public class PumpBlockEntity extends MachineBlockEntity {
         this.drainQueue = new ArrayDeque<>();
         this.area = Area.CHUNK;
         this.sourceState = SourceState.NONE;
+        this.columnFluids = List.of();
+        this.addUpgradeItemHandler(UpgradeBlockEntity.DEFAULT_UPGRADE_SLOTS);
     }
 
     @Override
     public void tick() {
         if (this.level instanceof ServerLevel serverLevel) {
+            if (--this.columnScanTimer <= 0) {
+                this.columnScanTimer = COLUMN_SCAN_INTERVAL;
+                this.updateColumn(serverLevel);
+            }
             this.tickContainerFilling();
             this.pushFluid(serverLevel);
         }
@@ -112,8 +134,12 @@ public class PumpBlockEntity extends MachineBlockEntity {
     @Override
     protected void tickRecipe() {
         if (!(this.level instanceof ServerLevel serverLevel)) return;
-        if (++this.pumpTimer < Math.max(1, IRConfig.pumpInterval)) return;
-        this.pumpTimer = 0;
+        // Overclockers raise the increment, as they speed up the processing machines' progress
+        int interval = Math.max(1, IRConfig.pumpInterval);
+        this.pumpProgress += this.progressIncrement;
+        if (this.pumpProgress < interval) return;
+        // At most a bucket per tick, however many overclockers
+        this.pumpProgress = Math.min(this.pumpProgress - interval, interval);
 
         boolean pumped = this.tryPump(serverLevel);
         this.setActive(pumped);
@@ -125,20 +151,11 @@ public class PumpBlockEntity extends MachineBlockEntity {
     private boolean tryPump(ServerLevel level) {
         IFluidHandler tank = this.getFluidHandler();
         if (tank.getTankCapacity(0) - tank.getFluidInTank(0).getAmount() < BUCKET) return false;
-        int energy = IRConfig.pumpEnergyUsage;
+        int energy = this.getEnergyPerBucket();
         if (this.getEuStorage().forceDrainEnergy(energy, true) != energy) return false;
 
-        BlockPos intakePos = this.findIntake(level);
-        if (intakePos == null) {
-            this.forgetScan();
-            this.setSourceState(SourceState.NONE, 0);
-            return false;
-        }
-
-        Fluid source = getSourceFluid(level.getFluidState(intakePos).getType());
-        if (!intakePos.equals(this.intake) || this.intakeFluid != source || level.getGameTime() >= this.nextScanTime) {
-            this.scan(level, intakePos, source);
-        }
+        Fluid source = this.selectedFluid;
+        if (source == null || this.refreshIntake(level) == null) return false;
 
         FluidStack pumped = new FluidStack(source, BUCKET);
         FluidStack stored = tank.getFluidInTank(0);
@@ -159,14 +176,80 @@ public class PumpBlockEntity extends MachineBlockEntity {
     }
 
     /**
-     * The first fluid block below the pump, looking down through air like a hose
+     * Energy for one bucket. As on the processing machines, each overclocker multiplies the energy per tick by its
+     * energy multiplier and the time by its time multiplier, so a bucket costs both multipliers per overclocker
+     */
+    public int getEnergyPerBucket() {
+        return Math.max(1, Math.round(IRConfig.pumpEnergyUsage * this.energyUsageMultiplier / this.progressIncrement));
+    }
+
+    /**
+     * Lists the fluids in the column below and picks the nearest one if the player hasn't chosen yet. Also keeps the
+     * status up to date while the pump can't run, for example without energy
+     */
+    private void updateColumn(ServerLevel level) {
+        List<ColumnFluid> found = this.scanColumn(level);
+        boolean changed = false;
+        if (!found.equals(this.columnFluids)) {
+            this.columnFluids = found;
+            changed = true;
+        }
+        if (this.selectedFluid == null && !found.isEmpty()) {
+            this.selectedFluid = found.getFirst().fluid();
+            changed = true;
+        }
+        if (changed) {
+            this.setChanged();
+            this.updateData();
+        }
+        this.refreshIntake(level);
+    }
+
+    /**
+     * The different fluids straight below the pump through any blocks, like a well, nearest first
+     */
+    private List<ColumnFluid> scanColumn(Level level) {
+        List<ColumnFluid> found = new ArrayList<>();
+        BlockPos.MutableBlockPos pos = this.worldPosition.below().mutable();
+        for (int depth = 1; depth <= Math.max(1, IRConfig.pumpMaxDepth) && found.size() < MAX_LISTED_FLUIDS && !level.isOutsideBuildHeight(pos); depth++, pos.move(Direction.DOWN)) {
+            FluidState fluidState = level.getFluidState(pos);
+            if (fluidState.isEmpty()) continue;
+
+            Fluid fluid = getSourceFluid(fluidState.getType());
+            if (found.stream().noneMatch(entry -> entry.fluid() == fluid)) {
+                found.add(new ColumnFluid(fluid, depth));
+            }
+        }
+        return List.copyOf(found);
+    }
+
+    /**
+     * The intake for the chosen fluid. Follows its body again when the intake moved, the fluid changed or the last
+     * scan is old
+     */
+    private @Nullable BlockPos refreshIntake(ServerLevel level) {
+        BlockPos intakePos = this.findIntake(level);
+        if (intakePos == null) {
+            this.forgetScan();
+            this.setSourceState(SourceState.NONE, 0);
+            return null;
+        }
+        if (!intakePos.equals(this.intake) || this.intakeFluid != this.selectedFluid || level.getGameTime() >= this.nextScanTime) {
+            this.scan(level, intakePos, this.selectedFluid);
+        }
+        return intakePos;
+    }
+
+    /**
+     * The first block of the chosen fluid straight below the pump, through any blocks
      */
     private @Nullable BlockPos findIntake(Level level) {
+        if (this.selectedFluid == null) return null;
+
         BlockPos.MutableBlockPos pos = this.worldPosition.below().mutable();
-        for (int i = 0; i < Math.max(1, IRConfig.pumpMaxDepth) && !level.isOutsideBuildHeight(pos); i++, pos.move(Direction.DOWN)) {
-            BlockState state = level.getBlockState(pos);
-            if (!state.getFluidState().isEmpty()) return pos.immutable();
-            if (!state.isAir()) return null;
+        for (int depth = 1; depth <= Math.max(1, IRConfig.pumpMaxDepth) && !level.isOutsideBuildHeight(pos); depth++, pos.move(Direction.DOWN)) {
+            FluidState fluidState = level.getFluidState(pos);
+            if (!fluidState.isEmpty() && fluidState.getType().isSame(this.selectedFluid)) return pos.immutable();
         }
         return null;
     }
@@ -316,6 +399,29 @@ public class PumpBlockEntity extends MachineBlockEntity {
         tank.drain(filled, IFluidHandler.FluidAction.EXECUTE);
     }
 
+    /**
+     * The menu's fluid buttons: chooses the listed fluid at this index
+     */
+    public void selectListedFluid(int index) {
+        if (index >= 0 && index < this.columnFluids.size()) {
+            this.selectFluid(this.columnFluids.get(index).fluid());
+        }
+    }
+
+    public void selectFluid(Fluid fluid) {
+        Fluid source = getSourceFluid(fluid);
+        if (source == this.selectedFluid) return;
+
+        this.selectedFluid = source;
+        // Look for the new fluid's intake and body right away, so the status follows
+        this.forgetScan();
+        if (this.level instanceof ServerLevel serverLevel) {
+            this.refreshIntake(serverLevel);
+        }
+        this.setChanged();
+        this.updateData();
+    }
+
     public void cycleArea() {
         this.area = this.area.next();
         // Drain the new area from the next operation on
@@ -345,6 +451,14 @@ public class PumpBlockEntity extends MachineBlockEntity {
         return this.remainingSources;
     }
 
+    public List<ColumnFluid> getColumnFluids() {
+        return this.columnFluids;
+    }
+
+    public @Nullable Fluid getSelectedFluid() {
+        return this.selectedFluid;
+    }
+
     @Override
     public IItemHandler getItemHandlerOnSide(Direction direction) {
         return this.exposedItemHandler;
@@ -362,6 +476,16 @@ public class PumpBlockEntity extends MachineBlockEntity {
         this.area = Area.byName(tag.getString("area"));
         this.sourceState = SourceState.byName(tag.getString("source_state"));
         this.remainingSources = tag.getInt("remaining_sources");
+        this.selectedFluid = tag.contains("selected_fluid") ? readFluid(tag.getString("selected_fluid")) : null;
+        List<ColumnFluid> column = new ArrayList<>();
+        for (Tag entry : tag.getList("column_fluids", Tag.TAG_COMPOUND)) {
+            CompoundTag entryTag = (CompoundTag) entry;
+            Fluid fluid = readFluid(entryTag.getString("fluid"));
+            if (fluid != null) {
+                column.add(new ColumnFluid(fluid, entryTag.getInt("depth")));
+            }
+        }
+        this.columnFluids = List.copyOf(column);
     }
 
     @Override
@@ -371,6 +495,31 @@ public class PumpBlockEntity extends MachineBlockEntity {
         tag.putString("area", this.area.getName());
         tag.putString("source_state", this.sourceState.getName());
         tag.putInt("remaining_sources", this.remainingSources);
+        if (this.selectedFluid != null) {
+            tag.putString("selected_fluid", BuiltInRegistries.FLUID.getKey(this.selectedFluid).toString());
+        }
+        // Saved too so the menu on the client can list them
+        ListTag column = new ListTag();
+        for (ColumnFluid entry : this.columnFluids) {
+            CompoundTag entryTag = new CompoundTag();
+            entryTag.putString("fluid", BuiltInRegistries.FLUID.getKey(entry.fluid()).toString());
+            entryTag.putInt("depth", entry.depth());
+            column.add(entryTag);
+        }
+        tag.put("column_fluids", column);
+    }
+
+    private static @Nullable Fluid readFluid(String id) {
+        ResourceLocation key = ResourceLocation.tryParse(id);
+        if (key == null) return null;
+        Fluid fluid = BuiltInRegistries.FLUID.get(key);
+        return fluid == Fluids.EMPTY ? null : fluid;
+    }
+
+    /**
+     * A fluid in the column below the pump, at the depth of its first block there (1 is right below)
+     */
+    public record ColumnFluid(Fluid fluid, int depth) {
     }
 
     public enum Area {

@@ -12,6 +12,8 @@ import org.jetbrains.annotations.NotNull;
 
 public class PumpMenu extends MachineMenu<PumpBlockEntity> {
     public static final int CYCLE_AREA_BUTTON = 0;
+    // Buttons 1 to MAX_LISTED_FLUIDS choose the listed fluid with that number
+    public static final int SELECT_FLUID_BUTTON = 1;
 
     public PumpMenu(int containerId, @NotNull Inventory inv, @NotNull PumpBlockEntity blockEntity) {
         super(IRMachines.PUMP.getMenuType(), containerId, inv, blockEntity);
@@ -34,6 +36,12 @@ public class PumpMenu extends MachineMenu<PumpBlockEntity> {
         if (id == CYCLE_AREA_BUTTON) {
             if (!player.level().isClientSide()) {
                 this.blockEntity.cycleArea();
+            }
+            return true;
+        }
+        if (id >= SELECT_FLUID_BUTTON && id < SELECT_FLUID_BUTTON + PumpBlockEntity.MAX_LISTED_FLUIDS) {
+            if (!player.level().isClientSide()) {
+                this.blockEntity.selectListedFluid(id - SELECT_FLUID_BUTTON);
             }
             return true;
         }
