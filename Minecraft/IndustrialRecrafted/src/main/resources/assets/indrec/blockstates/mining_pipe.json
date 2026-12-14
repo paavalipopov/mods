@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "tip=false": { "model": "indrec:block/mining_pipe" },
+    "tip=true": { "model": "indrec:block/mining_pipe_tip" }
+  }
+}
