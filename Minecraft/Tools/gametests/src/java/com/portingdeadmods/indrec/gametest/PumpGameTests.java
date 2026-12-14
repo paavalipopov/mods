@@ -3,6 +3,8 @@ package com.portingdeadmods.indrec.gametest;
 import com.portingdeadmods.indrec.IRConfig;
 import com.portingdeadmods.indrec.IndustrialRecrafted;
 import com.portingdeadmods.indrec.content.blockentities.PumpBlockEntity;
+import com.portingdeadmods.indrec.registries.IREnergyTiers;
+import com.portingdeadmods.indrec.registries.IRItems;
 import com.portingdeadmods.indrec.registries.IRMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,6 +13,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -18,6 +21,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
 
 /**
  * Pump tests in an empty 36x24x36 structure. Pools sit in stone basins; the ground below the structure is stone.
@@ -137,16 +142,93 @@ public final class PumpGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void pumpReachesThroughBlocks(GameTestHelper helper) {
+        lavaBasin(helper, 2, 2, 4, 4, 1);
+        // Two solid blocks between the pump and the lava, like a floor it stands on
+        helper.setBlock(new BlockPos(3, 2, 3), Blocks.STONE);
+        helper.setBlock(new BlockPos(3, 3, 3), Blocks.COBBLESTONE);
+        PumpBlockEntity pump = placePump(helper, new BlockPos(3, 4, 3), 4_000, false);
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(pump.getColumnFluids().equals(List.of(new PumpBlockEntity.ColumnFluid(Fluids.LAVA, 3))), "Column below: " + pump.getColumnFluids());
+            FluidStack stored = pump.getFluidHandler().getFluidInTank(0);
+            helper.assertTrue(stored.is(Fluids.LAVA) && stored.getAmount() >= 1_000, "Pumped no lava through the floor: " + stored);
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 300)
+    public static void pumpPumpsTheChosenFluid(GameTestHelper helper) {
+        // Lava at y 1, a stone layer at y 2, water at y 3 right below the pump
+        lavaBasin(helper, 2, 2, 4, 4, 1);
+        basin(helper, 2, 2, 4, 4, 3, 3, Blocks.WATER);
+        PumpBlockEntity pump = placePump(helper, new BlockPos(3, 4, 3), 4_000, false);
+
+        helper.startSequence()
+                .thenExecuteAfter(25, () -> {
+                    List<PumpBlockEntity.ColumnFluid> expected = List.of(new PumpBlockEntity.ColumnFluid(Fluids.WATER, 1), new PumpBlockEntity.ColumnFluid(Fluids.LAVA, 3));
+                    helper.assertTrue(pump.getColumnFluids().equals(expected), "Column below: " + pump.getColumnFluids());
+                    helper.assertTrue(pump.getSelectedFluid() == Fluids.WATER, "Didn't start with the nearest fluid: " + pump.getSelectedFluid());
+                    helper.assertTrue(pump.getFluidHandler().getFluidInTank(0).is(Fluids.WATER), "Pumped no water first: " + pump.getFluidHandler().getFluidInTank(0));
+                    pump.selectListedFluid(1);
+                    // Lava only goes in once the tank holds no water
+                    pump.getFluidHandler().drain(8_000, IFluidHandler.FluidAction.EXECUTE);
+                })
+                .thenWaitUntil(() -> {
+                    FluidStack stored = pump.getFluidHandler().getFluidInTank(0);
+                    helper.assertTrue(stored.is(Fluids.LAVA) && stored.getAmount() >= 1_000, "Pumped no lava after choosing it: " + stored);
+                    helper.assertTrue(countSources(helper, 2, 2, 4, 4, 1) < 9, "No lava was removed");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void overclockersSpeedThePumpUp(GameTestHelper helper) {
+        lavaBasin(helper, 2, 2, 4, 4, 1);
+        lavaBasin(helper, 8, 2, 10, 4, 1);
+        PumpBlockEntity plain = placePump(helper, new BlockPos(3, 2, 3), 4_000, true);
+        PumpBlockEntity overclocked = placePump(helper, new BlockPos(9, 2, 3), 4_000, true);
+        overclocked.getUpgradeItemHandler().insertItem(0, new ItemStack(IRItems.OVERCLOCKER_UPGRADE.get(), 2), false);
+        // 20 EU x 1.6 x 1.6 per tick for 0.7 x 0.7 of the time
+        helper.assertTrue(overclocked.getEnergyPerBucket() == 25, "Two overclockers make a bucket cost " + overclocked.getEnergyPerBucket() + " EU, not 25");
+
+        helper.runAfterDelay(61, () -> {
+            int slow = plain.getFluidHandler().getFluidInTank(0).getAmount();
+            int fast = overclocked.getFluidHandler().getFluidInTank(0).getAmount();
+            helper.assertTrue(slow <= 3_000 && fast >= 5_000, "After 61 ticks the plain pump has " + slow + " mB and the overclocked one " + fast + " mB");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void pumpTakesEnergyAndTransformerUpgrades(GameTestHelper helper) {
+        PumpBlockEntity pump = placePump(helper, new BlockPos(3, 1, 3), 0, false);
+        pump.getUpgradeItemHandler().insertItem(0, new ItemStack(IRItems.ENERGY_UPGRADE.get(), 2), false);
+        pump.getUpgradeItemHandler().insertItem(1, new ItemStack(IRItems.TRANSFORMER_UPGRADE.get()), false);
+
+        int capacity = pump.getEuStorage().getEnergyCapacity();
+        helper.assertTrue(capacity == IRConfig.pumpEnergyCapacity + 2 * IRConfig.energyUpgradeCapacity, "Energy capacity with two energy upgrades: " + capacity);
+        helper.assertTrue(pump.getEuStorage().getEnergyTier() == IREnergyTiers.MEDIUM.get(), "Tier with a transformer upgrade: " + pump.getEuStorage().getEnergyTier());
+        helper.succeed();
+    }
+
     /**
      * Fills x0..x1, z0..z1, y 1..depth with lava, with a stone floor and walls around it
      */
     private static void lavaBasin(GameTestHelper helper, int x0, int z0, int x1, int z1, int depth) {
+        basin(helper, x0, z0, x1, z1, 1, depth, Blocks.LAVA);
+    }
+
+    /**
+     * Fills x0..x1, z0..z1, y0..y1 with a fluid block, with a stone floor below and stone walls around it
+     */
+    private static void basin(GameTestHelper helper, int x0, int z0, int x1, int z1, int y0, int y1, Block fluid) {
         for (int x = x0 - 1; x <= x1 + 1; x++) {
             for (int z = z0 - 1; z <= z1 + 1; z++) {
-                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+                helper.setBlock(new BlockPos(x, y0 - 1, z), Blocks.STONE);
                 boolean wall = x < x0 || x > x1 || z < z0 || z > z1;
-                for (int y = 1; y <= depth; y++) {
-                    helper.setBlock(new BlockPos(x, y, z), wall ? Blocks.STONE : Blocks.LAVA);
+                for (int y = y0; y <= y1; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), wall ? Blocks.STONE : fluid);
                 }
             }
         }
