@@ -105,8 +105,8 @@ public final class IRTranslations {
     public static final DeferredTranslation<TranslatableConstant> ELECTRIC_FURNACE = MENUS_CATEGORY.registerWithDefault("electric_furnace", "Electric Furnace");
     public static final DeferredTranslation<TranslatableConstant> CROP_MANAGER = MENUS_CATEGORY.registerWithDefault("crop_manager", "Crop Manager");
     public static final DeferredTranslation<TranslatableConstant> PUMP = MENUS_CATEGORY.registerWithDefault("pump", "Pump");
-    public static final DeferredTranslation<TranslatableConstant> PUMP_AREA_CHUNK = MENUS_CATEGORY.registerWithDefault("pump.area.chunk", "1 chunk");
-    public static final DeferredTranslation<TranslatableConstant> PUMP_AREA_CHUNKS_3X3 = MENUS_CATEGORY.registerWithDefault("pump.area.chunks_3x3", "3x3 chunks");
+    public static final DeferredTranslation<TranslatableConstant> PUMP_AREA_CHUNK = MENUS_CATEGORY.registerWithDefault("pump.area.chunk", "Area: 1x1");
+    public static final DeferredTranslation<TranslatableConstant> PUMP_AREA_CHUNKS_3X3 = MENUS_CATEGORY.registerWithDefault("pump.area.chunks_3x3", "Area: 3x3");
     public static final DeferredTranslation<TranslatableConstant> PUMP_AREA_TOOLTIP = MENUS_CATEGORY.registerWithDefault("pump.area.tooltip", "Where the Pump drains fluid: its own chunk, or the 3x3 chunks around it. Endless sources like Nether lava seas are never drained");
     public static final DeferredTranslation<TranslatableConstant> PUMP_NO_FLUID = MENUS_CATEGORY.registerWithDefault("pump.status.no_fluid", "No fluid");
     public static final DeferredTranslation<TranslatableConstant> PUMP_REMAINING = MENUS_CATEGORY.registerWithDefault("pump.status.remaining", "%d left");

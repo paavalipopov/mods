@@ -262,8 +262,8 @@ public class IRRuRuLangProvider extends LanguageProvider {
         translate(IRTranslations.BASIC_GENERATOR, "Генератор");
         translate(IRTranslations.GEOTHERMAL_GENERATOR, "Геотермальный генератор");
         translate(IRTranslations.PUMP, "Помпа");
-        translate(IRTranslations.PUMP_AREA_CHUNK, "1 чанк");
-        translate(IRTranslations.PUMP_AREA_CHUNKS_3X3, "3x3 чанка");
+        translate(IRTranslations.PUMP_AREA_CHUNK, "Зона: 1x1");
+        translate(IRTranslations.PUMP_AREA_CHUNKS_3X3, "Зона: 3x3");
         translate(IRTranslations.PUMP_AREA_TOOLTIP, "Откуда помпа откачивает жидкость: из своего чанка или из 3x3 чанков вокруг. Бесконечные источники, как лавовые моря Незера, не осушаются");
         translate(IRTranslations.PUMP_NO_FLUID, "Нет жидкости");
         translate(IRTranslations.PUMP_REMAINING, "Осталось %d");

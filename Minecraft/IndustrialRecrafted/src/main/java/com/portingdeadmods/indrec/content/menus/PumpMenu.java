@@ -18,8 +18,9 @@ public class PumpMenu extends MachineMenu<PumpBlockEntity> {
     public PumpMenu(int containerId, @NotNull Inventory inv, @NotNull PumpBlockEntity blockEntity) {
         super(IRMachines.PUMP.getMenuType(), containerId, inv, blockEntity);
         IItemHandler handler = blockEntity.getItemHandler();
-        this.addSlot(new SlotItemHandler(handler, PumpBlockEntity.INPUT_SLOT, 70, 20));
-        this.addSlot(new SlotItemHandler(handler, PumpBlockEntity.OUTPUT_SLOT, 70, 64));
+        // Rows 17 to 71, like the fluid buttons and the tank beside them
+        this.addSlot(new SlotItemHandler(handler, PumpBlockEntity.INPUT_SLOT, 73, 18));
+        this.addSlot(new SlotItemHandler(handler, PumpBlockEntity.OUTPUT_SLOT, 73, 54));
         this.addSlot(new ChargingSlot(handler, PumpBlockEntity.BATTERY_SLOT, ChargingSlot.ChargeMode.DECHARGE, 9, 68));
 
         addPlayerInventory(inv, 83 + 21);

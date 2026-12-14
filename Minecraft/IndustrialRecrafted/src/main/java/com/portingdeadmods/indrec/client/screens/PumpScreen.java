@@ -31,15 +31,19 @@ import java.util.List;
 
 public class PumpScreen extends MachineScreen<PumpMenu> {
     public static final ResourceLocation TEXTURE = IndustrialRecrafted.rl("textures/gui/pump.png");
-    private static final int SIDE_X = 112;
-    private static final int SIDE_WIDTH = 58;
-    // The fluid buttons stand in a column between the energy bar and the slots
+    // Columns with 3 pixels between them, all from row 17 to row 71: energy bar, fluid buttons, slots, tank, then
+    // the area button with the status under it
+    private static final int TOP = 17;
     private static final int FLUID_BUTTON_X = 29;
-    private static final int FLUID_BUTTON_Y = 19;
-    private static final int FLUID_BUTTON_WIDTH = 36;
-    private static final int FLUID_BUTTON_HEIGHT = 18;
-    private static final int FLUID_BUTTON_SPACING = 22;
+    private static final int FLUID_BUTTON_WIDTH = 40;
+    private static final int FLUID_BUTTON_HEIGHT = 16;
+    private static final int FLUID_BUTTON_SPACING = 19;
+    private static final int TANK_X = 93;
+    private static final int SIDE_X = 114;
+    private static final int SIDE_WIDTH = 54;
+    private static final int STATUS_Y = 40;
     private static final int SELECTED_FRAME_COLOR = 0xFFFFD84A;
+    private static final int TEXT_SHADOW = 0xFF3F3F3F;
 
     private Button areaButton;
     private FluidTankWidget tank;
@@ -66,7 +70,7 @@ public class PumpScreen extends MachineScreen<PumpMenu> {
         addPanelWidget(new UpgradePanelWidget(this.leftPos + this.imageWidth, this.topPos + 2 + 24 + 2));
         addRenderableOnly(new BatterySlotWidget(this.leftPos + 8, this.topPos + 14 + energyBarWidget.getHeight() + 5));
 
-        this.tank = addRenderableWidget(new FluidTankWidget(this.leftPos + (this.imageWidth - 18) / 2 + 10, this.topPos + 23, FluidTankWidget.TankVariants.SMALL, menu.blockEntity) {
+        this.tank = addRenderableWidget(new FluidTankWidget(this.leftPos + TANK_X, this.topPos + TOP, FluidTankWidget.TankVariants.SMALL, menu.blockEntity) {
             @Override
             protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
                 // The widget draws its tooltip as soon as it's drawn, so the button, the labels and the slots drawn
@@ -79,7 +83,7 @@ public class PumpScreen extends MachineScreen<PumpMenu> {
         });
 
         this.areaButton = addRenderableWidget(Button.builder(this.getAreaLabel(), button -> this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, PumpMenu.CYCLE_AREA_BUTTON))
-                .bounds(this.leftPos + SIDE_X, this.topPos + 20, SIDE_WIDTH, 20)
+                .bounds(this.leftPos + SIDE_X, this.topPos + TOP, SIDE_WIDTH, FLUID_BUTTON_HEIGHT)
                 .tooltip(Tooltip.create(IRTranslations.PUMP_AREA_TOOLTIP.component()))
                 .build());
 
@@ -98,7 +102,7 @@ public class PumpScreen extends MachineScreen<PumpMenu> {
             this.fluidButtons.clear();
             for (int i = 0; i < fluids.size(); i++) {
                 this.fluidButtons.add(this.addRenderableWidget(new FluidButton(
-                        this.leftPos + FLUID_BUTTON_X, this.topPos + FLUID_BUTTON_Y + i * FLUID_BUTTON_SPACING, i, fluids.get(i))));
+                        this.leftPos + FLUID_BUTTON_X, this.topPos + TOP + i * FLUID_BUTTON_SPACING, i, fluids.get(i))));
             }
             this.shownFluids = fluids;
         }
@@ -146,7 +150,7 @@ public class PumpScreen extends MachineScreen<PumpMenu> {
         super.renderLabels(guiGraphics, mouseX, mouseY);
 
         Component status = this.getStatus();
-        guiGraphics.drawString(this.font, status, SIDE_X + (SIDE_WIDTH - this.font.width(status)) / 2, 48, 0x404040, false);
+        guiGraphics.drawString(this.font, status, SIDE_X + (SIDE_WIDTH - this.font.width(status)) / 2, STATUS_Y, 0x404040, false);
     }
 
     @Override
@@ -163,8 +167,8 @@ public class PumpScreen extends MachineScreen<PumpMenu> {
     }
 
     /**
-     * Shows a fluid found below the pump, with its texture and depth, and chooses it when clicked.
-     * The fluid the pump is set to has a frame
+     * Shows a fluid found below the pump: its texture, then a down arrow and how many blocks down it is. Clicking
+     * chooses it; the fluid the pump is set to has a frame
      */
     private final class FluidButton extends AbstractButton {
         private final int index;
@@ -202,12 +206,15 @@ public class PumpScreen extends MachineScreen<PumpMenu> {
             IClientFluidTypeExtensions fluidExtensions = IClientFluidTypeExtensions.of(this.entry.fluid());
             TextureAtlasSprite sprite = PumpScreen.this.minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(fluidExtensions.getStillTexture());
             int tint = fluidExtensions.getTintColor();
-            guiGraphics.blit(this.getX() + 3, this.getY() + 3, 0, 12, 12, sprite,
+            guiGraphics.blit(this.getX() + 2, this.getY() + 2, 0, 12, 12, sprite,
                     (tint >> 16 & 0xFF) / 255F, (tint >> 8 & 0xFF) / 255F, (tint & 0xFF) / 255F, 1F);
 
-            String depth = String.valueOf(this.entry.depth());
-            int textX = Math.max(this.getX() + 16, this.getX() + this.getWidth() - 3 - PumpScreen.this.font.width(depth));
-            guiGraphics.drawString(PumpScreen.this.font, depth, textX, this.getY() + 5, 0xFFFFFF, true);
+            // "↓ 2": the arrow says the number is a depth, without the room a word would take
+            int arrowX = this.getX() + 16;
+            int arrowY = this.getY() + 4;
+            drawDownArrow(guiGraphics, arrowX + 1, arrowY + 1, TEXT_SHADOW);
+            drawDownArrow(guiGraphics, arrowX, arrowY, 0xFFFFFFFF);
+            guiGraphics.drawString(PumpScreen.this.font, String.valueOf(this.entry.depth()), arrowX + 7, this.getY() + 4, 0xFFFFFF, true);
 
             if (this.isChosen()) {
                 guiGraphics.renderOutline(this.getX(), this.getY(), this.getWidth(), this.getHeight(), SELECTED_FRAME_COLOR);
@@ -218,5 +225,15 @@ public class PumpScreen extends MachineScreen<PumpMenu> {
         protected void updateWidgetNarration(@NotNull NarrationElementOutput narrationElementOutput) {
             this.defaultButtonNarrationText(narrationElementOutput);
         }
+    }
+
+    /**
+     * A 5 by 7 pixel arrow pointing down, as tall as the font's digits
+     */
+    private static void drawDownArrow(GuiGraphics guiGraphics, int x, int y, int color) {
+        guiGraphics.fill(x + 2, y, x + 3, y + 4, color);
+        guiGraphics.fill(x, y + 4, x + 5, y + 5, color);
+        guiGraphics.fill(x + 1, y + 5, x + 4, y + 6, color);
+        guiGraphics.fill(x + 2, y + 6, x + 3, y + 7, color);
     }
 }

@@ -26,7 +26,7 @@ public class MinerScreen extends MachineScreen<MinerMenu> {
     public static final ResourceLocation TEXTURE = IndustrialRecrafted.rl("textures/gui/miner.png");
     // The status line sits right of the tool slots, under the output
     private static final int STATUS_CENTER_X = 113;
-    private static final int STATUS_Y = 76;
+    private static final int STATUS_Y = 74;
     // Grays out the example items in the empty tool slots
     private static final int GHOST_OVERLAY = 0xA08B8B8B;
 
