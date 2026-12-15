@@ -7,7 +7,6 @@ import com.portingdeadmods.indrec.api.energy.TieredEnergy;
 import com.portingdeadmods.indrec.content.blocks.CableBlock;
 import com.portingdeadmods.indrec.handlers.energy.EnergyHandlerImpl;
 import com.portingdeadmods.indrec.handlers.energy.EnergyHandlerWrapper;
-import com.portingdeadmods.indrec.networking.clientbound.SetEnergyPayload;
 import com.portingdeadmods.indrec.registries.IRNetworks;
 import com.portingdeadmods.indrec.utils.BlockUtils;
 import com.portingdeadmods.indrec.utils.machines.IRMachine;
@@ -15,10 +14,8 @@ import com.portingdeadmods.portingdeadlibs.utils.capabilities.HandlerUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
 
@@ -70,11 +67,7 @@ public class EnergyStorageBlockEntity extends MachineBlockEntity {
                         TieredEnergy energy = new TieredEnergy(min, this.getEuStorage().getEnergyTier());
                         int remainder = IRNetworks.ENERGY.get().transport(serverLevel, this.worldPosition, energy, outputDirection)
                                 .energy();
-                        int drained = thisEnergyStorage.forceDrainEnergy(min - remainder, false);
-                        if (drained > 0) {
-                            PacketDistributor.sendToPlayersTrackingChunk(serverLevel, new ChunkPos(this.worldPosition),
-                                    new SetEnergyPayload(this.worldPosition, thisEnergyStorage.getEnergyStored()));
-                        }
+                        thisEnergyStorage.forceDrainEnergy(min - remainder, false);
                     }
                 }
             }

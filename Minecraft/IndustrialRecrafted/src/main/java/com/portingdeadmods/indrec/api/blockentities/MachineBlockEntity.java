@@ -157,8 +157,8 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
             this.syncEnergyThisTick = false;
         }
 
-        if (this.syncFluidsThisTick) {
-            // Fluid tanks have no dedicated payload, so send a block entity update (at most once per tick)
+        if (this.syncFluidsThisTick && this.level.getGameTime() % 10 == 0) {
+            // Fluid tanks have no dedicated payload, so send a block entity update (at most every 10 ticks)
             this.updateData();
             this.syncFluidsThisTick = false;
         }
@@ -190,7 +190,6 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
                         if (filled > 0) {
                             this.syncEnergyThisTick = true;
                             getEuStorage().forceDrainEnergy(filled, false);
-                            PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) level, new ChunkPos(this.worldPosition.relative(cache.context())), new SetEnergyPayload(this.worldPosition.relative(cache.context()), euHandler.getEnergyStored()));
                         }
                     }
 

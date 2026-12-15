@@ -6,20 +6,16 @@ import com.portingdeadmods.indrec.api.blockentities.GeneratorBlockEntity;
 import com.portingdeadmods.indrec.api.blockentities.MachineBlockEntity;
 import com.portingdeadmods.indrec.api.energy.EnergyHandler;
 import com.portingdeadmods.indrec.handlers.energy.EnergyHandlerImpl;
-import com.portingdeadmods.indrec.networking.clientbound.SetEnergyPayload;
 import com.portingdeadmods.indrec.registries.IRMachines;
 import com.portingdeadmods.portingdeadlibs.utils.capabilities.HandlerUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class BasicGeneratorBlockEntity extends MachineBlockEntity implements GeneratorBlockEntity {
     private int burnTime;
@@ -125,11 +121,6 @@ public class BasicGeneratorBlockEntity extends MachineBlockEntity implements Gen
 
     private void outputEnergy() {
         GeneratorBlockEntity.transportEnergy(level, worldPosition, this.getEuStorage());
-
-        if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
-            PacketDistributor.sendToPlayersTrackingChunk(serverLevel, new ChunkPos(worldPosition),
-                    new SetEnergyPayload(worldPosition, this.getEuStorage().getEnergyStored()));
-        }
     }
 
     @Override
