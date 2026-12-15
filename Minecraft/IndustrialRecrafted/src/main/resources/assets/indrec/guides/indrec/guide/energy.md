@@ -86,6 +86,8 @@ The 'plus' slot charges electric items, while the 'minus' slot discharges items.
 Shift + Right-Click a battery to switch its charging on. While it's on, the battery charges the electric tools and armor you carry:
 the held item first, then the offhand, worn armor and the rest of the inventory. Batteries never charge other batteries.
 
+Empty batteries stack up to 64. A charged battery takes a slot of its own, and battery slots take one battery at a time.
+
 ### Energy Storage Upgrade
 
 <ItemImage id="indrec:energy_upgrade" scale="3" />
