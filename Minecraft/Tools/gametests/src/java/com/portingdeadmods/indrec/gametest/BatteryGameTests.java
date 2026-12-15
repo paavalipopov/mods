@@ -4,7 +4,9 @@ import com.portingdeadmods.indrec.IRCapabilities;
 import com.portingdeadmods.indrec.IndustrialRecrafted;
 import com.portingdeadmods.indrec.api.blockentities.MachineBlockEntity;
 import com.portingdeadmods.indrec.api.energy.EnergyHandler;
+import com.portingdeadmods.indrec.content.blockentities.EnergyStorageBlockEntity;
 import com.portingdeadmods.indrec.content.items.electric.BatteryItem;
+import com.portingdeadmods.indrec.content.menus.BatteryBoxMenu;
 import com.portingdeadmods.indrec.content.menus.ChargingSlot;
 import com.portingdeadmods.indrec.registries.IRDataComponents;
 import com.portingdeadmods.indrec.registries.IRItems;
@@ -28,7 +30,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 /**
  * Active batteries charge what the player carries and wears, but never other batteries. Empty batteries stack, and
- * a stack takes no charge. A Charge Pad only gives the energy it holds
+ * a stack takes no charge. Battery slots work once per tick, screen or not. A Charge Pad only gives the energy it holds
  */
 @GameTestHolder(IndustrialRecrafted.MODID)
 @PrefixGameTestTemplate(false)
@@ -174,6 +176,50 @@ public final class BatteryGameTests {
         ChargingSlot slot = new ChargingSlot(macerator.getItemHandler(), 3, ChargingSlot.ChargeMode.DECHARGE, 0, 0);
         helper.assertTrue(slot.getMaxStackSize(batteries) == 1, "The Macerator's battery slot takes " + slot.getMaxStackSize(batteries) + " batteries");
         helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void batterySlotsWorkWithoutAScreen(GameTestHelper helper) {
+        BlockPos boxPos = new BlockPos(3, 1, 3);
+        BlockPos maceratorPos = new BlockPos(7, 1, 3);
+        helper.setBlock(boxPos, IRMachines.BATTERY_BOX.getBlock());
+        helper.setBlock(maceratorPos, IRMachines.MACERATOR.getBlock());
+        MachineBlockEntity box = helper.getBlockEntity(boxPos);
+        MachineBlockEntity macerator = helper.getBlockEntity(maceratorPos);
+        box.getEuStorage().setEnergyStored(10_000);
+        box.getItemHandler().insertItem(0, energyItem(IRItems.REDSTONE_BATTERY, 10_000, false), false);
+        box.getItemHandler().insertItem(1, energyItem(IRItems.REDSTONE_BATTERY, 0, false), false);
+        macerator.getItemHandler().insertItem(3, energyItem(IRItems.REDSTONE_BATTERY, 10_000, false), false);
+
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(energy(box.getItemHandler().getStackInSlot(0)) < 10_000, "The Battery Box drained nothing from its minus slot");
+            helper.assertTrue(energy(box.getItemHandler().getStackInSlot(1)) > 0, "The Battery Box charged nothing in its plus slot");
+            helper.assertTrue(macerator.getEuStorage().getEnergyStored() > 0, "The Macerator took nothing from its battery");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void openScreensDoNotSpeedUpBatterySlots(GameTestHelper helper) {
+        BlockPos boxPos = new BlockPos(3, 1, 3);
+        helper.setBlock(boxPos, IRMachines.BATTERY_BOX.getBlock());
+        EnergyStorageBlockEntity box = helper.getBlockEntity(boxPos);
+        box.getEuStorage().setEnergyStored(10_000);
+        box.getItemHandler().insertItem(1, energyItem(IRItems.REDSTONE_BATTERY, 0, false), false);
+
+        Inventory inventory = helper.makeMockPlayer(GameType.SURVIVAL).getInventory();
+        for (int i = 0; i < 5; i++) {
+            new BatteryBoxMenu(i, inventory, box);
+        }
+        long start = helper.getLevel().getGameTime();
+
+        helper.runAfterDelay(10, () -> {
+            // One pass per tick moves at most the RE battery's 32 EU/t
+            long ticks = helper.getLevel().getGameTime() - start + 1;
+            int charged = energy(box.getItemHandler().getStackInSlot(1));
+            helper.assertTrue(charged > 0 && charged <= 32 * ticks, "With 5 screens opened, the battery got " + charged + " EU in " + ticks + " ticks");
+            helper.succeed();
+        });
     }
 
     private static ItemStack energyItem(ItemLike item, int energy, boolean active) {
