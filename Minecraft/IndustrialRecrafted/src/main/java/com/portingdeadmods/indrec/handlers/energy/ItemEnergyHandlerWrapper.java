@@ -11,7 +11,10 @@ import java.util.function.Supplier;
 public record ItemEnergyHandlerWrapper(ItemStack itemStack, Supplier<? extends EnergyTier> energyTier) implements EnergyHandler {
     public ItemEnergyHandlerWrapper(ItemStack itemStack, Supplier<? extends EnergyTier> energyTier, int initialCapacity) {
         this(itemStack, energyTier);
-        this.setEnergyCapacity(initialCapacity);
+        // Writes only when the configured capacity changed: items get looked up every tick and every frame
+        if (this.getEnergyCapacity() != initialCapacity) {
+            this.setEnergyCapacity(initialCapacity);
+        }
         if (itemStack.getItem() instanceof EnergyItem energyItem) {
             energyItem.initEnergyStorage(this, itemStack);
         }

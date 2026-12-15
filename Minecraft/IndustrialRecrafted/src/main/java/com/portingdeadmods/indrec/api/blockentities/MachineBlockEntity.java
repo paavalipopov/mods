@@ -11,6 +11,7 @@ import com.portingdeadmods.indrec.api.items.UpgradeItem;
 import com.portingdeadmods.indrec.api.recipes.MachineRecipe;
 import com.portingdeadmods.indrec.api.recipes.MachineRecipeLayout;
 import com.portingdeadmods.indrec.content.menus.ChargingSlot;
+import com.portingdeadmods.indrec.content.recipes.components.energy.EnergyOutputComponent;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import com.portingdeadmods.indrec.content.recipes.MachineRecipeImpl;
@@ -259,7 +260,14 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
         if (!level.isClientSide)
             this.syncEnergyThisTick = true;
         setChanged();
-        this.refreshCachedRecipe();
+        // Only recipes that make energy depend on it: they need room for it
+        if (this.recipesMakeEnergy()) {
+            this.refreshCachedRecipe();
+        }
+    }
+
+    private boolean recipesMakeEnergy() {
+        return this.getRecipeLayout() != null && this.getRecipeLayout().getComponents().containsKey(EnergyOutputComponent.TYPE);
     }
 
     /**
@@ -328,18 +336,23 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
                     this.progress += this.progressIncrement;
                     this.updateRunningState();
                 } else {
-                    this.progress = 0;
-                    setChanged();
-                    setActive(false);
+                    this.resetProgress();
                 }
 
             }
         } else {
-            this.progress = 0;
-            setChanged();
-            setActive(false);
+            this.resetProgress();
         }
 
+    }
+
+    // Saves only when the progress changes, since idle machines get here every tick
+    private void resetProgress() {
+        if (this.progress != 0) {
+            this.progress = 0;
+            setChanged();
+        }
+        setActive(false);
     }
 
     private void finishRecipe(MachineRecipeImpl recipe) {

@@ -14,6 +14,8 @@ public interface GeneratorBlockEntity {
         if (!level.isClientSide()) {
             if (level instanceof ServerLevel serverLevel) {
                 int min = Math.min(energyHandler.getEnergyTier().maxOutput(), energyHandler.getEnergyStored());
+                if (min <= 0) return;
+
                 TieredEnergy remainder = IRNetworks.ENERGY.get().transport(serverLevel, pos, new TieredEnergy(min, energyHandler.getEnergyTier()));
                 energyHandler.drainEnergy(min - remainder.energy(), false);
             }

@@ -66,7 +66,7 @@ public class EnergyStorageBlockEntity extends MachineBlockEntity {
                 if (level instanceof ServerLevel serverLevel) {
                     int min = Math.min(thisEnergyStorage.getEnergyTier().maxOutput(), thisEnergyStorage.getEnergyStored());
                     Direction outputDirection = getOutputDirection();
-                    if (level.getBlockState(worldPosition.relative(outputDirection)).getBlock() instanceof CableBlock) {
+                    if (min > 0 && level.getBlockState(worldPosition.relative(outputDirection)).getBlock() instanceof CableBlock) {
                         TieredEnergy energy = new TieredEnergy(min, this.getEuStorage().getEnergyTier());
                         int remainder = IRNetworks.ENERGY.get().transport(serverLevel, this.worldPosition, energy, outputDirection)
                                 .energy();
