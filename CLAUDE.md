@@ -26,6 +26,7 @@ Game mods published as Dog, one folder per game. This repository is public and h
 - Remote: `indrec-upstream` is `https://github.com/Industrial-Reforged/industrial-recrafted`.
 - Upstream changes: `git subtree pull --prefix=Minecraft/IndustrialRecrafted indrec-upstream master -m "Merge upstream Industrial Recrafted"`, then `git push origin main`.
 - Our own files for it (notes, test scripts) go in `Minecraft/`, outside the subtree, so they never reach a pull request upstream. A pull request needs a fork on GitHub, added as a remote for `git subtree push`; there is none yet.
+- `Minecraft/IndustrialRecrafted-changes.md` lists every change from upstream, one section per change that could be its own pull request. Add each change to the fork there.
 - Its `.github/workflows/build-and-release.yml` doesn't run here: GitHub only runs workflows at a repository's root.
 - Never use `--squash`; keep the import commit's `git-subtree-*` lines and upstream's `LICENSE`.
 - The fork's `mod_version` in `gradle.properties` ends in `-fork.N` so its jars can't be mistaken for upstream's; keep the suffix when merging upstream changes.
