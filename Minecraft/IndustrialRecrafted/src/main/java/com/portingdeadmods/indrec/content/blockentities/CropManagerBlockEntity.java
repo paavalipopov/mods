@@ -1,5 +1,6 @@
 package com.portingdeadmods.indrec.content.blockentities;
 
+import com.portingdeadmods.indrec.content.menus.ChargingSlot;
 import com.portingdeadmods.indrec.IRConfig;
 import com.portingdeadmods.indrec.api.blockentities.MachineBlockEntity;
 import com.portingdeadmods.indrec.api.crops.Crop;
@@ -42,6 +43,8 @@ public class CropManagerBlockEntity extends MachineBlockEntity {
     public CropManagerBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(IRMachines.CROP_MANAGER, blockPos, blockState);
         this.addMachineEuStorage(EnergyHandlerImpl.NoDrain::new, this::onEuChanged);
+        this.addChargingSlot(HOE_SLOT, ChargingSlot.ChargeMode.CHARGE);
+        this.addChargingSlot(BATTERY_SLOT, ChargingSlot.ChargeMode.DECHARGE);
         this.addItemHandler(HandlerUtils::newItemStackHandler, builder -> builder
                 .slots(BATTERY_SLOT + 1)
                 .validator((slot, item) -> {

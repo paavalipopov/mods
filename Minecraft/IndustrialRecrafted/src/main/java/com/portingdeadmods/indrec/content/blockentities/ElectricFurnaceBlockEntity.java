@@ -1,5 +1,6 @@
 package com.portingdeadmods.indrec.content.blockentities;
 
+import com.portingdeadmods.indrec.content.menus.ChargingSlot;
 import com.portingdeadmods.indrec.api.blockentities.UpgradeBlockEntity;
 import com.portingdeadmods.indrec.api.blockentities.MachineBlockEntity;
 import com.portingdeadmods.indrec.handlers.energy.EnergyHandlerImpl;
@@ -24,6 +25,7 @@ public class ElectricFurnaceBlockEntity extends MachineBlockEntity implements Up
         super(IRMachines.ELECTRIC_FURNACE, blockPos, blockState);
         this.addUpgradeItemHandler(UpgradeBlockEntity.DEFAULT_UPGRADE_SLOTS);
         this.addMachineEuStorage(EnergyHandlerImpl.NoDrain::new, this::onEuChanged);
+        this.addChargingSlot(2, ChargingSlot.ChargeMode.DECHARGE);
         this.addItemHandler(HandlerUtils::newItemStackHandler, builder -> builder
                 .slots(3)
                 // Battery slots hold one item: pipes and hoppers could fill them with empty batteries, which can't be charged in a stack

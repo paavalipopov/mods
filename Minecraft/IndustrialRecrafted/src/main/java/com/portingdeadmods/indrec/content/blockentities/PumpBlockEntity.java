@@ -1,5 +1,6 @@
 package com.portingdeadmods.indrec.content.blockentities;
 
+import com.portingdeadmods.indrec.content.menus.ChargingSlot;
 import com.portingdeadmods.indrec.IRConfig;
 import com.portingdeadmods.indrec.api.blockentities.MachineBlockEntity;
 import com.portingdeadmods.indrec.api.blockentities.UpgradeBlockEntity;
@@ -88,6 +89,7 @@ public class PumpBlockEntity extends MachineBlockEntity implements UpgradeBlockE
     public PumpBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(IRMachines.PUMP, blockPos, blockState);
         this.addMachineEuStorage(EnergyHandlerImpl.NoDrain::new, this::onEuChanged);
+        this.addChargingSlot(BATTERY_SLOT, ChargingSlot.ChargeMode.DECHARGE);
         this.addItemHandler(HandlerUtils::newItemStackHandler, builder -> builder
                 .slots(3)
                 .onChange(this::onItemsChanged)

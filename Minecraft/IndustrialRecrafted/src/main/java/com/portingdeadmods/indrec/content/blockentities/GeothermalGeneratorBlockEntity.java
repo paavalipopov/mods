@@ -1,5 +1,6 @@
 package com.portingdeadmods.indrec.content.blockentities;
 
+import com.portingdeadmods.indrec.content.menus.ChargingSlot;
 import com.portingdeadmods.indrec.IRConfig;
 import com.portingdeadmods.indrec.api.blockentities.GeneratorBlockEntity;
 import com.portingdeadmods.indrec.api.blockentities.MachineBlockEntity;
@@ -24,6 +25,7 @@ public class GeothermalGeneratorBlockEntity extends MachineBlockEntity implement
     public GeothermalGeneratorBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(IRMachines.GEOTHERMAL_GENERATOR, blockPos, blockState);
         this.addMachineEuStorage(EnergyHandlerImpl.NoFill::new, this::onEuChanged);
+        this.addChargingSlot(2, ChargingSlot.ChargeMode.CHARGE);
         this.addItemHandler(HandlerUtils::newItemStackHandler, builder -> builder
                 .slots(3)
                 // Battery slots hold one item: pipes and hoppers could fill them with empty batteries, which can't be charged in a stack

@@ -1,5 +1,6 @@
 package com.portingdeadmods.indrec.content.blockentities;
 
+import com.portingdeadmods.indrec.content.menus.ChargingSlot;
 import com.portingdeadmods.indrec.IRConfig;
 import com.portingdeadmods.indrec.api.blockentities.MachineBlockEntity;
 import com.portingdeadmods.indrec.api.blockentities.UpgradeBlockEntity;
@@ -66,6 +67,7 @@ public class MinerBlockEntity extends MachineBlockEntity implements UpgradeBlock
     public MinerBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(IRMachines.MINER, blockPos, blockState);
         this.addMachineEuStorage(EnergyHandlerImpl.NoDrain::new, this::onEuChanged);
+        this.addChargingSlot(BATTERY_SLOT, ChargingSlot.ChargeMode.DECHARGE);
         this.addItemHandler(HandlerUtils::newItemStackHandler, builder -> builder
                 .slots(FIRST_OUTPUT_SLOT + OUTPUT_SLOTS)
                 .onChange(this::onItemsChanged)

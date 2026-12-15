@@ -1,5 +1,6 @@
 package com.portingdeadmods.indrec.content.blockentities;
 
+import com.portingdeadmods.indrec.content.menus.ChargingSlot;
 import com.portingdeadmods.indrec.api.blockentities.MachineBlockEntity;
 import com.portingdeadmods.indrec.api.energy.EnergyHandler;
 import com.portingdeadmods.indrec.api.energy.TieredEnergy;
@@ -27,6 +28,8 @@ public class EnergyStorageBlockEntity extends MachineBlockEntity {
     public EnergyStorageBlockEntity(BlockPos blockPos, BlockState blockState, IRMachine machine) {
         super(machine, blockPos, blockState);
         this.addMachineEuStorage(EnergyHandlerImpl.NoDrain::new, this::onEuChanged);
+        this.addChargingSlot(0, ChargingSlot.ChargeMode.DECHARGE);
+        this.addChargingSlot(1, ChargingSlot.ChargeMode.CHARGE);
         addItemHandler(HandlerUtils::newItemStackHandler, builder -> builder
                 .slots(2)
                 // Battery slots hold one item: pipes and hoppers could fill them with empty batteries, which can't be charged in a stack

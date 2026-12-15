@@ -3,11 +3,9 @@ package com.portingdeadmods.indrec.api.menus;
 import com.portingdeadmods.indrec.api.blockentities.MachineBlockEntity;
 import com.portingdeadmods.indrec.api.blockentities.UpgradeBlockEntity;
 import com.portingdeadmods.indrec.api.items.UpgradeItem;
-import com.portingdeadmods.indrec.content.menus.ChargingSlot;
 import com.portingdeadmods.portingdeadlibs.api.gui.menus.PDLAbstractContainerMenu;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -41,14 +39,6 @@ public class MachineMenu<BE extends MachineBlockEntity> extends PDLAbstractConta
 
     public int getMaxProgress() {
         return this.blockEntity.getMaxProgress();
-    }
-
-    @Override
-    protected @NotNull Slot addSlot(@NotNull Slot slot) {
-        if (slot instanceof ChargingSlot chargingSlot && this.blockEntity instanceof MachineBlockEntity machineBlockEntity) {
-            machineBlockEntity.addChargingSlot(chargingSlot);
-        }
-        return super.addSlot(slot);
     }
 
     @Override

@@ -11,6 +11,8 @@ import com.portingdeadmods.indrec.api.items.UpgradeItem;
 import com.portingdeadmods.indrec.api.recipes.MachineRecipe;
 import com.portingdeadmods.indrec.api.recipes.MachineRecipeLayout;
 import com.portingdeadmods.indrec.content.menus.ChargingSlot;
+import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import com.portingdeadmods.indrec.content.recipes.MachineRecipeImpl;
 import com.portingdeadmods.indrec.handlers.energy.EnergyHandlerImpl;
 import com.portingdeadmods.indrec.content.recipes.components.TimeComponent;
@@ -70,7 +72,7 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
     private static final int MIN_TICKS_TO_ACTIVATE = 5;
     private static final ResourceLocation UPGRADES_KEY = IndustrialRecrafted.rl("upgrades");
 
-    private final List<ChargingSlot> chargingSlots;
+    private final Int2ObjectMap<ChargingSlot.ChargeMode> chargingSlots;
     private final List<BlockCapabilityCache<EnergyHandler, Direction>> euCaches;
     protected final IRMachine machine;
     private RedstoneSignalType redstoneSignalType = RedstoneSignalType.IGNORED;
@@ -99,7 +101,7 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
         super(machine.getBlockEntityType(), blockPos, blockState);
         this.machine = machine;
         this.euCaches = new ArrayList<>();
-        this.chargingSlots = new ArrayList<>();
+        this.chargingSlots = new Int2ObjectArrayMap<>();
         this.progressIncrement = 1F;
         this.energyUsageMultiplier = 1F;
     }
@@ -124,10 +126,11 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
     public void tick() {
         super.tick();
 
-        for (ChargingSlot chargingSlot : this.chargingSlots) {
-            if (chargingSlot.getItem().isEmpty()) continue;
+        for (Int2ObjectMap.Entry<ChargingSlot.ChargeMode> chargingSlot : this.chargingSlots.int2ObjectEntrySet()) {
+            ItemStack itemStack = this.getItemHandler().getStackInSlot(chargingSlot.getIntKey());
+            if (itemStack.isEmpty()) continue;
 
-            this.tickChargingSlot(chargingSlot);
+            this.tickChargingSlot(itemStack, chargingSlot.getValue());
         }
 
         this.tickEnergySpreading();
@@ -420,8 +423,9 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
         return amountPerBlock;
     }
 
-    public void addChargingSlot(ChargingSlot chargingSlot) {
-        this.chargingSlots.add(chargingSlot);
+    // Makes a slot of the item handler a battery slot, which works every tick
+    protected void addChargingSlot(int slot, ChargingSlot.ChargeMode mode) {
+        this.chargingSlots.put(slot, mode);
     }
 
     // Like energy: items of this machine's tier or lower, and up to MAX_TIER_DIFFERENCE tiers above
@@ -431,13 +435,12 @@ public class MachineBlockEntity extends ContainerBlockEntity implements Redstone
                 && itemEnergyStorage.getEnergyTier().order() - this.getEuStorage().getEnergyTier().order() <= EnergyTier.MAX_TIER_DIFFERENCE;
     }
 
-    protected void tickChargingSlot(ChargingSlot slot) {
+    protected void tickChargingSlot(ItemStack itemStack, ChargingSlot.ChargeMode mode) {
         if (!level.isClientSide()) {
-            ItemStack itemStack = slot.getItem();
             EnergyHandler energyStorage = this.getEuStorage();
             EnergyHandler itemEnergyStorage = itemStack.getCapability(IRCapabilities.ENERGY_ITEM);
             if (itemEnergyStorage != null) {
-                if (slot.getMode() == ChargingSlot.ChargeMode.CHARGE) {
+                if (mode == ChargingSlot.ChargeMode.CHARGE) {
                     int filled = itemEnergyStorage.fillEnergy(Math.min(itemEnergyStorage.getMaxInput(), energyStorage.getMaxOutput()), true);
                     int drained = energyStorage.forceDrainEnergy(filled, true);
                     int newFilled = itemEnergyStorage.fillEnergy(drained, false);

@@ -1,5 +1,6 @@
 package com.portingdeadmods.indrec.content.blockentities;
 
+import com.portingdeadmods.indrec.content.menus.ChargingSlot;
 import com.portingdeadmods.indrec.api.blockentities.MachineBlockEntity;
 import com.portingdeadmods.indrec.api.blockentities.UpgradeBlockEntity;
 import com.portingdeadmods.indrec.handlers.energy.EnergyHandlerImpl;
@@ -20,6 +21,7 @@ public class MaceratorBlockEntity extends MachineBlockEntity implements UpgradeB
     public MaceratorBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(IRMachines.MACERATOR, blockPos, blockState);
         this.addMachineEuStorage(EnergyHandlerImpl.NoDrain::new, this::onEuChanged);
+        this.addChargingSlot(3, ChargingSlot.ChargeMode.DECHARGE);
         this.addItemHandler(HandlerUtils::newItemStackHandler, builder -> builder
                 .slots(4)
                 .validator((slot, item) -> switch (slot) {
