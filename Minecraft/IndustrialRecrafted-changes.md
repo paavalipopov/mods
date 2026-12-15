@@ -29,6 +29,40 @@ Add every new change to the fork here, in the same commit or right after it.
 - The "Charging: " label was a hard-coded English string. It's now a translation (`IRTranslations.BATTERY_CHARGING`, with Russian). The commit also adds a hint line, "Shift + Right-Click to switch", and shows the new state on the action bar when switched, as the drills do.
 - Commit af91a08: `BatteryItem.java`, `registries/IRTranslations.java`, `datagen/assets/IRRuRuLangProvider.java`.
 
+### Shift-clicking into machines
+- Shift-clicked items go into the first machine slot that takes them, and every processing machine's input slot takes anything, so a battery landed in the input slot. Electric items now go into battery slots first. The Macerator, Extractor and Canning Machine also left their battery slot out of shift-clicking (`getMergeableSlotCount` counted 3 machine slots of their 4), and the Solar Panel counted 3 of its 1, so shift-clicking moved items within the player's own inventory.
+- Commit 1bae8d8: `api/menus/MachineMenu.java`, and the Macerator, Extractor, Canning Machine and Solar Panel menus in `content/menus/`.
+- Test: `MachineGameTests.shiftClickUsesMachineSlots`.
+
+## Performance
+
+Each of these is independent and changes nothing a player sees, except the last: tanks on screens update twice a second.
+
+### Recipe lookups on every energy change
+- `MachineBlockEntity.onEuChanged` looked up the machine's recipe again on every energy change, on the server and the client, so a running machine searched its recipes at least twice a tick. Stored energy only matters to recipes that make energy (they need room for it), so only those machines look again.
+- Commit 4d81707: `api/blockentities/MachineBlockEntity.java`.
+- Tests: `MachineGameTests.maceratorsFinishRecipes`, `geothermalGeneratorsRestartWhenDrained`.
+
+### Idle machines saved every tick
+- A machine without a recipe reset its progress and called `setChanged()` every tick, which marks the chunk for saving and updates comparators around it. Now that happens only when the progress changes.
+- Commit 4d81707: `api/blockentities/MachineBlockEntity.java`.
+
+### Cable transports with nothing to send
+- Generators and storage units asked the cable network to transport energy every tick, even with none stored. Now they skip it.
+- Commit 4d81707: `api/blockentities/GeneratorBlockEntity.java`, `content/blockentities/EnergyStorageBlockEntity.java`.
+
+### Item energy lookups wrote a component
+- Every energy capability lookup on an item wrote its capacity back into the item's components, and lookups happen every tick for items in machines and inventories and every frame for batteries on screen. Now it writes only when the configured capacity changed.
+- Commit 4d81707: `handlers/energy/ItemEnergyHandlerWrapper.java`.
+
+### Redundant energy packets
+- A machine already sends its energy to nearby players when it changes. On top of that, energy spreading sent the receiving neighbor's energy on every fill, the Basic Generator sent its own every tick even when idle, and storage units sent theirs on every output. These three are gone.
+- Commit 8a1060f: `api/blockentities/MachineBlockEntity.java`, `content/blockentities/BasicGeneratorBlockEntity.java`, `content/blockentities/EnergyStorageBlockEntity.java`.
+
+### Tank updates every tick
+- Tanks have no packet of their own, so a changed tank sends the whole block entity to nearby players. A Geothermal Generator burning lava or a pump moving fluid did that every tick. Now it's at most every 10 ticks.
+- Commit 8a1060f: `api/blockentities/MachineBlockEntity.java`.
+
 ## How the mod plays
 
 ### IndustrialCraft 2's energy tier rule
@@ -80,10 +114,13 @@ Add every new change to the fork here, in the same commit or right after it.
 - `Minecraft/Releases/IndustrialRecrafted`, our published builds and their updater.
 
 ## Outside the mod
-- GameTests: upstream has none. Ours (33) live in `Minecraft/Tools/gametests` with an init script that adds them for one run; upstream would need a test source set for them.
+- GameTests: upstream has none. Ours (38) live in `Minecraft/Tools/gametests` with an init script that adds them for one run; upstream would need a test source set for them.
 - Transport-Lib 1.1.0 registers a client-only debug renderer in development runs, so `runServer` and `runGameTestServer` crash. `Minecraft/Tools/transport-lib-fix` patches the jar for our runs. The fix to suggest to Transport-Lib: register it only `if (FMLEnvironment.dist.isClient())`.
 
 ## Upstream issues left as they are
+- Machines tick on clients as well as on the server (PDL's `ContainerBlock.getTicker` returns a ticker on both sides), so clients run every machine's recipe progress too.
+- Machines send energy and progress to every player near them, not only to those with the machine's screen open.
+- `ToolboxContents.withSelected` takes any index a client sends, so a modified client could save a toolbox with a selected slot that doesn't exist.
 - At startup the log shows a missing mixin refmap, a clash with Balm's `SlotMixin` over `setX` and `setY`, and missing models for the bio fuel fluid block. All harmless.
 - Datagen saves some recipes under the `minecraft` namespace (tin smelting, nuggets, the bronze block, several machine recipes).
 - `gradle.properties` says 1.0.5 for the code released as 1.1.0.
