@@ -21,6 +21,8 @@ public class SolarPanelBlockEntity extends MachineBlockEntity implements Generat
         this.addMachineEuStorage(EnergyHandlerImpl.NoFill::new, this::onEuChanged);
         this.addItemHandler(HandlerUtils::newItemStackHandler, builder -> builder
                 .slots(1)
+                // Battery slots hold one item: pipes and hoppers could fill them with empty batteries, which can't be charged in a stack
+                .slotLimit(slot -> 1)
                 .validator((slot, item) -> {
                     if (slot == 0) return this.isValidChargingItem(item);
                     throw new IllegalArgumentException("Non existent slot " + slot + "on Solar Panel");

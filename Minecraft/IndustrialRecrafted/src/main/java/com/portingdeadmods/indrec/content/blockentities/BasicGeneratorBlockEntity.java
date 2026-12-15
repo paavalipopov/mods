@@ -29,6 +29,8 @@ public class BasicGeneratorBlockEntity extends MachineBlockEntity implements Gen
         this.addMachineEuStorage(EnergyHandlerImpl.NoFill::new, this::onEuChanged);
         addItemHandler(HandlerUtils::newItemStackHandler, builder -> builder
                 .slots(2)
+                // Battery slots hold one item: pipes and hoppers could fill them with empty batteries, which can't be charged in a stack
+                .slotLimit(slot -> slot == 1 ? 1 : 64)
                 .validator((slot, item) -> switch (slot) {
                     case 0 -> item.getBurnTime(RecipeType.SMELTING) > 0;
                     case 1 -> this.isValidChargingItem(item);

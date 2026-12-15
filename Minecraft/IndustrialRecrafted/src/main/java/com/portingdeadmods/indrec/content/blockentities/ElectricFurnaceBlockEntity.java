@@ -26,6 +26,8 @@ public class ElectricFurnaceBlockEntity extends MachineBlockEntity implements Up
         this.addMachineEuStorage(EnergyHandlerImpl.NoDrain::new, this::onEuChanged);
         this.addItemHandler(HandlerUtils::newItemStackHandler, builder -> builder
                 .slots(3)
+                // Battery slots hold one item: pipes and hoppers could fill them with empty batteries, which can't be charged in a stack
+                .slotLimit(slot -> slot == 2 ? 1 : 64)
                 .validator((slot, item) -> switch (slot) {
                     case 0 -> true;
                     case 1 -> false;

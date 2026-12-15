@@ -29,6 +29,8 @@ public class EnergyStorageBlockEntity extends MachineBlockEntity {
         this.addMachineEuStorage(EnergyHandlerImpl.NoDrain::new, this::onEuChanged);
         addItemHandler(HandlerUtils::newItemStackHandler, builder -> builder
                 .slots(2)
+                // Battery slots hold one item: pipes and hoppers could fill them with empty batteries, which can't be charged in a stack
+                .slotLimit(slot -> 1)
                 .validator((slot, item) -> this.isValidChargingItem(item))
                 .onChange(this::onItemsChanged));
 

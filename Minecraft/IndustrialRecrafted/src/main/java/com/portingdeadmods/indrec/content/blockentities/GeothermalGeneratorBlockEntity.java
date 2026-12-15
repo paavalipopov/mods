@@ -26,6 +26,8 @@ public class GeothermalGeneratorBlockEntity extends MachineBlockEntity implement
         this.addMachineEuStorage(EnergyHandlerImpl.NoFill::new, this::onEuChanged);
         this.addItemHandler(HandlerUtils::newItemStackHandler, builder -> builder
                 .slots(3)
+                // Battery slots hold one item: pipes and hoppers could fill them with empty batteries, which can't be charged in a stack
+                .slotLimit(slot -> slot == 2 ? 1 : 64)
                 .onChange(this::onItemsChanged)
                 .validator((slot, stack) -> switch (slot) {
                     case 0 -> stack.getCapability(Capabilities.FluidHandler.ITEM) != null;
