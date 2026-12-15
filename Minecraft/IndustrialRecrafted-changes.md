@@ -15,6 +15,11 @@ Add every new change to the fork here, in the same commit or right after it.
 - Commit c393f76: `content/blockentities/ChargePadBlockEntity.java`.
 - Test: `BatteryGameTests.chargePadsOnlyGiveTheEnergyTheyHold`.
 
+### Battery slots ran once per screen opening
+- Battery slots only worked once a machine's screen had been opened: `MachineMenu.addSlot` registered each `ChargingSlot` on the block entity, and nothing removed them. After a load, a battery in a machine did nothing until someone opened the screen. Every opening then added one more charging pass per tick until the chunk unloaded, so in a chunk that stays loaded the rate kept growing. Energy was conserved. Now each block entity declares its battery slots with `addChargingSlot(slot, mode)`, and screens no longer register them.
+- Commit 06828e2: `api/blockentities/MachineBlockEntity.java`, `api/menus/MachineMenu.java`, and the 14 block entities with battery slots.
+- Tests: `BatteryGameTests.batterySlotsWorkWithoutAScreen`, `openScreensDoNotSpeedUpBatterySlots`.
+
 ### Active batteries passed energy back and forth
 - An active battery charged every electric item in the main inventory, other batteries included. Two active batteries traded energy every 3 ticks, and an active battery drained into inactive ones. Batteries now skip batteries. The charging also ran on the client; now it runs on the server only.
 - Commit 720c605: `content/items/electric/BatteryItem.java`. The commit also has the armor and offhand change below, so a pull request would split it.
@@ -79,7 +84,6 @@ Add every new change to the fork here, in the same commit or right after it.
 - Transport-Lib 1.1.0 registers a client-only debug renderer in development runs, so `runServer` and `runGameTestServer` crash. `Minecraft/Tools/transport-lib-fix` patches the jar for our runs. The fix to suggest to Transport-Lib: register it only `if (FMLEnvironment.dist.isClient())`.
 
 ## Upstream issues left as they are
-- Battery slots: `MachineMenu.addSlot` registers each `ChargingSlot` on its block entity, and nothing removes them. Every opening of a machine's screen adds one more charging pass per tick, until the chunk unloads. Energy is conserved; only the rate grows. After a load, a battery slot does nothing until someone opens the machine's screen. Kept on purpose (2026-12-15).
 - At startup the log shows a missing mixin refmap, a clash with Balm's `SlotMixin` over `setX` and `setY`, and missing models for the bio fuel fluid block. All harmless.
 - Datagen saves some recipes under the `minecraft` namespace (tin smelting, nuggets, the bronze block, several machine recipes).
 - `gradle.properties` says 1.0.5 for the code released as 1.1.0.
