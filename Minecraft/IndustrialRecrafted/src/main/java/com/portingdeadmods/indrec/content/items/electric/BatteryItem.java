@@ -4,6 +4,7 @@ import com.portingdeadmods.indrec.IRConfig;
 import com.portingdeadmods.indrec.api.energy.EnergyHandler;
 import com.portingdeadmods.indrec.api.energy.EnergyTier;
 import com.portingdeadmods.indrec.api.energy.items.SimpleEnergyItem;
+import com.portingdeadmods.indrec.handlers.energy.ComponentEuStorage;
 import com.portingdeadmods.indrec.registries.IRDataComponents;
 import com.portingdeadmods.indrec.registries.IREnergyTiers;
 import com.portingdeadmods.indrec.registries.IRTranslations;
@@ -26,6 +27,12 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 public class BatteryItem extends SimpleEnergyItem {
+    /**
+     * Empty batteries stack up to this many. A charged one keeps its own slot: a stack shares one energy component, so
+     * it can't hold a charge for each battery
+     */
+    public static final int EMPTY_STACK_SIZE = 64;
+
     private final int stages;
     private final boolean barVisible;
 
@@ -62,8 +69,19 @@ public class BatteryItem extends SimpleEnergyItem {
     }
 
     @Override
+    public int getMaxStackSize(ItemStack stack) {
+        ComponentEuStorage storage = stack.get(IRDataComponents.ENERGY);
+        return storage == null || storage.energyStored() <= 0 ? EMPTY_STACK_SIZE : 1;
+    }
+
+    @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-        if (level.isClientSide() || !(entity instanceof Player player) || !stack.getOrDefault(IRDataComponents.ACTIVE, false)) return;
+        if (level.isClientSide()) return;
+        // Older builds saved a switched off battery as false, which kept it from stacking with new ones
+        if (Boolean.FALSE.equals(stack.get(IRDataComponents.ACTIVE))) {
+            stack.remove(IRDataComponents.ACTIVE);
+        }
+        if (!(entity instanceof Player player) || !stack.getOrDefault(IRDataComponents.ACTIVE, false)) return;
         if (level.getGameTime() % 3 != 0) return;
 
         EnergyHandler battery = getEnergyCap(stack);
@@ -116,7 +134,12 @@ public class BatteryItem extends SimpleEnergyItem {
         ItemStack itemStack = pPlayer.getItemInHand(pUsedHand);
         if (pPlayer.isShiftKeyDown()) {
             boolean active = !itemStack.getOrDefault(IRDataComponents.ACTIVE, false);
-            itemStack.set(IRDataComponents.ACTIVE, active);
+            // Switched off means no component, as on a new battery, so the two stack
+            if (active) {
+                itemStack.set(IRDataComponents.ACTIVE, true);
+            } else {
+                itemStack.remove(IRDataComponents.ACTIVE);
+            }
             pPlayer.displayClientMessage(chargingStatus(active), true);
             return InteractionResultHolder.success(itemStack);
         }

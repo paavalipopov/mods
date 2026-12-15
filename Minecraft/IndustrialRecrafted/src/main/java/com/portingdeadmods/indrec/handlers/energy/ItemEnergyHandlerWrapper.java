@@ -22,6 +22,17 @@ public record ItemEnergyHandlerWrapper(ItemStack itemStack, Supplier<? extends E
         return energyTier.get();
     }
 
+    // The items of a stack share one energy component, so charging a stack would charge every item in it at once
+    @Override
+    public boolean canFillEnergy() {
+        return this.itemStack.getCount() == 1 && EnergyHandler.super.canFillEnergy();
+    }
+
+    @Override
+    public boolean canDrainEnergy() {
+        return this.itemStack.getCount() == 1 && EnergyHandler.super.canDrainEnergy();
+    }
+
     @Override
     public void onChanged(int oldAmount) {
         if (itemStack.getItem() instanceof EnergyItem energyItem) {
