@@ -29,4 +29,9 @@ public class CanningMachineMenu extends MachineMenu<CanningMachineBlockEntity> {
         this(containerId, inv, (CanningMachineBlockEntity) inv.player.level().getBlockEntity(byteBuf.readBlockPos()));
     }
 
+    @Override
+    protected int getMergeableSlotCount() {
+        // Upgrade slots come first, then the machine's 4 slots, the battery slot last
+        return 4 + this.getUpgradeSlots().size();
+    }
 }

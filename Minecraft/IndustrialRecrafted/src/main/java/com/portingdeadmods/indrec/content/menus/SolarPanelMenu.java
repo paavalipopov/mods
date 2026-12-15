@@ -20,4 +20,10 @@ public class SolarPanelMenu extends MachineMenu<SolarPanelBlockEntity> {
     public SolarPanelMenu(int containerId, @NotNull Inventory inv, @NotNull FriendlyByteBuf byteBuf) {
         this(containerId, inv, (SolarPanelBlockEntity) inv.player.level().getBlockEntity(byteBuf.readBlockPos()));
     }
+
+    @Override
+    protected int getMergeableSlotCount() {
+        // The charging slot is the only slot before the player's inventory
+        return 1;
+    }
 }

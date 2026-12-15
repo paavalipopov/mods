@@ -1,8 +1,10 @@
 package com.portingdeadmods.indrec.api.menus;
 
+import com.portingdeadmods.indrec.IRCapabilities;
 import com.portingdeadmods.indrec.api.blockentities.MachineBlockEntity;
 import com.portingdeadmods.indrec.api.blockentities.UpgradeBlockEntity;
 import com.portingdeadmods.indrec.api.items.UpgradeItem;
+import com.portingdeadmods.indrec.content.menus.ChargingSlot;
 import com.portingdeadmods.portingdeadlibs.api.gui.menus.PDLAbstractContainerMenu;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
@@ -43,6 +45,19 @@ public class MachineMenu<BE extends MachineBlockEntity> extends PDLAbstractConta
 
     @Override
     protected boolean moveItemStackTo(ItemStack stack, int startIndex, int endIndex, boolean reverseDirection) {
+        // Electric items shift clicked into the machine go to its battery slots first
+        if (startIndex == 0 && stack.getCapability(IRCapabilities.ENERGY_ITEM) != null) {
+            int countBefore = stack.getCount();
+            for (int i = 0; i < endIndex; i++) {
+                if (this.slots.get(i) instanceof ChargingSlot chargingSlot) {
+                    chargingSlot.safeInsert(stack);
+                }
+            }
+            if (stack.getCount() != countBefore) {
+                return true;
+            }
+        }
+
         if (startIndex >= this.upgradeSlots.size() || !(stack.getItem() instanceof UpgradeItem)) {
             return super.moveItemStackTo(stack, startIndex, endIndex, reverseDirection);
         }

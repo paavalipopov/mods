@@ -28,4 +28,10 @@ public class ExtractorMenu extends MachineMenu<ExtractorBlockEntity> {
     public ExtractorMenu(int containerId, @NotNull Inventory inv, @NotNull FriendlyByteBuf byteBuf) {
         this(containerId, inv, (ExtractorBlockEntity) inv.player.level().getBlockEntity(byteBuf.readBlockPos()));
     }
+
+    @Override
+    protected int getMergeableSlotCount() {
+        // Upgrade slots come first, then the machine's 4 slots, the battery slot last
+        return 4 + this.getUpgradeSlots().size();
+    }
 }
