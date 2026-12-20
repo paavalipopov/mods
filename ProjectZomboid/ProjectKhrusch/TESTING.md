@@ -1,0 +1,26 @@
+# ProjectKhrusch test checklist
+
+The test map is one block of 3 x 3 courtyards, 4 floors and a flat roof, in a world of its
+own. `python Tools/build_map.py` builds it into `ProjectKhrusch/42.0/media/maps/`;
+`Tools\Stage-Release.ps1` copies the mod to `Zomboid\mods\ProjectKhrusch`.
+
+Check `Zomboid\console.txt` for errors after each step. Starting the game with `-debug`
+(Steam: Properties > Launch options) allows teleporting and ghost mode.
+
+1. Start: ProjectKhrusch shows in Mods with its poster. After enabling it, New Game offers
+   the world "Khrusch: test block"; it starts and you spawn in a flat's hall, on any floor.
+2. Looks: walls, doors, windows, floors and furniture appear as in the previews; no red
+   question marks or missing walls. Upper floors hide when you are inside.
+3. Light: switches turn room lights on and off while the power is on.
+4. Getting around: flat doors, the section doors between corridors and crossings, the
+   stairs, and the well. You can climb over the well's railings and drop to the floor
+   below; a sheet rope can be tied to them.
+5. Outside: the outer crossings have entrances on the ground floor. Courtyards can only
+   be reached through ground-floor windows. Note whether the game grows trees or grass on
+   the courtyards and the open ground (B42's world generation).
+6. Flats: poor ones (mattresses, boxes), empty ones (fittings only) and abandoned ones
+   (junk, darker grime), and whole poor wings or floors.
+7. Zombies and loot: how many zombies (chunk intensity 3 in the block, 1 outside);
+   kitchens, bathrooms and living rooms hold loot.
+8. Performance: loading time, and frame rate in the corridors and crossings. The whole
+   block is one building of about 5,800 rooms, as the TIS tools would make it.

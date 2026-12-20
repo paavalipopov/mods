@@ -2,7 +2,16 @@
 
 A Project Zomboid Build 42 map set inside one endless Soviet apartment block (a khrushchyovka megastructure) with small inner courtyards. Work in progress. `IDEAS.md` is the design document.
 
-This folder holds BuildingEd templates for the megastructure's generic kit, and the Python tools that generate, check and preview them.
+This folder holds a playable test map, the BuildingEd templates for the megastructure's generic kit, and the Python tools that generate, check and preview them.
+
+## Test map
+
+- One block of 3 × 3 courtyards, 4 floors and a flat roof, in a world of its own (one 256 × 256 cell), with paths and grass around it. Pictures: `Previews/map_*.png`.
+- 1,344 flats with stories: most are lived in, some poor (mattresses, boxes), empty (only the fittings) or abandoned (what was left behind, junk, darker grime). Some wings are poor on every floor, and some single floors are poor.
+- Every room has a light switch. The outer crossings have entrances on the ground floor. You spawn in a flat's hall.
+- Build: `python Tools/build_map.py` (`--courts`, `--floors`, `--seed`). It writes the map into `ProjectKhrusch/42.0/media/maps/ProjectKhrusch/`, which git ignores.
+- Play: `Tools\Stage-Release.ps1` copies the mod to `Zomboid\mods\ProjectKhrusch`. Enable it in Mods; New Game then offers the world "Khrusch: test block". `TESTING.md` lists what to look at.
+
 
 ## Contents
 
@@ -19,7 +28,8 @@ This folder holds BuildingEd templates for the megastructure's generic kit, and 
   - `rubbish_5x5.tbx`: chute hatch, wheelie bins, bin bags, litter, and a junk pile to break down for wood.
   - `rubbish_ground_5x5.tbx`: the same room on the ground floor, with dumpsters under the chute.
   - `crossing_wing_3f.tbx`: preview of a crossing with all four corner rooms (laundry, rubbish, electrical, storage) and one wing of 14 flats, over 3 floors.
-- `Previews/`: floor plans, and isometric views drawn with the game's own sprites.
+- `Previews/`: floor plans, and isometric views drawn with the game's own sprites. `map_*` show the test map, drawn from its map files.
+- `ProjectKhrusch/`: the mod folder (`42.0/`) as the game loads it from `Zomboid\mods`.
 - `Tools/`: the generator.
 
 ## Rebuilding
@@ -36,7 +46,13 @@ This folder holds BuildingEd templates for the megastructure's generic kit, and 
 ## Tools
 
 - `kit.py`: every tile, room type and furniture piece. Restyle here.
-- `khrusch_gen.py`: the templates, and `Place`, which moves, mirrors and turns a template.
+- `khrusch_gen.py`: the templates, flat stories, and `Place`, which moves, mirrors and turns a template.
+- `khrusch_block.py`: the test block: crossings, wings in both directions, services, entrances, stories and spawn points.
+- `lotgen.py`: turns a building that covers a cell into the game's map files, as the TIS tools would (tile order, B42 ceilings, rooms, buildings, room objects, chunkdata).
+- `lotfile.py`: reads and writes `.lotheader`, `.lotpack` and `chunkdata` (Build 42 formats; round-trips vanilla cells byte for byte).
+- `build_map.py`: builds the test map, its `map.info`, `spawnpoints.lua` and `objects.lua`, and the map previews.
+- `Stage-Release.ps1`: copies the built mod into `Zomboid\mods`.
+- `server/`: the Linux dedicated server in Claude's device shell. It loads the mod, but with nobody connected it reads no map cells, so it can't test the map itself.
 - `tbx.py`: the `.tbx` model, writer and reader.
 - `layout.py`: BuildingEd's rules for walls, doors, windows, stairs and grime, used by the checks and previews.
 - `check.py`: the checks.
@@ -59,15 +75,19 @@ This folder holds BuildingEd templates for the megastructure's generic kit, and 
 - Rugs sit in BuildingEd's floor-furniture layer, under other furniture.
 - Grime (dirt along the bottom of walls and the floor beside them) is set per room: dark in corridors and service rooms, brown in flats. The stair hall has floor grime only, because wall grime would also smear the railings.
 - Each flat's furniture comes from a random generator seeded with the flat's place and floor, so rebuilding gives the same flats.
-- All tiles used exist both in the B42 tile definitions and in the B41 TileZed tilesets.
+- Light switches are wall furniture beside each room's door. The bathroom and kitchen fittings (basin, toilet, bath, counter, sink, stove) are in every flat, whatever its story.
+- All tiles used exist both in the B42 tile definitions and in the B41 TileZed tilesets. The map files add three B42-only kinds: the ceiling tile (`ceilings_01_0`), and the ground tiles around and inside the block.
 
-## To test in game
+## Map files
 
-- Climbing over the railings, falling down the well, and zombies falling.
-- Light and rain in the well.
-- Generating lots from the templates with B42 tools.
+- `lotgen.py` follows TIS's own Generate Lots code (pzworlded, basements branch): tiles per square in BuildingEd's layer order, room rects in cell coordinates, room objects for doors and light switches, and buildings merged wherever rooms touch, on any level.
+- B42 ceilings: a level with no room over a room below gets `ceilings_01_0`, and the level above the top floor gets it over every room, which makes the flat roof.
+- Zombies are set per 8 × 8 chunk. Vanilla B42 cells use 0 to 10, mostly 0; the test block uses 3 inside and 1 outside.
+- The whole block is one building, as the TIS tools would make it, because its rooms touch. `lotgen` could split it (per flat or per section) by changing the building list only.
 
 ## Next
 
-- A one-cell generator: crossings on the 64-tile grid, wings in both directions, the checkerboard of common rooms and one random room per crossing.
-- Regrouping game buildings after Generate Lots (per flat or per courtyard module).
+- Play the test map (`TESTING.md`) and decide what to change.
+- Style: concrete panel outer walls, wide two-tile windows, half-painted corridors, plain wallpapers, tiled bathrooms; vanilla tiles first, custom ones if they fall short.
+- Crossings: the checkerboard of common rooms and one random room per crossing.
+- More floors, the world map, and blocks spanning several cells.
