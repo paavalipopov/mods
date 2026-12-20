@@ -8,8 +8,8 @@
       <tilezed>/BuildingTiles.txt, BuildingFurniture.txt
 
 <media> is a copy of the game's media folder. Set KHRUSCH_MEDIA or KHRUSCH_TILEZED to choose.
-Otherwise the tools look for pz_media_src (walking up from Tools/, then in
-ItemMerge/Tools and Zomboid/Workshop/MyMod/modding_docs) and for Zomboid/Tools/TileZed.
+Otherwise the tools look for pz_media_src walking up from Tools/ (Item Merge keeps one in
+ProjectZomboid/ItemMerge/Tools), and for Zomboid/Tools/TileZed.
 """
 import os
 
@@ -41,11 +41,8 @@ def _first_dir(paths):
 
 
 def media():
-    found = os.environ.get("KHRUSCH_MEDIA") or _up_find(
-        os.path.join("modding_docs", "pz_media_src"), "pz_media_src",
-        os.path.join("ItemMerge", "Tools", "pz_media_src"))
-    return found or _first_dir(os.path.join(z, "Workshop", "MyMod", "modding_docs", "pz_media_src")
-                               for z in _zomboid_homes())
+    return os.environ.get("KHRUSCH_MEDIA") or _up_find(
+        "pz_media_src", os.path.join("ItemMerge", "Tools", "pz_media_src"))
 
 
 def tilezed():
