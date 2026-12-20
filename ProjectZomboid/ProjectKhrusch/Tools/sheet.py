@@ -53,3 +53,25 @@ def sheet(groups, out, cols=8, scale=0.5, crop_top=64):
 if __name__ == "__main__":
     out, names = sys.argv[1], sys.argv[2:]
     sheet([(n, [n]) for n in names], out, cols=1, scale=0.75)
+
+
+def grid(cells, out, cols=10, scale=0.5, crop_top=0, title=None):
+    """cells: list of (label, [tile names drawn on top of each other]); one cell each."""
+    font = ImageFont.load_default()
+    cw, ch = int(128 * scale), int((256 - crop_top) * scale)
+    rows = (len(cells) + cols - 1) // cols
+    top = 16 if title else 0
+    img = Image.new("RGB", (cols * cw, top + rows * (ch + 12)), (60, 64, 70))
+    d = ImageDraw.Draw(img)
+    if title:
+        d.text((4, 2), title, fill=(255, 255, 255), font=font)
+    for i, (label, names) in enumerate(cells):
+        x, y = (i % cols) * cw, top + (i // cols) * (ch + 12)
+        bg = Image.new("RGBA", (128, 256), (90, 96, 104, 255))
+        for n in names:
+            f, ok = frame(n)
+            bg.alpha_composite(f)
+        img.paste(bg.crop((0, crop_top, 128, 256)).resize((cw, ch)).convert("RGB"), (x, y))
+        d.text((x + 2, y + ch), label[:12], fill=(255, 255, 160), font=font)
+    img.save(out)
+    return out
