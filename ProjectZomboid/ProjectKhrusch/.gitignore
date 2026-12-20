@@ -1,0 +1,4 @@
+# Generator caches, Python bytecode and BuildingEd thumbnails
+Tools/.cache/
+__pycache__/
+.pzeditor/

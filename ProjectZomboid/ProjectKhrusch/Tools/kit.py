@@ -1,0 +1,448 @@
+"""The Khrusch kit: every tile, room type and furniture piece the templates use.
+
+Restyling the megastructure means editing this file only. Tiles are named explicitly
+(BuildingEd spelling: 3-digit index), so the kit does not depend on the order of entries
+in TileZed's BuildingTiles.txt or BuildingFurniture.txt. Every name here exists both in
+the B42 tile definitions and in the B41 TileZed tilesets.
+
+Furniture orientations: W/N/E/S name the wall the piece stands against (W = back to the
+west wall, facing east), as in BuildingEd.
+"""
+from tbx import TileEntry, FurnitureTiles, Room
+
+
+def _e(cat, label, **tiles):
+    return TileEntry(cat, tiles, label)
+
+
+def _f(label, corners=False, layer="Furniture", **orients):
+    """orients: W/N/E/S (and SW/NW/NE/SE for counters) -> [(x, y, tile), ...]."""
+    return FurnitureTiles({o: {(x, y): t for x, y, t in v} for o, v in orients.items()},
+                          layer=layer, corners=corners, label=label)
+
+
+# ---------------------------------------------------------------------------------------
+# Walls (railings are walls too: steel balusters, hoppable, a sheet rope can be tied)
+# ---------------------------------------------------------------------------------------
+EXT_WALL = _e("exterior_walls", "grey silicate brick",
+              West="walls_exterior_house_02_000",
+              North="walls_exterior_house_02_001",
+              NorthWest="walls_exterior_house_02_002",
+              SouthEast="walls_exterior_house_02_003",
+              WestWindow="walls_exterior_house_02_008",
+              NorthWindow="walls_exterior_house_02_009",
+              WestDoor="walls_exterior_house_02_010",
+              NorthDoor="walls_exterior_house_02_011")
+W_PUBLIC = _e("interior_walls", "white over teal paint",
+              West="location_restaurant_diner_01_000",
+              North="location_restaurant_diner_01_001",
+              NorthWest="location_restaurant_diner_01_002",
+              SouthEast="location_restaurant_diner_01_003",
+              WestDoor="location_restaurant_diner_01_004",
+              NorthDoor="location_restaurant_diner_01_005")
+W_LAUNDRY = _e("interior_walls", "grey paint over white tiles",
+               West="walls_interior_bathroom_01_016",
+               North="walls_interior_bathroom_01_017",
+               NorthWest="walls_interior_bathroom_01_018",
+               SouthEast="walls_interior_bathroom_01_019",
+               WestWindow="walls_interior_bathroom_01_024",
+               NorthWindow="walls_interior_bathroom_01_025",
+               WestDoor="walls_interior_bathroom_01_026",
+               NorthDoor="walls_interior_bathroom_01_027")
+W_UTILITY = _e("interior_walls", "bare grey concrete",
+               West="walls_garage_01_036",
+               North="walls_garage_01_037",
+               NorthWest="walls_garage_01_038",
+               SouthEast="walls_garage_01_039",
+               WestWindow="walls_garage_01_044",
+               NorthWindow="walls_garage_01_045",
+               WestDoor="walls_garage_01_046",
+               NorthDoor="walls_garage_01_047")
+W_FLAT_HALL = _e("interior_walls", "beige paint",
+                 West="walls_interior_house_02_048",
+                 North="walls_interior_house_02_049",
+                 NorthWest="walls_interior_house_02_050",
+                 SouthEast="walls_interior_house_02_051",
+                 WestWindow="walls_interior_house_02_056",
+                 NorthWindow="walls_interior_house_02_057",
+                 WestDoor="walls_interior_house_02_058",
+                 NorthDoor="walls_interior_house_02_059")
+W_LIVING = _e("interior_walls", "floral wallpaper",
+              West="walls_interior_house_03_052",
+              North="walls_interior_house_03_053",
+              NorthWest="walls_interior_house_03_054",
+              SouthEast="walls_interior_house_03_055",
+              WestWindow="walls_interior_house_03_060",
+              NorthWindow="walls_interior_house_03_061",
+              WestDoor="walls_interior_house_03_062",
+              NorthDoor="walls_interior_house_03_063")
+W_KITCHEN = _e("interior_walls", "cream paint over beige tiles",
+               West="walls_interior_bathroom_01_004",
+               North="walls_interior_bathroom_01_005",
+               NorthWest="walls_interior_bathroom_01_006",
+               SouthEast="walls_interior_bathroom_01_007",
+               WestWindow="walls_interior_bathroom_01_012",
+               NorthWindow="walls_interior_bathroom_01_013",
+               WestDoor="walls_interior_bathroom_01_014",
+               NorthDoor="walls_interior_bathroom_01_015")
+W_BATH = _e("interior_walls", "blue and white tiles",
+            West="walls_interior_bathroom_01_000",
+            North="walls_interior_bathroom_01_001",
+            NorthWest="walls_interior_bathroom_01_002",
+            SouthEast="walls_interior_bathroom_01_003",
+            WestWindow="walls_interior_bathroom_01_008",
+            NorthWindow="walls_interior_bathroom_01_009",
+            WestDoor="walls_interior_bathroom_01_010",
+            NorthDoor="walls_interior_bathroom_01_011")
+RAILING_EXT = _e("exterior_walls", "railing: steel balusters, wood handrail",
+                 West="fixtures_railings_01_028",
+                 North="fixtures_railings_01_029",
+                 NorthWest="fixtures_railings_01_030",
+                 SouthEast="fixtures_railings_01_031")
+RAILING_INT = _e("interior_walls", "railing: steel balusters, wood handrail",
+                 West="fixtures_railings_01_028",
+                 North="fixtures_railings_01_029",
+                 NorthWest="fixtures_railings_01_030",
+                 SouthEast="fixtures_railings_01_031")
+
+# ---------------------------------------------------------------------------------------
+# Floors
+# ---------------------------------------------------------------------------------------
+F_PUBLIC = _e("floors", "worn grey-green tiles",
+              Floor="floors_interior_tilesandwood_01_014")
+F_LAUNDRY = _e("floors", "dark grey tiles",
+               Floor="location_restaurant_bar_01_024")
+F_UTILITY = _e("floors", "grey concrete",
+               Floor="floors_interior_tilesandwood_01_018")
+F_FLAT_HALL = _e("floors", "worn grey boards",
+                 Floor="industry_railroad_05_044")
+F_LIVING = _e("floors", "old boards painted red-brown",
+              Floor="industry_railroad_05_023")
+F_KITCHEN = _e("floors", "dull grey linoleum",
+               Floor="floors_interior_tilesandwood_01_022")
+F_BATH = _e("floors", "small grey tiles",
+            Floor="location_shop_mall_01_022")
+
+# ---------------------------------------------------------------------------------------
+# Grime: dirt along the bottom of walls and the floor beside them
+# ---------------------------------------------------------------------------------------
+GRIME_FLOOR_DARK = _e("grime_floor", "dark dirt",
+                      West="overlay_grime_floor_01_000",
+                      North="overlay_grime_floor_01_001",
+                      East="overlay_grime_floor_01_009",
+                      South="overlay_grime_floor_01_008",
+                      SouthWest="overlay_grime_floor_01_011",
+                      NorthWest="overlay_grime_floor_01_002",
+                      NorthEast="overlay_grime_floor_01_003",
+                      SouthEast="overlay_grime_floor_01_010")
+GRIME_FLOOR_LIGHT = _e("grime_floor", "brown dirt",
+                       West="overlay_grime_floor_01_028",
+                       North="overlay_grime_floor_01_029",
+                       East="overlay_grime_floor_01_037",
+                       South="overlay_grime_floor_01_036",
+                       SouthWest="overlay_grime_floor_01_039",
+                       NorthWest="overlay_grime_floor_01_030",
+                       NorthEast="overlay_grime_floor_01_031",
+                       SouthEast="overlay_grime_floor_01_038")
+GRIME_WALL_DARK = _e("grime_wall", "dark dirt",
+                     **{e: f"overlay_grime_wall_01_{i:03d}" for e, i in (
+                         ("West", 0), ("North", 1), ("NorthWest", 2), ("SouthEast", 3),
+                         ("WestWindow", 8), ("NorthWindow", 9), ("WestDoor", 10),
+                         ("NorthDoor", 11), ("WestTrim", 32), ("NorthTrim", 33),
+                         ("NorthWestTrim", 34), ("SouthEastTrim", 35), ("WestDoubleLeft", 36),
+                         ("WestDoubleRight", 37), ("NorthDoubleLeft", 38),
+                         ("NorthDoubleRight", 39))})
+GRIME_WALL_LIGHT = _e("grime_wall", "brown dirt",
+                      **{e: f"overlay_grime_wall_01_{i:03d}" for e, i in (
+                          ("West", 16), ("North", 17), ("NorthWest", 18), ("SouthEast", 19),
+                          ("WestWindow", 24), ("NorthWindow", 25), ("WestDoor", 26),
+                          ("NorthDoor", 27), ("WestTrim", 40), ("NorthTrim", 41),
+                          ("NorthWestTrim", 42), ("SouthEastTrim", 43), ("WestDoubleLeft", 44),
+                          ("WestDoubleRight", 45), ("NorthDoubleLeft", 46),
+                          ("NorthDoubleRight", 47))})
+
+# ---------------------------------------------------------------------------------------
+# Doors, windows, stairs
+# ---------------------------------------------------------------------------------------
+DOOR_FLAT = _e("doors", "flat entrance: plain brown",
+               West="fixtures_doors_02_016",
+               North="fixtures_doors_02_017",
+               WestOpen="fixtures_doors_02_018",
+               NorthOpen="fixtures_doors_02_019")
+DOOR_INNER = _e("doors", "white, glazed",
+                West="fixtures_doors_01_044",
+                North="fixtures_doors_01_045",
+                WestOpen="fixtures_doors_01_046",
+                NorthOpen="fixtures_doors_01_047")
+DOOR_SERVICE = _e("doors", "grey metal",
+                  West="fixtures_doors_02_048",
+                  North="fixtures_doors_02_049",
+                  WestOpen="fixtures_doors_02_050",
+                  NorthOpen="fixtures_doors_02_051")
+DOOR_SECTION = _e("doors", "section door: dark, glazed",
+                  West="fixtures_doors_01_040",
+                  North="fixtures_doors_01_041",
+                  WestOpen="fixtures_doors_01_042",
+                  NorthOpen="fixtures_doors_01_043")
+FRAME = _e("door_frames", "white frame",
+           West="fixtures_doors_frames_01_000",
+           North="fixtures_doors_frames_01_001")
+FRAME_DARK = _e("door_frames", "dark frame",
+                West="fixtures_doors_frames_01_004",
+                North="fixtures_doors_frames_01_005")
+WINDOW = _e("windows", "white wooden frame",
+            West="fixtures_windows_01_008",
+            North="fixtures_windows_01_009")
+CURTAINS = _e("curtains", "white net curtains",
+              West="fixtures_windows_curtains_01_008",
+              East="fixtures_windows_curtains_01_009",
+              North="fixtures_windows_curtains_01_010",
+              South="fixtures_windows_curtains_01_011")
+STAIRS = _e("stairs", "concrete steps",
+            West1="location_hospitality_sunstarmotel_01_040",
+            West2="location_hospitality_sunstarmotel_01_041",
+            West3="location_hospitality_sunstarmotel_01_042",
+            North1="location_hospitality_sunstarmotel_01_048",
+            North2="location_hospitality_sunstarmotel_01_049",
+            North3="location_hospitality_sunstarmotel_01_050")
+
+BUILDING_TILES = {"ExteriorWall": EXT_WALL, "Door": DOOR_INNER, "DoorFrame": FRAME,
+                  "Window": WINDOW, "Curtains": CURTAINS, "Stairs": STAIRS}
+
+
+# ---------------------------------------------------------------------------------------
+# Rooms (Name shown in BuildingEd, InternalName drives loot and zombie spawns)
+# ---------------------------------------------------------------------------------------
+def rooms():
+    """Fresh Room objects for the shared spaces of one building."""
+    dirty = dict(grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
+    R = {}
+    R["corridor"] = Room("Corridor", "hall", (120, 190, 170), W_PUBLIC, F_PUBLIC, **dirty)
+    # No wall grime in the stair hall: it would smear the railings too
+    R["stairhall"] = Room("Stair hall", "stairwell", (150, 200, 230), W_PUBLIC, F_PUBLIC,
+                          grime_floor=GRIME_FLOOR_DARK)
+    # The open well and the opening above each flight. No floor, no walls of its own:
+    # railings are drawn as wall objects around it.
+    R["well"] = Room("Stair well (open)", "stairwell", (40, 40, 60), None, None)
+    R["laundry"] = Room("Laundry", "laundry", (110, 160, 230), W_LAUNDRY, F_LAUNDRY, **dirty)
+    R["rubbish"] = Room("Rubbish room", "garbage", (150, 140, 90), W_UTILITY, F_UTILITY,
+                        **dirty)
+    R["storage"] = Room("Storage cages", "storageunit", (170, 150, 120), W_UTILITY, F_UTILITY,
+                        **dirty)
+    R["electrical"] = Room("Electrical room", "janitor", (200, 170, 80), W_UTILITY, F_UTILITY,
+                           **dirty)
+    return R
+
+
+def flat_rooms(tag=""):
+    """Rooms of one flat. Every flat needs its own Room objects: BuildingEd only puts a
+    wall between squares of *different* rooms, so two neighbouring flats sharing a
+    'kitchen' room would have no wall between their kitchens."""
+    t = f"Flat {tag}: " if tag else "Flat: "
+    worn = dict(grime_floor=GRIME_FLOOR_LIGHT, grime_wall=GRIME_WALL_LIGHT)
+    return {"flat_hall": Room(t + "hall", "hall", (210, 180, 140), W_FLAT_HALL, F_FLAT_HALL,
+                              **worn),
+            "living": Room(t + "living room", "livingroom", (230, 150, 110), W_LIVING, F_LIVING,
+                           **worn),
+            "kitchen": Room(t + "kitchen", "kitchen", (240, 220, 120), W_KITCHEN, F_KITCHEN,
+                            **worn),
+            "bath": Room(t + "bathroom", "bathroom", (120, 200, 230), W_BATH, F_BATH, **worn)}
+
+
+# ---------------------------------------------------------------------------------------
+# Furniture
+# ---------------------------------------------------------------------------------------
+BED_DOUBLE = _f("double bed",
+                W=[(0, 0, "furniture_bedding_01_030"), (0, 1, "furniture_bedding_01_028"), (1, 0, "furniture_bedding_01_031"), (1, 1, "furniture_bedding_01_029")],
+                N=[(0, 0, "furniture_bedding_01_025"), (0, 1, "furniture_bedding_01_024"), (1, 0, "furniture_bedding_01_027"), (1, 1, "furniture_bedding_01_026")],
+                E=[(0, 0, "furniture_bedding_01_018"), (0, 1, "furniture_bedding_01_016"), (1, 0, "furniture_bedding_01_019"), (1, 1, "furniture_bedding_01_017")],
+                S=[(0, 0, "furniture_bedding_01_021"), (0, 1, "furniture_bedding_01_020"), (1, 0, "furniture_bedding_01_023"), (1, 1, "furniture_bedding_01_022")])
+WARDROBE = _f("wardrobe",
+              W=[(0, 0, "furniture_storage_01_017"), (0, 1, "furniture_storage_01_016")],
+              N=[(0, 0, "furniture_storage_01_018"), (1, 0, "furniture_storage_01_019")],
+              E=[(0, 0, "furniture_storage_01_021"), (0, 1, "furniture_storage_01_020")],
+              S=[(0, 0, "furniture_storage_01_022"), (1, 0, "furniture_storage_01_023")])
+SIDEBOARD = _f("sideboard",
+               W=[(0, 0, "furniture_storage_02_033"), (0, 1, "furniture_storage_02_032")],
+               N=[(0, 0, "furniture_storage_02_034"), (1, 0, "furniture_storage_02_035")],
+               E=[(0, 0, "furniture_storage_02_037"), (0, 1, "furniture_storage_02_036")],
+               S=[(0, 0, "furniture_storage_02_038"), (1, 0, "furniture_storage_02_039")])
+DRESSER = _f("dresser",
+             W=[(0, 0, "furniture_storage_01_012")],
+             N=[(0, 0, "furniture_storage_01_013")],
+             E=[(0, 0, "furniture_storage_01_014")],
+             S=[(0, 0, "furniture_storage_01_015")])
+COFFEE_TABLE = _f("coffee table",
+                  W=[(0, 0, "furniture_tables_low_01_012")],
+                  N=[(0, 0, "furniture_tables_low_01_013")],
+                  E=[(0, 0, "furniture_tables_low_01_012")],
+                  S=[(0, 0, "furniture_tables_low_01_013")])
+TV = _f("TV",
+        W=[(0, 0, "appliances_television_01_008")],
+        N=[(0, 0, "appliances_television_01_009")],
+        E=[(0, 0, "appliances_television_01_010")],
+        S=[(0, 0, "appliances_television_01_011")])
+SOFA = _f("sofa",
+          W=[(0, 0, "furniture_seating_indoor_01_019"), (0, 1, "furniture_seating_indoor_01_018")],
+          N=[(0, 0, "furniture_seating_indoor_01_017"), (1, 0, "furniture_seating_indoor_01_016")],
+          E=[(0, 0, "furniture_seating_indoor_01_023"), (0, 1, "furniture_seating_indoor_01_022")],
+          S=[(0, 0, "furniture_seating_indoor_01_020"), (1, 0, "furniture_seating_indoor_01_021")])
+ARMCHAIR = _f("armchair",
+              W=[(0, 0, "furniture_seating_indoor_01_008")],
+              N=[(0, 0, "furniture_seating_indoor_01_009")],
+              E=[(0, 0, "furniture_seating_indoor_01_010")],
+              S=[(0, 0, "furniture_seating_indoor_01_011")])
+STOVE = _f("stove",
+           W=[(0, 0, "appliances_cooking_01_012")],
+           N=[(0, 0, "appliances_cooking_01_013")],
+           E=[(0, 0, "appliances_cooking_01_014")],
+           S=[(0, 0, "appliances_cooking_01_015")])
+FRIDGE = _f("fridge",
+            W=[(0, 0, "appliances_refrigeration_01_001")],
+            N=[(0, 0, "appliances_refrigeration_01_000")],
+            E=[(0, 0, "appliances_refrigeration_01_003")],
+            S=[(0, 0, "appliances_refrigeration_01_002")])
+COUNTER = _f("counter", corners=True,
+             W=[(0, 0, "fixtures_counters_01_075")],
+             N=[(0, 0, "fixtures_counters_01_077")],
+             E=[(0, 0, "fixtures_counters_01_079")],
+             S=[(0, 0, "fixtures_counters_01_073")],
+             SW=[(0, 0, "fixtures_counters_01_074")],
+             NW=[(0, 0, "fixtures_counters_01_076")],
+             NE=[(0, 0, "fixtures_counters_01_078")],
+             SE=[(0, 0, "fixtures_counters_01_072")])
+KITCHEN_SINK = _f("sink",
+                  W=[(0, 0, "fixtures_sinks_01_004")],
+                  N=[(0, 0, "fixtures_sinks_01_005")],
+                  E=[(0, 0, "fixtures_sinks_01_006")],
+                  S=[(0, 0, "fixtures_sinks_01_007")])
+KITCHEN_TABLE = _f("table",
+                   W=[(0, 0, "furniture_tables_high_01_012")],
+                   N=[(0, 0, "furniture_tables_high_01_013")],
+                   E=[(0, 0, "furniture_tables_high_01_012")],
+                   S=[(0, 0, "furniture_tables_high_01_013")])
+CHAIR = _f("chair",
+           W=[(0, 0, "furniture_seating_indoor_01_056")],
+           N=[(0, 0, "furniture_seating_indoor_01_057")],
+           E=[(0, 0, "furniture_seating_indoor_01_058")],
+           S=[(0, 0, "furniture_seating_indoor_01_059")])
+TOILET = _f("toilet",
+            W=[(0, 0, "fixtures_bathroom_01_001")],
+            N=[(0, 0, "fixtures_bathroom_01_000")],
+            E=[(0, 0, "fixtures_bathroom_01_002")],
+            S=[(0, 0, "fixtures_bathroom_01_003")])
+BATH_SINK = _f("basin",
+               W=[(0, 0, "fixtures_sinks_01_015")],
+               N=[(0, 0, "fixtures_sinks_01_014")],
+               E=[(0, 0, "fixtures_sinks_01_031")],
+               S=[(0, 0, "fixtures_sinks_01_030")])
+BATHTUB = _f("bath",
+             W=[(0, 0, "fixtures_bathroom_01_026"), (1, 0, "fixtures_bathroom_01_027")],
+             N=[(0, 0, "fixtures_bathroom_01_025"), (0, 1, "fixtures_bathroom_01_024")],
+             E=[(0, 0, "fixtures_bathroom_01_054"), (1, 0, "fixtures_bathroom_01_055")],
+             S=[(0, 0, "fixtures_bathroom_01_053"), (0, 1, "fixtures_bathroom_01_052")])
+WASHER = _f("washer",
+            W=[(0, 0, "appliances_laundry_01_005")],
+            N=[(0, 0, "appliances_laundry_01_004")],
+            E=[(0, 0, "appliances_laundry_01_007")],
+            S=[(0, 0, "appliances_laundry_01_006")])
+DRYER = _f("dryer",
+           W=[(0, 0, "appliances_laundry_01_013")],
+           N=[(0, 0, "appliances_laundry_01_012")],
+           E=[(0, 0, "appliances_laundry_01_015")],
+           S=[(0, 0, "appliances_laundry_01_014")])
+FOLDING_TABLE = _f("folding table",
+                   W=[(0, 0, "furniture_tables_high_01_049"), (0, 1, "furniture_tables_high_01_048")],
+                   N=[(0, 0, "furniture_tables_high_01_050"), (1, 0, "furniture_tables_high_01_051")],
+                   E=[(0, 0, "furniture_tables_high_01_049"), (0, 1, "furniture_tables_high_01_048")],
+                   S=[(0, 0, "furniture_tables_high_01_050"), (1, 0, "furniture_tables_high_01_051")])
+WHEELIE_BIN = _f("bin",
+                 W=[(0, 0, "trashcontainers_01_001")],
+                 N=[(0, 0, "trashcontainers_01_000")],
+                 E=[(0, 0, "trashcontainers_01_003")],
+                 S=[(0, 0, "trashcontainers_01_002")])
+CHUTE = _f("chute hatch (placeholder)",
+           W=[(0, 0, "trashcontainers_01_019")],
+           N=[(0, 0, "trashcontainers_01_019")],
+           E=[(0, 0, "trashcontainers_01_019")],
+           S=[(0, 0, "trashcontainers_01_019")])
+DUMPSTER = _f("dumpster",
+              W=[(0, 0, "trashcontainers_01_009"), (0, 1, "trashcontainers_01_008")],
+              N=[(0, 0, "trashcontainers_01_010"), (1, 0, "trashcontainers_01_011")],
+              E=[(0, 0, "trashcontainers_01_029"), (0, 1, "trashcontainers_01_028")],
+              S=[(0, 0, "trashcontainers_01_030"), (1, 0, "trashcontainers_01_031")])
+BAGS = _f("bin bags",
+          W=[(0, 0, "trash_01_040")],
+          N=[(0, 0, "trash_01_040")],
+          E=[(0, 0, "trash_01_040")],
+          S=[(0, 0, "trash_01_040")])
+BAGS2 = _f("bin bags",
+           W=[(0, 0, "trash_01_042")],
+           N=[(0, 0, "trash_01_042")],
+           E=[(0, 0, "trash_01_042")],
+           S=[(0, 0, "trash_01_042")])
+LITTER = _f("litter",
+            W=[(0, 0, "trash_01_022")],
+            N=[(0, 0, "trash_01_022")],
+            E=[(0, 0, "trash_01_022")],
+            S=[(0, 0, "trash_01_022")])
+MATTRESS = _f("old mattress",
+              W=[(0, 0, "carpentry_02_076")],
+              N=[(0, 0, "carpentry_02_076")],
+              E=[(0, 0, "carpentry_02_076")],
+              S=[(0, 0, "carpentry_02_076")])
+BOXES = _f("boxes",
+           W=[(0, 0, "furniture_storage_02_016")],
+           N=[(0, 0, "furniture_storage_02_017")],
+           E=[(0, 0, "furniture_storage_02_018")],
+           S=[(0, 0, "furniture_storage_02_019")])
+OLD_CHAIR = _f("old chair",
+               W=[(0, 0, "furniture_seating_indoor_02_001")],
+               N=[(0, 0, "furniture_seating_indoor_02_000")],
+               E=[(0, 0, "furniture_seating_indoor_02_003")],
+               S=[(0, 0, "furniture_seating_indoor_02_002")])
+METAL_SHELF = _f("metal shelves",
+                 W=[(0, 0, "furniture_shelving_01_025"), (0, 1, "furniture_shelving_01_024")],
+                 N=[(0, 0, "furniture_shelving_01_026"), (1, 0, "furniture_shelving_01_027")],
+                 E=[(0, 0, "furniture_shelving_01_025"), (0, 1, "furniture_shelving_01_024")],
+                 S=[(0, 0, "furniture_shelving_01_026"), (1, 0, "furniture_shelving_01_027")])
+LOCKER = _f("locker",
+            W=[(0, 0, "furniture_storage_02_004")],
+            N=[(0, 0, "furniture_storage_02_005")],
+            E=[(0, 0, "furniture_storage_02_006")],
+            S=[(0, 0, "furniture_storage_02_007")])
+BOOKCASE = _f("bookcase",
+              W=[(0, 0, "furniture_shelving_01_041")],
+              N=[(0, 0, "furniture_shelving_01_040")],
+              E=[(0, 0, "furniture_shelving_01_042")],
+              S=[(0, 0, "furniture_shelving_01_043")])
+RUG_RED = _f("rug", layer="FloorFurniture",
+             W=[(0, 0, "floors_rugs_01_022"), (0, 1, "floors_rugs_01_018"), (0, 2, "floors_rugs_01_016"), (1, 0, "floors_rugs_01_023"), (1, 1, "floors_rugs_01_019"), (1, 2, "floors_rugs_01_017")],
+             N=[(0, 0, "floors_rugs_01_022"), (0, 1, "floors_rugs_01_016"), (1, 0, "floors_rugs_01_021"), (1, 1, "floors_rugs_01_020"), (2, 0, "floors_rugs_01_023"), (2, 1, "floors_rugs_01_017")],
+             E=[(0, 0, "floors_rugs_01_022"), (0, 1, "floors_rugs_01_018"), (0, 2, "floors_rugs_01_016"), (1, 0, "floors_rugs_01_023"), (1, 1, "floors_rugs_01_019"), (1, 2, "floors_rugs_01_017")],
+             S=[(0, 0, "floors_rugs_01_022"), (0, 1, "floors_rugs_01_016"), (1, 0, "floors_rugs_01_021"), (1, 1, "floors_rugs_01_020"), (2, 0, "floors_rugs_01_023"), (2, 1, "floors_rugs_01_017")])
+RUG_GREEN = _f("rug", layer="FloorFurniture",
+               W=[(0, 0, "floors_rugs_01_006"), (0, 1, "floors_rugs_01_002"), (0, 2, "floors_rugs_01_000"), (1, 0, "floors_rugs_01_007"), (1, 1, "floors_rugs_01_003"), (1, 2, "floors_rugs_01_001")],
+               N=[(0, 0, "floors_rugs_01_006"), (0, 1, "floors_rugs_01_000"), (1, 0, "floors_rugs_01_005"), (1, 1, "floors_rugs_01_004"), (2, 0, "floors_rugs_01_007"), (2, 1, "floors_rugs_01_001")],
+               E=[(0, 0, "floors_rugs_01_006"), (0, 1, "floors_rugs_01_002"), (0, 2, "floors_rugs_01_000"), (1, 0, "floors_rugs_01_007"), (1, 1, "floors_rugs_01_003"), (1, 2, "floors_rugs_01_001")],
+               S=[(0, 0, "floors_rugs_01_006"), (0, 1, "floors_rugs_01_000"), (1, 0, "floors_rugs_01_005"), (1, 1, "floors_rugs_01_004"), (2, 0, "floors_rugs_01_007"), (2, 1, "floors_rugs_01_001")])
+PLANT = _f("plant",
+           W=[(0, 0, "vegetation_indoor_01_007")],
+           N=[(0, 0, "vegetation_indoor_01_007")],
+           E=[(0, 0, "vegetation_indoor_01_007")],
+           S=[(0, 0, "vegetation_indoor_01_007")])
+LAMP = _f("floor lamp",
+          W=[(0, 0, "lighting_indoor_01_008")],
+          N=[(0, 0, "lighting_indoor_01_008")],
+          E=[(0, 0, "lighting_indoor_01_008")],
+          S=[(0, 0, "lighting_indoor_01_008")])
+BED_SINGLE = _f("single bed",
+                W=[(0, 0, "furniture_bedding_01_028"), (1, 0, "furniture_bedding_01_029")],
+                N=[(0, 0, "furniture_bedding_01_027"), (0, 1, "furniture_bedding_01_026")],
+                E=[(0, 0, "furniture_bedding_01_016"), (1, 0, "furniture_bedding_01_017")],
+                S=[(0, 0, "furniture_bedding_01_023"), (0, 1, "furniture_bedding_01_022")])
+SHELF_LOW = _f("low shelf",
+               W=[(0, 0, "furniture_shelving_01_023")],
+               N=[(0, 0, "furniture_shelving_01_019")],
+               E=[(0, 0, "furniture_shelving_01_055")],
+               S=[(0, 0, "furniture_shelving_01_051")])

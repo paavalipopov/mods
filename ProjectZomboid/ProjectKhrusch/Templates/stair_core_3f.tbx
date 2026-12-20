@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<building version="3" width="15" height="15" ExteriorWall="5" ExteriorWallTrim="0" Door="3" DoorFrame="2" Window="11" Curtains="1" Shutters="0" Stairs="10" RoofCap="0" RoofSlope="0" RoofTop="0" GrimeWall="0">
+ <tile_entry category="curtains">
+  <tile enum="West" tile="fixtures_windows_curtains_01_008"/>
+  <tile enum="East" tile="fixtures_windows_curtains_01_009"/>
+  <tile enum="North" tile="fixtures_windows_curtains_01_010"/>
+  <tile enum="South" tile="fixtures_windows_curtains_01_011"/>
+ </tile_entry>
+ <tile_entry category="door_frames">
+  <tile enum="West" tile="fixtures_doors_frames_01_000"/>
+  <tile enum="North" tile="fixtures_doors_frames_01_001"/>
+ </tile_entry>
+ <tile_entry category="doors">
+  <tile enum="West" tile="fixtures_doors_01_044"/>
+  <tile enum="North" tile="fixtures_doors_01_045"/>
+  <tile enum="WestOpen" tile="fixtures_doors_01_046"/>
+  <tile enum="NorthOpen" tile="fixtures_doors_01_047"/>
+ </tile_entry>
+ <tile_entry category="exterior_walls">
+  <tile enum="West" tile="fixtures_railings_01_028"/>
+  <tile enum="North" tile="fixtures_railings_01_029"/>
+  <tile enum="NorthWest" tile="fixtures_railings_01_030"/>
+  <tile enum="SouthEast" tile="fixtures_railings_01_031"/>
+ </tile_entry>
+ <tile_entry category="exterior_walls">
+  <tile enum="West" tile="walls_exterior_house_02_000"/>
+  <tile enum="North" tile="walls_exterior_house_02_001"/>
+  <tile enum="NorthWest" tile="walls_exterior_house_02_002"/>
+  <tile enum="SouthEast" tile="walls_exterior_house_02_003"/>
+  <tile enum="WestWindow" tile="walls_exterior_house_02_008"/>
+  <tile enum="NorthWindow" tile="walls_exterior_house_02_009"/>
+  <tile enum="WestDoor" tile="walls_exterior_house_02_010"/>
+  <tile enum="NorthDoor" tile="walls_exterior_house_02_011"/>
+ </tile_entry>
+ <tile_entry category="floors">
+  <tile enum="Floor" tile="floors_interior_tilesandwood_01_014"/>
+ </tile_entry>
+ <tile_entry category="grime_floor">
+  <tile enum="West" tile="overlay_grime_floor_01_000"/>
+  <tile enum="North" tile="overlay_grime_floor_01_001"/>
+  <tile enum="East" tile="overlay_grime_floor_01_009"/>
+  <tile enum="South" tile="overlay_grime_floor_01_008"/>
+  <tile enum="SouthWest" tile="overlay_grime_floor_01_011"/>
+  <tile enum="NorthWest" tile="overlay_grime_floor_01_002"/>
+  <tile enum="NorthEast" tile="overlay_grime_floor_01_003"/>
+  <tile enum="SouthEast" tile="overlay_grime_floor_01_010"/>
+ </tile_entry>
+ <tile_entry category="interior_walls">
+  <tile enum="West" tile="fixtures_railings_01_028"/>
+  <tile enum="North" tile="fixtures_railings_01_029"/>
+  <tile enum="NorthWest" tile="fixtures_railings_01_030"/>
+  <tile enum="SouthEast" tile="fixtures_railings_01_031"/>
+ </tile_entry>
+ <tile_entry category="interior_walls">
+  <tile enum="West" tile="location_restaurant_diner_01_000"/>
+  <tile enum="North" tile="location_restaurant_diner_01_001"/>
+  <tile enum="NorthWest" tile="location_restaurant_diner_01_002"/>
+  <tile enum="SouthEast" tile="location_restaurant_diner_01_003"/>
+  <tile enum="WestDoor" tile="location_restaurant_diner_01_004"/>
+  <tile enum="NorthDoor" tile="location_restaurant_diner_01_005"/>
+ </tile_entry>
+ <tile_entry category="stairs">
+  <tile enum="West1" tile="location_hospitality_sunstarmotel_01_040"/>
+  <tile enum="West2" tile="location_hospitality_sunstarmotel_01_041"/>
+  <tile enum="West3" tile="location_hospitality_sunstarmotel_01_042"/>
+  <tile enum="North1" tile="location_hospitality_sunstarmotel_01_048"/>
+  <tile enum="North2" tile="location_hospitality_sunstarmotel_01_049"/>
+  <tile enum="North3" tile="location_hospitality_sunstarmotel_01_050"/>
+ </tile_entry>
+ <tile_entry category="windows">
+  <tile enum="West" tile="fixtures_windows_01_008"/>
+  <tile enum="North" tile="fixtures_windows_01_009"/>
+ </tile_entry>
+ <user_tiles/>
+ <used_tiles>1 2 3 4 5 6 7 8 9 10 11</used_tiles>
+ <used_furniture></used_furniture>
+ <room Name="Stair hall" InternalName="stairwell" Color="150 200 230" InteriorWall="9" InteriorWallTrim="0" Floor="6" GrimeFloor="7" GrimeWall="0"/>
+ <room Name="Stair well (open)" InternalName="stairwell" Color="40 40 60" InteriorWall="0" InteriorWallTrim="0" Floor="0" GrimeFloor="0" GrimeWall="0"/>
+ <floor>
+  <object type="stairs" x="6" y="5" dir="N" Tile="10"/>
+  <object type="wall" length="3" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="7" y="6" dir="N" Tile="4"/>
+  <rooms>
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0
+</rooms>
+ </floor>
+ <floor>
+  <object type="stairs" x="8" y="5" dir="N" Tile="10"/>
+  <object type="wall" length="3" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="6" y="6" dir="N" Tile="4"/>
+  <object type="wall" length="3" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="8" y="6" dir="N" Tile="4"/>
+  <object type="wall" length="2" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="6" y="9" dir="W" Tile="4"/>
+  <object type="wall" length="1" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="7" y="6" dir="W" Tile="4"/>
+  <rooms>
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,
+1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,
+1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0
+</rooms>
+ </floor>
+ <floor>
+  <object type="wall" length="3" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="7" y="6" dir="N" Tile="4"/>
+  <object type="wall" length="3" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="9" y="6" dir="N" Tile="4"/>
+  <object type="wall" length="2" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="7" y="9" dir="W" Tile="4"/>
+  <object type="wall" length="1" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="7" y="6" dir="W" Tile="4"/>
+  <rooms>
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,
+1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,
+1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
+0,0,0,0,0,1,1,1,1,1,0,0,0,0,0
+</rooms>
+ </floor>
+</building>
