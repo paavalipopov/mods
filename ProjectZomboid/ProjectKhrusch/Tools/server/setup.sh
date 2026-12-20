@@ -7,10 +7,12 @@ set -e
 S="$HOME/pzserver"; C="$HOME/pzcache"
 
 # Unpack the server unless it is already there
-if [ ! -x "$S/jre64/bin/java" ]; then
+if [ ! -f "$S/jre64/bin/java" ]; then
     mkdir -p "$S"
     tar -xf "$HOME/mnt/pzserver-linux/server.tar" -C "$S"
 fi
+# The archive is packed on Windows without execute bits
+chmod +x "$S/jre64/bin/"* "$S/jre64/lib/jspawnhelper" 2>/dev/null || true
 
 # Write the profile; the server fills in the other settings
 mkdir -p "$C/Server"
