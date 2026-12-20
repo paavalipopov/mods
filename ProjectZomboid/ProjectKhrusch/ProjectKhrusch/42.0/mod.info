@@ -5,3 +5,5 @@ poster=poster.png
 modversion=0.1
 versionMin=42.0.0
 tags=Build 42;Map
+pack=ProjectKhrusch
+tiledef=ProjectKhrusch 2786

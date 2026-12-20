@@ -53,6 +53,20 @@ def tilezed():
     return found or _first_dir(os.path.join(z, "Tools", "TileZed") for z in _zomboid_homes())
 
 
+MOD_MEDIA = os.path.normpath(os.path.join(HERE, "..", "ProjectKhrusch", "42.0", "media"))
+
+
+def mod_packs():
+    """Our own texture packs, once build_tiles.py has made them."""
+    p = os.path.join(MOD_MEDIA, "texturepacks", "ProjectKhrusch.pack")
+    return [p] if os.path.exists(p) else []
+
+
+def mod_tiledefs():
+    p = os.path.join(MOD_MEDIA, "ProjectKhrusch.tiles")
+    return p if os.path.exists(p) else None
+
+
 def need(path, what):
     if not path or not os.path.exists(path):
         raise FileNotFoundError(f"{what} not found ({path}); see paths.py")

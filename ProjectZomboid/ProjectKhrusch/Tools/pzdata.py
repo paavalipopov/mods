@@ -49,11 +49,23 @@ class TileDefs:
                 st, sets = pickle.load(f)
             if st == stamp:
                 self.sets = sets
+                self.add_mod_tiles()
                 return
         self.sets = _parse_tiledefs(path)
         os.makedirs(paths.CACHE, exist_ok=True)
         with open(cache, "wb") as f:
             pickle.dump((stamp, self.sets), f)
+        self.add_mod_tiles()
+
+    def add_mod_tiles(self):
+        """Add Khrusch's own tilesets (build_tiles.py) to the vanilla ones."""
+        p = paths.mod_tiledefs()
+        if not p:
+            return
+        import tilepack
+        for ts in tilepack.read_tiles(open(p, "rb").read()):
+            tiles = {f"{ts.name}_{i}": props for i, props in enumerate(ts.tiles) if props}
+            self.sets[ts.name] = (ts.columns, ts.rows, tiles)
 
     def exists(self, name):
         ts, idx = name.rsplit("_", 1)

@@ -16,7 +16,7 @@ _S = None
 def sprites():
     global _S
     if _S is None:
-        _S = Sprites(paths.texture_packs())
+        _S = Sprites(paths.texture_packs() + paths.mod_packs())
     return _S
 
 
@@ -55,8 +55,9 @@ if __name__ == "__main__":
     sheet([(n, [n]) for n in names], out, cols=1, scale=0.75)
 
 
-def grid(cells, out, cols=10, scale=0.5, crop_top=0, title=None):
-    """cells: list of (label, [tile names drawn on top of each other]); one cell each."""
+def grid(cells, out, cols=10, scale=0.5, crop_top=0, title=None, sprites=None):
+    """cells: list of (label, [tile names drawn on top of each other]); one cell each.
+    sprites: optional {tile name: full-frame image} for tiles not in the game's packs."""
     font = ImageFont.load_default()
     cw, ch = int(128 * scale), int((256 - crop_top) * scale)
     rows = (len(cells) + cols - 1) // cols
@@ -69,7 +70,7 @@ def grid(cells, out, cols=10, scale=0.5, crop_top=0, title=None):
         x, y = (i % cols) * cw, top + (i // cols) * (ch + 12)
         bg = Image.new("RGBA", (128, 256), (90, 96, 104, 255))
         for n in names:
-            f, ok = frame(n)
+            f = sprites[n] if sprites and n in sprites else frame(n)[0]
             bg.alpha_composite(f)
         img.paste(bg.crop((0, crop_top, 128, 256)).resize((cw, ch)).convert("RGB"), (x, y))
         d.text((x + 2, y + ch), label[:12], fill=(255, 255, 160), font=font)
