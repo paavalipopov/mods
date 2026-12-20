@@ -119,7 +119,8 @@ def flat(p, R, rng, story="normal"):
     p.fill(R["flat_hall"], 0, 4, 5, 2)
     p.fill(R["bath"], 5, 4, 2, 2)
 
-    p.door(2, 5, "S", tile=kit.DOOR_FLAT, frame=kit.FRAME_DARK)   # entrance
+    entrance = kit.DOOR_FLAT if rng.random() < 0.7 else kit.DOOR_FLAT_WOOD
+    p.door(2, 5, "S", tile=entrance, frame=kit.FRAME_DARK)        # entrance
     p.door(1, 4, "N")                                              # hall -> living room
     p.door(4, 4, "N")                                              # hall -> kitchen
     p.door(5, 4, "W")                                              # hall -> bathroom

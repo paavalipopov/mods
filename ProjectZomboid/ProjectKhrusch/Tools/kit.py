@@ -154,16 +154,23 @@ GRIME_WALL_LIGHT = _e("grime_wall", "brown dirt",
 # ---------------------------------------------------------------------------------------
 # Doors, windows, stairs
 # ---------------------------------------------------------------------------------------
-DOOR_FLAT = _e("doors", "flat entrance: plain brown",
-               West="fixtures_doors_02_016",
-               North="fixtures_doors_02_017",
-               WestOpen="fixtures_doors_02_018",
-               NorthOpen="fixtures_doors_02_019")
-DOOR_INNER = _e("doors", "white, glazed",
-                West="fixtures_doors_01_044",
-                North="fixtures_doors_01_045",
-                WestOpen="fixtures_doors_01_046",
-                NorthOpen="fixtures_doors_01_047")
+# Flat entrances: full-height solid doors, mostly dark red-brown (reads as padded), some wood
+DOOR_FLAT = _e("doors", "flat entrance: dark red-brown panels",
+               West="fixtures_doors_01_012",
+               North="fixtures_doors_01_013",
+               WestOpen="fixtures_doors_01_014",
+               NorthOpen="fixtures_doors_01_015")
+DOOR_FLAT_WOOD = _e("doors", "flat entrance: brown wood panels",
+                    West="fixtures_doors_01_004",
+                    North="fixtures_doors_01_005",
+                    WestOpen="fixtures_doors_01_006",
+                    NorthOpen="fixtures_doors_01_007")
+# Doors inside flats: plain white panel doors, no glass
+DOOR_INNER = _e("doors", "white panels",
+                West="fixtures_doors_01_000",
+                North="fixtures_doors_01_001",
+                WestOpen="fixtures_doors_01_002",
+                NorthOpen="fixtures_doors_01_003")
 DOOR_SERVICE = _e("doors", "grey metal",
                   West="fixtures_doors_02_048",
                   North="fixtures_doors_02_049",
