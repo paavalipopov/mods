@@ -175,7 +175,9 @@ def build(preview=True):
             ts.tiles[base + off] = props
     os.makedirs(os.path.join(MEDIA, "texturepacks"), exist_ok=True)
     with open(os.path.join(MEDIA, "texturepacks", PACK_NAME + ".pack"), "wb") as f:
-        f.write(T.build_pack(images, page_prefix=TILESET + "_"))
+        # Pages named like vanilla's (Tiles2x0, ...) and no wider than its 1024: a page
+        # named like one of its sprites could stand in for that sprite.
+        f.write(T.build_pack(images, page_size=1024, page_prefix="ProjectKhrusch"))
     with open(os.path.join(MEDIA, PACK_NAME + ".tiles"), "wb") as f:
         f.write(T.write_tiles([ts]))
 
