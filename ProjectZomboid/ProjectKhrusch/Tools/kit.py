@@ -465,6 +465,13 @@ LIGHT_SWITCH = _f("light switch", layer="WallFurniture",
                   N=[(0, 0, "lighting_indoor_01_000")],
                   E=[(0, 0, "lighting_indoor_01_002")],
                   S=[(0, 0, "lighting_indoor_01_003")])
+# Ours (build_tiles.py): a red emergency lamp high on the wall; its light comes from
+# media/lua/server/ProjectKhrusch_EmergencyLights.lua and works without power
+EMERGENCY_LAMP = _f("emergency lamp", layer="WallFurniture",
+                    W=[(0, 0, "khrusch_fixtures_01_000")],
+                    N=[(0, 0, "khrusch_fixtures_01_001")],
+                    E=[(0, 0, "khrusch_fixtures_01_002")],
+                    S=[(0, 0, "khrusch_fixtures_01_003")])
 
 # ---------------------------------------------------------------------------------------
 # Map-only tiles: written into the game's map files, never into BuildingEd templates

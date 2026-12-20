@@ -379,6 +379,9 @@ def crossing(f, level, top_level, x0, y0, R,
     crossing_hall(f, x0, y0, R)
     stair_core(f, level, top_level, x0 + HUB[0], y0 + HUB[1], R)
     f.furniture(kit.LIGHT_SWITCH, "W", x0 + 5, y0 + 1)
+    # Emergency lamps on each arm, clear of the corner rooms' doors
+    for lx, ly, d in ((5, 4, "W"), (2, 5, "N"), (12, 5, "N"), (5, 10, "W")):
+        f.furniture(kit.EMERGENCY_LAMP, d, x0 + lx, y0 + ly)
     spots = [(0, 0, False, False), (10, 0, True, False),
              (0, 10, False, True), (10, 10, True, True)]
     for kind, (cx, cy, fx, fy) in zip(corners, spots):
@@ -407,6 +410,9 @@ def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=N
     w = Place(f, x0, y0, WING_L, WING_D, swap=vertical)
     w.fill(R["corridor"], 0, FLAT_D, WING_L, CORRIDOR)
     w.furniture(kit.LIGHT_SWITCH, "N", 1, FLAT_D)
+    # An emergency lamp beside each north flat's door (doors are at 7k + 2 or 7k + 4)
+    for k in range(FLATS_PER_SIDE):
+        w.furniture(kit.EMERGENCY_LAMP, "N", 7 * k + 3, FLAT_D)
     for i in range(FLATS_PER_SIDE):
         for side in "NS":
             p = flat_place(f, x0, y0, side, i, vertical)

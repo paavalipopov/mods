@@ -11,10 +11,10 @@
   <tile enum="North" tile="fixtures_doors_frames_01_001"/>
  </tile_entry>
  <tile_entry category="doors">
-  <tile enum="West" tile="fixtures_doors_01_044"/>
-  <tile enum="North" tile="fixtures_doors_01_045"/>
-  <tile enum="WestOpen" tile="fixtures_doors_01_046"/>
-  <tile enum="NorthOpen" tile="fixtures_doors_01_047"/>
+  <tile enum="West" tile="fixtures_doors_01_000"/>
+  <tile enum="North" tile="fixtures_doors_01_001"/>
+  <tile enum="WestOpen" tile="fixtures_doors_01_002"/>
+  <tile enum="NorthOpen" tile="fixtures_doors_01_003"/>
  </tile_entry>
  <tile_entry category="exterior_walls">
   <tile enum="West" tile="fixtures_railings_01_028"/>

@@ -9,12 +9,16 @@ how the game treats them), and writes:
 
 Tileset khrusch_walls_01 (8 columns). Wall styles follow the vanilla sheet layout:
 plain pieces at base..base+3 (W, N, NW, SE), window and door pieces at base+8..base+11.
+
+Tileset khrusch_fixtures_01 (8 columns): 0-3 the red emergency lamp on a W, N, E or S wall.
+Its light comes from media/lua/server/ProjectKhrusch_EmergencyLights.lua, not from the tile,
+so it shines with the power off.
 """
 import os
 import zlib
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 import paths
 import tilepack as T
@@ -25,6 +29,7 @@ ROOT = os.path.normpath(os.path.join(HERE, ".."))
 MEDIA = os.path.join(ROOT, "ProjectKhrusch", "42.0", "media")
 PACK_NAME = "ProjectKhrusch"
 TILESET = "khrusch_walls_01"
+FIXTURES = "khrusch_fixtures_01"
 COLUMNS = 8
 OFFSETS = (0, 1, 2, 3, 8, 9, 10, 11)
 
@@ -138,6 +143,55 @@ def tile_name(i):
     return f"{TILESET}_{i}"
 
 
+# Wall planes in a 128 x 256 frame: corner where the wall starts, the step along it per
+# pixel of width, and the step out of the wall into the square (1 px)
+WALL_PLANES = {
+    "W": ((0, 224), (1, -0.5), (0.9, 0.45)),
+    "N": ((64, 192), (1, 0.5), (-0.9, 0.45)),
+    "E": ((128, 224), (-1, 0.5), (-0.9, -0.45)),
+    "S": ((0, 224), (1, 0.5), (0.9, -0.45)),
+}
+LAMP_FACINGS = ("W", "N", "E", "S")
+
+
+def emergency_lamp(facing, ss=4):
+    """A small steel box high on the wall with a glowing red lens."""
+    (ox, oy), (ax, ay), (nx, ny) = WALL_PLANES[facing]
+    s0, s1, t0, t1, depth = 22, 42, 150, 160, 5
+
+    def p(s, t, out=0.0):
+        return ((ox + ax * s + nx * out) * ss, (oy + ay * s - t + ny * out) * ss)
+
+    size = (T.FRAME_W * ss, T.FRAME_H * ss)
+    glow = Image.new("RGBA", size, (0, 0, 0, 0))
+    gx, gy = p((s0 + s1) / 2, (t0 + t1) / 2)
+    ImageDraw.Draw(glow).ellipse((gx - 22 * ss, gy - 14 * ss, gx + 22 * ss, gy + 14 * ss),
+                                 fill=(255, 40, 30, 70))
+    glow = glow.filter(ImageFilter.GaussianBlur(7 * ss))
+    img = Image.new("RGBA", size, (0, 0, 0, 0))
+    img.alpha_composite(glow)
+    d = ImageDraw.Draw(img)
+    end = s0 if facing in ("W", "E", "S") else s1          # the end that faces the camera
+    d.polygon([p(end, t0), p(end, t0, depth), p(end, t1, depth), p(end, t1)],
+              fill=(120, 120, 118, 255))                      # side
+    d.polygon([p(s0, t1), p(s1, t1), p(s1, t1, depth), p(s0, t1, depth)],
+              fill=(196, 196, 190, 255))                      # top
+    d.polygon([p(s0, t0, depth), p(s1, t0, depth), p(s1, t1, depth), p(s0, t1, depth)],
+              fill=(150, 150, 146, 255))                      # front frame
+    d.polygon([p(s0 + 2.5, t0 + 2, depth), p(s1 - 2.5, t0 + 2, depth),
+               p(s1 - 2.5, t1 - 2, depth), p(s0 + 2.5, t1 - 2, depth)],
+              fill=(185, 28, 22, 255))                        # lens
+    d.polygon([p(s0 + 7, t0 + 3.5, depth), p(s1 - 7, t0 + 3.5, depth),
+               p(s1 - 7, t1 - 3.5, depth), p(s0 + 7, t1 - 3.5, depth)],
+              fill=(255, 105, 80, 255))                       # bright core
+    return img.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS)
+
+
+def lamp_props(facing):
+    return {"CustomName": "Emergency Light", "GroupName": "Red", "Facing": facing,
+            "IsHigh": "", "MoveType": "WallObject", "attached" + facing: ""}
+
+
 def build(preview=True):
     import tilepack
     sprites = Sprites(paths.texture_packs())
@@ -173,33 +227,45 @@ def build(preview=True):
                     vidx = int(props[key].rsplit("_", 1)[1]) - sbase
                     props[key] = tile_name(base + vidx)
             ts.tiles[base + off] = props
+    fixtures = T.Tileset(FIXTURES, COLUMNS, 1, ident=2)
+    for i, facing in enumerate(LAMP_FACINGS):
+        images[f"{FIXTURES}_{i}"] = emergency_lamp(facing)
+        fixtures.tiles[i] = lamp_props(facing)
+
     os.makedirs(os.path.join(MEDIA, "texturepacks"), exist_ok=True)
     with open(os.path.join(MEDIA, "texturepacks", PACK_NAME + ".pack"), "wb") as f:
         # Pages named like vanilla's (Tiles2x0, ...) and no wider than its 1024: a page
         # named like one of its sprites could stand in for that sprite.
         f.write(T.build_pack(images, page_size=1024, page_prefix="ProjectKhrusch"))
     with open(os.path.join(MEDIA, PACK_NAME + ".tiles"), "wb") as f:
-        f.write(T.write_tiles([ts]))
+        f.write(T.write_tiles([ts, fixtures]))
 
     # The tilesheet for TileZed, and a contact sheet
-    sheet = Image.new("RGBA", (COLUMNS * T.FRAME_W, rows * T.FRAME_H), (0, 0, 0, 0))
-    for name, img in images.items():
-        i = int(name.rsplit("_", 1)[1])
-        sheet.alpha_composite(img, ((i % COLUMNS) * T.FRAME_W, (i // COLUMNS) * T.FRAME_H))
     os.makedirs(paths.CACHE, exist_ok=True)
-    sheet.save(os.path.join(paths.CACHE, TILESET + ".png"))
+    for tset in (ts, fixtures):
+        sheet = Image.new("RGBA", (COLUMNS * T.FRAME_W, tset.rows * T.FRAME_H), (0, 0, 0, 0))
+        for name, img in images.items():
+            if name.rsplit("_", 1)[0] == tset.name:
+                i = int(name.rsplit("_", 1)[1])
+                sheet.alpha_composite(img, ((i % COLUMNS) * T.FRAME_W, (i // COLUMNS) * T.FRAME_H))
+        sheet.save(os.path.join(paths.CACHE, tset.name + ".png"))
     if not preview:
-        print(f"{len(images)} tiles in {TILESET}; pack and .tiles written to {MEDIA}")
+        print(f"{len(images)} tiles in {TILESET} and {FIXTURES}; pack and .tiles written to {MEDIA}")
         return ts
     from sheet import grid
     cells = []
     for label, base, *_ in STYLES:
         for off in (0, 1, 8):
             cells.append((f"{base + off} {label[:6]}", [tile_name(base + off)]))
+    # The lamp on painted walls (W, N), and its E and S versions alone
+    cells.append(("lamp W", [tile_name(16), f"{FIXTURES}_0"]))
+    cells.append(("lamp N", [tile_name(17), f"{FIXTURES}_1"]))
+    cells.append(("lamp E", [f"{FIXTURES}_2"]))
+    cells.append(("lamp S", [f"{FIXTURES}_3"]))
     grid(cells, os.path.join(ROOT, "Previews", "custom_tiles.png"), cols=9, scale=0.6,
-         title=f"{TILESET}: our redrawn walls (W, N, window piece per style)",
+         title=f"{TILESET} (walls: W, N, window piece per style) and {FIXTURES} (emergency lamp)",
          sprites=dict(images))
-    print(f"{len(images)} tiles in {TILESET}; pack and .tiles written to {MEDIA}")
+    print(f"{len(images)} tiles in {TILESET} and {FIXTURES}; pack and .tiles written to {MEDIA}")
     return ts
 
 
