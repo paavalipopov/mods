@@ -180,11 +180,12 @@ class Building:
         return f
 
     def rooms(self):
-        seen = []
+        seen, ids = [], set()
         for f in self.floors:
             for row in f.grid:
                 for r in row:
-                    if r is not None and r not in seen:
+                    if r is not None and id(r) not in ids:
+                        ids.add(id(r))
                         seen.append(r)
         return seen
 

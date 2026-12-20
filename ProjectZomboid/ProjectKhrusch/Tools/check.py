@@ -35,7 +35,7 @@ def check(b, start_room="Stair hall"):
     for lv, f in enumerate(b.floors):
         used = {}
         for o in f.objects:
-            if o.kind != "furniture" or o.ftiles.layer == "FloorFurniture":
+            if o.kind != "furniture" or o.ftiles.layer in ("FloorFurniture", "WallFurniture"):
                 continue
             for (tx, ty) in o.ftiles.entries[o.orient]:
                 x, y = o.x + tx, o.y + ty

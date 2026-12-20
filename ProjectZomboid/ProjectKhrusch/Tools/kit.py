@@ -234,12 +234,15 @@ def rooms():
     return R
 
 
-def flat_rooms(tag=""):
+def flat_rooms(tag="", dirty=False):
     """Rooms of one flat. Every flat needs its own Room objects: BuildingEd only puts a
     wall between squares of *different* rooms, so two neighbouring flats sharing a
-    'kitchen' room would have no wall between their kitchens."""
+    'kitchen' room would have no wall between their kitchens.
+
+    - dirty: dark grime instead of the usual brown, for poor and abandoned flats."""
     t = f"Flat {tag}: " if tag else "Flat: "
-    worn = dict(grime_floor=GRIME_FLOOR_LIGHT, grime_wall=GRIME_WALL_LIGHT)
+    worn = (dict(grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK) if dirty else
+            dict(grime_floor=GRIME_FLOOR_LIGHT, grime_wall=GRIME_WALL_LIGHT))
     return {"flat_hall": Room(t + "hall", "hall", (210, 180, 140), W_FLAT_HALL, F_FLAT_HALL,
                               **worn),
             "living": Room(t + "living room", "livingroom", (230, 150, 110), W_LIVING, F_LIVING,
@@ -446,3 +449,20 @@ SHELF_LOW = _f("low shelf",
                N=[(0, 0, "furniture_shelving_01_019")],
                E=[(0, 0, "furniture_shelving_01_055")],
                S=[(0, 0, "furniture_shelving_01_051")])
+LIGHT_SWITCH = _f("light switch", layer="WallFurniture",
+                  W=[(0, 0, "lighting_indoor_01_001")],
+                  N=[(0, 0, "lighting_indoor_01_000")],
+                  E=[(0, 0, "lighting_indoor_01_002")],
+                  S=[(0, 0, "lighting_indoor_01_003")])
+
+# ---------------------------------------------------------------------------------------
+# Map-only tiles: written into the game's map files, never into BuildingEd templates
+# (the B41 TileZed has no ceilings tileset). Game spelling, no zero padding.
+# ---------------------------------------------------------------------------------------
+CEILING = "ceilings_01_0"         # B42: what the TIS tools put above every room
+GROUND_GRASS = ["blends_natural_01_16", "blends_natural_01_21", "blends_natural_01_22",
+                "blends_natural_01_23"]
+GROUND_ASPHALT = ["blends_street_01_96", "blends_street_01_101", "blends_street_01_102",
+                  "blends_street_01_103"]
+GROUND_PAVING = ["floors_exterior_tilesandstone_01_3", "floors_exterior_tilesandstone_01_5",
+                 "floors_exterior_tilesandstone_01_6"]

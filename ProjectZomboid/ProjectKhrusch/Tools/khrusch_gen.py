@@ -105,8 +105,15 @@ class Place:
 #   5  H H H H H B B
 #          ^ entrance on the south edge of (2, 5)
 # ---------------------------------------------------------------------------------------
-def flat(p, R, rng):
-    """Draw one flat; rng picks the furniture variant."""
+STORIES = ("normal", "poor", "empty", "abandoned")
+
+
+def flat(p, R, rng, story="normal"):
+    """Draw one flat; rng picks the furniture variant.
+
+    - story: "normal", "poor" (mattresses, boxes, little else), "empty" (only the
+      bathroom and kitchen fittings) or "abandoned" (what was left behind, plus junk).
+    """
     p.fill(R["living"], 0, 0, 4, 4)
     p.fill(R["kitchen"], 4, 0, 3, 4)
     p.fill(R["flat_hall"], 0, 4, 5, 2)
@@ -120,15 +127,32 @@ def flat(p, R, rng):
     p.window(2, 0, "N")
     p.window(5, 0, "N")
 
-    living_room(p, rng)
-    kitchen(p, rng)
+    # A light switch in every room, on the wall beside its door
+    for x, y in ((0, 3), (4, 3), (0, 5), (5, 5)):
+        p.furniture(kit.LIGHT_SWITCH, "W", x, y)
 
-    # Furnish the bathroom
+    # Bathroom and kitchen fittings stay in every flat
     p.furniture(kit.BATH_SINK, "N", 5, 4)
     p.furniture(kit.TOILET, "N", 6, 4)
     p.furniture(kit.BATHTUB, "W", 5, 5)
+    p.furniture(kit.COUNTER, "E", 6, 2)
+    p.furniture(kit.KITCHEN_SINK, "E", 6, 2)
+    p.furniture(kit.STOVE, "E", 6, 3)
 
-    # Furnish the hall
+    if story == "normal":
+        living_room(p, rng)
+        kitchen(p, rng)
+        hall(p, rng)
+    elif story == "poor":
+        poor_flat(p, rng)
+    elif story == "abandoned":
+        abandoned_flat(p, rng)
+    elif story != "empty":
+        raise ValueError(f"unknown flat story {story}")
+
+
+def hall(p, rng):
+    """Furnish the 5 x 2 hall (entrance on the south side of (2, 5))."""
     if rng.random() < 0.7:
         p.furniture(kit.WARDROBE, "W", 0, 4)
     else:
@@ -136,6 +160,47 @@ def flat(p, R, rng):
     extra = rng.choices([kit.DRESSER, kit.SHELF_LOW, None], [5, 2, 3])[0]
     if extra:
         p.furniture(extra, "S", 3, 5)
+
+
+def poor_flat(p, rng):
+    """Mattresses on the floor, boxes for wardrobes, an old chair, maybe an old TV."""
+    p.furniture(kit.MATTRESS, "N", 2, 0)
+    p.furniture(kit.MATTRESS, "N", 3, 0)
+    p.furniture(kit.BOXES, "W", 0, 0)
+    if rng.random() < 0.6:
+        p.furniture(kit.OLD_CHAIR, "W", 0, 2)
+    if rng.random() < 0.4:
+        p.furniture(kit.TV, "E", 3, 2)
+    if rng.random() < 0.5:
+        p.furniture(kit.LITTER, "N", 1, 1)
+    p.furniture(kit.CHAIR, "W", 4, 0)
+    p.furniture(kit.KITCHEN_TABLE, "N", 5, 0)
+    if rng.random() < 0.5:
+        p.furniture(kit.FRIDGE, "W", 4, 2)
+    p.furniture(kit.BOXES, "W", 0, 4)
+    if rng.random() < 0.5:
+        p.furniture(kit.BAGS, "S", 3, 5)
+
+
+def abandoned_flat(p, rng):
+    """Heavy pieces left behind, the rest gone; litter, bags and boxes everywhere."""
+    if rng.random() < 0.6:
+        p.furniture(kit.WARDROBE, "W", 0, 0)
+    if rng.random() < 0.5:
+        p.furniture(kit.SOFA, "W", 0, 2)
+    p.furniture(kit.BED_DOUBLE if rng.random() < 0.4 else kit.MATTRESS, "N", 2, 0)
+    # Litter and bin bags can be walked over; boxes only go against the east wall
+    for x, y in ((1, 1), (2, 2), (1, 3), (2, 3)):
+        if rng.random() < 0.6:
+            p.furniture(rng.choice([kit.LITTER, kit.BAGS, kit.BAGS2]), "N", x, y)
+    if rng.random() < 0.6:
+        p.furniture(kit.BOXES, "E", 3, 3)
+    if rng.random() < 0.5:
+        p.furniture(kit.KITCHEN_TABLE, "N", 5, 0)
+    p.furniture(kit.LITTER, "N", 5, 2)
+    if rng.random() < 0.5:
+        p.furniture(kit.BOXES, "W", 0, 4)
+    p.furniture(kit.LITTER, "N", 3, 4)
 
 
 def living_room(p, rng):
@@ -175,14 +240,12 @@ def kitchen(p, rng):
 
     - A table under the window with a chair either side, all in one line.
     - Row 1 stays free so both chairs can be reached.
-    - Sink and stove on the east wall, fridge on the west wall by the door.
+    - The fridge stands on the west wall by the door; the sink and stove on the east
+      wall are fittings that flat() adds to every flat.
     """
     p.furniture(kit.CHAIR, "W", 4, 0)
     p.furniture(kit.KITCHEN_TABLE, "N", 5, 0)
     p.furniture(kit.CHAIR, "E", 6, 0)
-    p.furniture(kit.COUNTER, "E", 6, 2)
-    p.furniture(kit.KITCHEN_SINK, "E", 6, 2)
-    p.furniture(kit.STOVE, "E", 6, 3)
     p.furniture(kit.FRIDGE, "W", 4, 2)
 
 
@@ -241,6 +304,7 @@ def laundry(p, R, level=1):
     """Fit 6 washers, 4 dryers and 2 folding tables."""
     p.fill(R["laundry"], 0, 0, 5, 5)
     p.door(4, 2, "E", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
+    p.furniture(kit.LIGHT_SWITCH, "E", 4, 1)
     for x in range(5):
         p.furniture(kit.WASHER, "N", x, 0)
     for y in range(1, 5):
@@ -257,6 +321,7 @@ def rubbish(p, R, level=1):
     """
     p.fill(R["rubbish"], 0, 0, 5, 5)
     p.door(4, 2, "E", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
+    p.furniture(kit.LIGHT_SWITCH, "E", 4, 1)
     p.furniture(kit.CHUTE, "N", 0, 0)
     if level == 0:
         p.furniture(kit.DUMPSTER, "N", 1, 0)
@@ -281,6 +346,7 @@ def storage(p, R, level=1):
     """Placeholder storage cages: shelves, a locker and boxes."""
     p.fill(R["storage"], 0, 0, 5, 5)
     p.door(4, 2, "E", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
+    p.furniture(kit.LIGHT_SWITCH, "E", 4, 1)
     p.furniture(kit.METAL_SHELF, "N", 0, 0)
     p.furniture(kit.METAL_SHELF, "N", 2, 0)
     p.furniture(kit.LOCKER, "N", 4, 0)
@@ -293,6 +359,7 @@ def electrical(p, R, level=1):
     """Placeholder electrical room: lockers standing in for switch cabinets."""
     p.fill(R["electrical"], 0, 0, 5, 5)
     p.door(4, 2, "E", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
+    p.furniture(kit.LIGHT_SWITCH, "E", 4, 1)
     for x in range(4):
         p.furniture(kit.LOCKER, "N", x, 0)
     p.furniture(kit.METAL_SHELF, "W", 0, 2)
@@ -310,6 +377,7 @@ def crossing(f, level, top_level, x0, y0, R,
     """
     crossing_hall(f, x0, y0, R)
     stair_core(f, level, top_level, x0 + HUB[0], y0 + HUB[1], R)
+    f.furniture(kit.LIGHT_SWITCH, "W", x0 + 5, y0 + 1)
     spots = [(0, 0, False, False), (10, 0, True, False),
              (0, 10, False, True), (10, 10, True, True)]
     for kind, (cx, cy, fx, fy) in zip(corners, spots):
@@ -320,14 +388,29 @@ def crossing(f, level, top_level, x0, y0, R,
 # ---------------------------------------------------------------------------------------
 # Wing 49 x 15: two rows of seven flats along a corridor (local: runs along x)
 # ---------------------------------------------------------------------------------------
-def wing(f, level, x0, y0, R, flat_rooms, seed="wing"):
-    """Add a wing. flat_rooms maps ("N" | "S", i) to that flat's rooms."""
-    f.fill(R["corridor"], x0, y0 + FLAT_D, WING_L, CORRIDOR)
+def flat_place(f, x0, y0, side, i, vertical=False):
+    """The Place of flat i on side "N" or "S" of the wing whose north-west square is (x0, y0)."""
+    w = Place(f, x0, y0, WING_L, WING_D, swap=vertical)
+    gx, gy = w.sq(i * FLAT_W, 0 if side == "N" else FLAT_D + CORRIDOR)
+    mirror = i % 2 == 1              # mirror neighbours so bathrooms share risers
+    return Place(f, gx, gy, FLAT_W, FLAT_D, flip_x=mirror, flip_y=side == "S", swap=vertical)
+
+
+def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=None):
+    """Add a wing. flat_rooms maps ("N" | "S", i) to that flat's rooms.
+
+    - Local x runs along the wing; vertical wings run south, with the local north row of
+      flats on the west side.
+    - stories maps ("N" | "S", i) to a flat story (default: all normal).
+    """
+    w = Place(f, x0, y0, WING_L, WING_D, swap=vertical)
+    w.fill(R["corridor"], 0, FLAT_D, WING_L, CORRIDOR)
+    w.furniture(kit.LIGHT_SWITCH, "N", 1, FLAT_D)
     for i in range(FLATS_PER_SIDE):
-        mirror = i % 2 == 1          # mirror neighbours so bathrooms share risers
-        for side, y, flip_y in (("N", y0, False), ("S", y0 + FLAT_D + CORRIDOR, True)):
-            p = Place(f, x0 + i * FLAT_W, y, FLAT_W, FLAT_D, flip_x=mirror, flip_y=flip_y)
-            flat(p, flat_rooms[side, i], random.Random(f"{seed}/{level}/{side}{i}"))
+        for side in "NS":
+            p = flat_place(f, x0, y0, side, i, vertical)
+            story = (stories or {}).get((side, i), "normal")
+            flat(p, flat_rooms[side, i], random.Random(f"{seed}/{level}/{side}{i}"), story)
 
 
 def section_door(f, x, y, d):

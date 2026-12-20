@@ -3,18 +3,21 @@ for the features Khrusch uses:
   - walls between different rooms and around the building, plus corner posts
   - wall objects, and furniture in the Walls layer
   - doors and windows cut into walls, curtains on the room side
-  - floors, stairs, furniture and rugs
+  - floors, stairs, furniture, wall furniture and rugs
   - grime along walls (room GrimeFloor / GrimeWall)
   - no floor above stairs
 
-The checks and previews use this; nothing here is written to the .tbx.
+The checks, previews and map files use this; nothing here is written to the .tbx.
+Square.tiles() lists a square's tiles in BuildingEd's section order, which is the order
+of the TMX layers and so the order of the tiles in the game's map files.
 """
 
 
 class Square:
     __slots__ = ("x", "y", "exterior", "wallN", "wallW", "wallN_furn", "wallW_furn",
-                 "walls", "floor", "door", "frame", "window", "curtains", "furniture",
-                 "rugs", "floor_grime", "wall_grime", "stairs", "notes")
+                 "walls", "floor", "door", "frame", "window", "curtains", "curtains_es",
+                 "furniture", "wall_furn", "wall_furn_es", "rugs", "floor_grime",
+                 "wall_grime", "stairs", "notes")
 
     def __init__(self, x, y):
         self.x, self.y = x, y
@@ -26,13 +29,39 @@ class Square:
         self.door = None       # (tile name, dir)
         self.frame = None
         self.window = None
-        self.curtains = []     # tile names
+        self.curtains = []     # tile names: curtains on west and north windows
+        self.curtains_es = []  # curtains on east and south windows (drawn after furniture)
         self.furniture = []    # tile names, draw order
+        self.wall_furn = []    # wall furniture on west and north walls (light switches)
+        self.wall_furn_es = [] # wall furniture on east and south walls
         self.rugs = []         # FloorFurniture tiles, drawn on the floor
         self.floor_grime = []
         self.wall_grime = []
         self.stairs = None
         self.notes = []
+
+    def tiles(self):
+        """Tile names in BuildingEd's section order (Floor, FloorGrime, FloorFurniture,
+        Walls, WallGrime, WallFurniture, Frames, Doors, Windows, Curtains, Furniture 1-4,
+        Curtains2, WallFurniture3-4), as BuildingEd exports them and WorldEd stacks them."""
+        out = []
+        if self.floor:
+            out.append(self.floor)
+        out += self.floor_grime[:2]
+        out += self.rugs[-1:]
+        for e, en in self.walls:
+            t = e.tile(en) if _real(e) else None
+            if t:
+                out.append(t)
+        out += [t for t in (self.wallW_furn, self.wallN_furn) if t]
+        out += self.wall_grime[:2]
+        out += self.wall_furn[-2:]
+        out += [t for t in (self.frame, self.door[0] if self.door else None, self.window) if t]
+        out += self.curtains[-1:]
+        out += self.furniture[-4:]
+        out += self.curtains_es[-1:]
+        out += self.wall_furn_es[-2:]
+        return out
 
 
 NONE = "none"
@@ -54,12 +83,13 @@ def layout_floor(b, level, problems=None):
     W, H = b.w, b.h
     sq = {(x, y): Square(x, y) for x in range(W + 1) for y in range(H + 1)}
     rooms = b.rooms()
+    index = {id(r): i for i, r in enumerate(rooms)}
 
     def idx(x, y):
         r = f.room_at(x, y)
         if r is None or r.internal.lower() == "emptyoutside":
             return -1
-        return rooms.index(r)
+        return index[id(r)]
 
     I = {(x, y): idx(x, y) for x in range(W) for y in range(H)}
     for (x, y), i in I.items():
@@ -203,7 +233,7 @@ def layout_floor(b, level, problems=None):
                     dx, dy = (1, 0) if o.dir == "W" else (0, 1)
                     t = sq.get((o.x - dx, o.y - dy))
                     if t is not None:
-                        t.curtains.append(o.curtains.tile("East" if o.dir == "W" else "South"))
+                        t.curtains_es.append(o.curtains.tile("East" if o.dir == "W" else "South"))
                 else:
                     s.curtains.append(o.curtains.tile("West" if o.dir == "W" else "North"))
         elif o.kind == "stairs":
@@ -221,6 +251,9 @@ def layout_floor(b, level, problems=None):
                     continue
                 if o.ftiles.layer == "FloorFurniture":
                     sq[x, y].rugs.append(tile)
+                elif o.ftiles.layer == "WallFurniture":
+                    (sq[x, y].wall_furn if o.orient in ("W", "N") else
+                     sq[x, y].wall_furn_es).append(tile)
                 else:
                     sq[x, y].furniture.append(tile)
 
