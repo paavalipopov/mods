@@ -20,9 +20,15 @@ local function addLight(isoObject)
     if cell:getLightSourceAt(x, y, z) then
         return
     end
+    -- Two ways to add the light, in case one of them isn't there in this build
     local ok, err = pcall(function()
-        cell:addLamppost(IsoLightSource.new(x, y, z, R, G, B, RADIUS))
+        cell:addLamppost(x, y, z, R, G, B, RADIUS)
     end)
+    if not ok then
+        ok, err = pcall(function()
+            cell:addLamppost(IsoLightSource.new(x, y, z, R, G, B, RADIUS))
+        end)
+    end
     if not ok then
         failed = true
         print("ProjectKhrusch: emergency light failed: " .. tostring(err))

@@ -19,11 +19,19 @@ local SERVICE = { laundry = true, garbage = true, storageunit = true, janitor = 
 
 local pending = false
 
+local function area(room)
+    local ok, a = pcall(function() return room:getArea() end)
+    if ok and a then
+        return a
+    end
+    return (room:getX2() - room:getX()) * (room:getY2() - room:getY())
+end
+
 local function kind(room)
     local name = room:getName()
     if name == "stairwell" then return "stairwell" end
     if SERVICE[name] then return "service" end
-    if name == "hall" and room:getArea() > 40 then return "corridor" end
+    if name == "hall" and area(room) > 40 then return "corridor" end
     return "flat"
 end
 
@@ -46,7 +54,7 @@ local function fillLoadedRoom(room, px, py, mult)
     if not cell:getGridSquare(x1, y1, z) or not cell:getGridSquare(x2 - 1, y2 - 1, z) then
         return 0
     end
-    local expected = room:getArea() * PER_SQUARE[kind(room)] * mult
+    local expected = area(room) * PER_SQUARE[kind(room)] * mult
     local count = math.floor(expected)
     if ZombRandFloat(0, 1) < expected - count then
         count = count + 1
