@@ -44,8 +44,18 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
   - concrete with small stones in it, for the outer walls (from `walls_garage_02`);
   - corridor paint: green, blue or brown oil paint below, whitewash above, with a thin dark line between (from `walls_interior_house_03`); each wing and each stair hall keeps one colour on every floor;
   - three faded wallpapers (from `walls_interior_house_02`–`04`), in the flats' wallpaper mix.
+- It also draws the tileset `khrusch_fixtures_01`: a small red emergency lamp for W, N, E and S walls (0–3). The lamps sit beside each north flat's door in the corridors and on the four arms of each stair hall.
 - It writes `ProjectKhrusch/42.0/media/texturepacks/ProjectKhrusch.pack` and `ProjectKhrusch/42.0/media/ProjectKhrusch.tiles`, which git ignores; `mod.info` loads them (`pack=`, `tiledef=`). `build_map.py` runs it first.
-- TileZed doesn't know this tileset yet, so the templates show those walls as missing tiles there.
+- TileZed doesn't know these tilesets yet, so the templates show those walls and lamps as missing tiles there.
+
+## Scripts
+
+Lua in `ProjectKhrusch/42.0/media/lua/server/`:
+
+- `ProjectKhrusch_IndoorZombies.lua`: the game empties the building a new character starts in, and the whole block is one building. Right after a start, this marks the block's rooms as not visited again, except the start flat, so the game fills them with zombies as they load; rooms already loaded get zombies at once, at least 12 squares from the start. It logs one line to `console.txt`.
+- `ProjectKhrusch_EmergencyLights.lua`: puts a dim red light at each emergency lamp when its square loads. The light isn't on the grid, so it stays on after the power goes out.
+
+The block stays one building on purpose: the game hides the upper floors of the building you are in, so separate buildings side by side would draw their upper floors over you.
 
 ## Tile images for TileZed
 
@@ -85,6 +95,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 - Rugs sit in BuildingEd's floor-furniture layer, under other furniture.
 - Grime (dirt along the bottom of walls and the floor beside them) is set per room: dark in corridors and service rooms, brown in flats. The stair hall has floor grime only, because wall grime would also smear the railings.
 - Each flat's furniture comes from a random generator seeded with the flat's place and floor, so rebuilding gives the same flats.
+- Doors: flat entrances are full-height solid doors (`fixtures_doors_01_012`, some `_004`), doors inside flats plain white panel doors (`_000`); the glazed dark door (`_040`) is for section doors and entrances. A door's frame comes from the wall it sits in, so it follows the room's wallpaper.
 - Light switches are wall furniture beside each room's door. The bathroom and kitchen fittings (basin, toilet, bath, counter, sink, stove) are in every flat, whatever its story.
 - All vanilla tiles used exist both in the B42 tile definitions and in the B41 TileZed tilesets. The map files add three B42-only kinds: the ceiling tile (`ceilings_01_0`), and the ground tiles around and inside the block.
 

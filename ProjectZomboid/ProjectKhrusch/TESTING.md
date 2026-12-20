@@ -11,7 +11,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    game, Solo shows Select World with "Khrusch: test block"; it starts and you spawn in a flat's hall, on any floor.
 2. Looks: walls, doors, windows, floors and furniture appear as in the previews; no red
    question marks or missing walls. Upper floors hide when you are inside.
-3. Light: switches turn room lights on and off while the power is on.
+3. Light: switches turn room lights on and off while the power is on. Corridors and stair
+   halls have red emergency lamps that glow dimly, with or without power.
 4. Getting around: flat doors, the section doors between corridors and crossings, the
    stairs, and the well. You can climb over the well's railings and drop to the floor
    below; a sheet rope can be tied to them.
@@ -20,7 +21,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    the courtyards and the open ground (B42's world generation).
 6. Flats: poor ones (mattresses, boxes), empty ones (fittings only) and abandoned ones
    (junk, darker grime), and whole poor wings or floors.
-7. Zombies and loot: how many zombies (chunk intensity 3 in the block, 1 outside);
-   kitchens, bathrooms and living rooms hold loot.
+7. Zombies and loot: how many zombies (chunk intensity 3 in the block, 1 outside); after a
+   start in a flat, the rest of the block still has zombies (`console.txt` has a line
+   "ProjectKhrusch: start building has ..."); kitchens, bathrooms and living rooms hold loot.
 8. Performance: loading time, and frame rate in the corridors and crossings. The whole
    block is one building of about 5,800 rooms, as the TIS tools would make it.
