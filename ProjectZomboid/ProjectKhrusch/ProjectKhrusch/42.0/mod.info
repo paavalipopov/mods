@@ -1,0 +1,7 @@
+name=ProjectKhrusch
+id=ProjectKhrusch
+description=A map set inside one endless Soviet apartment block, with small inner courtyards. Test build: one block of 3 x 3 courtyards, 4 floors. Work in progress.
+poster=poster.png
+modversion=0.1
+versionMin=42.0.0
+tags=Build 42;Map

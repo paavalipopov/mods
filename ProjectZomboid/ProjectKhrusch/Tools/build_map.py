@@ -1,0 +1,157 @@
+"""Build the playable test map into the mod folder.
+
+    python build_map.py                 # 3 x 3 courtyards, 4 floors
+    python build_map.py --courts 2 --floors 6 --no-previews
+
+Writes ProjectKhrusch/42.0/media/maps/ProjectKhrusch/: the cell's .lotheader, .lotpack
+and chunkdata, map.info, spawnpoints.lua and objects.lua, plus build_info.json (what was
+generated, for the notes). Previews go to ../Previews/map_*.png.
+
+The map is a world of its own (no lots= line in map.info), one cell at CELL.
+"""
+import argparse
+import json
+import os
+import time
+import zlib
+from collections import Counter
+
+import khrusch_block as KB
+import kit
+import lotgen
+from pzdata import TileDefs
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, ".."))
+MOD = os.path.join(ROOT, "ProjectKhrusch", "42.0")
+MAP_NAME = "ProjectKhrusch"
+MAP_DIR = os.path.join(MOD, "media", "maps", MAP_NAME)
+PREVIEWS = os.path.join(ROOT, "Previews")
+CELL = (0, 0)
+TITLE = "Khrusch: test block"
+
+Z_BLOCK = 3          # zombie intensity per chunk inside the block (vanilla B42: 0-10)
+Z_OUTSIDE = 1
+
+PROFESSIONS = ["burgerflipper", "burglar", "carpenter", "chef", "constructionworker",
+               "doctor", "electrician", "engineer", "farmer", "fireofficer", "fisherman",
+               "fitnessInstructor", "lumberjack", "mechanics", "metalworker", "nurse",
+               "parkranger", "policeofficer", "rancher", "repairman", "securityguard",
+               "smither", "tailor", "unemployed", "veteran"]
+
+
+def _pick(options, x, y, salt=0):
+    return options[zlib.crc32(f"{x},{y},{salt}".encode()) % len(options)]
+
+
+def make_ground(info):
+    """Paths along the walls, grass elsewhere: in the courtyards and around the block."""
+    ox, oy = info["origin"]
+    ext = info["extent"]
+
+    def inside(x, y):
+        return ox <= x < ox + ext and oy <= y < oy + ext
+
+    def ground(x, y):
+        if inside(x, y):
+            lx, ly = (x - ox) % KB.MODULE, (y - oy) % KB.MODULE
+            # Courtyard squares run from CROSS to MODULE - 1 in both directions
+            edge = min(lx - KB.CROSS, KB.MODULE - 1 - lx, ly - KB.CROSS, KB.MODULE - 1 - ly)
+            if edge == 0:
+                return [_pick(kit.GROUND_PAVING, x, y)]
+            return [_pick(kit.GROUND_GRASS, x, y)]
+        d = max(ox - x, x - (ox + ext - 1), oy - y, y - (oy + ext - 1))
+        if d <= 2:
+            return [_pick(kit.GROUND_PAVING, x, y)]
+        if 6 <= d <= 11:
+            return [_pick(kit.GROUND_ASPHALT, x, y)]
+        return [_pick(kit.GROUND_GRASS, x, y)]
+    return ground
+
+
+def make_zombies(info):
+    ox, oy = info["origin"]
+    ext = info["extent"]
+
+    def z(cx, cy):
+        x0, y0 = cx * 8, cy * 8
+        overlaps = x0 + 8 > ox and x0 < ox + ext and y0 + 8 > oy and y0 < oy + ext
+        return Z_BLOCK if overlaps else Z_OUTSIDE
+    return z
+
+
+def write_text(path, text):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def write_map_files(info):
+    cx, cy = CELL
+    write_text(os.path.join(MAP_DIR, "map.info"),
+               f"title={TITLE}\n"
+               "fixed2x=true\n"
+               "description=One test block of the Khrusch megastructure: "
+               f"{info['courts']} x {info['courts']} courtyards, {info['floors']} floors.\n"
+               f"zoomX={cx * 256 + 128}\nzoomY={cy * 256 + 128}\nzoomS=3.0\n")
+    lines = [f"        {{ posX = {cx * 256 + x}, posY = {cy * 256 + y}, posZ = {z} }},"
+             for x, y, z in info["spawns"]]
+    body = ["function SpawnPoints()", "    local flats = {"] + lines + ["    }", "    return {"]
+    body += [f"        {p} = flats," for p in PROFESSIONS]
+    body += ["    }", "end", ""]
+    write_text(os.path.join(MAP_DIR, "spawnpoints.lua"), "\n".join(body))
+    write_text(os.path.join(MAP_DIR, "objects.lua"), "objects = {\n}\n")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--courts", type=int, default=3)
+    ap.add_argument("--floors", type=int, default=4)
+    ap.add_argument("--seed", default="khrusch")
+    ap.add_argument("--no-previews", action="store_true")
+    a = ap.parse_args()
+
+    t0 = time.time()
+    b, info = KB.build_block(courts=a.courts, floors=a.floors, seed=a.seed,
+                             origin=(24, 24) if a.courts == 3 else (40, 40))
+    print(f"block: {a.courts} x {a.courts} courtyards, {a.floors} floors, "
+          f"{len(b.rooms())} BuildingEd rooms ({time.time() - t0:.1f}s)")
+
+    problems = []
+    cm = lotgen.from_building(b, ground=make_ground(info), problems=problems)
+    for p in problems[:20]:
+        print("  layout:", p)
+    td = TileDefs()
+    os.makedirs(MAP_DIR, exist_ok=True)
+    warnings = lotgen.write(cm, *CELL, MAP_DIR, tiledefs=td, zombies=make_zombies(info))
+    for w in warnings:
+        print("  warning:", w)
+    write_map_files(info)
+    sizes = {f: os.path.getsize(os.path.join(MAP_DIR, f)) for f in sorted(os.listdir(MAP_DIR))}
+    biggest = max(len(bb) for bb in cm.buildings)
+    summary = {
+        "courts": a.courts, "floors": a.floors, "seed": a.seed, "cell": CELL,
+        "levels": sorted(cm.levels), "rooms": len(cm.rooms), "buildings": len(cm.buildings),
+        "largest_building_rooms": biggest,
+        "room_names": dict(Counter(r.name for r in cm.rooms).most_common()),
+        "flat_stories": dict(info["stories"]),
+        "wing_floor_themes": dict(Counter(info["themes"].values())),
+        "spawn_points": len(info["spawns"]),
+        "squares": sum(len(st) for st in cm.levels.values()),
+        "files": sizes,
+    }
+    write_text(os.path.join(MAP_DIR, "build_info.json"), json.dumps(summary, indent=1) + "\n")
+    print(json.dumps({k: v for k, v in summary.items() if k != "room_names"}, indent=1))
+    print(f"map written in {time.time() - t0:.1f}s")
+
+    if not a.no_previews:
+        import render
+        os.makedirs(PREVIEWS, exist_ok=True)
+        render.cell_plan(cm, os.path.join(PREVIEWS, "map_plan_floor1.png"), level=1)
+        ox, oy = info["origin"]
+        render.cell_iso(cm, ox, oy, 40, 40, [0], os.path.join(PREVIEWS, "map_iso_ground.png"))
+        render.cell_iso(cm, ox, oy, 24, 24, [1], os.path.join(PREVIEWS, "map_iso_floor1.png"))
+        print(f"previews drawn in {time.time() - t0:.1f}s")
+
+
+if __name__ == "__main__":
+    main()

@@ -263,7 +263,7 @@ def iso(b, levels=None, path=None, cut=True, scale=0.5, bg=(30, 32, 36), level_g
                 rail = _is_rail(e)
                 _draw(img, e.tile(en) or e.tile(en.replace("Door", "").replace("Window", "")),
                       X, Y, None if rail else wall_crop)
-            for t in s.wall_grime:
+            for t in s.wall_grime + s.wall_furn:
                 _draw(img, t, X, Y, wall_crop)
             _draw(img, s.frame, X, Y, wall_crop)
             if s.door:
@@ -273,9 +273,112 @@ def iso(b, levels=None, path=None, cut=True, scale=0.5, bg=(30, 32, 36), level_g
                 _draw(img, c, X, Y, wall_crop)
             for t in s.furniture:
                 _draw(img, t, X, Y)
+            for t in s.curtains_es + s.wall_furn_es:
+                _draw(img, t, X, Y, wall_crop)
     out = img.convert("RGB")
     if scale != 1:
         out = out.resize((int(out.width * scale), int(out.height * scale)), Image.LANCZOS)
     if path:
         out.save(path)
     return out
+
+
+# ---------------------------------------------------------------------------------------
+# Views of a whole cell, drawn from the map data (lotgen.CellMap) rather than a building
+# ---------------------------------------------------------------------------------------
+_kinds = None
+
+
+def _tile_kinds():
+    """Game tile names of the kit, sorted into floor-like and wall-like."""
+    global _kinds
+    if _kinds is None:
+        import kit
+        from tbx import TileEntry, FurnitureTiles
+        floor, wall = set(), set()
+        for v in vars(kit).values():
+            if isinstance(v, TileEntry):
+                names = {norm(t) for t in v.tiles.values() if t}
+                if v.category in ("floors", "grime_floor"):
+                    floor |= names
+                elif v.category in ("exterior_walls", "interior_walls", "doors", "door_frames",
+                                    "windows", "curtains", "grime_wall"):
+                    wall |= names
+            elif isinstance(v, FurnitureTiles):
+                names = {norm(t) for e in v.entries.values() for t in e.values()}
+                if v.layer == "FloorFurniture":
+                    floor |= names
+                elif v.layer in ("WallFurniture", "Walls"):
+                    wall |= names
+        floor |= {norm(t) for t in kit.GROUND_GRASS + kit.GROUND_ASPHALT + kit.GROUND_PAVING}
+        floor.add(kit.CEILING)
+        _kinds = (floor, wall)
+    return _kinds
+
+
+ROOM_COLOURS = {"livingroom": (205, 140, 105), "kitchen": (230, 205, 120),
+                "bathroom": (120, 190, 220), "hall": (190, 170, 140),
+                "stairwell": (150, 190, 215), "laundry": (110, 150, 220),
+                "garbage": (140, 130, 90), "storageunit": (160, 140, 115),
+                "janitor": (190, 160, 80)}
+
+
+def cell_plan(cm, path, level=0, px=4):
+    """Top-down plan of one level: rooms by type, room borders, open ground and holes."""
+    n = cm.size
+    img = Image.new("RGB", (n * px, n * px), (40, 44, 40))
+    d = ImageDraw.Draw(img)
+    st = cm.levels.get(level, {})
+    floor, _ = _tile_kinds()
+    for (x, y), ts in st.items():
+        idx = cm.room_sq.get((x, y, level))
+        if idx is not None:
+            col = ROOM_COLOURS.get(cm.rooms[idx].name, (200, 200, 200))
+            if not any(t in floor for t in ts):
+                col = (25, 25, 35)                      # hole
+        elif any(t.startswith("blends_natural") for t in ts):
+            col = (95, 130, 75)
+        elif ts and ts[0] in floor:
+            col = (120, 120, 115)
+        else:
+            continue
+        d.rectangle([x * px, y * px, x * px + px - 1, y * px + px - 1], fill=col)
+    for (x, y, z), idx in cm.room_sq.items():
+        if z != level:
+            continue
+        if cm.room_sq.get((x + 1, y, z)) != idx:
+            d.line([(x + 1) * px - 1, y * px, (x + 1) * px - 1, (y + 1) * px - 1], fill=(30, 30, 30))
+        if cm.room_sq.get((x, y + 1, z)) != idx:
+            d.line([x * px, (y + 1) * px - 1, (x + 1) * px - 1, (y + 1) * px - 1], fill=(30, 30, 30))
+    img.save(path)
+
+
+def cell_iso(cm, x0, y0, w, h, levels, path, cut=True, scale=0.5, bg=(30, 32, 36),
+             level_gap=192):
+    """Isometric view of a w x h window of the cell, drawn from the map's tile stacks."""
+    floor, wall = _tile_kinds()
+    W = (w + h + 2) * 64
+    Ht = (w + h + 2) * 32 + 256 + level_gap * (max(levels) - min(levels))
+    img = Image.new("RGBA", (W, Ht), bg + (255,))
+    ox = (h + 1) * 64 - 64
+    oy = level_gap * (max(levels) - min(levels))
+    crop = 150 if cut else None
+    for lv in levels:
+        st = cm.levels.get(lv, {})
+        zoff = -(lv - min(levels)) * level_gap
+        cells = sorted(((x, y) for x in range(x0, x0 + w) for y in range(y0, y0 + h)
+                        if (x, y) in st), key=lambda p: (p[0] + p[1], p[0]))
+        for x, y in cells:
+            X, Y = ox + (x - x0 - (y - y0)) * 64, oy + zoff + (x - x0 + y - y0) * 32
+            for t in st[x, y]:
+                if t in floor:
+                    _draw(img, t, X, Y)
+        for x, y in cells:
+            X, Y = ox + (x - x0 - (y - y0)) * 64, oy + zoff + (x - x0 + y - y0) * 32
+            for t in st[x, y]:
+                if t not in floor:
+                    _draw(img, t, X, Y, crop if t in wall else None)
+    out = img.convert("RGB")
+    if scale != 1:
+        out = out.resize((int(out.width * scale), int(out.height * scale)), Image.LANCZOS)
+    out.save(path)
