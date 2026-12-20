@@ -111,6 +111,8 @@ def main():
     a = ap.parse_args()
 
     t0 = time.time()
+    import build_tiles   # our own tiles first: the map uses them
+    build_tiles.build(preview=not a.no_previews)
     b, info = KB.build_block(courts=a.courts, floors=a.floors, seed=a.seed,
                              origin=(24, 24) if a.courts == 3 else (40, 40))
     print(f"block: {a.courts} x {a.courts} courtyards, {a.floors} floors, "

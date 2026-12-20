@@ -36,7 +36,16 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 
 - Needs Python 3.9+ and Pillow (`pip install pillow`).
 - Run `python Tools/build_phase1.py` to write the templates, check them and draw the previews. Add `--no-previews` to skip drawing.
-- The tools read game data (tile definitions and texture packs) from a copy of the game's media folder named `pz_media_src`. They look next to Item Merge's tools and in `Zomboid\Workshop\MyMod\modding_docs`; set `KHRUSCH_MEDIA` to use another copy.
+- The tools read game data (tile definitions and texture packs) from a copy of the game's media folder named `pz_media_src`. They use the one next to Item Merge's tools (`ItemMerge/Tools/pz_media_src`, made by its `update_pz_media.cmd`); set `KHRUSCH_MEDIA` to use another copy.
+
+## Our own tiles
+
+- `Tools/build_tiles.py` redraws vanilla walls into the tileset `khrusch_walls_01` (picture: `Previews/custom_tiles.png`):
+  - concrete with small stones in it, for the outer walls (from `walls_garage_02`);
+  - corridor paint: green, blue or brown oil paint below, whitewash above, with a thin dark line between (from `walls_interior_house_03`); each wing and each stair hall keeps one colour on every floor;
+  - three faded wallpapers (from `walls_interior_house_02`–`04`), in the flats' wallpaper mix.
+- It writes `ProjectKhrusch/42.0/media/texturepacks/ProjectKhrusch.pack` and `ProjectKhrusch/42.0/media/ProjectKhrusch.tiles`, which git ignores; `mod.info` loads them (`pack=`, `tiledef=`). `build_map.py` runs it first.
+- TileZed doesn't know this tileset yet, so the templates show those walls as missing tiles there.
 
 ## Tile images for TileZed
 
@@ -49,6 +58,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 - `khrusch_gen.py`: the templates, flat stories, and `Place`, which moves, mirrors and turns a template.
 - `khrusch_block.py`: the test block: crossings, wings in both directions, services, entrances, stories and spawn points.
 - `lotgen.py`: turns a building that covers a cell into the game's map files, as the TIS tools would (tile order, B42 ceilings, rooms, buildings, room objects, chunkdata).
+- `build_tiles.py`: our own tileset (see above); `tilepack.py` reads and writes `.tiles` files and builds `.pack` files.
 - `lotfile.py`: reads and writes `.lotheader`, `.lotpack` and `chunkdata` (Build 42 formats; round-trips vanilla cells byte for byte).
 - `build_map.py`: builds the test map, its `map.info`, `spawnpoints.lua` and `objects.lua`, and the map previews.
 - `Stage-Release.ps1`: copies the built mod into `Zomboid\mods`.
@@ -76,7 +86,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 - Grime (dirt along the bottom of walls and the floor beside them) is set per room: dark in corridors and service rooms, brown in flats. The stair hall has floor grime only, because wall grime would also smear the railings.
 - Each flat's furniture comes from a random generator seeded with the flat's place and floor, so rebuilding gives the same flats.
 - Light switches are wall furniture beside each room's door. The bathroom and kitchen fittings (basin, toilet, bath, counter, sink, stove) are in every flat, whatever its story.
-- All tiles used exist both in the B42 tile definitions and in the B41 TileZed tilesets. The map files add three B42-only kinds: the ceiling tile (`ceilings_01_0`), and the ground tiles around and inside the block.
+- All vanilla tiles used exist both in the B42 tile definitions and in the B41 TileZed tilesets. The map files add three B42-only kinds: the ceiling tile (`ceilings_01_0`), and the ground tiles around and inside the block.
 
 ## Map files
 

@@ -138,7 +138,7 @@ def tile_name(i):
     return f"{TILESET}_{i}"
 
 
-def build():
+def build(preview=True):
     import tilepack
     sprites = Sprites(paths.texture_packs())
     vanilla = {t.name: t for t in tilepack.read_tiles(open(
@@ -186,6 +186,9 @@ def build():
         sheet.alpha_composite(img, ((i % COLUMNS) * T.FRAME_W, (i // COLUMNS) * T.FRAME_H))
     os.makedirs(paths.CACHE, exist_ok=True)
     sheet.save(os.path.join(paths.CACHE, TILESET + ".png"))
+    if not preview:
+        print(f"{len(images)} tiles in {TILESET}; pack and .tiles written to {MEDIA}")
+        return ts
     from sheet import grid
     cells = []
     for label, base, *_ in STYLES:
