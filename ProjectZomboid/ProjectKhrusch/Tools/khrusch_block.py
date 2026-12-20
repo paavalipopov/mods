@@ -88,10 +88,16 @@ def build_block(courts=3, floors=4, origin=(24, 24), size=256, seed="khrusch"):
     info = {"spawns": [], "stories": Counter(), "themes": themes, "origin": origin,
             "extent": ext, "courts": courts, "floors": floors}
 
+    # Each wing and each crossing keeps one corridor paint on every floor
+    paint_rng = random.Random(f"{seed}/paints")
+    hall_rooms = {ij: kit.stairhall_room(paint_rng.choice(kit.CORRIDOR_PAINTS)) for ij in corners}
+    corridor_rooms = {w: kit.corridor_room(paint_rng.choice(kit.CORRIDOR_PAINTS)) for w in wings}
+
     for lv, f in enumerate(b.floors):
         for (i, j), kinds in corners.items():
             x0, y0 = ox + MODULE * i, oy + MODULE * j
-            G.crossing(f, lv, floors - 1, x0, y0, R, corners=kinds)
+            G.crossing(f, lv, floors - 1, x0, y0, dict(R, stairhall=hall_rooms[i, j]),
+                       corners=kinds)
             # Entrances on the ground floor where an arm reaches the outside, windows above
             ends = []
             if i == 0:
@@ -119,8 +125,8 @@ def build_block(courts=3, floors=4, origin=(24, 24), size=256, seed="khrusch"):
                 f"{wing_name(w)} {lv}{key[0]}{key[1] + 1}", dirty=st in ("poor", "abandoned"),
                 rng=random.Random(f"{seed}/{wing_name(w)}/{lv}/{key[0]}{key[1]}/walls"))
                 for key, st in stories.items()}
-            G.wing(f, lv, x0, y0, R, rooms, seed=f"{seed}/{wing_name(w)}", vertical=vertical,
-                   stories=stories)
+            G.wing(f, lv, x0, y0, dict(R, corridor=corridor_rooms[w]), rooms,
+                   seed=f"{seed}/{wing_name(w)}", vertical=vertical, stories=stories)
             info["stories"].update(stories.values())
 
             # Doors between the corridor and the crossing arms at both ends

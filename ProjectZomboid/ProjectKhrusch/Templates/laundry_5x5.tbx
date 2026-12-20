@@ -27,14 +27,14 @@
   <tile enum="NorthOpen" tile="fixtures_doors_02_051"/>
  </tile_entry>
  <tile_entry category="exterior_walls">
-  <tile enum="West" tile="walls_garage_02_016"/>
-  <tile enum="North" tile="walls_garage_02_017"/>
-  <tile enum="NorthWest" tile="walls_garage_02_018"/>
-  <tile enum="SouthEast" tile="walls_garage_02_019"/>
-  <tile enum="WestWindow" tile="walls_garage_02_024"/>
-  <tile enum="NorthWindow" tile="walls_garage_02_025"/>
-  <tile enum="WestDoor" tile="walls_garage_02_026"/>
-  <tile enum="NorthDoor" tile="walls_garage_02_027"/>
+  <tile enum="West" tile="khrusch_walls_01_000"/>
+  <tile enum="North" tile="khrusch_walls_01_001"/>
+  <tile enum="NorthWest" tile="khrusch_walls_01_002"/>
+  <tile enum="SouthEast" tile="khrusch_walls_01_003"/>
+  <tile enum="WestWindow" tile="khrusch_walls_01_008"/>
+  <tile enum="NorthWindow" tile="khrusch_walls_01_009"/>
+  <tile enum="WestDoor" tile="khrusch_walls_01_010"/>
+  <tile enum="NorthDoor" tile="khrusch_walls_01_011"/>
  </tile_entry>
  <tile_entry category="floors">
   <tile enum="Floor" tile="location_restaurant_bar_01_024"/>

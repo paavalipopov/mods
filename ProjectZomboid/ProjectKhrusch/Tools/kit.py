@@ -34,14 +34,7 @@ def _f(label, corners=False, layer="Furniture", **orients):
 # ---------------------------------------------------------------------------------------
 # Walls (railings are walls too: steel balusters, hoppable, a sheet rope can be tied)
 # ---------------------------------------------------------------------------------------
-EXT_WALL = _walls("exterior_walls", "plain concrete", "walls_garage_02", 16)
-W_PUBLIC = _e("interior_walls", "white over teal paint",
-              West="location_restaurant_diner_01_000",
-              North="location_restaurant_diner_01_001",
-              NorthWest="location_restaurant_diner_01_002",
-              SouthEast="location_restaurant_diner_01_003",
-              WestDoor="location_restaurant_diner_01_004",
-              NorthDoor="location_restaurant_diner_01_005")
+EXT_WALL = _walls("exterior_walls", "concrete with stones", "khrusch_walls_01", 0)   # ours
 W_LAUNDRY = _e("interior_walls", "grey paint over white tiles",
                West="walls_interior_bathroom_01_016",
                North="walls_interior_bathroom_01_017",
@@ -64,7 +57,15 @@ WALLPAPERS = [_walls("interior_walls", "cream floral wallpaper", "walls_interior
               _walls("interior_walls", "grey patterned wallpaper", "walls_interior_house_03", 16),
               _walls("interior_walls", "beige striped wallpaper", "walls_interior_house_01", 64),
               _walls("interior_walls", "green striped wallpaper", "walls_interior_house_01", 96),
-              _walls("interior_walls", "blue striped wallpaper", "walls_interior_house_01", 80)]
+              _walls("interior_walls", "blue striped wallpaper", "walls_interior_house_01", 80),
+              _walls("interior_walls", "faded floral wallpaper", "khrusch_walls_01", 48),
+              _walls("interior_walls", "faded pink wallpaper", "khrusch_walls_01", 52),
+              _walls("interior_walls", "faded green damask", "khrusch_walls_01", 64)]
+# Corridors and stair halls: oil paint below, whitewash above (ours, build_tiles.py)
+CORRIDOR_PAINTS = [_walls("interior_walls", "green paint, whitewash", "khrusch_walls_01", 16),
+                   _walls("interior_walls", "blue paint, whitewash", "khrusch_walls_01", 20),
+                   _walls("interior_walls", "brown paint, whitewash", "khrusch_walls_01", 32)]
+W_PUBLIC = CORRIDOR_PAINTS[0]
 PAINTS = [_walls("interior_walls", "off-white paint", "walls_interior_house_03", 20),
           _walls("interior_walls", "beige paint", "walls_interior_house_03", 32),
           _walls("interior_walls", "sage paint", "walls_interior_house_01", 20)]
@@ -206,10 +207,8 @@ def rooms():
     """Fresh Room objects for the shared spaces of one building."""
     dirty = dict(grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
     R = {}
-    R["corridor"] = Room("Corridor", "hall", (120, 190, 170), W_PUBLIC, F_PUBLIC, **dirty)
-    # No wall grime in the stair hall: it would smear the railings too
-    R["stairhall"] = Room("Stair hall", "stairwell", (150, 200, 230), W_PUBLIC, F_PUBLIC,
-                          grime_floor=GRIME_FLOOR_DARK)
+    R["corridor"] = corridor_room(W_PUBLIC)
+    R["stairhall"] = stairhall_room(W_PUBLIC)
     # The open well and the opening above each flight. No floor, no walls of its own:
     # railings are drawn as wall objects around it.
     R["well"] = Room("Stair well (open)", "stairwell", (40, 40, 60), None, None)
@@ -221,6 +220,17 @@ def rooms():
     R["electrical"] = Room("Electrical room", "janitor", (200, 170, 80), W_UTILITY, F_UTILITY,
                            **dirty)
     return R
+
+
+def corridor_room(paint):
+    return Room("Corridor", "hall", (120, 190, 170), paint, F_PUBLIC,
+                grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
+
+
+def stairhall_room(paint):
+    # No wall grime in the stair hall: it would smear the railings too
+    return Room("Stair hall", "stairwell", (150, 200, 230), paint, F_PUBLIC,
+                grime_floor=GRIME_FLOOR_DARK)
 
 
 def flat_rooms(tag="", dirty=False, rng=None):
