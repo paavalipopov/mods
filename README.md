@@ -9,6 +9,7 @@ Game mods, one folder per game.
 ## Project Zomboid
 
 - [Item Merge and Hide](ProjectZomboid/ItemMerge): merges item variants that do the same job, removes clutter from loot, and lets each player hide groups of items in loot windows.
+- [ProjectKhrusch](ProjectZomboid/ProjectKhrusch): a map set inside one endless Soviet apartment block with small inner courtyards. Work in progress.
 
 ## Minecraft
 

@@ -6,6 +6,7 @@ Game mods published as Dog, one folder per game. This repository is public and h
 
 - `RimWorld/Deterrence`: the Deterrence mod and its tools. Its own `CLAUDE.md` describes the mod, the build and the test machine.
 - `ProjectZomboid/ItemMerge`: the Item Merge and Hide mod and its tools. Its own `CLAUDE.md` describes the mod, the build and the test server.
+- `ProjectZomboid/ProjectKhrusch`: the ProjectKhrusch map mod, its BuildingEd templates and the generator. Its own `CLAUDE.md` describes the build and the project notes.
 - `Minecraft/IndustrialRecrafted`: a fork of Industrial Recrafted, a remake of classic IndustrialCraft 2 for NeoForge 1.21.1. Its notes are in the section below, not inside the subtree.
 - `KerbalSpaceProgram/ZZZ_PavelPatches`: personal ModuleManager patches for KSP. Its own `CLAUDE.md` describes the patches and the game install.
 
