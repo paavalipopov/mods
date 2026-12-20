@@ -2,8 +2,9 @@
 
 Restyling the megastructure means editing this file only. Tiles are named explicitly
 (BuildingEd spelling: 3-digit index), so the kit does not depend on the order of entries
-in TileZed's BuildingTiles.txt or BuildingFurniture.txt. Every name here exists both in
-the B42 tile definitions and in the B41 TileZed tilesets.
+in TileZed's BuildingTiles.txt or BuildingFurniture.txt. Every name here exists in the
+B42 tile definitions. Some wallpapers are B42-only (walls_interior_house_01 beyond 63), so
+the B41 TileZed shows them only with the B42 tile images from make_tilesheets.py.
 
 Furniture orientations: W/N/E/S name the wall the piece stands against (W = back to the
 west wall, facing east), as in BuildingEd.
@@ -15,6 +16,15 @@ def _e(cat, label, **tiles):
     return TileEntry(cat, tiles, label)
 
 
+def _walls(cat, label, tileset, base):
+    """A wall set laid out like the vanilla sheets: plain pieces at base..base+3,
+    window pieces at base+8, base+9, door pieces at base+10, base+11."""
+    def n(i):
+        return f"{tileset}_{base + i:03d}"
+    return _e(cat, label, West=n(0), North=n(1), NorthWest=n(2), SouthEast=n(3),
+              WestWindow=n(8), NorthWindow=n(9), WestDoor=n(10), NorthDoor=n(11))
+
+
 def _f(label, corners=False, layer="Furniture", **orients):
     """orients: W/N/E/S (and SW/NW/NE/SE for counters) -> [(x, y, tile), ...]."""
     return FurnitureTiles({o: {(x, y): t for x, y, t in v} for o, v in orients.items()},
@@ -24,15 +34,7 @@ def _f(label, corners=False, layer="Furniture", **orients):
 # ---------------------------------------------------------------------------------------
 # Walls (railings are walls too: steel balusters, hoppable, a sheet rope can be tied)
 # ---------------------------------------------------------------------------------------
-EXT_WALL = _e("exterior_walls", "grey silicate brick",
-              West="walls_exterior_house_02_000",
-              North="walls_exterior_house_02_001",
-              NorthWest="walls_exterior_house_02_002",
-              SouthEast="walls_exterior_house_02_003",
-              WestWindow="walls_exterior_house_02_008",
-              NorthWindow="walls_exterior_house_02_009",
-              WestDoor="walls_exterior_house_02_010",
-              NorthDoor="walls_exterior_house_02_011")
+EXT_WALL = _walls("exterior_walls", "plain concrete", "walls_garage_02", 16)
 W_PUBLIC = _e("interior_walls", "white over teal paint",
               West="location_restaurant_diner_01_000",
               North="location_restaurant_diner_01_001",
@@ -58,24 +60,16 @@ W_UTILITY = _e("interior_walls", "bare grey concrete",
                NorthWindow="walls_garage_01_045",
                WestDoor="walls_garage_01_046",
                NorthDoor="walls_garage_01_047")
-W_FLAT_HALL = _e("interior_walls", "beige paint",
-                 West="walls_interior_house_02_048",
-                 North="walls_interior_house_02_049",
-                 NorthWest="walls_interior_house_02_050",
-                 SouthEast="walls_interior_house_02_051",
-                 WestWindow="walls_interior_house_02_056",
-                 NorthWindow="walls_interior_house_02_057",
-                 WestDoor="walls_interior_house_02_058",
-                 NorthDoor="walls_interior_house_02_059")
-W_LIVING = _e("interior_walls", "floral wallpaper",
-              West="walls_interior_house_03_052",
-              North="walls_interior_house_03_053",
-              NorthWest="walls_interior_house_03_054",
-              SouthEast="walls_interior_house_03_055",
-              WestWindow="walls_interior_house_03_060",
-              NorthWindow="walls_interior_house_03_061",
-              WestDoor="walls_interior_house_03_062",
-              NorthDoor="walls_interior_house_03_063")
+WALLPAPERS = [_walls("interior_walls", "cream floral wallpaper", "walls_interior_house_01", 112),
+              _walls("interior_walls", "grey patterned wallpaper", "walls_interior_house_03", 16),
+              _walls("interior_walls", "beige striped wallpaper", "walls_interior_house_01", 64),
+              _walls("interior_walls", "green striped wallpaper", "walls_interior_house_01", 96),
+              _walls("interior_walls", "blue striped wallpaper", "walls_interior_house_01", 80)]
+PAINTS = [_walls("interior_walls", "off-white paint", "walls_interior_house_03", 20),
+          _walls("interior_walls", "beige paint", "walls_interior_house_03", 32),
+          _walls("interior_walls", "sage paint", "walls_interior_house_01", 20)]
+W_LIVING = WALLPAPERS[0]
+W_FLAT_HALL = PAINTS[1]
 W_KITCHEN = _e("interior_walls", "cream paint over beige tiles",
                West="walls_interior_bathroom_01_004",
                North="walls_interior_bathroom_01_005",
@@ -85,15 +79,10 @@ W_KITCHEN = _e("interior_walls", "cream paint over beige tiles",
                NorthWindow="walls_interior_bathroom_01_013",
                WestDoor="walls_interior_bathroom_01_014",
                NorthDoor="walls_interior_bathroom_01_015")
-W_BATH = _e("interior_walls", "blue and white tiles",
-            West="walls_interior_bathroom_01_000",
-            North="walls_interior_bathroom_01_001",
-            NorthWest="walls_interior_bathroom_01_002",
-            SouthEast="walls_interior_bathroom_01_003",
-            WestWindow="walls_interior_bathroom_01_008",
-            NorthWindow="walls_interior_bathroom_01_009",
-            WestDoor="walls_interior_bathroom_01_010",
-            NorthDoor="walls_interior_bathroom_01_011")
+BATH_TILES = [_walls("interior_walls", "white tiles, blue diamonds", "walls_interior_bathroom_01", 64),
+              _walls("interior_walls", "white tiles", "walls_interior_bathroom_01", 20),
+              _walls("interior_walls", "yellow tiles", "walls_interior_bathroom_01", 96)]
+W_BATH = BATH_TILES[0]
 RAILING_EXT = _e("exterior_walls", "railing: steel balusters, wood handrail",
                  West="fixtures_railings_01_028",
                  North="fixtures_railings_01_029",
@@ -234,22 +223,27 @@ def rooms():
     return R
 
 
-def flat_rooms(tag="", dirty=False):
+def flat_rooms(tag="", dirty=False, rng=None):
     """Rooms of one flat. Every flat needs its own Room objects: BuildingEd only puts a
     wall between squares of *different* rooms, so two neighbouring flats sharing a
     'kitchen' room would have no wall between their kitchens.
 
-    - dirty: dark grime instead of the usual brown, for poor and abandoned flats."""
+    - dirty: dark grime instead of the usual brown, for poor and abandoned flats.
+    - rng: pick this flat's wallpaper, hall paint and bathroom tiles from the palettes
+      (WALLPAPERS, PAINTS, BATH_TILES); without it, the first of each."""
+    living = rng.choice(WALLPAPERS) if rng else W_LIVING
+    hall = rng.choice(PAINTS) if rng else W_FLAT_HALL
+    bath = rng.choice(BATH_TILES) if rng else W_BATH
     t = f"Flat {tag}: " if tag else "Flat: "
     worn = (dict(grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK) if dirty else
             dict(grime_floor=GRIME_FLOOR_LIGHT, grime_wall=GRIME_WALL_LIGHT))
-    return {"flat_hall": Room(t + "hall", "hall", (210, 180, 140), W_FLAT_HALL, F_FLAT_HALL,
+    return {"flat_hall": Room(t + "hall", "hall", (210, 180, 140), hall, F_FLAT_HALL,
                               **worn),
-            "living": Room(t + "living room", "livingroom", (230, 150, 110), W_LIVING, F_LIVING,
+            "living": Room(t + "living room", "livingroom", (230, 150, 110), living, F_LIVING,
                            **worn),
             "kitchen": Room(t + "kitchen", "kitchen", (240, 220, 120), W_KITCHEN, F_KITCHEN,
                             **worn),
-            "bath": Room(t + "bathroom", "bathroom", (120, 200, 230), W_BATH, F_BATH, **worn)}
+            "bath": Room(t + "bathroom", "bathroom", (120, 200, 230), bath, F_BATH, **worn)}
 
 
 # ---------------------------------------------------------------------------------------

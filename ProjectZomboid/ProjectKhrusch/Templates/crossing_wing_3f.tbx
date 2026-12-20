@@ -45,14 +45,14 @@
   <tile enum="SouthEast" tile="fixtures_railings_01_031"/>
  </tile_entry>
  <tile_entry category="exterior_walls">
-  <tile enum="West" tile="walls_exterior_house_02_000"/>
-  <tile enum="North" tile="walls_exterior_house_02_001"/>
-  <tile enum="NorthWest" tile="walls_exterior_house_02_002"/>
-  <tile enum="SouthEast" tile="walls_exterior_house_02_003"/>
-  <tile enum="WestWindow" tile="walls_exterior_house_02_008"/>
-  <tile enum="NorthWindow" tile="walls_exterior_house_02_009"/>
-  <tile enum="WestDoor" tile="walls_exterior_house_02_010"/>
-  <tile enum="NorthDoor" tile="walls_exterior_house_02_011"/>
+  <tile enum="West" tile="walls_garage_02_016"/>
+  <tile enum="North" tile="walls_garage_02_017"/>
+  <tile enum="NorthWest" tile="walls_garage_02_018"/>
+  <tile enum="SouthEast" tile="walls_garage_02_019"/>
+  <tile enum="WestWindow" tile="walls_garage_02_024"/>
+  <tile enum="NorthWindow" tile="walls_garage_02_025"/>
+  <tile enum="WestDoor" tile="walls_garage_02_026"/>
+  <tile enum="NorthDoor" tile="walls_garage_02_027"/>
  </tile_entry>
  <tile_entry category="floors">
   <tile enum="Floor" tile="floors_interior_tilesandwood_01_014"/>
@@ -156,16 +156,6 @@
   <tile enum="NorthDoor" tile="walls_garage_01_047"/>
  </tile_entry>
  <tile_entry category="interior_walls">
-  <tile enum="West" tile="walls_interior_bathroom_01_000"/>
-  <tile enum="North" tile="walls_interior_bathroom_01_001"/>
-  <tile enum="NorthWest" tile="walls_interior_bathroom_01_002"/>
-  <tile enum="SouthEast" tile="walls_interior_bathroom_01_003"/>
-  <tile enum="WestWindow" tile="walls_interior_bathroom_01_008"/>
-  <tile enum="NorthWindow" tile="walls_interior_bathroom_01_009"/>
-  <tile enum="WestDoor" tile="walls_interior_bathroom_01_010"/>
-  <tile enum="NorthDoor" tile="walls_interior_bathroom_01_011"/>
- </tile_entry>
- <tile_entry category="interior_walls">
   <tile enum="West" tile="walls_interior_bathroom_01_004"/>
   <tile enum="North" tile="walls_interior_bathroom_01_005"/>
   <tile enum="NorthWest" tile="walls_interior_bathroom_01_006"/>
@@ -186,24 +176,34 @@
   <tile enum="NorthDoor" tile="walls_interior_bathroom_01_027"/>
  </tile_entry>
  <tile_entry category="interior_walls">
-  <tile enum="West" tile="walls_interior_house_02_048"/>
-  <tile enum="North" tile="walls_interior_house_02_049"/>
-  <tile enum="NorthWest" tile="walls_interior_house_02_050"/>
-  <tile enum="SouthEast" tile="walls_interior_house_02_051"/>
-  <tile enum="WestWindow" tile="walls_interior_house_02_056"/>
-  <tile enum="NorthWindow" tile="walls_interior_house_02_057"/>
-  <tile enum="WestDoor" tile="walls_interior_house_02_058"/>
-  <tile enum="NorthDoor" tile="walls_interior_house_02_059"/>
+  <tile enum="West" tile="walls_interior_bathroom_01_064"/>
+  <tile enum="North" tile="walls_interior_bathroom_01_065"/>
+  <tile enum="NorthWest" tile="walls_interior_bathroom_01_066"/>
+  <tile enum="SouthEast" tile="walls_interior_bathroom_01_067"/>
+  <tile enum="WestWindow" tile="walls_interior_bathroom_01_072"/>
+  <tile enum="NorthWindow" tile="walls_interior_bathroom_01_073"/>
+  <tile enum="WestDoor" tile="walls_interior_bathroom_01_074"/>
+  <tile enum="NorthDoor" tile="walls_interior_bathroom_01_075"/>
  </tile_entry>
  <tile_entry category="interior_walls">
-  <tile enum="West" tile="walls_interior_house_03_052"/>
-  <tile enum="North" tile="walls_interior_house_03_053"/>
-  <tile enum="NorthWest" tile="walls_interior_house_03_054"/>
-  <tile enum="SouthEast" tile="walls_interior_house_03_055"/>
-  <tile enum="WestWindow" tile="walls_interior_house_03_060"/>
-  <tile enum="NorthWindow" tile="walls_interior_house_03_061"/>
-  <tile enum="WestDoor" tile="walls_interior_house_03_062"/>
-  <tile enum="NorthDoor" tile="walls_interior_house_03_063"/>
+  <tile enum="West" tile="walls_interior_house_01_112"/>
+  <tile enum="North" tile="walls_interior_house_01_113"/>
+  <tile enum="NorthWest" tile="walls_interior_house_01_114"/>
+  <tile enum="SouthEast" tile="walls_interior_house_01_115"/>
+  <tile enum="WestWindow" tile="walls_interior_house_01_120"/>
+  <tile enum="NorthWindow" tile="walls_interior_house_01_121"/>
+  <tile enum="WestDoor" tile="walls_interior_house_01_122"/>
+  <tile enum="NorthDoor" tile="walls_interior_house_01_123"/>
+ </tile_entry>
+ <tile_entry category="interior_walls">
+  <tile enum="West" tile="walls_interior_house_03_032"/>
+  <tile enum="North" tile="walls_interior_house_03_033"/>
+  <tile enum="NorthWest" tile="walls_interior_house_03_034"/>
+  <tile enum="SouthEast" tile="walls_interior_house_03_035"/>
+  <tile enum="WestWindow" tile="walls_interior_house_03_040"/>
+  <tile enum="NorthWindow" tile="walls_interior_house_03_041"/>
+  <tile enum="WestDoor" tile="walls_interior_house_03_042"/>
+  <tile enum="NorthDoor" tile="walls_interior_house_03_043"/>
  </tile_entry>
  <tile_entry category="stairs">
   <tile enum="West1" tile="location_hospitality_sunstarmotel_01_040"/>
@@ -848,68 +848,68 @@
  <user_tiles/>
  <used_tiles>1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30</used_tiles>
  <used_furniture>0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37</used_furniture>
- <room Name="Laundry" InternalName="laundry" Color="110 160 230" InteriorWall="26" InteriorWallTrim="0" Floor="15" GrimeFloor="17" GrimeWall="19"/>
+ <room Name="Laundry" InternalName="laundry" Color="110 160 230" InteriorWall="25" InteriorWallTrim="0" Floor="15" GrimeFloor="17" GrimeWall="19"/>
  <room Name="Stair hall" InternalName="stairwell" Color="150 200 230" InteriorWall="22" InteriorWallTrim="0" Floor="10" GrimeFloor="17" GrimeWall="0"/>
  <room Name="Rubbish room" InternalName="garbage" Color="150 140 90" InteriorWall="23" InteriorWallTrim="0" Floor="11" GrimeFloor="17" GrimeWall="19"/>
- <room Name="Flat N1: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N1: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N2: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N2: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N3: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N3: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N4: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N4: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N5: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N5: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N6: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N6: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N7: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N7: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N1: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N1: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N2: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N2: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N3: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N3: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N4: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N4: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N5: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N5: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N6: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N6: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N7: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat N7: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N1: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N1: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N2: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N2: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N3: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N3: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N4: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N4: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N5: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N5: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N6: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N6: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N7: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N7: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N1: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N1: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N2: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N2: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N3: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N3: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N4: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N4: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N5: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N5: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N6: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N6: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N7: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat N7: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
  <room Name="Corridor" InternalName="hall" Color="120 190 170" InteriorWall="22" InteriorWallTrim="0" Floor="10" GrimeFloor="17" GrimeWall="19"/>
- <room Name="Flat S1: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S1: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S2: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S2: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S3: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S3: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S4: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S4: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S5: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S5: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S6: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S6: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S7: hall" InternalName="hall" Color="210 180 140" InteriorWall="27" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S7: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="24" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S1: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S1: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S2: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S2: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S3: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S3: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S4: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S4: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S5: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S5: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S6: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S6: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S7: hall" InternalName="hall" Color="210 180 140" InteriorWall="28" InteriorWallTrim="0" Floor="14" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S7: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="26" InteriorWallTrim="0" Floor="16" GrimeFloor="18" GrimeWall="20"/>
  <room Name="Electrical room" InternalName="janitor" Color="200 170 80" InteriorWall="23" InteriorWallTrim="0" Floor="11" GrimeFloor="17" GrimeWall="19"/>
  <room Name="Storage cages" InternalName="storageunit" Color="170 150 120" InteriorWall="23" InteriorWallTrim="0" Floor="11" GrimeFloor="17" GrimeWall="19"/>
- <room Name="Flat S1: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S1: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S2: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S2: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S3: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S3: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S4: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S4: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S5: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S5: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S6: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S6: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S7: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="28" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
- <room Name="Flat S7: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="25" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S1: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S1: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S2: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S2: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S3: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S3: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S4: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S4: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S5: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S5: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S6: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S6: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S7: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="27" InteriorWallTrim="0" Floor="13" GrimeFloor="18" GrimeWall="20"/>
+ <room Name="Flat S7: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="24" InteriorWallTrim="0" Floor="12" GrimeFloor="18" GrimeWall="20"/>
  <room Name="Stair well (open)" InternalName="stairwell" Color="40 40 60" InteriorWall="0" InteriorWallTrim="0" Floor="0" GrimeFloor="0" GrimeWall="0"/>
  <floor>
   <object type="stairs" x="6" y="5" dir="N" Tile="29"/>

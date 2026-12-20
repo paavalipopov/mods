@@ -27,14 +27,14 @@
   <tile enum="NorthOpen" tile="fixtures_doors_02_019"/>
  </tile_entry>
  <tile_entry category="exterior_walls">
-  <tile enum="West" tile="walls_exterior_house_02_000"/>
-  <tile enum="North" tile="walls_exterior_house_02_001"/>
-  <tile enum="NorthWest" tile="walls_exterior_house_02_002"/>
-  <tile enum="SouthEast" tile="walls_exterior_house_02_003"/>
-  <tile enum="WestWindow" tile="walls_exterior_house_02_008"/>
-  <tile enum="NorthWindow" tile="walls_exterior_house_02_009"/>
-  <tile enum="WestDoor" tile="walls_exterior_house_02_010"/>
-  <tile enum="NorthDoor" tile="walls_exterior_house_02_011"/>
+  <tile enum="West" tile="walls_garage_02_016"/>
+  <tile enum="North" tile="walls_garage_02_017"/>
+  <tile enum="NorthWest" tile="walls_garage_02_018"/>
+  <tile enum="SouthEast" tile="walls_garage_02_019"/>
+  <tile enum="WestWindow" tile="walls_garage_02_024"/>
+  <tile enum="NorthWindow" tile="walls_garage_02_025"/>
+  <tile enum="WestDoor" tile="walls_garage_02_026"/>
+  <tile enum="NorthDoor" tile="walls_garage_02_027"/>
  </tile_entry>
  <tile_entry category="floors">
   <tile enum="Floor" tile="floors_interior_tilesandwood_01_022"/>
@@ -77,16 +77,6 @@
   <tile enum="NorthDoubleRight" tile="overlay_grime_wall_01_047"/>
  </tile_entry>
  <tile_entry category="interior_walls">
-  <tile enum="West" tile="walls_interior_bathroom_01_000"/>
-  <tile enum="North" tile="walls_interior_bathroom_01_001"/>
-  <tile enum="NorthWest" tile="walls_interior_bathroom_01_002"/>
-  <tile enum="SouthEast" tile="walls_interior_bathroom_01_003"/>
-  <tile enum="WestWindow" tile="walls_interior_bathroom_01_008"/>
-  <tile enum="NorthWindow" tile="walls_interior_bathroom_01_009"/>
-  <tile enum="WestDoor" tile="walls_interior_bathroom_01_010"/>
-  <tile enum="NorthDoor" tile="walls_interior_bathroom_01_011"/>
- </tile_entry>
- <tile_entry category="interior_walls">
   <tile enum="West" tile="walls_interior_bathroom_01_004"/>
   <tile enum="North" tile="walls_interior_bathroom_01_005"/>
   <tile enum="NorthWest" tile="walls_interior_bathroom_01_006"/>
@@ -97,24 +87,34 @@
   <tile enum="NorthDoor" tile="walls_interior_bathroom_01_015"/>
  </tile_entry>
  <tile_entry category="interior_walls">
-  <tile enum="West" tile="walls_interior_house_02_048"/>
-  <tile enum="North" tile="walls_interior_house_02_049"/>
-  <tile enum="NorthWest" tile="walls_interior_house_02_050"/>
-  <tile enum="SouthEast" tile="walls_interior_house_02_051"/>
-  <tile enum="WestWindow" tile="walls_interior_house_02_056"/>
-  <tile enum="NorthWindow" tile="walls_interior_house_02_057"/>
-  <tile enum="WestDoor" tile="walls_interior_house_02_058"/>
-  <tile enum="NorthDoor" tile="walls_interior_house_02_059"/>
+  <tile enum="West" tile="walls_interior_bathroom_01_064"/>
+  <tile enum="North" tile="walls_interior_bathroom_01_065"/>
+  <tile enum="NorthWest" tile="walls_interior_bathroom_01_066"/>
+  <tile enum="SouthEast" tile="walls_interior_bathroom_01_067"/>
+  <tile enum="WestWindow" tile="walls_interior_bathroom_01_072"/>
+  <tile enum="NorthWindow" tile="walls_interior_bathroom_01_073"/>
+  <tile enum="WestDoor" tile="walls_interior_bathroom_01_074"/>
+  <tile enum="NorthDoor" tile="walls_interior_bathroom_01_075"/>
  </tile_entry>
  <tile_entry category="interior_walls">
-  <tile enum="West" tile="walls_interior_house_03_052"/>
-  <tile enum="North" tile="walls_interior_house_03_053"/>
-  <tile enum="NorthWest" tile="walls_interior_house_03_054"/>
-  <tile enum="SouthEast" tile="walls_interior_house_03_055"/>
-  <tile enum="WestWindow" tile="walls_interior_house_03_060"/>
-  <tile enum="NorthWindow" tile="walls_interior_house_03_061"/>
-  <tile enum="WestDoor" tile="walls_interior_house_03_062"/>
-  <tile enum="NorthDoor" tile="walls_interior_house_03_063"/>
+  <tile enum="West" tile="walls_interior_house_01_112"/>
+  <tile enum="North" tile="walls_interior_house_01_113"/>
+  <tile enum="NorthWest" tile="walls_interior_house_01_114"/>
+  <tile enum="SouthEast" tile="walls_interior_house_01_115"/>
+  <tile enum="WestWindow" tile="walls_interior_house_01_120"/>
+  <tile enum="NorthWindow" tile="walls_interior_house_01_121"/>
+  <tile enum="WestDoor" tile="walls_interior_house_01_122"/>
+  <tile enum="NorthDoor" tile="walls_interior_house_01_123"/>
+ </tile_entry>
+ <tile_entry category="interior_walls">
+  <tile enum="West" tile="walls_interior_house_03_032"/>
+  <tile enum="North" tile="walls_interior_house_03_033"/>
+  <tile enum="NorthWest" tile="walls_interior_house_03_034"/>
+  <tile enum="SouthEast" tile="walls_interior_house_03_035"/>
+  <tile enum="WestWindow" tile="walls_interior_house_03_040"/>
+  <tile enum="NorthWindow" tile="walls_interior_house_03_041"/>
+  <tile enum="WestDoor" tile="walls_interior_house_03_042"/>
+  <tile enum="NorthDoor" tile="walls_interior_house_03_043"/>
  </tile_entry>
  <tile_entry category="stairs">
   <tile enum="West1" tile="location_hospitality_sunstarmotel_01_040"/>
@@ -377,10 +377,10 @@
  <user_tiles/>
  <used_tiles>1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18</used_tiles>
  <used_furniture>0 1 2 3 4 5 6 7 8 9 10 11 12 13 14</used_furniture>
- <room Name="Flat: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="16" InteriorWallTrim="0" Floor="8" GrimeFloor="11" GrimeWall="12"/>
- <room Name="Flat: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="14" InteriorWallTrim="0" Floor="7" GrimeFloor="11" GrimeWall="12"/>
- <room Name="Flat: hall" InternalName="hall" Color="210 180 140" InteriorWall="15" InteriorWallTrim="0" Floor="9" GrimeFloor="11" GrimeWall="12"/>
- <room Name="Flat: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="13" InteriorWallTrim="0" Floor="10" GrimeFloor="11" GrimeWall="12"/>
+ <room Name="Flat: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="15" InteriorWallTrim="0" Floor="8" GrimeFloor="11" GrimeWall="12"/>
+ <room Name="Flat: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="13" InteriorWallTrim="0" Floor="7" GrimeFloor="11" GrimeWall="12"/>
+ <room Name="Flat: hall" InternalName="hall" Color="210 180 140" InteriorWall="16" InteriorWallTrim="0" Floor="9" GrimeFloor="11" GrimeWall="12"/>
+ <room Name="Flat: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="14" InteriorWallTrim="0" Floor="10" GrimeFloor="11" GrimeWall="12"/>
  <floor>
   <object type="door" FrameTile="3" x="2" y="6" dir="N" Tile="5"/>
   <object type="door" FrameTile="2" x="1" y="4" dir="N" Tile="4"/>

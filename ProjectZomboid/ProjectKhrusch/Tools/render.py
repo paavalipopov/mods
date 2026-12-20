@@ -296,7 +296,10 @@ def _tile_kinds():
         import kit
         from tbx import TileEntry, FurnitureTiles
         floor, wall = set(), set()
+        values = []
         for v in vars(kit).values():
+            values += v if isinstance(v, list) else [v]     # palettes are lists of entries
+        for v in values:
             if isinstance(v, TileEntry):
                 names = {norm(t) for t in v.tiles.values() if t}
                 if v.category in ("floors", "grime_floor"):

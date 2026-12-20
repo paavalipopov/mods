@@ -115,9 +115,10 @@ def build_block(courts=3, floors=4, origin=(24, 24), size=256, seed="khrusch"):
             else:
                 x0, y0 = ox + MODULE * i + CROSS, oy + MODULE * j
             stories = plan[w, lv]
-            rooms = {key: kit.flat_rooms(f"{wing_name(w)} {lv}{key[0]}{key[1] + 1}",
-                                         dirty=st in ("poor", "abandoned"))
-                     for key, st in stories.items()}
+            rooms = {key: kit.flat_rooms(
+                f"{wing_name(w)} {lv}{key[0]}{key[1] + 1}", dirty=st in ("poor", "abandoned"),
+                rng=random.Random(f"{seed}/{wing_name(w)}/{lv}/{key[0]}{key[1]}/walls"))
+                for key, st in stories.items()}
             G.wing(f, lv, x0, y0, R, rooms, seed=f"{seed}/{wing_name(w)}", vertical=vertical,
                    stories=stories)
             info["stories"].update(stories.values())
