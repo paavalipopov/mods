@@ -3,7 +3,7 @@
     python build_map.py                 # 3 x 3 courtyards, 4 floors
     python build_map.py --courts 2 --floors 6 --no-previews
 
-Writes ProjectKhrusch/42.0/media/maps/ProjectKhrusch/: the cell's .lotheader, .lotpack
+Writes ProjectKhrusch/common/media/maps/ProjectKhrusch/: the cell's .lotheader, .lotpack
 and chunkdata, map.info, spawnpoints.lua and objects.lua, plus build_info.json (what was
 generated, for the notes). Previews go to ../Previews/map_*.png.
 
@@ -12,6 +12,7 @@ The map is a world of its own (no lots= line in map.info), one cell at CELL.
 import argparse
 import json
 import os
+import shutil
 import time
 import zlib
 from collections import Counter
@@ -23,9 +24,11 @@ from pzdata import TileDefs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
-MOD = os.path.join(ROOT, "ProjectKhrusch", "42.0")
 MAP_NAME = "ProjectKhrusch"
-MAP_DIR = os.path.join(MOD, "media", "maps", MAP_NAME)
+# The map goes in common/, not in the 42.0/ version folder: in 42.23 the game listed a map kept
+# only in 42.0/media/maps when the mod also had a common/ folder, and missed it when it did not.
+MAP_DIR = os.path.join(ROOT, "ProjectKhrusch", "common", "media", "maps", MAP_NAME)
+OLD_MAP_DIR = os.path.join(ROOT, "ProjectKhrusch", "42.0", "media", "maps")   # before Dec 20
 PREVIEWS = os.path.join(ROOT, "Previews")
 CELL = (0, 0)
 TITLE = "Khrusch: test block"
@@ -123,6 +126,8 @@ def main():
     for p in problems[:20]:
         print("  layout:", p)
     td = TileDefs()
+    if os.path.isdir(OLD_MAP_DIR):   # a second copy of the map would clash with this one
+        shutil.rmtree(OLD_MAP_DIR)
     os.makedirs(MAP_DIR, exist_ok=True)
     warnings = lotgen.write(cm, *CELL, MAP_DIR, tiledefs=td, zombies=make_zombies(info))
     for w in warnings:

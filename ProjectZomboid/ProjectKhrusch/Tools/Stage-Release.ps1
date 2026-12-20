@@ -6,7 +6,7 @@ $source = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\ProjectKhrusch
 $target = Join-Path $ZomboidRoot 'mods\ProjectKhrusch'
 
 if (Get-Process -Name ProjectZomboid64 -ErrorAction SilentlyContinue) { throw 'Close Project Zomboid and run this again.' }
-if (!(Test-Path -LiteralPath (Join-Path $source '42.0\media\maps\ProjectKhrusch\map.info'))) {
+if (!(Test-Path -LiteralPath (Join-Path $source 'common\media\maps\ProjectKhrusch\map.info'))) {
     throw 'No built map: run python Tools\build_map.py first.'
 }
 
@@ -21,5 +21,5 @@ if (Test-Path -LiteralPath $target) {
 
 # Copy the mod folder without the build notes
 Copy-Item -LiteralPath $source -Destination $target -Recurse
-Remove-Item -LiteralPath (Join-Path $target '.gitignore'), (Join-Path $target '42.0\media\maps\ProjectKhrusch\build_info.json') -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath (Join-Path $target '.gitignore'), (Join-Path $target 'common\media\maps\ProjectKhrusch\build_info.json') -ErrorAction SilentlyContinue
 Write-Output "Release copy ready at $target."
