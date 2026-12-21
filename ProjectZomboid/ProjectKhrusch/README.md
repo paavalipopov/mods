@@ -54,6 +54,7 @@ Lua in `ProjectKhrusch/42.0/media/lua/server/`:
 
 - `ProjectKhrusch_IndoorZombies.lua`: the game empties the building a new character starts in, and the whole block is one building. Right after a start, this marks the block's rooms as not visited again, except the start flat, so the game fills them with zombies as they load; rooms already loaded get zombies at once, at least 12 squares from the start. It logs one line to `console.txt`.
 - `ProjectKhrusch_EmergencyLights.lua`: puts a dim red light at each emergency lamp when its square loads. The light isn't on the grid, so it stays on after the power goes out.
+- `ProjectKhrusch_Weather.lua`: weather isn't stored in the map; the game simulates it while you play. In the Khrusch world only, this pins the fog (0.7 of the thickest) and the cloud cover, keeps rain and snow at zero and stops each weather period as it starts.
 
 The block stays one building on purpose: the game hides the upper floors of the building you are in, so separate buildings side by side would draw their upper floors over you.
 
