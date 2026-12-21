@@ -1,6 +1,6 @@
 # ProjectKhrusch test checklist
 
-The test map is one block of 3 x 3 courtyards, 4 floors and a flat roof, in a world of its
+The test map is one block of 3 x 3 courtyards, 6 floors and a flat roof, in a world of its
 own. `python Tools/build_map.py` builds it into `ProjectKhrusch/common/media/maps/`;
 `Tools\Stage-Release.ps1` copies the mod to `Zomboid\mods\ProjectKhrusch`.
 

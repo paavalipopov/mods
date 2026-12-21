@@ -6,7 +6,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 
 ## Test map
 
-- One block of 3 × 3 courtyards, 4 floors and a flat roof, in a world of its own (one 256 × 256 cell), with paths and grass around it. Pictures: `Previews/map_*.png`.
+- One block of 3 × 3 courtyards, 6 floors and a flat roof, in a world of its own (one 256 × 256 cell), with paths and grass around it. Pictures: `Previews/map_*.png`.
 - 1,344 flats with stories: most are lived in, some poor (mattresses, boxes), empty (only the fittings) or abandoned (what was left behind, junk, darker grime). Some wings are poor on every floor, and some single floors are poor.
 - Every room has a light switch. The outer crossings have entrances on the ground floor. You spawn in a flat's hall.
 - Build: `python Tools/build_map.py` (`--courts`, `--floors`, `--seed`). It writes the map into `ProjectKhrusch/common/media/maps/ProjectKhrusch/`, which git ignores. The map must stay in `common/`: in 42.23 the game missed a map kept in the `42.0/` version folder when the mod had no `common/` folder.

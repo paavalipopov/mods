@@ -1,7 +1,7 @@
 """Build the playable test map into the mod folder.
 
-    python build_map.py                 # 3 x 3 courtyards, 4 floors
-    python build_map.py --courts 2 --floors 6 --no-previews
+    python build_map.py                 # 3 x 3 courtyards, 6 floors
+    python build_map.py --courts 2 --floors 4 --no-previews
 
 Writes ProjectKhrusch/common/media/maps/ProjectKhrusch/: the cell's .lotheader, .lotpack
 and chunkdata, map.info, spawnpoints.lua and objects.lua, plus build_info.json (what was
@@ -108,7 +108,7 @@ def write_map_files(info):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--courts", type=int, default=3)
-    ap.add_argument("--floors", type=int, default=4)
+    ap.add_argument("--floors", type=int, default=6)
     ap.add_argument("--seed", default="khrusch")
     ap.add_argument("--no-previews", action="store_true")
     a = ap.parse_args()

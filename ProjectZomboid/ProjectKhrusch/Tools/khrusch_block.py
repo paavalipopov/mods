@@ -61,7 +61,7 @@ def plan_stories(wings, floors, seed):
     return plan, themes
 
 
-def build_block(courts=3, floors=4, origin=(24, 24), size=256, seed="khrusch"):
+def build_block(courts=3, floors=6, origin=(24, 24), size=256, seed="khrusch"):
     """-> (building, info). The building covers the whole size x size cell.
 
     info: "spawns" [(x, y, z)] in flat halls, "stories" Counter, "themes", "origin",
