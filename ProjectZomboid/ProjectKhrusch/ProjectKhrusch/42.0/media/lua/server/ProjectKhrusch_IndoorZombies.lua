@@ -183,10 +183,7 @@ local function prepareBuilding(def, waiting, mult)
 end
 
 -- A new world: goes over the whole block before its chunks load
-local function prepare(isNewGame)
-    if not isNewGame then
-        return
-    end
+local function prepare()
     local started = getTimestampMs()
     local buildings = getWorld():getMetaGrid():getBuildings()
     local waiting, mult = {}, populationMultiplier()
@@ -263,8 +260,17 @@ local function schedule()
     Events.OnTick.Add(onTick)
 end
 
+-- The first event says whether the world is new, but the game is still reading the map then. By the
+-- second one it has all the buildings, and no chunk is loaded yet
+local newWorld = false
 Events.OnInitGlobalModData.Add(function(isNewGame)
-    guarded("preparing rooms", prepare, isNewGame)
+    newWorld = isNewGame
+end)
+Events.OnLoadedMapZones.Add(function()
+    if newWorld then
+        newWorld = false
+        guarded("preparing rooms", prepare)
+    end
 end)
 Events.EveryOneMinute.Add(function()
     if not pending then
