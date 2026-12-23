@@ -4,6 +4,8 @@ Redraws vanilla wall sprites, so the new tiles keep the vanilla shapes (and with
 how the game treats them), and writes:
   ProjectKhrusch/42.0/media/texturepacks/ProjectKhrusch.pack   the sprites
   ProjectKhrusch/42.0/media/ProjectKhrusch.tiles               their properties
+  ProjectKhrusch/42.0/media/tileDepthTextureAssignments.txt    which depth maps they use
+  ProjectKhrusch/42.0/media/tileGeometry.txt                   where curtains hang
   Previews/custom_tiles.png                                    a contact sheet
   .cache/khrusch_walls_01.png                                  the tilesheet, for TileZed
 
@@ -18,6 +20,7 @@ Tileset khrusch_windows_01 (8 columns): the living-room window, two squares wide
 (A 0-7, B 8-15; each W, N closed, then open, smashed and without glass, as in vanilla).
 Tileset khrusch_walls_02 (8 columns): wall pieces with the wide opening, 4 per wall style
 in the order of kit.WIDE_WALLS.
+Tileset khrusch_curtains_01 (8 columns): its curtains, in the same two halves.
 """
 import os
 import zlib
@@ -39,6 +42,7 @@ TILESET = "khrusch_walls_01"
 FIXTURES = "khrusch_fixtures_01"
 WINDOWS = "khrusch_windows_01"
 WIDE_WALLS = "khrusch_walls_02"
+CURTAINS = "khrusch_curtains_01"
 COLUMNS = 8
 OFFSETS = (0, 1, 2, 3, 8, 9, 10, 11)
 
@@ -224,63 +228,66 @@ def _quad(p, s0, s1, t0, t1, out=0.0):
     return [p(s0, t0, out), p(s1, t0, out), p(s1, t1, out), p(s0, t1, out)]
 
 
-def wide_wall(plain, piece, facing, half, ss=4):
-    """Cut the wide opening into a plain wall piece; `piece` is its vanilla window piece,
-    which gives the colour of the reveal (the thickness of the wall seen in the hole)."""
+def _mask(facing, quads, ss=4):
+    """Pixels of a 1x frame that the given (s0, s1, t0, t1) rectangles on the wall cover."""
     p = _on_wall(facing, ss)
+    m = Image.new("L", (T.FRAME_W * ss, T.FRAME_H * ss), 0)
+    for q in quads:
+        ImageDraw.Draw(m).polygon(_quad(p, *q), fill=255)
+    return np.asarray(m.resize((T.FRAME_W, T.FRAME_H), Image.BOX)) > 127
+
+
+def opening_masks(facing, half):
+    """-> (window, reveal): the pixels the window fills, and the thickness of the wall seen in
+    the hole (at the bottom, and at the far end of the opening).
+
+    The window sprite and the wall piece must not share a pixel: they lie at the same depth,
+    and the game would mix them in a dotted pattern."""
     s0, s1 = OPENING[half]
-    size = (T.FRAME_W * ss, T.FRAME_H * ss)
-    hole = Image.new("L", size, 0)
-    ImageDraw.Draw(hole).polygon(_quad(p, s0, s1, SILL, HEAD), fill=255)
-    hole = hole.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS)
-    a = np.asarray(plain).copy()
-    a[..., 3] = np.where(np.asarray(hole) > 127, 0, a[..., 3])
-    out = Image.fromarray(a, "RGBA")
-    # Vanilla shows the reveal at the bottom and at the end away from the camera's left
+    hole = _mask(facing, [(s0, s1, SILL, HEAD)])
+    bands = [(s0 - 9, s1 + 9, SILL - 9, SILL + 3)]
+    if facing == "N" and half == "A":
+        bands.append((s0 - 9, s0 + 3, SILL - 9, HEAD + 9))
+    if facing == "W" and half == "B":
+        bands.append((s1 - 3, s1 + 9, SILL - 9, HEAD + 9))
+    band = _mask(facing, bands)
+    return hole & ~band, hole & band
+
+
+def wide_wall(plain, piece, facing, half):
+    """Cut the wide opening into a plain wall piece; `piece` is its vanilla window piece,
+    which gives the colour of the reveal."""
+    window, reveal = opening_masks(facing, half)
     colour = piece.getpixel((74, 90) if facing == "N" else (52, 90))
     if colour[3] < 200:
         colour = (110, 104, 96, 255)
-    band = Image.new("RGBA", size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(band)
-    d.polygon(_quad(p, s0, s1, SILL, SILL + 3.5), fill=colour)
-    if facing == "N" and half == "A":
-        d.polygon(_quad(p, s0, s0 + 3.5, SILL, HEAD), fill=colour)
-    if facing == "W" and half == "B":
-        d.polygon(_quad(p, s1 - 3.5, s1, SILL, HEAD), fill=colour)
-    out.alpha_composite(band.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS))
-    return out
+    a = np.asarray(plain).copy()
+    a[window] = 0
+    a[reveal] = colour
+    return Image.fromarray(a, "RGBA")
 
 
 def wide_window(facing, half, state, ss=4):
+    """One half of the window. Everything is clipped to the opening, with hard edges."""
     p = _on_wall(facing, ss)
     white, shade = WHITE[facing] + (255,), SHADE[facing] + (255,)
-    img = Image.new("RGBA", (T.FRAME_W * ss, T.FRAME_H * ss), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
+    size = (T.FRAME_W * ss, T.FRAME_H * ss)
     s0, s1 = OPENING[half]
-    if facing == "N" and half == "A":       # the frame sits behind the reveal
-        s0 += 2.5
-    if facing == "W" and half == "B":
-        s1 -= 2.5
-    t0, t1 = SILL + 2.5, HEAD
+    s0, s1 = s0 + (3 if (facing, half) == ("N", "A") else 0), s1 - (3 if (facing, half) == ("W", "B") else 0)
     jamb, post = 4.5, 2.5                    # outer frame, and each half of the middle post
     left, right = (jamb, post) if half == "A" else (post, jamb)
-    panes = [(s0 + left, s1 - right, t0 + 5, t1 - 4.5)]
+    panes = [(s0 + left, s1 - right, SILL + 7.5, HEAD - 4.5)]
     if half == "B":
         a, b, lo, hi = panes[0]
         panes = [(a, b, lo, TRANSOM - 1.8), (a, b, TRANSOM + 1.8, hi)]
 
-    # Frame: fill the outline, then clear the panes
-    d.polygon(_quad(p, s0, s1, t0, t1), fill=white)
-    d.polygon(_quad(p, s0, s1, t0, t0 + 1.4), fill=shade)
-    for a, b, lo, hi in panes:
-        d.polygon(_quad(p, a - 0.9, b + 0.9, lo - 0.9, hi + 0.9), fill=shade)
-        d.polygon(_quad(p, a, b, lo, hi), fill=(0, 0, 0, 0))
-
+    # Glass and shards, on their own layer behind the frame
+    glass = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(glass)
     rng = _rng(f"{facing}{state}{half}")
     for k, (a, b, lo, hi) in enumerate(panes):
-        swung = state == "open" and k == 0
-        if state == "closed" or (state == "open" and not swung):
-            d.polygon(_quad(p, a, b, lo, hi), fill=GLASS)
+        if state == "closed" or (state == "open" and k > 0):
+            d.polygon(_quad(p, a - 1, b + 1, lo - 1, hi + 1), fill=GLASS)
             for u in (0.18, 0.3):                              # a faint reflection
                 x = a + (b - a) * u
                 d.polygon([p(x, lo), p(x + 2.5, lo), p(min(b, x + 14), hi), p(min(b, x + 11.5), hi)],
@@ -301,19 +308,76 @@ def wide_window(facing, half, state, ss=4):
                         tri = [p(a + (b - a) * u0, base), p(a + (b - a) * u1, base),
                                p(a + (b - a) * mid, base + sign * depth)]
                     d.polygon(tri, fill=(170, 198, 207, 150))
-        if swung:                                              # the leaf, swung into the room
-            hinge = a if half == "A" else b
-            leaf = Image.new("RGBA", img.size, (0, 0, 0, 0))
-            ld = ImageDraw.Draw(leaf)
 
-            def q(o0, o1, y0, y1):
-                return [p(hinge, y0, o0), p(hinge, y0, o1), p(hinge, y1, o1), p(hinge, y1, o0)]
-            ld.polygon(q(0, 21, lo, hi), fill=white)
-            ld.polygon(q(2.6, 18.4, lo + 3.4, hi - 3.4), fill=shade)
-            ld.polygon(q(3.2, 17.8, lo + 4, hi - 4), fill=GLASS)
-            img.alpha_composite(leaf)
-            d = ImageDraw.Draw(img)
-    return img.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS)
+    # Frame: fill more than the outline (it is clipped below), then clear the panes
+    frame_ = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(frame_)
+    d.polygon(_quad(p, s0 - 4, s1 + 4, SILL - 4, HEAD + 4), fill=white)
+    d.polygon(_quad(p, s0 - 4, s1 + 4, SILL - 4, SILL + 4.2), fill=shade)
+    for a, b, lo, hi in panes:
+        d.polygon(_quad(p, a - 0.9, b + 0.9, lo - 0.9, hi + 0.9), fill=shade)
+        d.polygon(_quad(p, a, b, lo, hi), fill=(0, 0, 0, 0))
+    if state == "open":
+        # The leaf, swung into the room from the side that keeps it in front of its opening
+        a, b, lo, hi = panes[0]
+        hinge = b if facing == "N" else a
+
+        def q(o0, o1, y0, y1):
+            return [p(hinge, y0, o0), p(hinge, y0, o1), p(hinge, y1, o1), p(hinge, y1, o0)]
+        d.polygon(q(0, 21, lo, hi), fill=white)
+        d.polygon(q(2.6, 18.4, lo + 3.4, hi - 3.4), fill=shade)
+        d.polygon(q(3.2, 17.8, lo + 4, hi - 4), fill=GLASS)
+
+    window, _ = opening_masks(facing, half)
+    g = np.asarray(glass.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS)).copy()
+    fr = np.asarray(frame_).astype(np.float32).reshape(T.FRAME_H, ss, T.FRAME_W, ss, 4)
+    solid = (fr[..., 3] > 200)[..., None]
+    share = solid.mean(axis=(1, 3))[..., 0]
+    rgb = (fr[..., :3] * solid).sum(axis=(1, 3)) / np.maximum(solid.sum(axis=(1, 3)), 1)
+    out = g
+    leaf_glass = (fr[..., 3].mean(axis=(1, 3)) > 60) & (share <= 0.5)
+    out[leaf_glass] = GLASS
+    m = share > 0.5
+    out[m, :3], out[m, 3] = rgb[m].astype(np.uint8), 255
+    out[~window] = 0
+    return Image.fromarray(out, "RGBA")
+
+
+# Curtains for the wide window: one rod over both halves, a panel at each outer side. Made from
+# vanilla's white curtains, without their soft shadows: the shadow writes depth, and the glass
+# under it would come out dotted.
+CURTAIN_SIDES = "WENS"                      # vanilla's order; open versions follow at +4
+CURTAIN_LEFT = {"W": 2, "E": 62, "N": 60, "S": 1}       # first pixel column of a square's share
+CURTAIN_SLOPE = {"W": -0.5, "E": -0.5, "N": 0.5, "S": 0.5}
+
+
+def wide_curtain(closed_img, open_img, side, half, state):
+    """half A keeps the left panel, half B the right one; the rod runs through."""
+    src = np.asarray(closed_img if state == "closed" else open_img).copy()
+    src[src[..., 3] < 200] = 0
+    x0, slope = CURTAIN_LEFT[side], CURTAIN_SLOPE[side]
+    x1 = min(x0 + 63, T.FRAME_W - 1)
+    cols = np.nonzero(src[..., 3].any(axis=0))[0]
+    mid = int(cols[0] + cols[-1]) // 2
+    out = np.zeros_like(src)
+    inner = range(mid, x1 + 1) if half == "A" else range(x0, mid + 1)
+    outer = range(0, mid) if half == "A" else range(mid + 1, T.FRAME_W)
+    for x in outer:
+        out[:, x] = src[:, x]
+    end = cols[-1] - 5 if half == "A" else cols[0] + 5          # last column before the knob
+    for x in inner:
+        if state == "open":                                     # only the rod goes on
+            sx = mid
+        else:                                                   # stretch the cloth to the middle
+            far = x1 if half == "A" else x0
+            sx = int(round(mid + (x - mid) * (end - mid) / max(1, abs(far - mid)) *
+                           (1 if far > mid else -1)))
+        dy = int(round((x - sx) * slope))
+        col = src[:, sx]
+        ys = np.nonzero(col[:, 3])[0]
+        ys = ys[(ys + dy >= 0) & (ys + dy < T.FRAME_H)]
+        out[ys + dy, x] = col[ys]
+    return Image.fromarray(out, "RGBA")
 
 
 def window_props(facing, state):
@@ -326,6 +390,40 @@ def window_props(facing, state):
     if state != "no glass":
         p["MaterialType"] = "Glass_Light" if state == "smashed" else "Glass"
     return p
+
+
+def curtain_props(side, state):
+    facing = {"W": "E", "E": "W", "N": "S", "S": "N"}[side]
+    p = {"CustomName": "Curtain", "GroupName": "Wide White", "Facing": facing, "IsLow": "",
+         "attached" + side: "", "curtain" + side: ""}
+    if state == "closed":
+        p.update({"IsClosedState": "", "MaterialType": "Fabric"})
+    return p
+
+
+# Depth (B42): every vanilla window borrows the depth map of fixtures_windows_01_0 or _1 and
+# says where a curtain hangs. Without the same for ours, the frame flickers against the wall.
+DEPTH = {"W": "fixtures_windows_01_0", "N": "fixtures_windows_01_1"}
+CURTAIN_OFFSET = {"W": "-0.4062 1.9688 0.0000", "N": "0.0000 1.9688 -0.4062"}
+
+
+def depth_files(n_windows, n_curtains):
+    """-> (tileDepthTextureAssignments.txt, tileGeometry.txt); W and N windows alternate."""
+    pairs = [(f"{WINDOWS}_{i}", DEPTH["WN"[i % 2]]) for i in range(n_windows)]
+    pairs += [(f"{CURTAINS}_{i}", f"fixtures_windows_curtains_01_{i % 4}")
+              for i in range(n_curtains)]
+    assign = ["tileDepthTextureAssignments", "{", "    VERSION = 1,"]
+    assign += [f"    {a} = {b}," for a, b in pairs] + ["}", ""]
+    geo = ["tileGeometry", "{", "    VERSION = 2,", "", "    tileset", "    {",
+           f"        name = {WINDOWS},", ""]
+    for i in range(n_windows):
+        geo += [f"        /* {WINDOWS}_{i} */", "        tile", "        {",
+                f"            xy = {i % COLUMNS}x{i // COLUMNS},", "",
+                "            properties", "            {",
+                f"                CurtainOffset = {CURTAIN_OFFSET['WN'[i % 2]]},",
+                "            }", "        }", ""]
+    geo += ["    }", "}", ""]
+    return "\n".join(assign), "\n".join(geo)
 
 
 def lamp_props(facing):
@@ -398,17 +496,33 @@ def build(preview=True):
                     picture(entry.tile(name)), picture(entry.tile(name + "Window")), facing, half)
                 wide.tiles[i] = {"Window" + facing: "", "wall": ""}
 
+    # Its curtains (A in 0-7, B in 8-15; closed W, E, N, S, then the same drawn back)
+    curtains = T.Tileset(CURTAINS, COLUMNS, 2, ident=5)
+    for h, half in enumerate("AB"):
+        for s, state in enumerate(("closed", "open")):
+            for k, side in enumerate(CURTAIN_SIDES):
+                i = 8 * h + 4 * s + k
+                images[f"{CURTAINS}_{i}"] = wide_curtain(
+                    frame(sprites, f"fixtures_windows_curtains_01_{8 + k}"),
+                    frame(sprites, f"fixtures_windows_curtains_01_{12 + k}"), side, half, state)
+                curtains.tiles[i] = curtain_props(side, state)
+
     os.makedirs(os.path.join(MEDIA, "texturepacks"), exist_ok=True)
     with open(os.path.join(MEDIA, "texturepacks", PACK_NAME + ".pack"), "wb") as f:
         # Pages named like vanilla's (Tiles2x0, ...) and no wider than its 1024: a page
         # named like one of its sprites could stand in for that sprite.
         f.write(T.build_pack(images, page_size=1024, page_prefix="ProjectKhrusch"))
     with open(os.path.join(MEDIA, PACK_NAME + ".tiles"), "wb") as f:
-        f.write(T.write_tiles([ts, fixtures, windows, wide]))
+        f.write(T.write_tiles([ts, fixtures, windows, wide, curtains]))
+
+    for name, text in zip(("tileDepthTextureAssignments.txt", "tileGeometry.txt"),
+                          depth_files(len(windows.tiles), len(curtains.tiles))):
+        with open(os.path.join(MEDIA, name), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
 
     # The tilesheet for TileZed, and a contact sheet
     os.makedirs(paths.CACHE, exist_ok=True)
-    for tset in (ts, fixtures, windows, wide):
+    for tset in (ts, fixtures, windows, wide, curtains):
         sheet = Image.new("RGBA", (COLUMNS * T.FRAME_W, tset.rows * T.FRAME_H), (0, 0, 0, 0))
         for name, img in images.items():
             if name.rsplit("_", 1)[0] == tset.name:
@@ -416,7 +530,7 @@ def build(preview=True):
                 sheet.alpha_composite(img, ((i % COLUMNS) * T.FRAME_W, (i // COLUMNS) * T.FRAME_H))
         sheet.save(os.path.join(paths.CACHE, tset.name + ".png"))
     if not preview:
-        print(f"{len(images)} tiles in 4 tilesets; pack and .tiles written to {MEDIA}")
+        print(f"{len(images)} tiles in 5 tilesets; pack and .tiles written to {MEDIA}")
         return ts
     from sheet import grid
     cells = []
@@ -436,7 +550,7 @@ def build(preview=True):
     grid(cells, os.path.join(ROOT, "Previews", "custom_tiles.png"), cols=9, scale=0.6,
          title="Khrusch's own tiles: walls (W, N, window piece), emergency lamp, wide window",
          sprites=dict(images))
-    print(f"{len(images)} tiles in 4 tilesets; pack and .tiles written to {MEDIA}")
+    print(f"{len(images)} tiles in 5 tilesets; pack and .tiles written to {MEDIA}")
     return ts
 
 

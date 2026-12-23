@@ -217,6 +217,10 @@ WINDOW = _e("windows", "white wooden frame",
 WINDOW_WIDE = {h: _e("windows", f"wide white window, half {h}",
                      West=f"khrusch_windows_01_{b:03d}", North=f"khrusch_windows_01_{b + 1:03d}")
                for h, b in (("A", 0), ("B", 8))}
+CURTAINS_WIDE = {(h, st): _e("curtains", f"wide white curtains, half {h}, {st}",
+                             **{side: f"khrusch_curtains_01_{b + 4 * (st == 'open') + k:03d}"
+                                for k, side in enumerate(("West", "East", "North", "South"))})
+                 for h, b in (("A", 0), ("B", 8)) for st in ("closed", "open")}
 CURTAINS_OPEN = _e("curtains", "white curtains, drawn back",
                    West="fixtures_windows_curtains_01_012",
                    East="fixtures_windows_curtains_01_013",
