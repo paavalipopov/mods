@@ -9,7 +9,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 - One block of 3 × 3 courtyards, 6 floors and a flat roof, in a world of its own (one 256 × 256 cell), with paths and grass around it. Pictures: `Previews/map_*.png`.
 - 1,344 flats with stories: most are lived in, some poor (mattresses, boxes), empty (only the fittings) or abandoned (what was left behind, junk, darker grime). Some wings are poor on every floor, and some single floors are poor.
 - Every room has a light switch. The outer crossings have entrances on the ground floor. You spawn in a flat's hall.
-- Build: `python Tools/build_map.py` (`--courts`, `--floors`, `--seed`). It writes the map into `ProjectKhrusch/common/media/maps/ProjectKhrusch/`, which git ignores. The map must stay in `common/`: in 42.23 the game missed a map kept in the `42.0/` version folder when the mod had no `common/` folder.
+- Build: `python Tools/build_map.py` (`--courts`, `--floors`, `--seed`, and `--factory` for the draft factory in the middle courtyard). It writes the map into `ProjectKhrusch/common/media/maps/ProjectKhrusch/`, which git ignores. The map must stay in `common/`: in 42.23 the game missed a map kept in the `42.0/` version folder when the mod had no `common/` folder.
 - Play: `Tools\Stage-Release.ps1` copies the mod to `Zomboid\mods\ProjectKhrusch`. Enable it in Mods and restart the game; Solo then shows Select World, with "Khrusch: test block". `TESTING.md` lists what to look at.
 
 
@@ -67,6 +67,7 @@ The block stays one building on purpose: the game hides the upper floors of the 
 
 - `kit.py`: every tile, room type and furniture piece. Restyle here.
 - `khrusch_gen.py`: the templates, flat stories, and `Place`, which moves, mirrors and turns a template.
+- `khrusch_factory.py`: the factory module (draft): a courtyard as a hall open to the roof, its four wings with rooms, galleries and offices. Run it to check the module and draw `Previews/factory_*.png`.
 - `khrusch_block.py`: the test block: crossings, wings in both directions, services, entrances, stories and spawn points.
 - `lotgen.py`: turns a building that covers a cell into the game's map files, as the TIS tools would (tile order, B42 ceilings, rooms, buildings, room objects, chunkdata).
 - `build_tiles.py`: our own tileset (see above); `tilepack.py` reads and writes `.tiles` files and builds `.pack` files.
