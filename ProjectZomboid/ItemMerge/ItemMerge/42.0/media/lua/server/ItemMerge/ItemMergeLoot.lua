@@ -17,6 +17,11 @@ end
 -- The name to list in place of name, written the same way, or nil to drop it.
 local function spawnName(name)
     local fullType = fullTypeOf(name)
+    -- The game reads "RumEmpty", which is no item, as a bottle of Rum with nothing in it.
+    if string.sub(name, -5) == "Empty" and not getScriptManager():FindItem(fullType) then
+        local bottle = spawnName(string.sub(name, 1, -6))
+        return bottle and bottle .. "Empty"
+    end
     local spawn = ItemMerge.spawnType(fullType)
     if spawn == nil then
         return nil
