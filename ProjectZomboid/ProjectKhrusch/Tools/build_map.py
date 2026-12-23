@@ -34,6 +34,7 @@ CELL = (0, 0)
 TITLE = "Khrusch: test block"
 
 Z_BLOCK = 3          # zombie intensity per chunk inside the block (vanilla B42: 0-10)
+Z_STAIRS = 1         # ... in the crossings, where the stair halls are
 Z_OUTSIDE = 1
 
 PROFESSIONS = ["burgerflipper", "burglar", "carpenter", "chef", "constructionworker",
@@ -93,7 +94,11 @@ def make_zombies(info):
     def z(cx, cy):
         x0, y0 = cx * 8, cy * 8
         overlaps = x0 + 8 > ox and x0 < ox + ext and y0 + 8 > oy and y0 < oy + ext
-        return Z_BLOCK if overlaps else Z_OUTSIDE
+        if not overlaps:
+            return Z_OUTSIDE
+        # Stair halls are open and close to the entrances: fewer zombies there
+        in_crossing = all((v - o) % KB.MODULE < KB.CROSS + 1 for v, o in ((x0, ox), (y0, oy)))
+        return Z_STAIRS if in_crossing else Z_BLOCK
     return z
 
 
