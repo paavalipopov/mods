@@ -120,6 +120,8 @@ class Floor:
         self.w, self.h = building.w, building.h
         self.grid = [[None] * self.w for _ in range(self.h)]   # grid[y][x] -> Room
         self.objects = []
+        self.openings = set()       # (x, y, dir) of doors and windows
+        self.pieces = {}            # (x, y) -> [(furniture object, tile)]
 
     def fill(self, room, x, y, w, h):
         for yy in range(y, y + h):
@@ -137,6 +139,7 @@ class Floor:
         o = Obj("door", x, y, dir, tile=tile or self.b.tiles["Door"],
                 frame=frame or self.b.tiles["DoorFrame"])
         self.objects.append(o)
+        self.openings.add((x, y, dir))
         return o
 
     def window(self, x, y, dir, tile=None, curtains="default", shutters=None):
@@ -145,6 +148,7 @@ class Floor:
         o = Obj("window", x, y, dir, tile=tile or self.b.tiles["Window"],
                 curtains=curtains, shutters=shutters)
         self.objects.append(o)
+        self.openings.add((x, y, dir))
         return o
 
     def stairs(self, x, y, dir, tile=None):
@@ -159,6 +163,8 @@ class Floor:
             raise ValueError(f"{ftiles} has no orient {orient}")
         o = Obj("furniture", x, y, None, ftiles=ftiles, orient=orient)
         self.objects.append(o)
+        for (tx, ty), tile in ftiles.entries[orient].items():
+            self.pieces.setdefault((x + tx, y + ty), []).append((o, tile))
         return o
 
     def wall(self, x, y, dir, length, exterior=None, interior=None):
@@ -221,10 +227,14 @@ class Building:
         def eidx(e):
             return "0" if e is None else str(ekeys[e.key()] + 1)
 
+        def ours(o):
+            """Things painted on walls exist only on the map; BuildingEd has no such layer."""
+            return o.kind == "furniture" and o.ftiles.layer == "WallPaint"
+
         furn, fkeys = [], {}
         for f in self.floors:
             for o in f.objects:
-                if o.kind == "furniture":
+                if o.kind == "furniture" and not ours(o):
                     k = o.ftiles.key()
                     if k not in fkeys:
                         fkeys[k] = len(furn)
@@ -276,7 +286,8 @@ class Building:
         for f in self.floors:
             out.append(" <floor>")
             for o in f.objects:
-                out.append("  " + object_xml(o, eidx, fkeys))
+                if not ours(o):
+                    out.append("  " + object_xml(o, eidx, fkeys))
             cells = []
             for y in range(self.h):
                 cells.append(",".join(str(rooms.index(f.grid[y][x]) + 1)
