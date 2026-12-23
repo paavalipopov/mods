@@ -20,7 +20,7 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
 3. Cell borders, at x or y = 256 and 512: the gate at the end of a corridor there works from both
    sides. Known: from about 24 squares away, the next cell's roof covers the corridor's far end.
 4. Names: a crossing's walls say its name and floor; the arrows at a corridor's ends name the
-   right crossings. Numbers go up to the east, letters to the south.
+   right crossings. Numbers go up to the east, letters to the south (ХРУЧ, ХРУШ, ХРУЩ, ХРУЭ, ХРФА).
 5. Light: switches turn room lights on and off while the power is on; you can see one in every
    room, and four along a corridor. Corridors, stair halls, passages and the factory have red
    emergency lamps that glow dimly, with or without power.
@@ -29,10 +29,11 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    be tied to them. The stairs go on up to the roof: a booth with a metal door, a concrete
    floor, and a low parapet you can climb over.
 7. Outside: the outer crossings have entrances on the ground floor, and every wing has a passage
-   to the courtyards on either side of it. Barred windows can't be broken or climbed through.
+   to the courtyards on either side of it, through doors you can see through. Barred windows
+   can't be broken or climbed through.
    Note whether the game grows trees or grass on the courtyards and the open ground.
 8. Flats: poor ones (mattresses, boxes), empty ones (fittings only) and abandoned ones
-   (junk, darker grime), and whole poor wings or floors.
+   (junk, darker grime), and whole poor wings or floors. Baths, showers and basins give water.
 9. Zombies: up to about 10 per corridor, a few per stair hall, some flats empty; densities are at
    the top of `ProjectKhrusch_IndoorZombies.lua`. `console.txt` has a line "ProjectKhrusch:
    prepared 9 buildings ..." for a new world and "ProjectKhrusch: start building has ..." for a
