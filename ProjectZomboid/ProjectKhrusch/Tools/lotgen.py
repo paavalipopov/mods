@@ -106,11 +106,12 @@ class CellMap:
         return self.levels.setdefault(z, {})
 
 
-def from_building(b, ground=None, roof=True, problems=None, roof_extra=None):
+def from_building(b, ground=None, roof=True, problems=None, roof_extra=None, beyond=None):
     """Lay out every floor of `b` (which must cover the cell from 0, 0) into a CellMap.
 
     ground(x, y) -> tile names for level 0 squares outside any room.
     roof_extra(x, y, z) -> tile names standing on a roof square (vents), or None.
+    beyond(x, y) -> does the roof go on at this square just outside the cell?
     """
     cm = CellMap()
     if problems is None:
@@ -142,7 +143,7 @@ def from_building(b, ground=None, roof=True, problems=None, roof_extra=None):
                 if r is not None:
                     st[x, y] = _roof_floor(r, x, y)
     for z in range(1, n):          # not around the topmost roof: that is the stair booths'
-        _parapets(cm, b, z)
+        _parapets(cm, b, z, beyond if z == n - 1 else None)
     _rooms(cm, b)
     _buildings(cm)
     return cm
@@ -159,8 +160,9 @@ def _roof_floor(room, x, y):
     return tiles
 
 
-def _parapets(cm, b, z):
-    """A low wall on every edge where the roof at level z ends in the open."""
+def _parapets(cm, b, z, beyond=None):
+    """A low wall on every edge where the roof at level z ends in the open. beyond: see
+    from_building; without it the roof ends at the cell's border."""
     import kit
     below = b.floors[z - 1]
     here = b.floors[z] if z < len(b.floors) else None
@@ -168,8 +170,12 @@ def _parapets(cm, b, z):
     def room(f, x, y):
         return f is not None and 0 <= x < f.w and 0 <= y < f.h and f.room_at(x, y) is not None
 
-    roof = {(x, y) for x in range(cm.size) for y in range(cm.size)
+    n = cm.size
+    roof = {(x, y) for x in range(n) for y in range(n)
             if room(below, x, y) and not room(here, x, y)}
+    if beyond:
+        rim = [(x, y) for k in range(n) for x, y in ((-1, k), (n, k), (k, -1), (k, n))]
+        roof |= {(x, y) for x, y in rim if beyond(x, y)}
 
     def edge(a, c):
         """One side is roof, the other is open air."""
@@ -179,7 +185,7 @@ def _parapets(cm, b, z):
     north = {(x, y) for x, y in roof | {(x, y + 1) for x, y in roof} if edge((x, y - 1), (x, y))}
     st = cm.stack(z)
     corners = {(x, y) for x, y in ({(x, y + 1) for x, y in west} & {(x + 1, y) for x, y in north})}
-    for sq in west | north | corners:
+    for sq in {(x, y) for x, y in west | north | corners if 0 <= x < n and 0 <= y < n}:
         key = ("NorthWest" if sq in west and sq in north else "West" if sq in west else
                "North" if sq in north else "SouthEast")
         st.setdefault(sq, []).append(norm(kit.PARAPET.tile(key)))
