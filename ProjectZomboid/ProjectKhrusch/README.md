@@ -52,8 +52,8 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 
 Lua in `ProjectKhrusch/42.0/media/lua/server/`:
 
-- `ProjectKhrusch_IndoorZombies.lua`: the game empties the building a new character starts in, and the whole block is one building. Right after a start, this marks the block's rooms as not visited again, except the start flat, so the game fills them with zombies as they load; rooms already loaded get zombies at once, at least 12 squares from the start. It logs one line to `console.txt`.
-- `ProjectKhrusch_EmergencyLights.lua`: puts a dim red light at each emergency lamp when its square loads. The light isn't on the grid, so it stays on after the power goes out.
+- `ProjectKhrusch_IndoorZombies.lua`: the game empties the building a new character starts in, and the whole block is one building. Right after a start, this marks a quarter of the flats and half of the service rooms as not visited again, except the start flat, so the game fills them with zombies as they load; rooms already loaded get zombies at once, at least 12 squares from the start. Corridors and stair halls it fills itself as they load, because the game puts up to 40 zombies in one corridor; the list is kept in the world's mod data. Densities are at the top of the file. With the defaults, about 550 zombies are loaded around the player in a 6-floor block. It logs one line to `console.txt`.
+- `ProjectKhrusch_EmergencyLights.lua`: puts a barely visible red light at each emergency lamp when its square loads. The light isn't on the grid, so it stays on after the power goes out.
 - `ProjectKhrusch_Weather.lua`: weather isn't stored in the map; the game simulates it while you play. In the Khrusch world only, this pins the fog (0.7 of the thickest) and the cloud cover, keeps rain and snow at zero and stops each weather period as it starts.
 
 The block stays one building on purpose: the game hides the upper floors of the building you are in, so separate buildings side by side would draw their upper floors over you.

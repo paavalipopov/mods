@@ -22,8 +22,9 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    the courtyards and the open ground (B42's world generation).
 6. Flats: poor ones (mattresses, boxes), empty ones (fittings only) and abandoned ones
    (junk, darker grime), and whole poor wings or floors.
-7. Zombies and loot: how many zombies (chunk intensity 3 in the wings, 1 in the crossings and outside); after a
-   start in a flat, the rest of the block still has zombies (`console.txt` has a line
+7. Zombies and loot: how many zombies (up to about 10 per corridor, a few per stair hall, some
+   flats empty; densities are at the top of `ProjectKhrusch_IndoorZombies.lua`); after a start
+   in a flat, the rest of the block still has zombies (`console.txt` has a line
    "ProjectKhrusch: start building has ..."); kitchens, bathrooms and living rooms hold loot.
 8. Performance: loading time, and frame rate in the corridors and crossings. The whole
    block is one building of about 8,800 rooms, as the TIS tools would make it.
