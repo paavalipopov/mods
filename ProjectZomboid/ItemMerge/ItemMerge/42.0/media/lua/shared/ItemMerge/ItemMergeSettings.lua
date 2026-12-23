@@ -12,7 +12,7 @@ local function checkBuild()
     local game = getCore():getVersion() or ""
     if game:sub(1, #ItemMerge.BuiltFor) ~= ItemMerge.BuiltFor then
         print("Item Merge and Hide: patched script files are from game " .. ItemMerge.BuiltFor
-            .. " but this is " .. game .. "; rebuild them with modding_docs/item_merge before playing.")
+            .. " but this is " .. game .. "; rebuild them with ProjectZomboid/ItemMerge/Tools before playing.")
     end
 end
 
