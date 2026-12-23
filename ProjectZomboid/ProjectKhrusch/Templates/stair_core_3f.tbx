@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<building version="3" width="15" height="15" ExteriorWall="5" ExteriorWallTrim="0" Door="3" DoorFrame="2" Window="11" Curtains="1" Shutters="0" Stairs="10" RoofCap="0" RoofSlope="0" RoofTop="0" GrimeWall="0">
+<building version="3" width="15" height="15" ExteriorWall="5" ExteriorWallTrim="0" Door="3" DoorFrame="2" Window="12" Curtains="1" Shutters="0" Stairs="11" RoofCap="0" RoofSlope="0" RoofTop="0" GrimeWall="0">
  <tile_entry category="curtains">
   <tile enum="West" tile="fixtures_windows_curtains_01_008"/>
   <tile enum="East" tile="fixtures_windows_curtains_01_009"/>
@@ -17,10 +17,10 @@
   <tile enum="NorthOpen" tile="fixtures_doors_01_003"/>
  </tile_entry>
  <tile_entry category="exterior_walls">
-  <tile enum="West" tile="fixtures_railings_01_028"/>
-  <tile enum="North" tile="fixtures_railings_01_029"/>
-  <tile enum="NorthWest" tile="fixtures_railings_01_030"/>
-  <tile enum="SouthEast" tile="fixtures_railings_01_031"/>
+  <tile enum="West" tile="khrusch_railings_01_000"/>
+  <tile enum="North" tile="khrusch_railings_01_001"/>
+  <tile enum="NorthWest" tile="khrusch_railings_01_002"/>
+  <tile enum="SouthEast" tile="khrusch_railings_01_003"/>
  </tile_entry>
  <tile_entry category="exterior_walls">
   <tile enum="West" tile="khrusch_walls_01_000"/>
@@ -33,7 +33,7 @@
   <tile enum="NorthDoor" tile="khrusch_walls_01_011"/>
  </tile_entry>
  <tile_entry category="floors">
-  <tile enum="Floor" tile="floors_interior_tilesandwood_01_014"/>
+  <tile enum="Floor" tile="khrusch_floors_01_000"/>
  </tile_entry>
  <tile_entry category="grime_floor">
   <tile enum="West" tile="overlay_grime_floor_01_000"/>
@@ -45,11 +45,29 @@
   <tile enum="NorthEast" tile="overlay_grime_floor_01_003"/>
   <tile enum="SouthEast" tile="overlay_grime_floor_01_010"/>
  </tile_entry>
+ <tile_entry category="grime_wall">
+  <tile enum="West" tile="overlay_grime_wall_01_000"/>
+  <tile enum="North" tile="overlay_grime_wall_01_001"/>
+  <tile enum="NorthWest" tile="overlay_grime_wall_01_002"/>
+  <tile enum="SouthEast" tile="overlay_grime_wall_01_003"/>
+  <tile enum="WestWindow" tile="overlay_grime_wall_01_008"/>
+  <tile enum="NorthWindow" tile="overlay_grime_wall_01_009"/>
+  <tile enum="WestDoor" tile="overlay_grime_wall_01_010"/>
+  <tile enum="NorthDoor" tile="overlay_grime_wall_01_011"/>
+  <tile enum="WestTrim" tile="overlay_grime_wall_01_032"/>
+  <tile enum="NorthTrim" tile="overlay_grime_wall_01_033"/>
+  <tile enum="NorthWestTrim" tile="overlay_grime_wall_01_034"/>
+  <tile enum="SouthEastTrim" tile="overlay_grime_wall_01_035"/>
+  <tile enum="WestDoubleLeft" tile="overlay_grime_wall_01_036"/>
+  <tile enum="WestDoubleRight" tile="overlay_grime_wall_01_037"/>
+  <tile enum="NorthDoubleLeft" tile="overlay_grime_wall_01_038"/>
+  <tile enum="NorthDoubleRight" tile="overlay_grime_wall_01_039"/>
+ </tile_entry>
  <tile_entry category="interior_walls">
-  <tile enum="West" tile="fixtures_railings_01_028"/>
-  <tile enum="North" tile="fixtures_railings_01_029"/>
-  <tile enum="NorthWest" tile="fixtures_railings_01_030"/>
-  <tile enum="SouthEast" tile="fixtures_railings_01_031"/>
+  <tile enum="West" tile="khrusch_railings_01_000"/>
+  <tile enum="North" tile="khrusch_railings_01_001"/>
+  <tile enum="NorthWest" tile="khrusch_railings_01_002"/>
+  <tile enum="SouthEast" tile="khrusch_railings_01_003"/>
  </tile_entry>
  <tile_entry category="interior_walls">
   <tile enum="West" tile="khrusch_walls_01_016"/>
@@ -62,25 +80,33 @@
   <tile enum="NorthDoor" tile="khrusch_walls_01_027"/>
  </tile_entry>
  <tile_entry category="stairs">
-  <tile enum="West1" tile="location_hospitality_sunstarmotel_01_040"/>
-  <tile enum="West2" tile="location_hospitality_sunstarmotel_01_041"/>
-  <tile enum="West3" tile="location_hospitality_sunstarmotel_01_042"/>
-  <tile enum="North1" tile="location_hospitality_sunstarmotel_01_048"/>
-  <tile enum="North2" tile="location_hospitality_sunstarmotel_01_049"/>
-  <tile enum="North3" tile="location_hospitality_sunstarmotel_01_050"/>
+  <tile enum="West1" tile="khrusch_stairs_01_000"/>
+  <tile enum="West2" tile="khrusch_stairs_01_001"/>
+  <tile enum="West3" tile="khrusch_stairs_01_002"/>
+  <tile enum="North1" tile="khrusch_stairs_01_008"/>
+  <tile enum="North2" tile="khrusch_stairs_01_009"/>
+  <tile enum="North3" tile="khrusch_stairs_01_010"/>
  </tile_entry>
  <tile_entry category="windows">
   <tile enum="West" tile="khrusch_windows_01_016"/>
   <tile enum="North" tile="khrusch_windows_01_017"/>
  </tile_entry>
+ <furniture>
+  <entry orient="W">
+   <tile x="0" y="0" name="khrusch_railings_01_005"/>
+   <tile x="0" y="1" name="khrusch_railings_01_006"/>
+   <tile x="0" y="2" name="khrusch_railings_01_007"/>
+  </entry>
+ </furniture>
  <user_tiles/>
- <used_tiles>1 2 3 4 5 6 7 8 9 10 11</used_tiles>
- <used_furniture></used_furniture>
- <room Name="Stair hall" InternalName="stairwell" Color="150 200 230" InteriorWall="9" InteriorWallTrim="0" Floor="6" GrimeFloor="7" GrimeWall="0"/>
+ <used_tiles>1 2 3 4 5 6 7 8 9 10 11 12</used_tiles>
+ <used_furniture>0</used_furniture>
+ <room Name="Stair hall" InternalName="stairwell" Color="150 200 230" InteriorWall="10" InteriorWallTrim="0" Floor="6" GrimeFloor="7" GrimeWall="8"/>
  <room Name="Stair well (open)" InternalName="stairwell" Color="40 40 60" InteriorWall="0" InteriorWallTrim="0" Floor="0" GrimeFloor="0" GrimeWall="0"/>
  <floor>
-  <object type="stairs" x="6" y="5" dir="N" Tile="10"/>
-  <object type="wall" length="3" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="7" y="6" dir="N" Tile="4"/>
+  <object type="stairs" x="6" y="5" dir="N" Tile="11"/>
+  <object type="furniture" FurnitureTiles="0" orient="W" x="6" y="6"/>
+  <object type="furniture" FurnitureTiles="0" orient="W" x="7" y="6"/>
   <rooms>
 0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
 0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
@@ -100,11 +126,13 @@
 </rooms>
  </floor>
  <floor>
-  <object type="stairs" x="8" y="5" dir="N" Tile="10"/>
-  <object type="wall" length="3" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="6" y="6" dir="N" Tile="4"/>
-  <object type="wall" length="3" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="8" y="6" dir="N" Tile="4"/>
-  <object type="wall" length="2" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="6" y="9" dir="W" Tile="4"/>
-  <object type="wall" length="1" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="7" y="6" dir="W" Tile="4"/>
+  <object type="stairs" x="8" y="5" dir="N" Tile="11"/>
+  <object type="furniture" FurnitureTiles="0" orient="W" x="8" y="6"/>
+  <object type="furniture" FurnitureTiles="0" orient="W" x="9" y="6"/>
+  <object type="wall" length="3" InteriorTile="9" ExteriorTrim="0" InteriorTrim="0" x="6" y="6" dir="N" Tile="4"/>
+  <object type="wall" length="3" InteriorTile="0" ExteriorTrim="0" InteriorTrim="0" x="8" y="6" dir="N" Tile="0"/>
+  <object type="wall" length="2" InteriorTile="9" ExteriorTrim="0" InteriorTrim="0" x="6" y="9" dir="W" Tile="4"/>
+  <object type="wall" length="1" InteriorTile="9" ExteriorTrim="0" InteriorTrim="0" x="7" y="6" dir="W" Tile="4"/>
   <rooms>
 0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
 0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
@@ -124,10 +152,10 @@
 </rooms>
  </floor>
  <floor>
-  <object type="wall" length="3" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="7" y="6" dir="N" Tile="4"/>
-  <object type="wall" length="3" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="9" y="6" dir="N" Tile="4"/>
-  <object type="wall" length="2" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="7" y="9" dir="W" Tile="4"/>
-  <object type="wall" length="1" InteriorTile="8" ExteriorTrim="0" InteriorTrim="0" x="7" y="6" dir="W" Tile="4"/>
+  <object type="wall" length="3" InteriorTile="9" ExteriorTrim="0" InteriorTrim="0" x="7" y="6" dir="N" Tile="4"/>
+  <object type="wall" length="3" InteriorTile="9" ExteriorTrim="0" InteriorTrim="0" x="9" y="6" dir="N" Tile="4"/>
+  <object type="wall" length="2" InteriorTile="9" ExteriorTrim="0" InteriorTrim="0" x="7" y="9" dir="W" Tile="4"/>
+  <object type="wall" length="1" InteriorTile="9" ExteriorTrim="0" InteriorTrim="0" x="7" y="6" dir="W" Tile="4"/>
   <rooms>
 0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,
 0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,

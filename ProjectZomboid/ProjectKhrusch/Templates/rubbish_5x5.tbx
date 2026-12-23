@@ -21,10 +21,10 @@
   <tile enum="NorthOpen" tile="fixtures_doors_01_003"/>
  </tile_entry>
  <tile_entry category="doors">
-  <tile enum="West" tile="fixtures_doors_02_048"/>
-  <tile enum="North" tile="fixtures_doors_02_049"/>
-  <tile enum="WestOpen" tile="fixtures_doors_02_050"/>
-  <tile enum="NorthOpen" tile="fixtures_doors_02_051"/>
+  <tile enum="West" tile="khrusch_doors_01_020"/>
+  <tile enum="North" tile="khrusch_doors_01_021"/>
+  <tile enum="WestOpen" tile="khrusch_doors_01_022"/>
+  <tile enum="NorthOpen" tile="khrusch_doors_01_023"/>
  </tile_entry>
  <tile_entry category="exterior_walls">
   <tile enum="West" tile="khrusch_walls_01_000"/>
@@ -37,7 +37,7 @@
   <tile enum="NorthDoor" tile="khrusch_walls_01_011"/>
  </tile_entry>
  <tile_entry category="floors">
-  <tile enum="Floor" tile="floors_interior_tilesandwood_01_018"/>
+  <tile enum="Floor" tile="khrusch_floors_01_000"/>
  </tile_entry>
  <tile_entry category="grime_floor">
   <tile enum="West" tile="overlay_grime_floor_01_000"/>
@@ -78,31 +78,17 @@
   <tile enum="NorthDoor" tile="walls_garage_01_047"/>
  </tile_entry>
  <tile_entry category="stairs">
-  <tile enum="West1" tile="location_hospitality_sunstarmotel_01_040"/>
-  <tile enum="West2" tile="location_hospitality_sunstarmotel_01_041"/>
-  <tile enum="West3" tile="location_hospitality_sunstarmotel_01_042"/>
-  <tile enum="North1" tile="location_hospitality_sunstarmotel_01_048"/>
-  <tile enum="North2" tile="location_hospitality_sunstarmotel_01_049"/>
-  <tile enum="North3" tile="location_hospitality_sunstarmotel_01_050"/>
+  <tile enum="West1" tile="khrusch_stairs_01_000"/>
+  <tile enum="West2" tile="khrusch_stairs_01_001"/>
+  <tile enum="West3" tile="khrusch_stairs_01_002"/>
+  <tile enum="North1" tile="khrusch_stairs_01_008"/>
+  <tile enum="North2" tile="khrusch_stairs_01_009"/>
+  <tile enum="North3" tile="khrusch_stairs_01_010"/>
  </tile_entry>
  <tile_entry category="windows">
   <tile enum="West" tile="khrusch_windows_01_016"/>
   <tile enum="North" tile="khrusch_windows_01_017"/>
  </tile_entry>
- <furniture layer="WallFurniture">
-  <entry orient="W">
-   <tile x="0" y="0" name="lighting_indoor_01_001"/>
-  </entry>
-  <entry orient="N">
-   <tile x="0" y="0" name="lighting_indoor_01_000"/>
-  </entry>
-  <entry orient="E">
-   <tile x="0" y="0" name="lighting_indoor_01_002"/>
-  </entry>
-  <entry orient="S">
-   <tile x="0" y="0" name="lighting_indoor_01_003"/>
-  </entry>
- </furniture>
  <furniture>
   <entry orient="W">
    <tile x="0" y="0" name="trashcontainers_01_019"/>
@@ -231,24 +217,23 @@
  </furniture>
  <user_tiles/>
  <used_tiles>1 2 3 4 5 6 7 8 9 10 11 12</used_tiles>
- <used_furniture>0 1 2 3 4 5 6 7 8 9</used_furniture>
+ <used_furniture>0 1 2 3 4 5 6 7 8</used_furniture>
  <room Name="Rubbish room" InternalName="garbage" Color="150 140 90" InteriorWall="10" InteriorWallTrim="0" Floor="7" GrimeFloor="8" GrimeWall="9"/>
  <floor>
   <object type="door" FrameTile="3" x="5" y="2" dir="W" Tile="5"/>
-  <object type="furniture" FurnitureTiles="0" orient="E" x="4" y="1"/>
-  <object type="furniture" FurnitureTiles="1" orient="N" x="0" y="0"/>
-  <object type="furniture" FurnitureTiles="2" orient="N" x="1" y="0"/>
-  <object type="furniture" FurnitureTiles="2" orient="N" x="2" y="0"/>
-  <object type="furniture" FurnitureTiles="2" orient="N" x="3" y="0"/>
-  <object type="furniture" FurnitureTiles="3" orient="W" x="0" y="1"/>
-  <object type="furniture" FurnitureTiles="4" orient="W" x="0" y="2"/>
-  <object type="furniture" FurnitureTiles="5" orient="N" x="2" y="1"/>
-  <object type="furniture" FurnitureTiles="6" orient="W" x="0" y="3"/>
-  <object type="furniture" FurnitureTiles="7" orient="W" x="1" y="3"/>
-  <object type="furniture" FurnitureTiles="8" orient="S" x="0" y="4"/>
-  <object type="furniture" FurnitureTiles="8" orient="S" x="1" y="4"/>
-  <object type="furniture" FurnitureTiles="9" orient="S" x="2" y="4"/>
-  <object type="furniture" FurnitureTiles="7" orient="S" x="3" y="4"/>
+  <object type="furniture" FurnitureTiles="0" orient="N" x="0" y="0"/>
+  <object type="furniture" FurnitureTiles="1" orient="N" x="1" y="0"/>
+  <object type="furniture" FurnitureTiles="1" orient="N" x="2" y="0"/>
+  <object type="furniture" FurnitureTiles="1" orient="N" x="3" y="0"/>
+  <object type="furniture" FurnitureTiles="2" orient="W" x="0" y="1"/>
+  <object type="furniture" FurnitureTiles="3" orient="W" x="0" y="2"/>
+  <object type="furniture" FurnitureTiles="4" orient="N" x="2" y="1"/>
+  <object type="furniture" FurnitureTiles="5" orient="W" x="0" y="3"/>
+  <object type="furniture" FurnitureTiles="6" orient="W" x="1" y="3"/>
+  <object type="furniture" FurnitureTiles="7" orient="S" x="0" y="4"/>
+  <object type="furniture" FurnitureTiles="7" orient="S" x="1" y="4"/>
+  <object type="furniture" FurnitureTiles="8" orient="S" x="2" y="4"/>
+  <object type="furniture" FurnitureTiles="6" orient="S" x="3" y="4"/>
   <rooms>
 1,1,1,1,1,
 1,1,1,1,1,
