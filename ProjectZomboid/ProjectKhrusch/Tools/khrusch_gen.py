@@ -292,6 +292,16 @@ def stair_core(f, level, top_level, x0, y0, R):
     f.wall(x0 + 2, y0 + 1, "W", 1, **RAIL)                   # north side, well only
 
 
+def roof_booth(f, level, x0, y0, R):
+    """The booth over a crossing's stairs, on the roof: the hub alone, with a metal door south."""
+    hx, hy = x0 + HUB[0], y0 + HUB[1]
+    f.fill(R["booth"], hx, hy, 5, 5)
+    stair_core(f, level, level, hx, hy, R)
+    f.door(hx + 2, hy + 5, "N", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
+    f.furniture(kit.LIGHT_SWITCH, "N", hx + 1, hy)
+    f.furniture(kit.EMERGENCY_LAMP, "W", hx, hy + 3)
+
+
 def crossing_hall(f, x0, y0, R):
     """Fill the arms and the hub as one plus-shaped stair hall."""
     f.fill(R["stairhall"], x0 + 5, y0, 5, CROSS)

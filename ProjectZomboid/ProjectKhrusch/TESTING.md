@@ -15,7 +15,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    halls have red emergency lamps that glow dimly, with or without power.
 4. Getting around: flat doors, the section doors between corridors and crossings, the
    stairs, and the well. You can climb over the well's railings and drop to the floor
-   below; a sheet rope can be tied to them.
+   below; a sheet rope can be tied to them. The stairs go on up to the roof: a booth with
+   a metal door, a concrete floor, and a low parapet you can climb over.
 5. Outside: the outer crossings have entrances on the ground floor. Courtyards can only
    be reached through ground-floor windows. Note whether the game grows trees or grass on
    the courtyards and the open ground (B42's world generation).
@@ -25,4 +26,4 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    start in a flat, the rest of the block still has zombies (`console.txt` has a line
    "ProjectKhrusch: start building has ..."); kitchens, bathrooms and living rooms hold loot.
 8. Performance: loading time, and frame rate in the corridors and crossings. The whole
-   block is one building of about 5,800 rooms, as the TIS tools would make it.
+   block is one building of about 8,800 rooms, as the TIS tools would make it.

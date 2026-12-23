@@ -4,6 +4,8 @@ This does what the TIS tools do for a .tbx placed in a world (BuildingEd's layou
 WorldEd's Generate Lots), so the result matches what they would write:
 
   - Tiles per square in BuildingEd's section order (layout.Square.tiles).
+  - Flat roofs: a square with no room over a room below gets the ceiling tile, a concrete
+    roof floor on it (as vanilla flat roofs have) and a parapet where the roof ends.
   - B42 ceilings: a level with no room over a room below gets the ceiling tile, and the
     level above the top floor gets one over every room, which makes the flat roof.
   - Ground tiles on level 0 wherever there is no room (courtyards, open ground).
@@ -14,6 +16,7 @@ WorldEd's Generate Lots), so the result matches what they would write:
   - chunkdata from tile properties on level 0 (solid, walls, water, room).
 """
 import os
+import zlib
 from collections import defaultdict
 
 import lotfile as L
@@ -103,10 +106,11 @@ class CellMap:
         return self.levels.setdefault(z, {})
 
 
-def from_building(b, ground=None, roof=True, problems=None):
+def from_building(b, ground=None, roof=True, problems=None, roof_extra=None):
     """Lay out every floor of `b` (which must cover the cell from 0, 0) into a CellMap.
 
     ground(x, y) -> tile names for level 0 squares outside any room.
+    roof_extra(x, y, z) -> tile names standing on a roof square (vents), or None.
     """
     cm = CellMap()
     if problems is None:
@@ -125,7 +129,8 @@ def from_building(b, ground=None, roof=True, problems=None):
                     if z == 0 and ground and (s is None or s.floor is None):
                         tiles = list(ground(x, y)) + tiles
                     elif below is not None and below.room_at(x, y) is not None:
-                        tiles = [_ceiling(b, below.room_at(x, y))] + tiles
+                        tiles = _roof_floor(below.room_at(x, y), x, y) + tiles
+                        tiles += (roof_extra and roof_extra(x, y, z)) or []
                 if tiles:
                     st[x, y] = [norm(t) for t in tiles]
     if roof:
@@ -135,15 +140,49 @@ def from_building(b, ground=None, roof=True, problems=None):
             for x in range(cm.size):
                 r = top.room_at(x, y)
                 if r is not None:
-                    st[x, y] = [_ceiling(b, r)]
+                    st[x, y] = _roof_floor(r, x, y)
+    for z in range(1, n):          # not around the topmost roof: that is the stair booths'
+        _parapets(cm, b, z)
     _rooms(cm, b)
     _buildings(cm)
     return cm
 
 
-def _ceiling(b, room):
+def _roof_floor(room, x, y):
+    """The ceiling of the room below, and the concrete roof floor on top of it."""
     import kit
-    return getattr(room, "ceiling", None) or kit.CEILING
+    tiles = [getattr(room, "ceiling", None) or kit.CEILING]
+    h = zlib.crc32(f"roof,{x},{y}".encode())
+    tiles.append(kit.ROOF_FLOOR[h % len(kit.ROOF_FLOOR)])
+    if (h >> 8) % 100 < kit.ROOF_GRIME_SHARE:
+        tiles.append(kit.ROOF_GRIME[(h >> 16) % len(kit.ROOF_GRIME)])
+    return tiles
+
+
+def _parapets(cm, b, z):
+    """A low wall on every edge where the roof at level z ends in the open."""
+    import kit
+    below = b.floors[z - 1]
+    here = b.floors[z] if z < len(b.floors) else None
+
+    def room(f, x, y):
+        return f is not None and 0 <= x < f.w and 0 <= y < f.h and f.room_at(x, y) is not None
+
+    roof = {(x, y) for x in range(cm.size) for y in range(cm.size)
+            if room(below, x, y) and not room(here, x, y)}
+
+    def edge(a, c):
+        """One side is roof, the other is open air."""
+        return ((a in roof) != (c in roof)) and not room(here, *(c if a in roof else a))
+
+    west = {(x, y) for x, y in roof | {(x + 1, y) for x, y in roof} if edge((x - 1, y), (x, y))}
+    north = {(x, y) for x, y in roof | {(x, y + 1) for x, y in roof} if edge((x, y - 1), (x, y))}
+    st = cm.stack(z)
+    corners = {(x, y) for x, y in ({(x, y + 1) for x, y in west} & {(x + 1, y) for x, y in north})}
+    for sq in west | north | corners:
+        key = ("NorthWest" if sq in west and sq in north else "West" if sq in west else
+               "North" if sq in north else "SouthEast")
+        st.setdefault(sq, []).append(norm(kit.PARAPET.tile(key)))
 
 
 def _rooms(cm, b):

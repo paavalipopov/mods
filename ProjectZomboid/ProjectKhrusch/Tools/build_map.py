@@ -72,6 +72,20 @@ def make_ground(info):
     return ground
 
 
+def make_vents(info):
+    """Vent boxes on the roof over the flats' bathrooms: one for every second pair of flats."""
+    ox, oy = info["origin"]
+    spots = set()
+    for i, j, vertical in KB.wing_list(info["courts"]):
+        x0 = ox + KB.MODULE * i + (0 if vertical else KB.CROSS)
+        y0 = oy + KB.MODULE * j + (KB.CROSS if vertical else 0)
+        for k in (1, 3, 5):
+            for across in (2, 12):
+                along = 7 * k + 3
+                spots.add((x0 + across, y0 + along) if vertical else (x0 + along, y0 + across))
+    return lambda x, y, z: kit.ROOF_VENT if z == info["floors"] and (x, y) in spots else None
+
+
 def make_zombies(info):
     ox, oy = info["origin"]
     ext = info["extent"]
@@ -122,7 +136,8 @@ def main():
           f"{len(b.rooms())} BuildingEd rooms ({time.time() - t0:.1f}s)")
 
     problems = []
-    cm = lotgen.from_building(b, ground=make_ground(info), problems=problems)
+    cm = lotgen.from_building(b, ground=make_ground(info), problems=problems,
+                              roof_extra=make_vents(info))
     for p in problems[:20]:
         print("  layout:", p)
     td = TileDefs()

@@ -41,7 +41,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 ## Our own tiles
 
 - `Tools/build_tiles.py` redraws vanilla walls into the tileset `khrusch_walls_01` (picture: `Previews/custom_tiles.png`):
-  - concrete with small stones in it, for the outer walls (from `walls_garage_02`);
+  - concrete with small stones in it, for the outer walls, and a low parapet with a rail in the same concrete for the roof edge (from `walls_garage_02`);
   - corridor paint: green, blue or brown oil paint below, whitewash above, with a thin dark line between (from `walls_interior_house_03`); each wing and each stair hall keeps one colour on every floor;
   - three faded wallpapers (from `walls_interior_house_02`–`04`), in the flats' wallpaper mix.
 - It also draws the tileset `khrusch_fixtures_01`: a small red emergency lamp for W, N, E and S walls (0–3). The lamps sit beside each north flat's door in the corridors and on the four arms of each stair hall.
@@ -103,7 +103,8 @@ The block stays one building on purpose: the game hides the upper floors of the 
 ## Map files
 
 - `lotgen.py` follows TIS's own Generate Lots code (pzworlded, basements branch): tiles per square in BuildingEd's layer order, room rects in cell coordinates, room objects for doors and light switches, and buildings merged wherever rooms touch, on any level.
-- B42 ceilings: a level with no room over a room below gets `ceilings_01_0`, and the level above the top floor gets it over every room, which makes the flat roof.
+- Flat roofs: a square with no room over a room below gets `ceilings_01_0` and, on top, the concrete roof floor vanilla uses (`floors_exterior_street_01_17`, some `_16`, a few stains), with our low parapet along every open edge (you can climb over it or tie a sheet rope to it). Vent boxes stand over the flats.
+- The roof is one more BuildingEd floor: it holds only the booths over the stair cores, 5 × 5 with a metal door on the south side.
 - Zombies are set per 8 × 8 chunk. Vanilla B42 cells use 0 to 10, mostly 0; the test block uses 3 inside and 1 outside.
 - The whole block is one building, as the TIS tools would make it, because its rooms touch. `lotgen` could split it (per flat or per section) by changing the building list only.
 

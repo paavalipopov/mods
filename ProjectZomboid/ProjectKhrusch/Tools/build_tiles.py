@@ -130,6 +130,7 @@ def two_tone(lower):
 # (label, base in our sheet, vanilla tileset, vanilla base, how to redraw)
 STYLES = [
     ("concrete with stones", 0, "walls_garage_02", 16, "aggregate"),
+    ("concrete parapet", 4, "walls_garage_02", 20, "aggregate"),
     ("green paint, whitewash", 16, "walls_interior_house_03", 20, "green"),
     ("blue paint, whitewash", 20, "walls_interior_house_03", 20, "blue"),
     ("brown paint, whitewash", 32, "walls_interior_house_03", 20, "brown"),
@@ -206,6 +207,8 @@ def build(preview=True):
         geo_n = wall_columns(frame(sprites, f"{src}_{sbase + 1}"))
         for off in OFFSETS:
             vname = f"{src}_{sbase + off}"
+            if label == "concrete parapet" and off > 3:
+                continue                  # a low wall has no window or door pieces
             img = frame(sprites, vname)
             if how == "aggregate":
                 img = aggregate(img, tile_name(base + off))
@@ -255,7 +258,7 @@ def build(preview=True):
     from sheet import grid
     cells = []
     for label, base, *_ in STYLES:
-        for off in (0, 1, 8):
+        for off in (0, 1, 8) if tile_name(base + 8) in images and base != 4 else (0, 1, 2):
             cells.append((f"{base + off} {label[:6]}", [tile_name(base + off)]))
     # The lamp on painted walls (W, N), and its E and S versions alone
     cells.append(("lamp W", [tile_name(16), f"{FIXTURES}_0"]))

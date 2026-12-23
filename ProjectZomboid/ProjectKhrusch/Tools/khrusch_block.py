@@ -3,6 +3,7 @@ set inside one 256 x 256 cell with open ground around it.
 
   - Crossings sit every 64 squares (MODULE); wings run east and south between them.
   - The outer crossings get an entrance on the ground floor and a window above.
+  - Every stair core goes on up to the roof, into a small booth with a door.
   - Each crossing gets four corner services, shuffled per crossing, the same on every
     floor (so rubbish chutes stack).
   - Flats get stories (normal, poor, empty, abandoned); some wings are poor throughout
@@ -67,7 +68,7 @@ def build_block(courts=3, floors=6, origin=(24, 24), size=256, seed="khrusch"):
     info: "spawns" [(x, y, z)] in flat halls, "stories" Counter, "themes", "origin",
     "extent" (block width).
     """
-    b = G.new_building(size, size, floors)
+    b = G.new_building(size, size, floors + 1)     # the last one is the roof, with its booths
     R = kit.rooms()
     ox, oy = origin
     n = courts + 1
@@ -93,10 +94,13 @@ def build_block(courts=3, floors=6, origin=(24, 24), size=256, seed="khrusch"):
     hall_rooms = {ij: kit.stairhall_room(paint_rng.choice(kit.CORRIDOR_PAINTS)) for ij in corners}
     corridor_rooms = {w: kit.corridor_room(paint_rng.choice(kit.CORRIDOR_PAINTS)) for w in wings}
 
-    for lv, f in enumerate(b.floors):
+    for i, j in corners:
+        G.roof_booth(b.floors[floors], floors, ox + MODULE * i, oy + MODULE * j, R)
+
+    for lv, f in enumerate(b.floors[:floors]):
         for (i, j), kinds in corners.items():
             x0, y0 = ox + MODULE * i, oy + MODULE * j
-            G.crossing(f, lv, floors - 1, x0, y0, dict(R, stairhall=hall_rooms[i, j]),
+            G.crossing(f, lv, floors, x0, y0, dict(R, stairhall=hall_rooms[i, j]),
                        corners=kinds)
             # Entrances on the ground floor where an arm reaches the outside, windows above
             ends = []

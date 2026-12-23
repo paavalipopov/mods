@@ -61,6 +61,7 @@ WALLPAPERS = [_walls("interior_walls", "cream floral wallpaper", "walls_interior
               _walls("interior_walls", "faded floral wallpaper", "khrusch_walls_01", 48),
               _walls("interior_walls", "faded pink wallpaper", "khrusch_walls_01", 52),
               _walls("interior_walls", "faded green damask", "khrusch_walls_01", 64)]
+PARAPET = _walls("exterior_walls", "concrete parapet with a rail", "khrusch_walls_01", 4)   # ours
 # Corridors and stair halls: oil paint below, whitewash above (ours, build_tiles.py)
 CORRIDOR_PAINTS = [_walls("interior_walls", "green paint, whitewash", "khrusch_walls_01", 16),
                    _walls("interior_walls", "blue paint, whitewash", "khrusch_walls_01", 20),
@@ -219,6 +220,9 @@ def rooms():
     # The open well and the opening above each flight. No floor, no walls of its own:
     # railings are drawn as wall objects around it.
     R["well"] = Room("Stair well (open)", "stairwell", (40, 40, 60), None, None)
+    # The booth over the stairs, on the roof
+    R["booth"] = Room("Roof booth", "stairwell", (130, 170, 200), W_UTILITY, F_UTILITY,
+                      grime_floor=GRIME_FLOOR_DARK)
     R["laundry"] = Room("Laundry", "laundry", (110, 160, 230), W_LAUNDRY, F_LAUNDRY, **dirty)
     R["rubbish"] = Room("Rubbish room", "garbage", (150, 140, 90), W_UTILITY, F_UTILITY,
                         **dirty)
@@ -478,6 +482,11 @@ EMERGENCY_LAMP = _f("emergency lamp", layer="WallFurniture",
 # (the B41 TileZed has no ceilings tileset). Game spelling, no zero padding.
 # ---------------------------------------------------------------------------------------
 CEILING = "ceilings_01_0"         # B42: what the TIS tools put above every room
+# Flat roofs, as vanilla builds them: concrete over the ceiling tile, some of it stained
+ROOF_FLOOR = ["floors_exterior_street_01_17"] * 24 + ["floors_exterior_street_01_16"]
+ROOF_GRIME = [f"overlay_grime_floor_01_{i}" for i in (12, 14, 20, 22, 28, 34, 36)]
+ROOF_GRIME_SHARE = 7              # percent of roof squares
+ROOF_VENT = ["rooftop_furniture_1", "rooftop_furniture_23"]    # a metal box with a cap
 GROUND_GRASS = ["blends_natural_01_16", "blends_natural_01_21", "blends_natural_01_22",
                 "blends_natural_01_23"]
 GROUND_ASPHALT = ["blends_street_01_96", "blends_street_01_101", "blends_street_01_102",
