@@ -18,7 +18,7 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    break (the wide ones one half at a time), and curtains hang behind a bed that stands
    against the same wall. Outside, seams split the concrete into one panel per room.
 3. Cell borders, at x or y = 256 and 512: the gate at the end of a corridor there works from both
-   sides, and the upper floors of the part you are not in don't cover you.
+   sides, and no roof or upper floor covers a corridor that runs up to the border.
 4. Names: a crossing's walls say its name and floor; the arrows at a corridor's ends name the
    right crossings. Numbers go up to the east, letters to the south.
 5. Light: switches turn room lights on and off while the power is on; you can see one in every
@@ -35,8 +35,11 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    (junk, darker grime), and whole poor wings or floors.
 9. Zombies: up to about 10 per corridor, a few per stair hall, some flats empty; densities are at
    the top of `ProjectKhrusch_IndoorZombies.lua`. `console.txt` has a line "ProjectKhrusch:
-   prepared 9 buildings ..." for a new world and "ProjectKhrusch: start building has ..." for a
+   prepared 1 buildings ..." for a new world and "ProjectKhrusch: start building has ..." for a
    new character.
 10. Loot: coats and shoes in halls, clothes, books and dishes in rooms, mail in the mailboxes; no
    scrap metal or tools in flats, except by chance.
-11. Performance: loading time, and frame rate in the corridors, the crossings and the factory.
+11. Siren: walking into a new part of the block sometimes sets off an air-raid siren on the roof,
+   and zombies come. No house alarm rings. In a `-debug` game, `ProjectKhruschSiren(x, y, z)` in
+   the Lua console sounds it at a square. Is it loud enough outside and through the walls?
+12. Performance: loading time, and frame rate in the corridors, the crossings and the factory.
