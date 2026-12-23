@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<building version="3" width="7" height="6" ExteriorWall="6" ExteriorWallTrim="0" Door="4" DoorFrame="2" Window="18" Curtains="1" Shutters="0" Stairs="17" RoofCap="0" RoofSlope="0" RoofTop="0" GrimeWall="0">
+<building version="3" width="7" height="6" ExteriorWall="7" ExteriorWallTrim="0" Door="5" DoorFrame="3" Window="19" Curtains="1" Shutters="0" Stairs="18" RoofCap="0" RoofSlope="0" RoofTop="0" GrimeWall="0">
  <tile_entry category="curtains">
   <tile enum="West" tile="fixtures_windows_curtains_01_008"/>
   <tile enum="East" tile="fixtures_windows_curtains_01_009"/>
   <tile enum="North" tile="fixtures_windows_curtains_01_010"/>
   <tile enum="South" tile="fixtures_windows_curtains_01_011"/>
+ </tile_entry>
+ <tile_entry category="curtains">
+  <tile enum="West" tile="fixtures_windows_curtains_01_012"/>
+  <tile enum="East" tile="fixtures_windows_curtains_01_013"/>
+  <tile enum="North" tile="fixtures_windows_curtains_01_014"/>
+  <tile enum="South" tile="fixtures_windows_curtains_01_015"/>
  </tile_entry>
  <tile_entry category="door_frames">
   <tile enum="West" tile="fixtures_doors_frames_01_000"/>
@@ -127,6 +133,14 @@
  <tile_entry category="windows">
   <tile enum="West" tile="fixtures_windows_01_008"/>
   <tile enum="North" tile="fixtures_windows_01_009"/>
+ </tile_entry>
+ <tile_entry category="windows">
+  <tile enum="West" tile="khrusch_windows_01_000"/>
+  <tile enum="North" tile="khrusch_windows_01_001"/>
+ </tile_entry>
+ <tile_entry category="windows">
+  <tile enum="West" tile="khrusch_windows_01_008"/>
+  <tile enum="North" tile="khrusch_windows_01_009"/>
  </tile_entry>
  <furniture layer="WallFurniture">
   <entry orient="W">
@@ -429,20 +443,20 @@
   </entry>
  </furniture>
  <user_tiles/>
- <used_tiles>1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18</used_tiles>
+ <used_tiles>1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21</used_tiles>
  <used_furniture>0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17</used_furniture>
- <room Name="Flat: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="15" InteriorWallTrim="0" Floor="8" GrimeFloor="11" GrimeWall="12"/>
- <room Name="Flat: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="13" InteriorWallTrim="0" Floor="7" GrimeFloor="11" GrimeWall="12"/>
- <room Name="Flat: hall" InternalName="hall" Color="210 180 140" InteriorWall="16" InteriorWallTrim="0" Floor="9" GrimeFloor="11" GrimeWall="12"/>
- <room Name="Flat: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="14" InteriorWallTrim="0" Floor="10" GrimeFloor="11" GrimeWall="12"/>
+ <room Name="Flat: living room" InternalName="livingroom" Color="230 150 110" InteriorWall="16" InteriorWallTrim="0" Floor="9" GrimeFloor="12" GrimeWall="13"/>
+ <room Name="Flat: kitchen" InternalName="kitchen" Color="240 220 120" InteriorWall="14" InteriorWallTrim="0" Floor="8" GrimeFloor="12" GrimeWall="13"/>
+ <room Name="Flat: hall" InternalName="hall" Color="210 180 140" InteriorWall="17" InteriorWallTrim="0" Floor="10" GrimeFloor="12" GrimeWall="13"/>
+ <room Name="Flat: bathroom" InternalName="bathroom" Color="120 200 230" InteriorWall="15" InteriorWallTrim="0" Floor="11" GrimeFloor="12" GrimeWall="13"/>
  <floor>
-  <object type="door" FrameTile="3" x="2" y="6" dir="N" Tile="5"/>
-  <object type="door" FrameTile="2" x="1" y="4" dir="N" Tile="4"/>
-  <object type="door" FrameTile="2" x="4" y="4" dir="N" Tile="4"/>
-  <object type="door" FrameTile="2" x="5" y="4" dir="W" Tile="4"/>
-  <object type="window" CurtainsTile="1" ShuttersTile="0" x="1" y="0" dir="N" Tile="18"/>
-  <object type="window" CurtainsTile="1" ShuttersTile="0" x="2" y="0" dir="N" Tile="18"/>
-  <object type="window" CurtainsTile="1" ShuttersTile="0" x="5" y="0" dir="N" Tile="18"/>
+  <object type="door" FrameTile="4" x="2" y="6" dir="N" Tile="6"/>
+  <object type="door" FrameTile="3" x="1" y="4" dir="N" Tile="5"/>
+  <object type="door" FrameTile="3" x="4" y="4" dir="N" Tile="5"/>
+  <object type="door" FrameTile="3" x="5" y="4" dir="W" Tile="5"/>
+  <object type="window" CurtainsTile="1" ShuttersTile="0" x="1" y="0" dir="N" Tile="20"/>
+  <object type="window" CurtainsTile="1" ShuttersTile="0" x="2" y="0" dir="N" Tile="21"/>
+  <object type="window" CurtainsTile="2" ShuttersTile="0" x="5" y="0" dir="N" Tile="19"/>
   <object type="furniture" FurnitureTiles="0" orient="W" x="0" y="3"/>
   <object type="furniture" FurnitureTiles="0" orient="W" x="4" y="3"/>
   <object type="furniture" FurnitureTiles="0" orient="W" x="0" y="5"/>

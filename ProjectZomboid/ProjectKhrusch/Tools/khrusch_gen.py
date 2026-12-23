@@ -124,9 +124,7 @@ def flat(p, R, rng, story="normal"):
     p.door(1, 4, "N")                                              # hall -> living room
     p.door(4, 4, "N")                                              # hall -> kitchen
     p.door(5, 4, "W")                                              # hall -> bathroom
-    p.window(1, 0, "N")
-    p.window(2, 0, "N")
-    p.window(5, 0, "N")
+    windows = wide_window(p, 1, 0, "N") + [p.window(5, 0, "N")]
 
     # A light switch in every room, on the wall beside its door
     for x, y in ((0, 3), (4, 3), (0, 5), (5, 5)):
@@ -150,6 +148,24 @@ def flat(p, R, rng, story="normal"):
         abandoned_flat(p, rng)
     elif story != "empty":
         raise ValueError(f"unknown flat story {story}")
+    hang_curtains(windows, rng, story)
+
+
+def wide_window(p, lx, ly, side):
+    """The window two squares wide, in local squares (lx, ly) and (lx + 1, ly)."""
+    edges = [p.edge(lx, ly, side), p.edge(lx + 1, ly, side)]
+    edges.sort(key=lambda e: e[0] if e[2] == "N" else -e[1])      # half A comes first
+    return [p.f.window(x, y, d, tile=kit.WINDOW_WIDE[h]) for h, (x, y, d) in zip("AB", edges)]
+
+
+def hang_curtains(windows, rng, story):
+    """Closed, drawn back or none: the same for both halves of the wide window."""
+    odds = {"normal": (35, 50, 15), "poor": (25, 25, 50)}.get(story, (5, 15, 80))
+    choices = [kit.CURTAINS, kit.CURTAINS_OPEN, None]
+    living, kitchen = (rng.choices(choices, odds)[0] for _ in range(2))
+    for w in windows[:-1]:
+        w.curtains = living
+    windows[-1].curtains = kitchen
 
 
 def hall(p, rng):

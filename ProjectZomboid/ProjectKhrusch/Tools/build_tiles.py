@@ -13,6 +13,11 @@ plain pieces at base..base+3 (W, N, NW, SE), window and door pieces at base+8..b
 Tileset khrusch_fixtures_01 (8 columns): 0-3 the red emergency lamp on a W, N, E or S wall.
 Its light comes from media/lua/server/ProjectKhrusch_EmergencyLights.lua, not from the tile,
 so it shines with the power off.
+
+Tileset khrusch_windows_01 (8 columns): the living-room window, two squares wide, in two halves
+(A 0-7, B 8-15; each W, N closed, then open, smashed and without glass, as in vanilla).
+Tileset khrusch_walls_02 (8 columns): wall pieces with the wide opening, 4 per wall style
+in the order of kit.WIDE_WALLS.
 """
 import os
 import zlib
@@ -20,8 +25,10 @@ import zlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+import kit
 import paths
 import tilepack as T
+from pzdata import norm
 from pzpack import Sprites
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +37,8 @@ MEDIA = os.path.join(ROOT, "ProjectKhrusch", "42.0", "media")
 PACK_NAME = "ProjectKhrusch"
 TILESET = "khrusch_walls_01"
 FIXTURES = "khrusch_fixtures_01"
+WINDOWS = "khrusch_windows_01"
+WIDE_WALLS = "khrusch_walls_02"
 COLUMNS = 8
 OFFSETS = (0, 1, 2, 3, 8, 9, 10, 11)
 
@@ -188,6 +197,137 @@ def emergency_lamp(facing, ss=4):
     return img.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS)
 
 
+# ---------------------------------------------------------------------------------------
+# The wide window: one squarish window over two squares, drawn in two halves. Half A holds one
+# large pane; half B a casement with a small vent pane over it (the khrushchyovka pattern).
+# s runs along the wall (0-64 per square), t up from the floor.
+# ---------------------------------------------------------------------------------------
+OPENING = {"A": (11, 64), "B": (0, 53)}     # the hole in the wall, along s
+SILL, HEAD, TRANSOM = 60, 150, 124          # its bottom and top, and the bar under the vent
+WALL_FACES = {"W": (2, 223), "N": (60, 190)}    # where vanilla's wall sprites start
+GLASS = (153, 183, 193, 99)                 # vanilla's
+WHITE = {"W": (204, 201, 196), "N": (232, 229, 223)}    # frame paint on each wall
+SHADE = {"W": (150, 147, 142), "N": (176, 172, 166)}
+STATES = ("closed", "open", "smashed", "no glass")      # vanilla's tile offsets 0, 2, 4, 6
+
+
+def _on_wall(facing, ss):
+    _, (ax, ay), (nx, ny) = WALL_PLANES[facing]
+    ox, oy = WALL_FACES[facing]
+
+    def p(s, t, out=0.0):
+        return ((ox + ax * s + nx * out) * ss, (oy + ay * s - t + ny * out) * ss)
+    return p
+
+
+def _quad(p, s0, s1, t0, t1, out=0.0):
+    return [p(s0, t0, out), p(s1, t0, out), p(s1, t1, out), p(s0, t1, out)]
+
+
+def wide_wall(plain, piece, facing, half, ss=4):
+    """Cut the wide opening into a plain wall piece; `piece` is its vanilla window piece,
+    which gives the colour of the reveal (the thickness of the wall seen in the hole)."""
+    p = _on_wall(facing, ss)
+    s0, s1 = OPENING[half]
+    size = (T.FRAME_W * ss, T.FRAME_H * ss)
+    hole = Image.new("L", size, 0)
+    ImageDraw.Draw(hole).polygon(_quad(p, s0, s1, SILL, HEAD), fill=255)
+    hole = hole.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS)
+    a = np.asarray(plain).copy()
+    a[..., 3] = np.where(np.asarray(hole) > 127, 0, a[..., 3])
+    out = Image.fromarray(a, "RGBA")
+    # Vanilla shows the reveal at the bottom and at the end away from the camera's left
+    colour = piece.getpixel((74, 90) if facing == "N" else (52, 90))
+    if colour[3] < 200:
+        colour = (110, 104, 96, 255)
+    band = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(band)
+    d.polygon(_quad(p, s0, s1, SILL, SILL + 3.5), fill=colour)
+    if facing == "N" and half == "A":
+        d.polygon(_quad(p, s0, s0 + 3.5, SILL, HEAD), fill=colour)
+    if facing == "W" and half == "B":
+        d.polygon(_quad(p, s1 - 3.5, s1, SILL, HEAD), fill=colour)
+    out.alpha_composite(band.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS))
+    return out
+
+
+def wide_window(facing, half, state, ss=4):
+    p = _on_wall(facing, ss)
+    white, shade = WHITE[facing] + (255,), SHADE[facing] + (255,)
+    img = Image.new("RGBA", (T.FRAME_W * ss, T.FRAME_H * ss), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    s0, s1 = OPENING[half]
+    if facing == "N" and half == "A":       # the frame sits behind the reveal
+        s0 += 2.5
+    if facing == "W" and half == "B":
+        s1 -= 2.5
+    t0, t1 = SILL + 2.5, HEAD
+    jamb, post = 4.5, 2.5                    # outer frame, and each half of the middle post
+    left, right = (jamb, post) if half == "A" else (post, jamb)
+    panes = [(s0 + left, s1 - right, t0 + 5, t1 - 4.5)]
+    if half == "B":
+        a, b, lo, hi = panes[0]
+        panes = [(a, b, lo, TRANSOM - 1.8), (a, b, TRANSOM + 1.8, hi)]
+
+    # Frame: fill the outline, then clear the panes
+    d.polygon(_quad(p, s0, s1, t0, t1), fill=white)
+    d.polygon(_quad(p, s0, s1, t0, t0 + 1.4), fill=shade)
+    for a, b, lo, hi in panes:
+        d.polygon(_quad(p, a - 0.9, b + 0.9, lo - 0.9, hi + 0.9), fill=shade)
+        d.polygon(_quad(p, a, b, lo, hi), fill=(0, 0, 0, 0))
+
+    rng = _rng(f"{facing}{state}{half}")
+    for k, (a, b, lo, hi) in enumerate(panes):
+        swung = state == "open" and k == 0
+        if state == "closed" or (state == "open" and not swung):
+            d.polygon(_quad(p, a, b, lo, hi), fill=GLASS)
+            for u in (0.18, 0.3):                              # a faint reflection
+                x = a + (b - a) * u
+                d.polygon([p(x, lo), p(x + 2.5, lo), p(min(b, x + 14), hi), p(min(b, x + 11.5), hi)],
+                          fill=(196, 214, 220, 120))
+        elif state == "smashed":                               # shards left along the edges
+            for edge in range(4):
+                n = 6 if edge < 2 else 4
+                for i in range(n):
+                    u0, u1 = i / n, (i + 1) / n
+                    depth = rng.uniform(3, 13)
+                    mid = (u0 + u1) / 2 + rng.uniform(-0.04, 0.04)
+                    if edge < 2:                               # sides
+                        base, sign = ((a, 1), (b, -1))[edge]
+                        tri = [p(base, lo + (hi - lo) * u0), p(base, lo + (hi - lo) * u1),
+                               p(base + sign * depth, lo + (hi - lo) * mid)]
+                    else:                                      # bottom and top
+                        base, sign = ((lo, 1), (hi, -1))[edge - 2]
+                        tri = [p(a + (b - a) * u0, base), p(a + (b - a) * u1, base),
+                               p(a + (b - a) * mid, base + sign * depth)]
+                    d.polygon(tri, fill=(170, 198, 207, 150))
+        if swung:                                              # the leaf, swung into the room
+            hinge = a if half == "A" else b
+            leaf = Image.new("RGBA", img.size, (0, 0, 0, 0))
+            ld = ImageDraw.Draw(leaf)
+
+            def q(o0, o1, y0, y1):
+                return [p(hinge, y0, o0), p(hinge, y0, o1), p(hinge, y1, o1), p(hinge, y1, o0)]
+            ld.polygon(q(0, 21, lo, hi), fill=white)
+            ld.polygon(q(2.6, 18.4, lo + 3.4, hi - 3.4), fill=shade)
+            ld.polygon(q(3.2, 17.8, lo + 4, hi - 4), fill=GLASS)
+            img.alpha_composite(leaf)
+            d = ImageDraw.Draw(img)
+    return img.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS)
+
+
+def window_props(facing, state):
+    """Vanilla's window properties, without those that let you pick the window up."""
+    p = {"CustomName": "Window", "GroupName": "Wide White", "Facing": facing,
+         "attached" + facing: ""}
+    if state == "closed":
+        p.update({"window" + facing: "", "IsClosedState": "", "OpenTileOffset": "2",
+                  "SmashedTileOffset": "4", "GlassRemovedOffset": "6"})
+    if state != "no glass":
+        p["MaterialType"] = "Glass_Light" if state == "smashed" else "Glass"
+    return p
+
+
 def lamp_props(facing):
     return {"CustomName": "Emergency Light", "GroupName": "Red", "Facing": facing,
             "IsHigh": "", "MoveType": "WallObject", "attached" + facing: ""}
@@ -235,17 +375,40 @@ def build(preview=True):
         images[f"{FIXTURES}_{i}"] = emergency_lamp(facing)
         fixtures.tiles[i] = lamp_props(facing)
 
+    # The wide window (A in 0-7, B in 8-15) and the wall pieces that hold it
+    windows = T.Tileset(WINDOWS, COLUMNS, 2, ident=3)
+    for h, half in enumerate("AB"):
+        for s, state in enumerate(STATES):
+            for f, facing in enumerate("WN"):
+                i = 8 * h + 2 * s + f
+                images[f"{WINDOWS}_{i}"] = wide_window(facing, half, state)
+                windows.tiles[i] = window_props(facing, state)
+    wide = T.Tileset(WIDE_WALLS, COLUMNS, (4 * len(kit.WIDE_WALLS) + COLUMNS - 1) // COLUMNS,
+                     ident=4)
+
+    def picture(tile):
+        return images[norm(tile)] if norm(tile) in images else frame(sprites, norm(tile))
+
+    for k, entry in enumerate(kit.WIDE_WALLS):
+        for h, half in enumerate("AB"):
+            for f, facing in enumerate("WN"):
+                i = 4 * k + 2 * h + f
+                name = {"W": "West", "N": "North"}[facing]
+                images[f"{WIDE_WALLS}_{i}"] = wide_wall(
+                    picture(entry.tile(name)), picture(entry.tile(name + "Window")), facing, half)
+                wide.tiles[i] = {"Window" + facing: "", "wall": ""}
+
     os.makedirs(os.path.join(MEDIA, "texturepacks"), exist_ok=True)
     with open(os.path.join(MEDIA, "texturepacks", PACK_NAME + ".pack"), "wb") as f:
         # Pages named like vanilla's (Tiles2x0, ...) and no wider than its 1024: a page
         # named like one of its sprites could stand in for that sprite.
         f.write(T.build_pack(images, page_size=1024, page_prefix="ProjectKhrusch"))
     with open(os.path.join(MEDIA, PACK_NAME + ".tiles"), "wb") as f:
-        f.write(T.write_tiles([ts, fixtures]))
+        f.write(T.write_tiles([ts, fixtures, windows, wide]))
 
     # The tilesheet for TileZed, and a contact sheet
     os.makedirs(paths.CACHE, exist_ok=True)
-    for tset in (ts, fixtures):
+    for tset in (ts, fixtures, windows, wide):
         sheet = Image.new("RGBA", (COLUMNS * T.FRAME_W, tset.rows * T.FRAME_H), (0, 0, 0, 0))
         for name, img in images.items():
             if name.rsplit("_", 1)[0] == tset.name:
@@ -253,7 +416,7 @@ def build(preview=True):
                 sheet.alpha_composite(img, ((i % COLUMNS) * T.FRAME_W, (i // COLUMNS) * T.FRAME_H))
         sheet.save(os.path.join(paths.CACHE, tset.name + ".png"))
     if not preview:
-        print(f"{len(images)} tiles in {TILESET} and {FIXTURES}; pack and .tiles written to {MEDIA}")
+        print(f"{len(images)} tiles in 4 tilesets; pack and .tiles written to {MEDIA}")
         return ts
     from sheet import grid
     cells = []
@@ -265,10 +428,15 @@ def build(preview=True):
     cells.append(("lamp N", [tile_name(17), f"{FIXTURES}_1"]))
     cells.append(("lamp E", [f"{FIXTURES}_2"]))
     cells.append(("lamp S", [f"{FIXTURES}_3"]))
+    # The wide window in its concrete wall: both halves on a north wall, in every state
+    for s, state in enumerate(STATES):
+        for h, half in enumerate("AB"):
+            cells.append((f"window {half} {state}",
+                          [f"{WIDE_WALLS}_{2 * h + 1}", f"{WINDOWS}_{8 * h + 2 * s + 1}"]))
     grid(cells, os.path.join(ROOT, "Previews", "custom_tiles.png"), cols=9, scale=0.6,
-         title=f"{TILESET} (walls: W, N, window piece per style) and {FIXTURES} (emergency lamp)",
+         title="Khrusch's own tiles: walls (W, N, window piece), emergency lamp, wide window",
          sprites=dict(images))
-    print(f"{len(images)} tiles in {TILESET} and {FIXTURES}; pack and .tiles written to {MEDIA}")
+    print(f"{len(images)} tiles in 4 tilesets; pack and .tiles written to {MEDIA}")
     return ts
 
 

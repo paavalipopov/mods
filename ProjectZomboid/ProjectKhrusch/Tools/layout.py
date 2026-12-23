@@ -11,6 +11,7 @@ The checks, previews and map files use this; nothing here is written to the .tbx
 Square.tiles() lists a square's tiles in BuildingEd's section order, which is the order
 of the TMX layers and so the order of the tiles in the game's map files.
 """
+import kit
 
 
 class Square:
@@ -227,6 +228,9 @@ def layout_floor(b, level, problems=None):
             if not _edge_has_wall(s, o.dir):
                 problems.append(f"floor {level}: window at {o.x},{o.y} {o.dir} is not on a wall")
             _cut(s, o.dir, "Window")
+            for pair in s.walls:
+                if pair[1] == ("West" if o.dir == "W" else "North") + "Window":
+                    pair[0] = kit.wide_wall(pair[0], o.tile)
             s.window = o.tile.tile("West" if o.dir == "W" else "North")
             if o.curtains:
                 if s.exterior:

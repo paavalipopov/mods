@@ -85,6 +85,26 @@ BATH_TILES = [_walls("interior_walls", "white tiles, blue diamonds", "walls_inte
               _walls("interior_walls", "white tiles", "walls_interior_bathroom_01", 20),
               _walls("interior_walls", "yellow tiles", "walls_interior_bathroom_01", 96)]
 W_BATH = BATH_TILES[0]
+# Walls that can hold the wide window; build_tiles.py draws 4 pieces for each into
+# khrusch_walls_02, in this order: W and N for half A, W and N for half B
+WIDE_WALLS = [EXT_WALL] + WALLPAPERS
+
+
+def wide_wall(entry, window):
+    """The wall entry whose window pieces fit `window` (a TileEntry), or `entry` itself."""
+    west = window.tile("West") or ""
+    if not west.startswith("khrusch_windows_01_"):
+        return entry
+    half = 0 if int(west.rsplit("_", 1)[1]) < 8 else 2
+    for k, e in enumerate(WIDE_WALLS):
+        if e.tile("West") == entry.tile("West"):
+            base = 4 * k + half
+            return TileEntry(entry.category, dict(
+                entry.tiles, WestWindow=f"khrusch_walls_02_{base:03d}",
+                NorthWindow=f"khrusch_walls_02_{base + 1:03d}"), entry.label + ", wide window")
+    return entry
+
+
 RAILING_EXT = _e("exterior_walls", "railing: steel balusters, wood handrail",
                  West="fixtures_railings_01_028",
                  North="fixtures_railings_01_029",
@@ -191,6 +211,17 @@ FRAME_DARK = _e("door_frames", "dark frame",
 WINDOW = _e("windows", "white wooden frame",
             West="fixtures_windows_01_008",
             North="fixtures_windows_01_009")
+# Living rooms: one squarish window two squares wide, in two halves (ours, build_tiles.py).
+# A is the half on the left as you look at it: the west square of a north wall, the south
+# square of a west wall. The wall pieces around it have a wider opening (WIDE_WALLS).
+WINDOW_WIDE = {h: _e("windows", f"wide white window, half {h}",
+                     West=f"khrusch_windows_01_{b:03d}", North=f"khrusch_windows_01_{b + 1:03d}")
+               for h, b in (("A", 0), ("B", 8))}
+CURTAINS_OPEN = _e("curtains", "white curtains, drawn back",
+                   West="fixtures_windows_curtains_01_012",
+                   East="fixtures_windows_curtains_01_013",
+                   North="fixtures_windows_curtains_01_014",
+                   South="fixtures_windows_curtains_01_015")
 CURTAINS = _e("curtains", "white net curtains",
               West="fixtures_windows_curtains_01_008",
               East="fixtures_windows_curtains_01_009",
