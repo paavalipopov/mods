@@ -11,6 +11,7 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    game, Solo shows Select World with "Khrusch: test block"; it starts and you spawn in a flat's hall, on any floor.
 2. Looks: walls, doors, windows, floors and furniture appear as in the previews; no red
    question marks or missing walls. Upper floors hide when you are inside.
+   The wide living-room windows open, close and break one half at a time.
 3. Light: switches turn room lights on and off while the power is on. Corridors and stair
    halls have red emergency lamps that glow dimly, with or without power.
 4. Getting around: flat doors, the section doors between corridors and crossings, the
