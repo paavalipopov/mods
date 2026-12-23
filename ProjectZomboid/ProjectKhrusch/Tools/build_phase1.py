@@ -28,9 +28,10 @@ def buildings():
 
 
 def same_layout(a, b):
-    """Compare the layout of the model with the file read back; return the first difference."""
+    """Compare the layout of the model with the file read back; return the first difference.
+    Without the wear, which depends on the signs, and those aren't in the file."""
     for lv in range(len(a.floors)):
-        la, lb = layout_floor(a, lv), layout_floor(b, lv)
+        la, lb = layout_floor(a, lv, worn=False), layout_floor(b, lv, worn=False)
         for k in la:
             sa, sb = la[k], lb[k]
             wa = [(e.tiles.get(en) or en, en) for e, en in sa.walls]

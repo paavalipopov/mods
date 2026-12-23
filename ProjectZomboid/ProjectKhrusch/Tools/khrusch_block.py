@@ -100,7 +100,7 @@ class Block:
                 for side in "NS" for k in range(FLATS_PER_SIDE) if lv > 0 or k != PASSAGE}
 
     def name(self, i, j):
-        """The name of crossing (i, j): letters by row and numbers by column, HVS-374 at the
+        """The name of crossing (i, j): letters by row and numbers by column, ХРУШ-374 at the
         north-west corner of the middle courtyard."""
         middle = self.courts // 2
         return tile_signs.row_name(j - middle), tile_signs.column_name(i - middle)
@@ -253,7 +253,7 @@ def entrance(b, x, y, d, inner, name):
     if 0 <= ix < b.w and 0 <= iy < b.h:
         b.floors[0].furniture(kit.RAG_MAT, side, ix, iy)
     if inner != (0, 0):
-        beside = (x + 2, y) if d == "N" else (x, y - 2)
+        beside = (x + 2, y) if d == "N" else (x, y - 3)      # clear of the door, to its right
         G.crossing_name(lambda item, sq: b.floors[0].furniture(item, d, *sq), beside, name)
     for f in b.floors[1:-1]:
         f.window(x, y, d, curtains=None)

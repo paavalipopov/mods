@@ -460,10 +460,10 @@ HALL_LAMPS = ((5, 4, "W"), (9, 0, "E"), (2, 5, "N"), (4, 9, "S"),
 HALL_SWITCHES = ((6, 0, "N"), (1, 5, "N"), (14, 5, "N"), (5, 14, "W"))
 
 
-# What is painted on those walls: the crossing's name in every arm, with the floor beside it where
-# there is room, and what is behind the doors in the north and south arms
-HALL_NAMES = (((5, 1), (5, 0), "W"), ((3, 5), (4, 5), "N"), ((10, 5), (11, 5), "N"),
-              ((5, 13), None, "W"))
+# What is painted on those walls: the crossing's name in every arm (the north-west one of its two
+# squares, the end it stands at) with the floor beside it, except where a switch is, and what is
+# behind the doors in the north and south arms
+HALL_NAMES = ((5, 0, "W", "left"), (3, 5, "N", "left"), (10, 5, "N", "left"), (5, 13, "W", "right"))
 HALL_LABELS = ((0, 5, 3), (2, 5, 10))            # corner (0 NW, 2 SW) and the square of its label
 
 
@@ -488,11 +488,11 @@ def crossing(f, level, top_level, x0, y0, R,
     for corner, lx, ly in HALL_LABELS:
         f.furniture(kit.SIGNS[corners[corner]], "W", x0 + lx, y0 + ly)
     if name:
-        for at, floor_at, d in HALL_NAMES:
-            crossing_name(lambda item, sq: f.furniture(item, d, x0 + sq[0], y0 + sq[1]), at, name)
-            if floor_at:
-                f.furniture(kit.SIGNS[f"floor {floor_letter(level)}"], d, x0 + floor_at[0],
-                            y0 + floor_at[1])
+        for lx, ly, d, side in HALL_NAMES:
+            crossing_name(lambda item, sq: f.furniture(item, d, *sq), (x0 + lx, y0 + ly), name, side)
+            if side == "left":                       # the square on the right: east or north
+                f.furniture(kit.SIGNS[f"floor {floor_letter(level)}"], d, x0 + lx + (d == "N"),
+                            y0 + ly)
     spots = [(0, 0, False, False), (10, 0, True, False),
              (0, 10, False, True), (10, 10, True, True)]
     for kind, (cx, cy, fx, fy) in zip(corners, spots):
@@ -518,7 +518,7 @@ def flat_door(i):
 
 
 PASSAGE = 3                      # the flat on either side of a wing that is a passage downstairs
-SWITCHES = (1, 15, 33, 47)       # light switches along a corridor, on the wall we see
+SWITCHES = (1, 15, 33, 46)       # light switches along a corridor, on the wall we see
 # Room between the doors on that wall, by square along the corridor. Pipes and cabinets stand in the
 # same place on every floor; notices, two squares wide, change from floor to floor
 PIPES, CABINETS, VENTS = (5, 19, 34, 42), (13, 28, 40), (9, 21, 37)
@@ -595,24 +595,25 @@ def way_signs(p, y, ends, against="N", inset=0):
     there. ends: the names of the crossings at its west or north end and at the other end."""
     (x0, y0), (x1, y1) = p.sq(0, y), p.sq(p.w - 1, y)
     forward = x0 + y0 < x1 + y1                         # does local x run east or south?
-    for x, arrow in ((inset, inset + 1), (p.w - 1 - inset, p.w - 2 - inset)):
+    for x in (inset, p.w - 2 - inset):
         far = (x > p.w / 2) == forward                  # at the east or south end
         # The west end of a north wall is on the left as you look at it, and so is the south end of
         # a west wall
         side = "left" if far == (p.side(against) == "W") else "right"
-        crossing_name(lambda item, at: p.furniture(item, against, at, y), x, ends[far])
-        p.furniture(kit.SIGNS[f"arrow {side}"], against, arrow, y)
+        crossing_name(lambda item, at: p.furniture(item, against, at, y), x, ends[far], side)
+        p.furniture(kit.SIGNS[f"arrow {side}"], against, x, y)
 
 
 def floor_letter(level):
     return kit.FLOOR_LETTERS[level]
 
 
-def crossing_name(put, at, name):
-    """Paint a crossing's name, letters over numbers, with put(item, at)."""
+def crossing_name(put, at, name, side="left"):
+    """Paint a crossing's name, letters over numbers, with put(item, at). It takes two squares, from
+    the north-west one on, and stands at their left or right end."""
     row, column = name
-    put(kit.SIGNS[f"row {row}"], at)
-    put(kit.SIGNS[f"column {column}"], at)
+    put(kit.SIGNS[f"row {row} {side}"], at)
+    put(kit.SIGNS[f"column {column} {side}"], at)
 
 
 # ---------------------------------------------------------------------------------------
@@ -634,7 +635,7 @@ def passage(p, R, side, kind, rng):
         p.furniture(kit.MAILBOXES[boxes + (2 if rng.random() < 0.3 else 0)], "W", 0, y)
     p.furniture(kit.EMERGENCY_LAMP, "W", 0, 4)
     p.furniture(kit.EMERGENCY_LAMP, "E", 2, 1)
-    p.furniture(kit.SIGNS["mail"], "W", 0, 1)
+    p.furniture(kit.SIGNS["mail"], "W", 0, 0)
     p.furniture(kit.RAG_MAT, "N", 1, 0)
     step = p.outside(1, 0, "N")
     if step:

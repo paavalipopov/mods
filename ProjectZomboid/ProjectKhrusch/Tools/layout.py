@@ -75,11 +75,12 @@ def _real(e):
     return e is not None and e != NONE
 
 
-def layout_floor(b, level, problems=None):
+def layout_floor(b, level, problems=None, worn=True):
     """Lay out one floor as {(x, y): Square}.
 
     - Includes the extra east column and south row that carry the outer walls.
     - Appends anything BuildingEd would draw wrongly to `problems`.
+    - worn: paint and concrete differ from square to square.
     """
     if problems is None:
         problems = []
@@ -286,13 +287,14 @@ def layout_floor(b, level, problems=None):
                 s.wall_grime.append(kit.window_grime(gw, e.tile(en)) or gw.tile(en))
 
     # Old paint and concrete differ from square to square
-    for (x, y), s in sq.items():
+    for (x, y), s in sq.items() if worn else ():
         if s.floor:
             s.floor = kit.vary(s.floor, x, y, level)
+        signs = {("West", "North")[int(t[-3:]) % 2] for t in s.wall_paint if t.startswith(kit.SIGN_TILES)}
         for pair in s.walls:
             if pair[1] in ("West", "North") and _real(pair[0]):
                 tile = pair[0].tile(pair[1])
-                other = kit.vary(tile, x, y, level)
+                other = kit.vary(tile, x, y, level, pair[1] in signs)
                 if other != tile:
                     pair[0] = TileEntry(pair[0].category, dict(pair[0].tiles, **{pair[1]: other}),
                                         pair[0].label)

@@ -620,7 +620,8 @@ def _on_wall(label, tileset, first, squares):
 
 
 FLOOR_LETTERS = tile_signs.FLOORS           # Cyrillic, from the ground up
-SIGNS = {name: _on_wall(f"sign: {name}", "khrusch_signs_01", first, squares)
+SIGN_TILES = "khrusch_signs_01"
+SIGNS = {name: _on_wall(f"sign: {name}", SIGN_TILES, first, squares)
          for name, (first, squares) in tile_signs.sign_index().items()}
 STEELWORK = {name: _on_wall(name, "khrusch_steel_01", 2 * k, 1)
              for k, name in enumerate(tile_steel.STEELWORK)}
@@ -768,17 +769,22 @@ GROUND_PAVING = ["floors_exterior_tilesandstone_01_3"]      # concrete slabs
 VARIANTS = {f"khrusch_floors_01_{_v:03d}": ([f"khrusch_floors_01_{_v + _k:03d}" for _k in range(8)], _odds)
             for _v, _odds in ((0, [28, 28, 28, 4, 4, 2, 4, 2]), (8, [25, 25, 24, 5, 5, 6, 5, 5]))}
 for _p, _entry in enumerate(CORRIDOR_PAINTS + DIRTY_PAINTS):
-    for _f_, _side in enumerate(("West", "North")):        # plain, plain, peeling, leak, crack, scrawl
+    for _f_, _side in enumerate(("West", "North")):        # as in tile_walls.WEAR
         VARIANTS[_entry.tile(_side)] = (
             [_entry.tile(_side)] + [f"khrusch_walls_04_{10 * _p + 2 * _v + _f_:03d}" for _v in range(5)],
             [34, 34, 12, 7, 9, 4] if _entry in DIRTY_PAINTS else [42, 42, 5, 3, 5, 3])
 
 
-def vary(tile, x, y, level):
+SPOILS_SIGNS = 2, 5             # peeling paint and scrawls, not where a sign is
+
+
+def vary(tile, x, y, level, sign=False):
     """The variant of a tile for one square, always the same for the same square."""
     if tile not in VARIANTS:
         return tile
     tiles, odds = VARIANTS[tile]
+    if sign:
+        odds = [0 if i in SPOILS_SIGNS else k for i, k in enumerate(odds)]
     n = zlib.crc32(f"{tile},{x},{y},{level}".encode()) % sum(odds)
     for t, k in zip(tiles, odds):
         n -= k

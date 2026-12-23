@@ -33,35 +33,17 @@ GLYPHS = {
            (0, 2.3), (0, 0.9), (1, 0), (3, 0), (4, 0.9), (4, 2.3), (3, 3.2)]],
     "9": [[(0.3, 0.7), (1.1, 0), (2.9, 0), (4, 1), (4, 5), (3, 6), (1, 6), (0, 5), (0, 3.5), (1, 2.6),
            (3.8, 2.8)]],
-    # Latin, for the names of crossings
-    "A": [[(0, 0), (1.7, 6), (2.3, 6), (4, 0)], [(0.7, 2.1), (3.3, 2.1)]],
-    "B": [[(0, 3.4), (0, 6), (2.8, 6), (3.6, 5.3), (3.6, 4.1), (2.8, 3.4)], _BOWL + [(0, 3.4)]],
-    "C": [[(4, 4.9), (3, 6), (1, 6), (0, 5), (0, 1), (1, 0), (3, 0), (4, 1.1)]],
-    "D": [[(0, 0), (0, 6), (2.6, 6), (4, 4.7), (4, 1.3), (2.6, 0), (0, 0)]],
-    "E": [[(3.7, 6), (0, 6), (0, 0), (3.7, 0)], [(0, 3.1), (3, 3.1)]],
-    "F": [[(3.7, 6), (0, 6), (0, 0)], [(0, 3.1), (3, 3.1)]],
-    "G": [[(4, 4.9), (3, 6), (1, 6), (0, 5), (0, 1), (1, 0), (3, 0), (4, 1), (4, 2.8), (2.4, 2.8)]],
-    "H": [[(0, 0), (0, 6)], [(4, 0), (4, 6)], [(0, 3.1), (4, 3.1)]],
-    "I": [[(2, 0), (2, 6)]],
-    "J": [[(3.6, 6), (3.6, 1), (2.6, 0), (1, 0), (0, 1)]],
-    "K": [[(0, 0), (0, 6)], [(3.8, 6), (0.1, 2.9), (4, 0)]],
-    "L": [[(0, 6), (0, 0), (3.7, 0)]],
-    "M": [[(0, 0), (0, 6), (2, 2.4), (4, 6), (4, 0)]],
-    "N": [[(0, 0), (0, 6), (4, 0), (4, 6)]],
-    "O": [_O],
-    "P": [_P],
-    "Q": [_O, [(2.4, 1.6), (4.3, -0.4)]],
-    "R": [_P, [(1.8, 2.7), (4, 0)]],
-    "S": [[(3.8, 5.1), (3, 6), (1, 6), (0, 5.1), (0, 4), (1, 3.3), (3, 2.8), (4, 2.1), (4, 0.9), (3, 0),
-           (1, 0), (0, 0.9)]],
-    "T": [[(0, 6), (4, 6)], [(2, 6), (2, 0)]],
-    "U": [[(0, 6), (0, 1), (1, 0), (3, 0), (4, 1), (4, 6)]],
-    "V": [[(0, 6), (2, 0), (4, 6)]],
-    "W": [[(0, 6), (0.9, 0), (2, 4.4), (3.1, 0), (4, 6)]],
-    "X": [[(0, 0), (4, 6)], [(0, 6), (4, 0)]],
-    "Y": [[(0, 6), (2, 2.9), (4, 6)], [(2, 2.9), (2, 0)]],
-    "Z": [[(0, 6), (4, 6), (0, 0), (4, 0)]],
-    # Cyrillic, for floors and notices
+    "А": [[(0, 0), (1.7, 6), (2.3, 6), (4, 0)], [(0.7, 2.1), (3.3, 2.1)]],
+    "В": [[(0, 3.4), (0, 6), (2.8, 6), (3.6, 5.3), (3.6, 4.1), (2.8, 3.4)], _BOWL + [(0, 3.4)]],
+    "Е": [[(3.7, 6), (0, 6), (0, 0), (3.7, 0)], [(0, 3.1), (3, 3.1)]],
+    "К": [[(0, 0), (0, 6)], [(3.8, 6), (0.1, 2.9), (4, 0)]],
+    "М": [[(0, 0), (0, 6), (2, 2.4), (4, 6), (4, 0)]],
+    "Н": [[(0, 0), (0, 6)], [(4, 0), (4, 6)], [(0, 3.1), (4, 3.1)]],
+    "О": [_O],
+    "Р": [_P],
+    "С": [[(4, 4.9), (3, 6), (1, 6), (0, 5), (0, 1), (1, 0), (3, 0), (4, 1.1)]],
+    "Т": [[(0, 6), (4, 6)], [(2, 6), (2, 0)]],
+    "Х": [[(0, 0), (4, 6)], [(0, 6), (4, 0)]],
     "Б": [[(3.7, 6), (0, 6), (0, 0)], _BOWL],
     "Г": [[(0, 0), (0, 6), (3.7, 6)]],
     "Д": [[(-0.2, -1), (-0.2, 0), (4.2, 0), (4.2, -1)], [(0.5, 0), (1.3, 6), (3.5, 6), (3.5, 0)]],
@@ -79,7 +61,7 @@ GLYPHS = {
     "Ч": [[(0, 6), (0, 3.7), (0.9, 2.8), (4, 2.8)], [(4, 6), (4, 0)]],
     "Ш": [[(0, 6), (0, 0), (4, 0), (4, 6)], [(2, 0), (2, 6)]],
     "Щ": [[(0, 6), (0, 0), (4.5, 0), (4.5, -1)], [(1.9, 0), (1.9, 6)], [(3.8, 0), (3.8, 6)]],
-    "Ы": [[(0, 6), (0, 0), (1.8, 0), (2.5, 0.8), (2.5, 2.6), (1.8, 3.4), (0, 3.4)], [(4, 0), (4, 6)]],
+    "Ы": [[(0, 6), (0, 0), (1.5, 0), (2.2, 0.8), (2.2, 2.6), (1.5, 3.4), (0, 3.4)], [(4, 0), (4, 6)]],
     "Ь": [[(0, 6), (0, 0)], _BOWL],
     "Э": [[(0, 5), (1, 6), (3, 6), (4, 5), (4, 1), (3, 0), (1, 0), (0, 1)], [(4, 3.1), (1.5, 3.1)]],
     "Ю": [[(0, 0), (0, 6)], [(0, 3.1), (1.5, 3.1)],
@@ -90,8 +72,6 @@ GLYPHS = {
     "-": [[(0.6, 3), (3.4, 3)]],
     " ": [],
 }
-for _cyrillic, _latin in zip("АВЕКМНОРСТХ", "ABEKMHOPCTX"):
-    GLYPHS[_cyrillic] = GLYPHS[_latin]
 
 
 # Where a stencil's bridges cross each letter: lines in the same box, cut out of its strokes
@@ -101,27 +81,22 @@ CUTS = {
     "0": [_MID], "2": [[(2.8, 4.1), (5, 3.7)], [(-1, 0.98), (2.2, 0.98)]], "3": [_MID],
     "4": [[(2.25, 0.9), (2.25, 2.7)], [(2.15, 7), (2.15, 4.2)]], "5": [[(-1, 5.0), (1.4, 5.0)], [(2, -1), (2, 1.3)]],
     "6": [_MID], "7": [[(2.4, 5.0), (5, 5.0)]], "8": [_MID], "9": [_MID],
-    "A": [[(2, 4.6), (2, 7.5)], [(2, 1.2), (2, 3)]], "B": [_STEM], "C": [_MID], "D": [_STEM], "E": [_STEM],
-    "F": [_STEM], "G": [_MID], "H": [_MID], "J": [[(1.8, -1), (1.8, 1.2)]], "K": [[(0.95, -1), (0.95, 7)]],
-    "L": [_STEM], "M": [[(0.95, 2.6), (0.95, 7)], [(3.05, 2.6), (3.05, 7)]],
-    "N": [[(0.95, 2.6), (0.95, 7)], [(3.05, -1), (3.05, 3.4)]], "O": [_MID], "P": [_STEM], "Q": [_MID],
-    "R": [_STEM], "S": [_MID], "T": [[(-1, 5.0), (5, 5.0)]], "U": [_MID], "V": [_MID],
-    "W": [[(0.9, -1), (0.9, 1.7)], [(3.1, -1), (3.1, 1.7)]], "X": [[(-1, 3), (5, 3)]],
-    "Y": [[(-1, 2.55), (5, 2.55)]], "Z": [[(2.2, 5.02), (5, 5.02)], [(-1, 0.98), (1.8, 0.98)]],
-    "Б": [_STEM], "Г": [_STEM], "Д": [[(-1, 0.95), (5, 0.95)]],
-    "Ж": [[(1.2, -1), (1.2, 7)], [(2.8, -1), (2.8, 7)]], "З": [_MID],
-    "И": [[(0.95, -1), (0.95, 3.4)], [(3.05, 2.6), (3.05, 7)]],
-    "Й": [[(0.95, -1), (0.95, 3.4)], [(3.05, 2.6), (3.05, 6.6)]], "Л": [[(3.0, 4.5), (3.0, 7)]],
-    "П": [[(1.02, 4.5), (1.02, 7)], [(2.98, 4.5), (2.98, 7)]], "У": [[(0.6, 1.5), (2.6, 3.9)]],
-    "Ф": [[(1.15, 0.5), (1.15, 5.9)], [(2.85, 0.5), (2.85, 5.9)]], "Ц": [[(1.0, -0.8), (1.0, 1)], [(2.65, -0.8), (2.65, 1)]],
-    "Ч": [[(3.0, 1.8), (3.0, 3.8)]], "Ш": [[(1, -1), (1, 1)], [(3, -1), (3, 1)]],
-    "Щ": [[(0.95, -0.8), (0.95, 1)], [(2.85, -0.8), (2.85, 1)]], "Ы": [[(0.95, -1), (0.95, 4)]],
-    "Ь": [[(1.02, -1), (1.02, 4.2)]], "Э": [_MID], "Ю": [[(0.85, 2), (0.85, 4)], [(2.75, -1), (2.75, 7)]],
-    "Я": [[(2.98, 1.8), (2.98, 7)]],
+    "А": [[(2, 4.6), (2, 7.5)], [(2, 1.2), (2, 3)]], "Б": [_STEM], "В": [_STEM], "Г": [_STEM],
+    "Д": [[(-1, 0.95), (5, 0.95)]], "Е": [_STEM], "Ж": [[(1.2, -1), (1.2, 7)], [(2.8, -1), (2.8, 7)]],
+    "З": [_MID], "И": [[(1.1, 4.2), (2.9, 1.8)]], "Й": [[(1.1, 4.2), (2.9, 1.8)]], "К": [[(0.95, -1), (0.95, 7)]],
+    "Л": [[(3.0, 4.5), (3.0, 7)]], "М": [[(0.95, 2.6), (0.95, 7)], [(3.05, 2.6), (3.05, 7)]],
+    "Н": [_MID], "О": [_MID], "П": [[(2, 4.5), (2, 7.5)]], "Р": [_STEM],
+    "С": [_MID], "Т": [[(-1, 5.0), (5, 5.0)]], "У": [[(0.6, 1.5), (2.6, 3.9)]],
+    "Ф": [[(1.15, 0.5), (1.15, 5.9)], [(2.85, 0.5), (2.85, 5.9)]], "Х": [[(-1, 3), (5, 3)]],
+    "Ц": [[(1.0, -0.8), (1.0, 1)], [(2.65, -0.8), (2.65, 1)]], "Ч": [[(3.0, 1.8), (3.0, 3.8)]],
+    "Ш": [[(1, -1), (1, 1)], [(3, -1), (3, 1)]], "Щ": [[(0.95, -0.8), (0.95, 1)], [(2.85, -0.8), (2.85, 1)]],
+    "Ы": [[(0.95, -1), (0.95, 4)]], "Ь": [[(1.02, -1), (1.02, 4.2)]], "Э": [_MID],
+    "Ю": [[(0.85, 2), (0.85, 4)], [(2.75, -1), (2.75, 7)]], "Я": [[(2.98, 1.8), (2.98, 7)]],
 }
-for _cyrillic, _latin in zip("АВЕКМНОРСТХ", "ABEKMHOPCTX"):
-    CUTS[_cyrillic] = CUTS[_latin]
-TAILS = {"Д": -1.0, "Ц": -1.0, "Щ": -1.0, "Q": -0.7, ",": -1.4}        # letters that hang below the line
+TAILS = {"Д": -1.0, "Ц": -1.0, "Щ": -1.0, ",": -1.4}            # letters that hang below the line
+# Letters wider or narrower than the others
+WIDTHS = {"Д": 1.1, "Ж": 1.45, "М": 1.2, "Ф": 1.25, "Ц": 1.1, "Ш": 1.4, "Щ": 1.5, "Ы": 1.6, "Ю": 1.45,
+          " ": 0.55, ",": 0.6, "-": 0.7}
 
 
 def _outline(points, width):
@@ -177,22 +152,28 @@ class Strip:
             d.rectangle([0, 0, self.w * SS, (TALL - high) * SS], fill=0)
         self.img = ImageChops.lighter(self.img, layer)
 
-    def text(self, text, centre, t0, height, width, gap, stroke, fit=False):
-        """Letters `height` tall and `width` wide in all, standing on t0, centred on s = centre.
-        fit: squeeze a letter that hangs below the line into the height."""
-        s = centre - (len(text) * width + (len(text) - 1) * gap) / 2
-        kx, bridge = (width - stroke) / 4, max(1.15, 0.42 * stroke)
+    def text(self, text, at, t0, height, width, gap, stroke, align="centre", fit=False):
+        """Letters `height` tall and about `width` wide, standing on t0. align: which part of the text
+        is at s = at. fit: squeeze a letter that hangs below the line into the height."""
+        s = at - {"left": 0, "centre": 0.5, "right": 1}[align] * text_width(text, width, gap)
+        bridge = max(1.15, 0.42 * stroke)
         top = t0 + height
         if fit:
             t0 -= TAILS.get(text, 0) * (height - stroke) / (6 - TAILS.get(text, 0))
         ky = (top - t0 - stroke) / 6
         for ch in text:
-            def at(q, s=s):
+            w = width * WIDTHS.get(ch, 1)
+
+            def on(q, s=s, kx=(w - stroke) / 4):
                 return s + stroke / 2 + q[0] * kx, t0 + stroke / 2 + q[1] * ky
-            self.shape([[at(q) for q in points] for points in GLYPHS[ch]], stroke,
-                       [[at(q) for q in points] for points in CUTS.get(ch, ())], bridge,
+            self.shape([[on(q) for q in points] for points in GLYPHS[ch]], stroke,
+                       [[on(q) for q in points] for points in CUTS.get(ch, ())], bridge,
                        t0 + TAILS.get(ch, 0) * ky, None if ch == "Й" else top)
-            s += width + gap
+            s += w + gap
+
+
+def text_width(text, width, gap):
+    return sum(width * WIDTHS.get(ch, 1) for ch in text) + (len(text) - 1) * gap
 
 
 def brushed(strip, name, strength=0.94):
@@ -229,36 +210,39 @@ def on_wall(mask, facing, square=0, colour=PAINT):
 # The signs, in the order of khrusch_signs_01. Each takes 2 tiles (W, N) for every square it is
 # long, square 0 on the left as you look at the wall.
 # ---------------------------------------------------------------------------------------
-MIDDLE = "HVS", 374              # the crossing in the middle of the map
+MIDDLE = "ХРУШ", 374             # the crossing in the middle of the map
+# The letters that names count in. Without Ё, Й, Ъ, Ы and Ь, which are left out of such codes, and
+# without Ю and Я: two rows would be a letter away from swear words
+ALPHABET = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭ"
 REACH = range(-5, 7)             # crossings drawn on either side of it
 FLOORS = "АБВГДЕЖЗ"              # from the ground up
 FLATS = range(1, 14, 2)          # numbers on the side of a corridor that we see
 NOTICES = {                      # name -> lines, two squares wide
-    "doors": ("ЗАКРЫВАЙТЕ", "ДВЕРЬ!"),
+    "doors": ("ДВЕРЬ", "ДЕРЖАТЬ", "ЗАКРЫТОЙ"),
     "quiet": ("СОБЛЮДАЙТЕ", "ТИШИНУ"),
-    "light": ("УХОДЯ,", "ГАСИ СВЕТ"),
-    "smoking": ("НЕ КУРИТЬ",),
+    "light": ("УХОДЯ,", "ГАСИТЕ СВЕТ"),
+    "smoking": ("КУРИТЬ", "ВОСПРЕЩАЕТСЯ"),
     "warmth": ("БЕРЕГИТЕ", "ТЕПЛО"),
-    "siren": ("ПО СИРЕНЕ", "НЕ ВЫХОДИТЬ"),
-    "yard": ("ВЫХОД", "ВО ДВОР"),
-    "mail": ("ПОЧТА",),
+    "siren": ("ПРИ ТРЕВОГЕ", "НЕ ВЫХОДИТЬ"),
     "laundry": ("ПРАЧЕЧНАЯ",),
-    "rubbish": ("МУСОР",),
-    "electrical": ("ЩИТОВАЯ",),
-    "storage": ("КЛАДОВЫЕ",),
+    "rubbish": ("МУСОРО-", "ПРОВОД"),
+    "electrical": ("ЭЛЕКТРО-", "ЩИТОВАЯ"),
+    "storage": ("СКЛАДСКИЕ", "ПОМЕЩЕНИЯ"),
 }
+MAIL = "ПОЧТОВЫЕ ЯЩИКИ"          # over the mailboxes, four squares wide
 
 
 def row_name(k):
-    """The letters of the k-th row of crossings south of the middle one: HVR, HVS, HVT..."""
+    """The letters of the k-th row of crossings south of the middle one: ХРУЧ, ХРУШ, ХРУЩ..."""
+    size = len(ALPHABET)
     n = 0
     for ch in MIDDLE[0]:
-        n = 26 * n + ord(ch) - ord("A")
-    n = (n + k) % 26 ** len(MIDDLE[0])
+        n = size * n + ALPHABET.index(ch)
+    n = (n + k) % size ** len(MIDDLE[0])
     out = ""
     for _ in MIDDLE[0]:
-        n, r = divmod(n, 26)
-        out = chr(ord("A") + r) + out
+        n, r = divmod(n, size)
+        out = ALPHABET[r] + out
     return out
 
 
@@ -267,51 +251,70 @@ def column_name(k):
     return f"{MIDDLE[1] + k:03d}"
 
 
-CODE_T, CODE_H, CODE_GAP = 90, 28, 6            # a crossing's name: letters over numbers
+# A crossing's name takes two squares: letters over numbers at one end of them, and room for the
+# floor's letter or an arrow at the other
+CODE_T, CODE_H, CODE_GAP = 90, 28, 6
+MARGIN, LETTER_W, LETTER_GAP = 4, 16.2, 3
+CODE_W = text_width(MIDDLE[0], LETTER_W, LETTER_GAP)
 
 
-def _code(text, t0):
-    return 1, lambda p: p.text(text, 32, t0, CODE_H, 17, 3.2, 4.9)
+def _row(text, side):
+    at = MARGIN if side == "left" else 2 * SPAN - MARGIN
+    return 2, lambda p: p.text(text, at, CODE_T + CODE_H + CODE_GAP, CODE_H, LETTER_W, LETTER_GAP, 4.6,
+                               align=side)
+
+
+def _column(text, side):
+    centre = MARGIN + CODE_W / 2
+    return 2, lambda p: p.text(text, centre if side == "left" else 2 * SPAN - centre, CODE_T, CODE_H,
+                               19, 5, 4.9)
 
 
 def _floor(letter):
-    """The floor's letter, as tall as both lines of the name to its left."""
-    return 1, lambda p: p.text(letter, 24, CODE_T, 2 * CODE_H + CODE_GAP, 34, 0, 9.4, fit=True)
+    """The floor's letter, as tall as both lines of the name to its left. On the name's second
+    square."""
+    return 1, lambda p: p.text(letter, 46, CODE_T, 2 * CODE_H + CODE_GAP,
+                               28 / max(1, WIDTHS.get(letter, 1)), 0, 8.4, fit=True)
 
 
-def _notice(lines, top=121):
+def _notice(lines, squares=2, top=121, height=14.5):
+    top += 8 * (len(lines) > 2)
+
     def paint(p):
-        longest = max(len(line) for line in lines)
-        w = min(10.5, (118 + 2.4) / longest - 2.4)
+        gap = 2.4
+        w = min(10.5, min((SPAN * squares - 10 - gap * (len(line) - 1)) / text_width(line, 1, 0)
+                          for line in lines))
         for i, line in enumerate(lines):
-            p.text(line, 64, top - 19 * i, 14.5, w, 2.4, 2.9)
-    return 2, paint
+            p.text(line, SPAN * squares / 2, top - 19 * i, height, w, gap, 2.9)
+    return squares, paint
 
 
-def _arrow(left):
+def _arrow(side):
+    """An arrow to a crossing, beside its name on the same two squares."""
     def paint(p):
-        a, b = (10, 54) if left else (54, 10)
-        k = 10 if left else -10
+        a, b, k = (92, 124, 9) if side == "left" else (36, 4, -9)
         p.shape([[(b, 138), (a + 1.5 * k, 138)]], 4.6)
-        p.shape([[(a + k, 148), (a, 138), (a + k, 128)]], 4.6, [[(a - k, 138), (a + 2 * k, 138)]], 1.9)
-    return 1, paint
+        p.shape([[(a + k, 147), (a, 138), (a + k, 129)]], 4.6, [[(a - k, 138), (a + 2 * k, 138)]], 1.9)
+    return 2, paint
 
 
 def signs():
     """{name: (squares, painter)} in tile order."""
     out = {}
     for k in REACH:
-        out[f"row {row_name(k)}"] = _code(row_name(k), CODE_T + CODE_H + CODE_GAP)
-        out[f"column {column_name(k)}"] = _code(column_name(k), CODE_T)
+        for side in ("left", "right"):
+            out[f"row {row_name(k)} {side}"] = _row(row_name(k), side)
+            out[f"column {column_name(k)} {side}"] = _column(column_name(k), side)
     for ch in FLOORS:
         out[f"floor {ch}"] = _floor(ch)
         out[f"flat on {ch}"] = 1, lambda p, ch=ch: p.text(ch, 51, 118, 19, 12, 0, 3.4)
     for n in FLATS:
         out[f"flat {n}"] = 1, lambda p, n=n: p.text(f"{n:02d}", 25.5, 118, 19, 12, 2.8, 3.4)
     for side in ("left", "right"):
-        out[f"arrow {side}"] = _arrow(side == "left")
+        out[f"arrow {side}"] = _arrow(side)
     for name, lines in NOTICES.items():
-        out[name] = _notice(lines, 150) if name == "mail" else _notice(lines)      # over the boxes
+        out[name] = _notice(lines)
+    out["mail"] = _notice((MAIL,), squares=4, top=150)
     return out
 
 
