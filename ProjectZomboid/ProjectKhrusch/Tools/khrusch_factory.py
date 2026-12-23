@@ -18,6 +18,7 @@ import random
 
 import kit
 import khrusch_gen as G
+import switches
 from khrusch_gen import Place, CROSS, WING_L, WING_D, CORRIDOR, FLAT_D
 
 HALL = WING_L                    # 49
@@ -27,7 +28,7 @@ BRIDGES = {2: "NS", 4: "WE"}     # floor -> direction of the bridge across the h
 CORNER = 3                       # corner platforms of the hall, in squares
 AISLE = (23, 24, 25)             # the hall's two main aisles, under the bridges
 INNER = FLAT_D + CORRIDOR        # 9: first row of the strip beside the hall
-RAIL = dict(exterior=kit.RAILING_STEEL, interior=kit.RAILING_STEEL_INT)
+RAIL = kit.RAILING_STEEL
 
 # Rooms on the outer side of each wing: (kind, width); widths add up to 49
 GROUND = {
@@ -152,13 +153,13 @@ def room(p, kind, w, rng, tag, gate=False):
     p.fill(kit.factory_room(kind, tag), 0, 0, w, 6)
     d = w // 2
     p.door(d, 5, "S", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
-    p.furniture(kit.LIGHT_SWITCH, "S", d - 1, 5)
     for x in range(1, w - 1):
         if gate and x in (d - 1, d):
             p.door(x, 0, "N", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
         elif x % 7 in (1, 2, 4, 5) and not (gate and x in (d - 2, d + 1)):
             p.window(x, 0, "N", tile=kit.WINDOW_METAL, curtains=None)
     furnish(p, kind, w, rng)
+    switches.place_in(p, 0, 0, w, 6, (d, 5))
 
 
 # ---------------------------------------------------------------------------------------
@@ -192,7 +193,8 @@ def split(rng, kinds, total):
     return [(k, 7 * w) for k, w in zip(kinds, widths)]
 
 
-def factory_wing(f, level, side, hx, hy, R, seed):
+def factory_wing(f, level, side, hx, hy, R, seed, ends=None):
+    """ends: the names of the crossings at the wing's west or north end and at the other end."""
     p = wing_place(f, side, hx, hy)
     rng = random.Random(f"{seed}/{side}/{level}")
     offices = level in OFFICE_FLOORS
@@ -230,24 +232,44 @@ def factory_wing(f, level, side, hx, hy, R, seed):
         p.fill(R["deck"], 0, FLAT_D, WING_L, WING_D - FLAT_D)
         gallery(p, side, level, rng)
 
-    # Lamps and switches along the corridor or gallery wall
+    # Red lamps along the corridor or the gallery: on the rooms' wall, and in between on the wall
+    # across the corridor or, where it is open, on the columns at the edge of the hall
+    walled = level == 0 or offices
     for x in range(0, WING_L, 7):
         p.furniture(kit.EMERGENCY_LAMP, "N", x, FLAT_D)
-    p.furniture(kit.LIGHT_SWITCH, "N", 1, FLAT_D)
-    if level == 0:
+        if walled:
+            p.furniture(kit.EMERGENCY_LAMP, "S", x + 4, FLAT_D + CORRIDOR - 1)
+    if not offices:
         for x in range(3, WING_L, 7):
             if not in_core(side, x):
-                p.furniture(kit.COLUMN, "N", x, WING_D - 1)
+                p.furniture(kit.COLUMN_LAMP, "N", x, WING_D - 1)
+    depth = CORRIDOR if walled else WING_D - FLAT_D
+    for x in (4, 24, 44):
+        wall_switch(p, FLAT_D, depth, x)
+    if level == 0:
         for x in (15, 29):
             p.furniture(kit.TOOL_CABINET, "N", x, INNER)
             p.furniture(kit.WORKBENCH, "N", x + 1, INNER)
             p.furniture(kit.VICE_BENCH, "N", x + 4, INNER)
-        p.furniture(kit.LIGHT_SWITCH, "N", 11, INNER)
+        wall_switch(p, INNER, WING_D - INNER, 11)
 
     # The wing ends: doors to the crossings, or nothing (the wall between the rooms stays)
     if level in ENTRANCE_FLOORS:
         for lx, s in ((0, "W"), (WING_L - 1, "E")):
             p.door(lx, FLAT_D + 1, s, tile=kit.DOOR_SECTION, frame=kit.FRAME_DARK)
+        if ends:
+            if p.side("N") in "NW":                 # the corridor wall that we see
+                G.way_signs(p, FLAT_D, ends, inset=1)
+            else:
+                G.way_signs(p, FLAT_D + CORRIDOR - 1, ends, against="S", inset=1)
+
+
+def wall_switch(p, y, depth, x):
+    """A light switch near column x of the rows from y on: in sight if a wall there faces us."""
+    try:
+        switches.place_in(p, 0, y, WING_L, depth, (x, y))
+    except ValueError:
+        p.furniture(kit.LIGHT_SWITCH, "N", x + 1, y)
 
 
 def gallery(p, side, level, rng):
@@ -328,6 +350,22 @@ def hall_machines(f, hx, hy, rng):
             p.furniture(rng.choice([kit.BARREL, kit.BARREL, kit.PALLET]), "N", x, y)
 
 
+# Columns that carry the bridges, along both sides of the main aisles: hall squares by bridge
+COLUMNS = {"NS": [(AISLE[0] - 1 if k % 2 == 0 else AISLE[-1] + 1, y)
+                  for k, y in enumerate((4, 11, 18, 22, 26, 30, 37, 44))],
+           "WE": [(x, AISLE[0] - 1 if k % 2 else AISLE[-1] + 1)
+                  for k, x in enumerate((4, 11, 18, 22, 26, 30, 37, 44))]}
+
+
+def bridge_columns(f, level, hx, hy):
+    """The columns on this floor. Those on the ground carry red lamps, which light the aisles."""
+    for under, run in BRIDGES.items():
+        if level < under:
+            for x, y in COLUMNS[run]:
+                f.furniture(kit.COLUMN if level else kit.COLUMN_LAMP, "N" if run == "NS" else "W",
+                            hx + x, hy + y)
+
+
 def in_void(level, x, y):
     """Is hall square (x, y) open space on this floor? (Not the bridge or a corner platform.)"""
     if level in BRIDGES and (x if BRIDGES[level] == "NS" else y) in AISLE:
@@ -339,6 +377,7 @@ def in_void(level, x, y):
 
 
 def hall(f, level, hx, hy, R, seed):
+    bridge_columns(f, level, hx, hy)
     if level == 0:
         f.fill(R["hall"], hx, hy, HALL, HALL)
         hall_machines(f, hx, hy, random.Random(f"{seed}/hall"))
@@ -371,7 +410,7 @@ def fence(f, level, hx, hy, R):
                 pair = {side(x, y), side(*((x, y - 1) if d == "N" else (x - 1, y)))}
                 run = "W" if d == "N" else "N"              # direction of a wall on that edge
                 if pair == {"void", "floor"}:
-                    f.wall(x, y, run, 1, **RAIL)
+                    f.wall(x, y, run, 1, **RAIL.walls)
                 elif pair == {"void", "office"}:
                     f.wall(x, y, run, 1, exterior=kit.EXT_WALL, interior=kit.W_FACTORY)
                 elif pair == {"floor"} and f.room_at(x, y) is not f.room_at(
@@ -380,14 +419,17 @@ def fence(f, level, hx, hy, R):
     assert offices or all(side(hx + x, hy - 1) != "office" for x in range(HALL))
 
 
-def factory(b, hx, hy, floors, seed="factory"):
-    """Fill the module whose hall has its north-west square at (hx, hy), on `floors` floors."""
+def factory(b, hx, hy, floors, seed="factory", names=None):
+    """Fill the module whose hall has its north-west square at (hx, hy), on `floors` floors.
+    names: of its crossings, north-west, north-east, south-west and south-east."""
+    nw, ne, sw, se = names or [None] * 4
+    ends = dict(N=(nw, ne), S=(sw, se), W=(nw, sw), E=(ne, se))
     R = kit.factory_rooms()
     top = floors - 1
     well = kit.rooms()["well"]
     for level, f in enumerate(b.floors[:floors]):
         for side in "NSWE":
-            factory_wing(f, level, side, hx, hy, R, seed)
+            factory_wing(f, level, side, hx, hy, R, seed, ends[side] if names else None)
         hall(f, level, hx, hy, R, seed)
         for side in "NS":
             G.stair_core(f, level, top, *core_at(side, hx, hy), {"well": well}, rail=RAIL)
