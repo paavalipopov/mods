@@ -1,0 +1,13 @@
+module Base
+{
+    sound KhruschSiren
+    {
+        category = World,
+        clip
+        {
+            file = media/sound/khrusch_siren.ogg,
+            distanceMin = 40,
+            distanceMax = 400,
+        }
+    }
+}
