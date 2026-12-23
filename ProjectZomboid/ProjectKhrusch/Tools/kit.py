@@ -147,7 +147,8 @@ class Railing:
 
 RAILING_WOOD = Railing("railing: steel, wooden handrail", "fixtures_railings_01", 28, (5, 6, 7))
 RAILING_STEEL = Railing("railing: dark steel", "fixtures_railings_01", 36, (21, 22, 23))
-# Ours: the bars in the wall's colour, a red-brown handrail
+# Ours: the bars in the wall's colour, a red-brown handrail. Not in the map now: Pavel liked it too, but
+# chose steel (Dec 23)
 RAILINGS_PAINTED = [Railing(f"railing: {c} bars, brown handrail", "khrusch_railings_01", 8 * k,
                             (8 * k + 5, 8 * k + 6, 8 * k + 7))
                     for k, c in enumerate(("green", "blue", "brown"))]
@@ -290,7 +291,7 @@ def rooms():
     R = {}
     R["corridor"] = corridor_room(W_PUBLIC)
     R["stairhall"] = stairhall_room(W_PUBLIC)
-    R["rail"] = RAILINGS_PAINTED[0]
+    R["rail"] = RAILING_STEEL
     # The open well and the opening above each flight. No floor, no walls of its own:
     # railings are drawn as wall objects around it.
     R["well"] = Room("Stair well (open)", "stairwell", (40, 40, 60), None, None)

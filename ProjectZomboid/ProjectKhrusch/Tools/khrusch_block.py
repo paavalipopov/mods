@@ -178,8 +178,7 @@ def build_cell(plan, cx, cy, size=CELL):
         at = here(*plan.crossing_at(i, j), CROSS, CROSS)
         if not at:
             continue
-        rooms = dict(R, stairhall=kit.stairhall_room(kit.CORRIDOR_PAINTS[paint]),
-                     rail=kit.RAILINGS_PAINTED[paint])
+        rooms = dict(R, stairhall=kit.stairhall_room(kit.CORRIDOR_PAINTS[paint]))
         G.roof_booth(b.floors[plan.floors], plan.floors, *at, rooms, name=plan.name(i, j))
         for lv, f in enumerate(b.floors[:plan.floors]):
             G.crossing(f, lv, plan.floors, *at, rooms, corners=kinds, name=plan.name(i, j))
