@@ -1,6 +1,6 @@
 # Item Merge and Hide
 
-Project Zomboid Build 42 mod that merges item variants that do the same job, removes clutter from loot and lets each player hide groups of items in loot windows. Built from game 42.22.2 scripts.
+Project Zomboid Build 42 mod that merges item variants that do the same job, removes clutter from loot and lets each player hide groups of items in loot windows. Built from game 42.23.0 scripts.
 
 ## Layout
 

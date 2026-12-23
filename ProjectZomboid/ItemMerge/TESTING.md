@@ -1,6 +1,6 @@
 # ItemMerge test checklist
 
-Built from 42.22.2 scripts. After a game update, run `Tools\update_pz_media.cmd`, then in `Tools`:
+Built from 42.23.0 scripts. After a game update, run `Tools\update_pz_media.cmd`, then in `Tools`:
 `build_data.py pz_media_src`, then rebuild from the review sheet's Changes tab:
 `export_changes.py <the tab, read in parts>` and `gen_mod.py ../ItemMerge/42.0`, then
 `audit_materials.py`. The script overrides copy whole vanilla blocks, so stale ones would
@@ -15,7 +15,7 @@ Check `console.txt` for script or Lua errors after each step.
    Metalworking Pliers; the Hacksaw is accepted where a Wood Saw or Small Hacksaw
    was required; the Claw Hammer works in smithing. The Pen works where a pencil is
    needed (it took the crayons' tags), the Spoon where a fork is, and the Sponge where
-   a toilet brush is.
+   a toilet brush is. Right-clicking a pistol with an empty chamber offers to chamber a loose round.
 3. Recipes: Forge_Scissors still makes Crude Scissors (kept apart: iron);
    ReplaceSmallSawBlade accepts a Hacksaw. Gold is silver now: scrapping gold
    jewelry gives Silver Fragments, and forging a cup, spoon, mask, coin or lantern
