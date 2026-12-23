@@ -1,8 +1,8 @@
 -- ProjectKhrusch: how many zombies stand in the block, and where.
 --
--- The block is one building with over 60,000 rooms. Left alone, the game would put up to 40 zombies
--- in every corridor, over 3,000 at once around a player, and it empties the whole building a new
--- character starts in. So this script decides:
+-- The block is one building in each 256 x 256 cell, with thousands of rooms. Left alone, the game
+-- would put up to 40 zombies in every corridor, over 3,000 at once around a player, and it empties
+-- the whole building a new character starts in. So this script decides:
 --
 --   - In a new world, before anything loads, it picks some flats and service rooms and leaves them
 --     for the game to fill as their chunks load. The other rooms are marked as visited: empty.
