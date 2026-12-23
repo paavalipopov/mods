@@ -767,11 +767,20 @@ null
 [
 "Merge",
 "Shirt - Formal (Shirt_FormalWhite)",
-"Military Shirt - Desert Camo (Shirt_CamoDesert); Military Shirt - Green Camo (Shirt_CamoGreen); Military Shirt - Urban Camo (Shirt_CamoUrban); Military Shirt - Olive Drab (Shirt_OliveDrab); Military Shirt - Desert Camo (Shirt_CamoDesertNew); Military Shirt - Foreign Camo (Shirt_CamoMilius); Military Shirt - Tiger Stripe Camo (Shirt_CamoTigerStripe); Shirt - Police (Shirt_OfficerWhite); Police Shirt - Deputy (Shirt_PoliceBlue); Sheriff Deputy Shirt (Shirt_Sheriff); Police Shirt - Trooper (Shirt_PoliceGrey); Shirt - Prison Guard (Shirt_PrisonGuard); Priest Shirt (Shirt_Priest); Shirt - Formal (Shirt_FormalTINT)",
+"Shirt - Police (Shirt_OfficerWhite); Police Shirt - Deputy (Shirt_PoliceBlue); Sheriff Deputy Shirt (Shirt_Sheriff); Police Shirt - Trooper (Shirt_PoliceGrey); Shirt - Prison Guard (Shirt_PrisonGuard); Priest Shirt (Shirt_Priest); Shirt - Formal (Shirt_FormalTINT)",
 "Same job, different looks or brand; kept item gets all tags",
 "Clothing - Body",
-496.8,
-"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed. Differs: Insulation 0.15-0.3; WindResistance 0.1-0.25 | tags: Shirt_CamoDesertNew +ignorezombiedensity; Shirt_CamoMilius +ignorezombiedensity; Shirt_CamoTigerStripe +ignorezombiedensity; Shirt_FormalTINT +canbedyed*; Shirt_FormalWhite +canbedyed*."
+370.0,
+"clothing: also changes zombie and character looks. Caution: differing tags the game checks: canbedyed. Differs: Insulation 0.2-0.3; WindResistance 0.1-0.25 | tags: Shirt_FormalTINT +canbedyed*; Shirt_FormalWhite +canbedyed*."
+],
+[
+"Merge",
+"Military Shirt - Green Camo (Shirt_CamoGreen)",
+"Military Shirt - Desert Camo (Shirt_CamoDesert); Military Shirt - Urban Camo (Shirt_CamoUrban); Military Shirt - Olive Drab (Shirt_OliveDrab); Military Shirt - Desert Camo (Shirt_CamoDesertNew); Military Shirt - Foreign Camo (Shirt_CamoMilius); Military Shirt - Tiger Stripe Camo (Shirt_CamoTigerStripe)",
+"Same job, different looks. Kept apart from plain shirts: since 42.23.0 these give bite and scratch defense.",
+"Clothing - Body",
+126.8,
+"clothing: also changes zombie and character looks. Differs: Insulation 0.15-0.3; WindResistance 0.1-0.2 | tags: Shirt_CamoDesertNew +ignorezombiedensity; Shirt_CamoMilius +ignorezombiedensity; Shirt_CamoTigerStripe +ignorezombiedensity."
 ],
 [
 "Merge",
@@ -4173,6 +4182,15 @@ null
 "Kept item that absorbed variants; the name of one variant no longer fits.",
 "Clothing - Legs",
 75.8,
+null
+],
+[
+"Rename",
+"Military Shirt",
+"Military Shirt - Green Camo (Shirt_CamoGreen)",
+"Kept item that absorbed variants; the name of one variant no longer fits.",
+"Clothing - Body",
+95.7,
 null
 ],
 [

@@ -674,13 +674,6 @@
   {
    "keep": "Shirt_FormalWhite",
    "away": [
-    "Shirt_CamoDesert",
-    "Shirt_CamoGreen",
-    "Shirt_CamoUrban",
-    "Shirt_OliveDrab",
-    "Shirt_CamoDesertNew",
-    "Shirt_CamoMilius",
-    "Shirt_CamoTigerStripe",
     "Shirt_OfficerWhite",
     "Shirt_PoliceBlue",
     "Shirt_Sheriff",
@@ -688,6 +681,17 @@
     "Shirt_PrisonGuard",
     "Shirt_Priest",
     "Shirt_FormalTINT"
+   ]
+  },
+  {
+   "keep": "Shirt_CamoGreen",
+   "away": [
+    "Shirt_CamoDesert",
+    "Shirt_CamoUrban",
+    "Shirt_OliveDrab",
+    "Shirt_CamoDesertNew",
+    "Shirt_CamoMilius",
+    "Shirt_CamoTigerStripe"
    ]
   },
   {
@@ -3564,6 +3568,7 @@
   "MarkerBlack": "Marker",
   "Jacket_ArmyCamoGreen": "Military Jacket",
   "Trousers_CamoGreen": "Military Pants",
+  "Shirt_CamoGreen": "Military Shirt",
   "Shorts_CamoGreenLong": "Military Shorts",
   "Pen": "Pen",
   "Hat_Police": "Police Hat",

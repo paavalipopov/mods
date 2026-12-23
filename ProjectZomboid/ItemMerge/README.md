@@ -2,7 +2,7 @@
 
 A Project Zomboid Build 42 mod that cuts down near-duplicate items.
 
-- **Merges item variants that do the same job.** 1,045 variants turn into the item kept in their place, in loot, recipes, foraging and story clutter.
+- **Merges item variants that do the same job.** 1,044 variants turn into the item kept in their place, in loot, recipes, foraging and story clutter.
 - **Removes clutter** such as receipts and razors from loot.
 - **Hides groups of items in loot windows**, for each player: jewelry, underwear, cosmetics, novelty clothing, keepsakes and clutter, switched in Mod Options. Any item type can also be marked Unwanted.
 
