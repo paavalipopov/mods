@@ -4,8 +4,8 @@ Redraws vanilla wall sprites, so the new tiles keep the vanilla shapes (and with
 how the game treats them), and writes:
   ProjectKhrusch/42.0/media/texturepacks/ProjectKhrusch.pack   the sprites
   ProjectKhrusch/42.0/media/ProjectKhrusch.tiles               their properties
-  ProjectKhrusch/42.0/media/depthmaps/DEPTH_*.png              depth maps (windows, curtains)
-  ProjectKhrusch/42.0/media/tileGeometry.txt                   where curtains hang
+  ProjectKhrusch/common/media/depthmaps/DEPTH_*.png            depth maps (windows, curtains)
+  ProjectKhrusch/common/media/tileGeometry.txt                 their shapes, and where curtains hang
   Previews/custom_tiles.png                                    a contact sheet
   .cache/khrusch_walls_01.png                                  the tilesheet, for TileZed
 
@@ -26,6 +26,7 @@ the order of kit.NARROW_WALLS, then grime.
 Tileset khrusch_curtains_01 (8 columns): curtains for the windows (A, B, C as above).
 """
 import os
+import shutil
 import zlib
 
 import numpy as np
@@ -40,6 +41,7 @@ from pzpack import Sprites
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 MEDIA = os.path.join(ROOT, "ProjectKhrusch", "42.0", "media")
+COMMON = os.path.join(ROOT, "ProjectKhrusch", "common", "media")
 PACK_NAME = "ProjectKhrusch"
 TILESET = "khrusch_walls_01"
 FIXTURES = "khrusch_fixtures_01"
@@ -477,7 +479,6 @@ def curtain_props(side, state):
 # Depth (B42): the game sorts what stands on a square by depth maps, one picture per tileset.
 # Ours are vanilla's: without them the curtains hung in front of a bed against the same wall.
 # (tileDepthTextureAssignments.txt can't lend a mod's tile a vanilla map.)
-# tileGeometry.txt says where a curtain hangs on each window.
 CURTAIN_OFFSET = {"W": "-0.4062 1.9688 0.0000", "N": "0.0000 1.9688 -0.4062"}
 
 
@@ -507,17 +508,36 @@ def depth_map(tileset, images, source):
     return img
 
 
-def geometry_file(n_windows):
-    geo = ["tileGeometry", "{", "    VERSION = 2,", "", "    tileset", "    {",
-           f"        name = {WINDOWS},", ""]
-    for i in range(n_windows):
-        geo += [f"        /* {WINDOWS}_{i} */", "        tile", "        {",
-                f"            xy = {i % COLUMNS}x{i // COLUMNS},", "",
-                "            properties", "            {",
-                f"                CurtainOffset = {CURTAIN_OFFSET['WN'[i % 2]]},",
-                "            }", "        }", ""]
-    geo += ["    }", "}", ""]
-    return "\n".join(geo)
+# Vanilla's curtain shapes (W, E, N, S): boxes in 1/10000 of a square, x east, y up, z south
+CURTAIN_BOXES = [
+    [("-4284x0x1", "-247x0x-5000", "247x24494x5000")],
+    [("4220x0x-78", "-229x0x-5000", "229x24494x5000"), ("0x0x0", "4900x0x-8000", "5000x24495x8000")],
+    [("0x0x0", "-5000x0x-4500", "5000x24495x-4300")],
+    [("0x0x0", "-4500x0x4500", "5000x24495x5000")]]
+
+
+def geometry_file(n_windows, n_curtains):
+    """tileGeometry.txt: curtain positions for the windows, shapes for the curtains. Curtains
+    must be Translucent, as vanilla's are, or the game draws them over a bed in front of them."""
+    def tile(tileset, i, boxes, prop):
+        out = [f"        /* {tileset}_{i} */", "        tile", "        {",
+               f"            xy = {i % COLUMNS}x{i // COLUMNS},", ""]
+        for move, lo, hi in boxes:
+            out += ["            box", "            {", f"                translate = {move},",
+                    "                rotate = 0x0x0,", f"                min = {lo},",
+                    f"                max = {hi},", "            }", ""]
+        return out + ["            properties", "            {", f"                {prop},",
+                      "            }", "        }", ""]
+
+    geo = ["tileGeometry", "{", "    VERSION = 2,", ""]
+    for name, n, boxes, prop in (
+            (WINDOWS, n_windows, lambda i: [], lambda i: f"CurtainOffset = {CURTAIN_OFFSET['WN'[i % 2]]}"),
+            (CURTAINS, n_curtains, lambda i: CURTAIN_BOXES[i % 4], lambda i: "Translucent = true")):
+        geo += ["    tileset", "    {", f"        name = {name},", ""]
+        for i in range(n):
+            geo += tile(name, i, boxes(i), prop(i))
+        geo += ["    }", ""]
+    return "\n".join(geo + ["}", ""])
 
 
 def lamp_props(facing):
@@ -639,16 +659,20 @@ def build(preview=True):
     with open(os.path.join(MEDIA, PACK_NAME + ".tiles"), "wb") as f:
         f.write(T.write_tiles([ts, fixtures, windows, wide, curtains, narrow]))
 
-    with open(os.path.join(MEDIA, "tileGeometry.txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(geometry_file(len(windows.tiles)))
-    os.makedirs(os.path.join(MEDIA, "depthmaps"), exist_ok=True)
+    # Depth data goes in common/: in 42.23 the game did not read it from the 42.0/ folder
+    os.makedirs(os.path.join(COMMON, "depthmaps"), exist_ok=True)
+    with open(os.path.join(COMMON, "tileGeometry.txt"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(geometry_file(len(windows.tiles), len(curtains.tiles)))
     for tset, source in ((windows, lambda i: ("fixtures_windows_01", i % 2)),
                          (curtains, lambda i: ("fixtures_windows_curtains_01", i % 4))):
         depth_map(tset, images, source).save(
-            os.path.join(MEDIA, "depthmaps", f"DEPTH_{tset.name}.png"), transparency=0)
-    old = os.path.join(MEDIA, "tileDepthTextureAssignments.txt")
-    if os.path.exists(old):              # from an earlier build; it had no effect
-        os.remove(old)
+            os.path.join(COMMON, "depthmaps", f"DEPTH_{tset.name}.png"), transparency=0)
+    for old in ("tileDepthTextureAssignments.txt", "tileGeometry.txt", "depthmaps"):
+        p = os.path.join(MEDIA, old)          # from earlier builds
+        if os.path.isdir(p):
+            shutil.rmtree(p)
+        elif os.path.exists(p):
+            os.remove(p)
 
     # The tilesheet for TileZed, and a contact sheet
     os.makedirs(paths.CACHE, exist_ok=True)

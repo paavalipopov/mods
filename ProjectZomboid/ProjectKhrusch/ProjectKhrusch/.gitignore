@@ -2,5 +2,5 @@
 common/media/maps/
 42.0/media/texturepacks/
 42.0/media/*.tiles
-42.0/media/depthmaps/
-42.0/media/tileGeometry.txt
+common/media/depthmaps/
+common/media/tileGeometry.txt
