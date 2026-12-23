@@ -6,9 +6,10 @@
 -- rooms around the start (your own flat), so the game fills them as their chunks load. Rooms
 -- that are loaded already get zombies here, away from the start.
 --
--- Corridors and stair halls stay marked as visited, and this script fills them itself when they
--- load: the game puts up to 40 zombies in one corridor, which loaded over 3,000 at once in a
--- 6-floor block. The rooms still to fill are kept in the world's mod data, so they survive a save.
+-- Corridors, stair halls and factory halls stay marked as visited, and this script fills them
+-- when they load: the game puts up to 40 zombies in one corridor, which loaded over 3,000 at
+-- once in a 6-floor block. The rooms still to fill are kept in the world's mod data, so they
+-- survive a save.
 
 local KEEP_RADIUS = 6       -- rooms this close to the start stay empty: your flat
 local SAFE_RADIUS = 12      -- no zombie is placed closer than this to the start
@@ -16,6 +17,7 @@ local SAFE_RADIUS = 12      -- no zombie is placed closer than this to the start
 local PER_SQUARE = {
     stairwell = 1 / 20,     -- stair halls
     corridor = 1 / 15,      -- wing corridors (internal name "hall", but long)
+    factory = 1 / 60,       -- factory halls and galleries, thousands of squares each
     flat = 1 / 70,          -- rooms in flats
     service = 1 / 50,       -- laundries, rubbish rooms, storage, electrical rooms
 }
@@ -42,6 +44,8 @@ local function kind(room)
     if name == "stairwell" then return "stairwell" end
     if SERVICE[name] then return "service" end
     if name == "hall" and area(room) > 40 then return "corridor" end
+    if name == "metalfabrication" and area(room) > 300 then return "factory" end
+    if name == "empty" then return nil end      -- open space above a factory hall: no floor
     return "flat"
 end
 
@@ -105,7 +109,7 @@ local function countFor(room, what, mult)
     return count
 end
 
--- Fills the corridors and stair halls that have loaded since the last call
+-- Fills the corridors and halls that have loaded since the last call
 local function fillWaiting()
     local waiting = ModData.getOrCreate(DATA).rooms
     local player = getSpecificPlayer(0)
@@ -145,7 +149,9 @@ local function release(player)
         local what = kind(room)
         local entry = { x1 = room:getX(), y1 = room:getY(), x2 = room:getX2(), y2 = room:getY2(),
             z = room:getZ(), name = room:getName() }
-        if not SHARE[what] then
+        if not what then
+            entry.count = 0
+        elseif not SHARE[what] then
             entry.count = countFor(room, what, mult)
             if entry.count > 0 then
                 waiting[#waiting + 1] = entry
@@ -162,7 +168,7 @@ local function release(player)
     local common = #data.rooms
     placed = placed + fillWaiting()
     print(string.format("ProjectKhrusch: start building has %d rooms, %d marked visited; %d released, "
-        .. "%d corridors and stair halls to fill, %d zombies placed in loaded rooms",
+        .. "%d corridors and halls to fill, %d zombies placed in loaded rooms",
         rooms:size(), visited, released, common, placed))
 end
 
