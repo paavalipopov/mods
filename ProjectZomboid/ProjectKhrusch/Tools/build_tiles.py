@@ -1,29 +1,34 @@
 """Build Khrusch's own tiles: python build_tiles.py
 
-Redraws vanilla wall sprites, so the new tiles keep the vanilla shapes (and with them
-how the game treats them), and writes:
+Redraws vanilla sprites, so the new tiles keep the vanilla shapes (and with them how the game
+treats them), and writes:
   ProjectKhrusch/42.0/media/texturepacks/ProjectKhrusch.pack   the sprites
   ProjectKhrusch/42.0/media/ProjectKhrusch.tiles               their properties
-  ProjectKhrusch/common/media/depthmaps/DEPTH_*.png            depth maps (windows, curtains)
+  ProjectKhrusch/common/media/depthmaps/DEPTH_*.png            depth maps
   ProjectKhrusch/common/media/tileGeometry.txt                 their shapes, and where curtains hang
   Previews/custom_tiles.png                                    a contact sheet
-  .cache/khrusch_walls_01.png                                  the tilesheet, for TileZed
+  .cache/khrusch_*.png                                         the tilesheets, for TileZed
 
-Tileset khrusch_walls_01 (8 columns). Wall styles follow the vanilla sheet layout:
-plain pieces at base..base+3 (W, N, NW, SE), window and door pieces at base+8..base+11.
-
-Tileset khrusch_fixtures_01 (8 columns): 0-3 the red emergency lamp on a W, N, E or S wall.
-Its light comes from media/lua/server/ProjectKhrusch_EmergencyLights.lua, not from the tile,
-so it shines with the power off.
-
-Tileset khrusch_windows_01 (8 columns): the living-room window, two squares wide, in two halves
-(A 0-7, B 8-15; each W, N closed, then open, smashed and without glass, as in vanilla), and
-the narrow window for kitchens and stair halls (C, 16-23).
-Tileset khrusch_walls_02 (8 columns): wall pieces with the wide opening, 4 per wall style
-in the order of kit.WIDE_WALLS, then the same for wall grime (kit.WIDE_GRIME).
-Tileset khrusch_walls_03 (8 columns): the same for the narrow window, 2 pieces per wall style in
-the order of kit.NARROW_WALLS, then grime.
-Tileset khrusch_curtains_01 (8 columns): curtains for the windows (A, B, C as above).
+The drawing is in tile_walls.py, tile_windows.py and tile_props.py. Tilesets (8 columns each):
+  khrusch_walls_01     walls in the vanilla sheet layout: plain pieces at base..base+3 (W, N, NW,
+                       SE), window and door pieces at base+8..base+11 (see STYLES)
+  khrusch_walls_02     wall pieces with the wide opening, 4 per wall style in the order of
+                       kit.WIDE_WALLS, then the same for wall grime (kit.WIDE_GRIME)
+  khrusch_walls_03     the same for the narrow window, 2 per wall style (kit.NARROW_WALLS)
+  khrusch_walls_04     worn variants of the corridor paints: 10 per paint, W and N for each
+  khrusch_windows_01   the living-room window, two squares wide, in two halves (A 0-7, B 8-15; each
+                       W, N closed, then open, smashed and without glass, as in vanilla), and the
+                       narrow window for kitchens and stair halls (C, 16-23)
+  khrusch_windows_02   the same with a sunburst grille: 24 for each of tile_windows.GRILLES
+  khrusch_curtains_01  curtains for the windows (A, B, C as above)
+  khrusch_fixtures_01  red emergency lamps: on a W, N, E or S wall (0-3), on a steel column (4, 5).
+                       Their light comes from ProjectKhrusch_EmergencyLights.lua, not from the tile,
+                       so it shines with the power off
+  khrusch_doors_01     steel flat doors, 4 per style (kit.DOORS_FLAT): W, N, open W, open N
+  khrusch_floors_01    old concrete, 8 variants
+  khrusch_props_01     foot grates (0, 1), rag mats (2, 3), mailboxes (8-23)
+  khrusch_stairs_01    concrete steps in vanilla's layout: W 0-2, N 8-10
+  khrusch_railings_01  painted railings, 8 per paint: level W, N, NW, SE, then for a north flight
 """
 import os
 import shutil
@@ -33,27 +38,25 @@ from PIL import Image
 
 import kit
 import paths
+import tile_props as P
+import tile_signs as signs
+import tile_steel as steel
 import tilepack as T
 from pzdata import norm
 from pzpack import Sprites
 from tile_base import corner_geometry, frame, wall_columns
-from tile_props import LAMP_FACINGS, emergency_lamp, lamp_props
-from tile_walls import PAINTS, aggregate, faded, panel, two_tone
-from tile_windows import (CURTAIN_SIDES, SHAPE, STATES, curtain_props, wide_curtain, wide_grime,
-                          wide_wall, wide_window, window_props)
+from tile_walls import PAINTS, WEAR, aggregate, faded, painted, panel
+from tile_windows import (CURTAIN_SIDES, GRILLES, SHAPE, STATES, barred_props, barred_window,
+                          curtain_props, wide_curtain, wide_grime, wide_wall, wide_window,
+                          window_props)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 MEDIA = os.path.join(ROOT, "ProjectKhrusch", "42.0", "media")
 COMMON = os.path.join(ROOT, "ProjectKhrusch", "common", "media")
 PACK_NAME = "ProjectKhrusch"
-TILESET = "khrusch_walls_01"
-FIXTURES = "khrusch_fixtures_01"
-WINDOWS = "khrusch_windows_01"
-WIDE_WALLS = "khrusch_walls_02"
-NARROW_WALLS = "khrusch_walls_03"
-CURTAINS = "khrusch_curtains_01"
 COLUMNS = 8
+SIDES = {"W": "West", "N": "North"}
 SEAM_BASE = 12          # khrusch_walls_01: outer walls with a seam (free, as parapets have no doors)
 OFFSETS = (0, 1, 2, 3, 8, 9, 10, 11)
 
@@ -69,15 +72,42 @@ STYLES = [
     ("faded green damask", 64, "walls_interior_house_02", 84, "faded"),
 ]
 
+# ---------------------------------------------------------------------------------------
+# Depth and shapes (B42). The game sorts what stands on a square by depth maps, one picture per
+# tileset, and by shapes in tileGeometry.txt. Ours are vanilla's: without them the curtains hung in
+# front of a bed against the same wall. (tileDepthTextureAssignments.txt can't lend a mod's tile a
+# vanilla map.) Walls need none.
+# ---------------------------------------------------------------------------------------
+ON_WALL = (1, 0, 2, 3)                              # W, N, E, S among lighting_indoor_01's switches
+CURTAIN_OFFSET = ("-0.4062 1.9688 0.0000", "0.0000 1.9688 -0.4062")     # W, N
+SHEER = "Translucent = true"        # as vanilla has it for curtains, railings and things on walls
 
-def tile_name(i):
-    return f"{TILESET}_{i}"
-
-
-# Depth (B42): the game sorts what stands on a square by depth maps, one picture per tileset.
-# Ours are vanilla's: without them the curtains hung in front of a bed against the same wall.
-# (tileDepthTextureAssignments.txt can't lend a mod's tile a vanilla map.)
-CURTAIN_OFFSET = {"W": "-0.4062 1.9688 0.0000", "N": "0.0000 1.9688 -0.4062"}
+# Boxes in 1/10000 of a square, x east, y up, z south: (where, lowest corner, highest corner)
+CURTAIN_BOXES = (                                   # W, E, N, S
+    [("-4284x0x1", "-247x0x-5000", "247x24494x5000")],
+    [("4220x0x-78", "-229x0x-5000", "229x24494x5000"), ("0x0x0", "4900x0x-8000", "5000x24495x8000")],
+    [("0x0x0", "-5000x0x-4500", "5000x24495x-4300")],
+    [("0x0x0", "-4500x0x4500", "5000x24495x5000")])
+WALL_BOXES = (                                      # something thin on a W, N, E, S wall
+    [("0x0x0", "-4500x0x-5000", "-4000x24495x5000")],
+    [("0x0x0", "-5000x0x-4500", "5000x24495x-4000")],
+    [("0x0x0", "4500x0x-5000", "5000x24495x5000")],
+    [("0x0x0", "-5000x0x4500", "5000x24495x5000")])
+COLUMN_BOXES = (                                    # the two steel columns with lamps
+    [("3767x0x826", "-465x0x-2656", "465x24494x2656"),
+     ("-1317x0x826", "-465x0x-2656", "465x24494x2656"),
+     ("1206x0x1111", "-2095x0x-465", "2095x24494x465")],
+    [("1218x0x3261", "-2656x0x-465", "2656x24494x465"),
+     ("1215x0x-1828", "-2656x0x-465", "2656x24494x465"),
+     ("1409x0x707", "-465x0x-2095", "465x24494x2095")])
+RAILING_BOXES = (                                   # level W, N, NW, SE, then one down a flight
+    [("0x0x0", "-5000x0x-8000", "-4000x24495x5000")],
+    [("0x0x0", "-8000x0x-5000", "5200x24495x-4000")],
+    [("0x0x0", "-5000x0x-5000", "6000x24495x-4000"), ("0x0x0", "-5000x0x-4500", "-4000x24495x6000")],
+    [("0x0x0", "-5000x0x-5000", "-4000x24495x-4000"),
+     ("0x0x0", "-8000x0x-5000", "-5000x24495x-4000"),
+     ("0x0x0", "-5000x0x-8000", "-4000x24495x-5000")],
+    [("0x0x0", "-5000x0x-6000", "-4000x24495x6000")], [], [], [])
 
 
 def depth_map(tileset, images, source):
@@ -85,6 +115,8 @@ def depth_map(tileset, images, source):
     sheets = {}
     out = np.zeros((tileset.rows * T.FRAME_H, COLUMNS * T.FRAME_W), np.uint8)
     for i in range(len(tileset.tiles)):
+        if f"{tileset.name}_{i}" not in images:
+            continue
         name, idx = source(i)
         if name not in sheets:
             sheets[name] = np.asarray(Image.open(paths.depth_map(name)).convert("RGBA"))
@@ -106,17 +138,8 @@ def depth_map(tileset, images, source):
     return img
 
 
-# Vanilla's curtain shapes (W, E, N, S): boxes in 1/10000 of a square, x east, y up, z south
-CURTAIN_BOXES = [
-    [("-4284x0x1", "-247x0x-5000", "247x24494x5000")],
-    [("4220x0x-78", "-229x0x-5000", "229x24494x5000"), ("0x0x0", "4900x0x-8000", "5000x24495x8000")],
-    [("0x0x0", "-5000x0x-4500", "5000x24495x-4300")],
-    [("0x0x0", "-4500x0x4500", "5000x24495x5000")]]
-
-
-def geometry_file(n_windows, n_curtains):
-    """tileGeometry.txt: curtain positions for the windows, shapes for the curtains. Curtains
-    must be Translucent, as vanilla's are, or the game draws them over a bed in front of them."""
+def geometry_file(sheets):
+    """tileGeometry.txt: shapes and properties of the tiles that have them."""
     def tile(tileset, i, boxes, prop):
         out = [f"        /* {tileset}_{i} */", "        tile", "        {",
                f"            xy = {i % COLUMNS}x{i // COLUMNS},", ""]
@@ -124,182 +147,298 @@ def geometry_file(n_windows, n_curtains):
             out += ["            box", "            {", f"                translate = {move},",
                     "                rotate = 0x0x0,", f"                min = {lo},",
                     f"                max = {hi},", "            }", ""]
-        return out + ["            properties", "            {", f"                {prop},",
-                      "            }", "        }", ""]
+        if prop:
+            out += ["            properties", "            {", f"                {prop},",
+                    "            }"]
+        return out + ["        }", ""]
 
     geo = ["tileGeometry", "{", "    VERSION = 2,", ""]
-    for name, n, boxes, prop in (
-            (WINDOWS, n_windows, lambda i: [], lambda i: f"CurtainOffset = {CURTAIN_OFFSET['WN'[i % 2]]}"),
-            (CURTAINS, n_curtains, lambda i: CURTAIN_BOXES[i % 4], lambda i: "Translucent = true")):
-        geo += ["    tileset", "    {", f"        name = {name},", ""]
-        for i in range(n):
-            geo += tile(name, i, boxes(i), prop(i))
+    for ts in sheets.sets:
+        if ts.name not in sheets.shapes:
+            continue
+        geo += ["    tileset", "    {", f"        name = {ts.name},", ""]
+        for i in range(len(ts.tiles)):
+            shape = sheets.shapes[ts.name](i) if f"{ts.name}_{i}" in sheets.images else None
+            if shape:
+                geo += tile(ts.name, i, *shape)
         geo += ["    }", ""]
     return "\n".join(geo + ["}", ""])
 
 
-def build(preview=True):
-    import tilepack
-    sprites = Sprites(paths.texture_packs())
-    vanilla = {t.name: t for t in tilepack.read_tiles(open(
-        paths.tile_definitions().replace(".tiles.txt", ".tiles"), "rb").read())}
-    rows = (max(b for _, b, *_ in STYLES) + 12 + COLUMNS - 1) // COLUMNS
-    ts = T.Tileset(TILESET, COLUMNS, rows, ident=1)
-    images = {}
+class Sheets:
+    """The tilesets being built."""
+
+    def __init__(self, sprites, vanilla):
+        self.sprites, self.vanilla = sprites, vanilla
+        self.images = {}                 # tile name -> picture
+        self.sets = []
+        self.depths = {}                 # tileset name -> function: tile -> vanilla tile's map
+        self.shapes = {}                 # tileset name -> function: tile -> (boxes, property)
+
+    def tileset(self, name, ident, count, depth=None, shape=None):
+        ts = T.Tileset(name, COLUMNS, -(-count // COLUMNS), ident=ident)
+        self.sets.append(ts)
+        if depth:
+            self.depths[name] = depth
+        if shape:
+            self.shapes[name] = shape
+        return ts
+
+    def put(self, ts, i, img, props):
+        self.images[f"{ts.name}_{i}"] = img
+        ts.tiles[i] = props
+
+    def picture(self, tile):
+        """One of our pictures or a vanilla one, by BuildingEd or game name."""
+        tile = norm(tile)
+        return self.images[tile] if tile in self.images else frame(self.sprites, tile)
+
+    def props(self, tile):
+        """A copy of a vanilla tile's properties."""
+        name, i = norm(tile).rsplit("_", 1)
+        return dict(self.vanilla[name].tiles[int(i)])
+
+
+def walls(S):
+    ts = S.tileset("khrusch_walls_01", 1, max(b for _, b, *_ in STYLES) + 12)
+    worn = S.tileset("khrusch_walls_04", 7, 10 * len(PAINTS))
     for label, base, src, sbase, how in STYLES:
         # Wall geometry comes from the plain W and N pieces of the same vanilla style
-        geo_w = wall_columns(frame(sprites, f"{src}_{sbase}"))
-        geo_n = wall_columns(frame(sprites, f"{src}_{sbase + 1}"))
+        geo_w = wall_columns(frame(S.sprites, f"{src}_{sbase}"))
+        geo_n = wall_columns(frame(S.sprites, f"{src}_{sbase + 1}"))
         for off in OFFSETS:
-            vname = f"{src}_{sbase + off}"
             if label == "concrete parapet" and off > 3:
                 continue                  # a low wall has no window or door pieces
-            img = frame(sprites, vname)
+            name = f"{ts.name}_{base + off}"
+            img = frame(S.sprites, f"{src}_{sbase + off}")
             if how in ("aggregate", "panel"):
-                img = aggregate(img, tile_name(base + off))
+                img = aggregate(img, name)
                 if how == "panel":
-                    img = panel(img, tile_name(base + off), corner_geometry(off, geo_w, geo_n))
+                    img = panel(img, name, corner_geometry(off, geo_w, geo_n))
             elif how == "faded":
-                img = faded(img, tile_name(base + off))
+                img = faded(img, name)
             else:
-                img = two_tone(PAINTS[how])(img, tile_name(base + off),
-                                            corner_geometry(off, geo_w, geo_n))
-            images[tile_name(base + off)] = img
-            props = dict(vanilla[src].tiles[sbase + off])
+                img = painted(how)(img, corner_geometry(off, geo_w, geo_n), off)
+            props = S.props(f"{src}_{sbase + off}")
             for key in ("CornerNorthWall", "CornerWestWall"):
                 if key in props:
-                    vidx = int(props[key].rsplit("_", 1)[1]) - sbase
-                    props[key] = tile_name(base + vidx)
-            ts.tiles[base + off] = props
+                    props[key] = f"{ts.name}_{base + int(props[key].rsplit('_', 1)[1]) - sbase}"
+            S.put(ts, base + off, img, props)
+        if how in PAINTS:                 # the other variants of its plain W and N pieces
+            for v in range(1, len(WEAR)):
+                for f, geo in enumerate((geo_w, geo_n)):
+                    S.put(worn, 10 * list(PAINTS).index(how) + 2 * (v - 1) + f,
+                          painted(how, v)(frame(S.sprites, f"{src}_{sbase + f}"), geo, f),
+                          S.props(f"{src}_{sbase + f}"))
     # Outer walls with the seam between two panels on their left edge: W and N, plain pieces only
-    src, sbase = "walls_garage_02", 16
-    for k, facing in enumerate("WN"):
-        i = SEAM_BASE + k
-        img = aggregate(frame(sprites, f"{src}_{sbase + k}"), tile_name(k))
-        geo = wall_columns(frame(sprites, f"{src}_{sbase + k}"))
-        images[tile_name(i)] = panel(img, tile_name(k), geo, seam=facing)
-        ts.tiles[i] = dict(vanilla[src].tiles[sbase + k])
-    fixtures = T.Tileset(FIXTURES, COLUMNS, 1, ident=2)
-    for i, facing in enumerate(LAMP_FACINGS):
-        images[f"{FIXTURES}_{i}"] = emergency_lamp(facing)
-        fixtures.tiles[i] = lamp_props(facing)
+    for f, facing in enumerate("WN"):
+        plain = f"walls_garage_02_{16 + f}"
+        img = aggregate(frame(S.sprites, plain), f"{ts.name}_{f}")
+        S.put(ts, SEAM_BASE + f, panel(img, f"{ts.name}_{f}", wall_columns(frame(S.sprites, plain)),
+                                       seam=facing), S.props(plain))
 
-    # The wide window (A in 0-7, B in 8-15), the narrow one (C in 16-23) and the wall pieces
-    windows = T.Tileset(WINDOWS, COLUMNS, 3, ident=3)
+
+def windows(S):
+    """The wide window (A in 0-7, B in 8-15) and the narrow one (C in 16-23), without and with a
+    grille, and the wall pieces and grime around them."""
+    def depth(i):
+        return "fixtures_windows_01", i % 2
+
+    def shape(i):
+        return [], f"CurtainOffset = {CURTAIN_OFFSET[i % 2]}"
+
+    plain = S.tileset("khrusch_windows_01", 3, 24, depth, shape)
+    barred = S.tileset("khrusch_windows_02", 13, 24 * len(GRILLES), depth, shape)
     for h, half in enumerate("ABC"):
         for s, state in enumerate(STATES):
             for f, facing in enumerate("WN"):
                 i = 8 * h + 2 * s + f
-                images[f"{WINDOWS}_{i}"] = wide_window(facing, half, state)
-                windows.tiles[i] = window_props(facing, half, state)
-    pieces = 4 * (len(kit.WIDE_WALLS) + len(kit.WIDE_GRIME))
-    wide = T.Tileset(WIDE_WALLS, COLUMNS, (pieces + COLUMNS - 1) // COLUMNS, ident=4)
+                S.put(plain, i, wide_window(facing, half, state), window_props(facing, half, state))
+                for g, (sun, front) in enumerate(GRILLES):
+                    S.put(barred, 24 * g + i, barred_window(facing, half, state, sun, front),
+                          barred_props(facing, half, state))
+    for name, ident, halves, styles in (("khrusch_walls_02", 4, "AB", kit.WIDE_WALLS),
+                                        ("khrusch_walls_03", 6, "C", kit.NARROW_WALLS)):
+        step = 2 * len(halves)
+        ts = S.tileset(name, ident, step * (len(styles) + len(kit.WIDE_GRIME)))
+        for k, entry in enumerate(styles + kit.WIDE_GRIME):
+            for h, half in enumerate(halves):
+                for f, facing in enumerate("WN"):
+                    tile = entry.tile(SIDES[facing])
+                    if k < len(styles):
+                        img = wide_wall(S.picture(tile), S.picture(entry.tile(SIDES[facing] + "Window")),
+                                        facing, half)
+                        props = {"Window" + facing: "", "WindowShape": SHAPE[half], "wall": ""}
+                    else:
+                        img, props = wide_grime(S.picture(tile), facing, half), S.props(tile)
+                    S.put(ts, step * k + 2 * h + f, img, props)
 
-    def picture(tile):
-        return images[norm(tile)] if norm(tile) in images else frame(sprites, norm(tile))
 
-    for k, entry in enumerate(kit.WIDE_WALLS):
-        for h, half in enumerate("AB"):
-            for f, facing in enumerate("WN"):
-                i = 4 * k + 2 * h + f
-                name = {"W": "West", "N": "North"}[facing]
-                images[f"{WIDE_WALLS}_{i}"] = wide_wall(
-                    picture(entry.tile(name)), picture(entry.tile(name + "Window")), facing, half)
-                wide.tiles[i] = {"Window" + facing: "", "WindowShape": SHAPE[half], "wall": ""}
-    for k, entry in enumerate(kit.WIDE_GRIME, len(kit.WIDE_WALLS)):
-        for h, half in enumerate("AB"):
-            for f, facing in enumerate("WN"):
-                i = 4 * k + 2 * h + f
-                src = norm(entry.tile({"W": "West", "N": "North"}[facing]))
-                images[f"{WIDE_WALLS}_{i}"] = wide_grime(frame(sprites, src), facing, half)
-                sheet_, idx = src.rsplit("_", 1)
-                wide.tiles[i] = dict(vanilla[sheet_].tiles[int(idx)])
-
-    # The same for the narrow window: 2 pieces per wall style, then grime
-    pieces = 2 * (len(kit.NARROW_WALLS) + len(kit.WIDE_GRIME))
-    narrow = T.Tileset(NARROW_WALLS, COLUMNS, (pieces + COLUMNS - 1) // COLUMNS, ident=6)
-    for k, entry in enumerate(kit.NARROW_WALLS + kit.WIDE_GRIME):
-        for f, facing in enumerate("WN"):
-            i = 2 * k + f
-            name = {"W": "West", "N": "North"}[facing]
-            if k < len(kit.NARROW_WALLS):
-                img = wide_wall(picture(entry.tile(name)), picture(entry.tile(name + "Window")),
-                                facing, "C")
-                props = {"Window" + facing: "", "WindowShape": SHAPE["C"], "wall": ""}
-            else:
-                src = norm(entry.tile(name))
-                img = wide_grime(frame(sprites, src), facing, "C")
-                sheet_, idx = src.rsplit("_", 1)
-                props = dict(vanilla[sheet_].tiles[int(idx)])
-            images[f"{NARROW_WALLS}_{i}"], narrow.tiles[i] = img, props
-
-    # Curtains (A in 0-7, B in 8-15, C in 16-23; closed W, E, N, S, then the same drawn back)
-    curtains = T.Tileset(CURTAINS, COLUMNS, 3, ident=5)
+def curtains(S):
+    """A in 0-7, B in 8-15, C in 16-23: closed W, E, N, S, then the same drawn back."""
+    ts = S.tileset("khrusch_curtains_01", 5, 24,
+                   lambda i: ("fixtures_windows_curtains_01", i % 4),
+                   lambda i: (CURTAIN_BOXES[i % 4], SHEER))
     for h, half in enumerate("ABC"):
         for s, state in enumerate(("closed", "open")):
             for k, side in enumerate(CURTAIN_SIDES):
-                i = 8 * h + 4 * s + k
-                images[f"{CURTAINS}_{i}"] = wide_curtain(
-                    frame(sprites, f"fixtures_windows_curtains_01_{8 + k}"),
-                    frame(sprites, f"fixtures_windows_curtains_01_{12 + k}"), side, half, state)
-                curtains.tiles[i] = curtain_props(side, state)
+                S.put(ts, 8 * h + 4 * s + k,
+                      wide_curtain(frame(S.sprites, f"fixtures_windows_curtains_01_{8 + k}"),
+                                   frame(S.sprites, f"fixtures_windows_curtains_01_{12 + k}"),
+                                   side, half, state), curtain_props(side, state))
+
+
+def props(S):
+    """Lamps, doors, floors, stairs, railings and small things."""
+    ts = S.tileset("khrusch_fixtures_01", 2, 8,
+                   lambda i: ("lighting_indoor_01", ON_WALL[i]) if i < 4 else ("industry_01", 44 + i),
+                   lambda i: (WALL_BOXES[i], SHEER) if i < 4 else (COLUMN_BOXES[i - 4], None))
+    for i, facing in enumerate(P.LAMP_FACINGS):
+        S.put(ts, i, P.emergency_lamp(facing), P.lamp_props(facing))
+    for k, (column, _) in enumerate(P.COLUMN_LAMPS):
+        S.put(ts, 4 + k, P.column_lamp(S.sprites, k), S.props(column))
+
+    ts = S.tileset("khrusch_doors_01", 8, 4 * len(P.DOORS), lambda i: ("fixtures_doors_01", i % 4))
+    for d, style in enumerate(P.DOORS):
+        for k in range(4):
+            tileset, base = P.DOOR_SOURCE
+            S.put(ts, 4 * d + k, P.steel_door(S.sprites, style, k),
+                  dict(S.props(f"{tileset}_{base + k}"), MaterialType="Metal_Solid"))
+
+    ts = S.tileset("khrusch_floors_01", 9, len(P.SLABS), lambda i: ("preset_depthmaps_01", 0))
+    outline = frame(S.sprites, "floors_interior_tilesandwood_01_18")
+    for v in range(len(P.SLABS)):
+        S.put(ts, v, P.lay_flat(P.concrete_slab(v), outline),
+              {"CustomName": "Concrete Floor", "MaterialType": "Concrete", "attachedFloor": "",
+               "diamondFloor": "", "solidfloor": ""})
+
+    ts = S.tileset("khrusch_props_01", 10, 24,
+                   lambda i: ("floors_rugs_01", 0) if i < 8 else ("lighting_indoor_01", ON_WALL[i % 4]),
+                   lambda i: (WALL_BOXES[i % 4], SHEER) if i >= 8 else None)
+    for k, along in enumerate("xy"):
+        S.put(ts, k, P.foot_grate(along), {"CustomName": "Foot Grate", "attachedFloor": ""})
+        S.put(ts, 2 + k, P.rag_mat(along),
+              {"CustomName": "Rag Mat", "IsMoveAble": "", "Material": "Fabric",
+               "MoveType": "FloorRug", "PickUpWeight": "5", "attachedFloor": ""})
+    for m, (paint, broken) in enumerate(P.MAILBOXES):
+        for k, facing in enumerate("WNES"):
+            S.put(ts, 8 + 4 * m + k, P.mailboxes(facing, paint, broken), P.mail_props(facing, paint))
+
+    ts = S.tileset("khrusch_stairs_01", 11, 16, lambda i: ("fixtures_stairs_01", 16 + i))
+    for i in (0, 1, 2, 8, 9, 10):
+        S.put(ts, i, P.concrete_steps(S.sprites, 40 + i),
+              dict(S.props(f"{P.STEPS_SOURCE}_{40 + i}"), MaterialType="Concrete"))
+
+    ts = S.tileset("khrusch_railings_01", 12, 8 * len(P.RAILS),
+                   lambda i: ("fixtures_railings_01", 28 + i % 8 if i % 8 < 4 else 4),
+                   lambda i: (RAILING_BOXES[i % 8], SHEER))
+    for r, paint in enumerate(P.RAILS):
+        for k, src in enumerate(P.RAIL_TILES):
+            rail = S.props(f"{P.RAIL_SOURCE}_{src}")
+            for key in ("CornerNorthWall", "CornerWestWall"):
+                if key in rail:
+                    rail[key] = f"{ts.name}_{8 * r + int(rail[key].rsplit('_', 1)[1]) - 28}"
+            S.put(ts, 8 * r + k, P.painted_railing(S.sprites, src, paint), rail)
+
+
+def on_walls(S):
+    """Signs and steelwork: pictures the game lays on the wall itself."""
+    index = signs.sign_index()
+    ts = S.tileset("khrusch_signs_01", 14, max(at + 2 * n for at, n in index.values()))
+    for name, (squares, paint) in signs.signs().items():
+        strip = signs.Strip(squares)
+        paint(strip)
+        mask = signs.brushed(strip, name)
+        for q in range(squares):
+            for f, facing in enumerate("WN"):
+                S.put(ts, index[name][0] + 2 * q + f, signs.on_wall(mask, facing, q),
+                      signs.sign_props(facing))
+    ts = S.tileset("khrusch_steel_01", 15, 2 * len(steel.STEELWORK))
+    for k, draw in enumerate(steel.STEELWORK.values()):
+        for f, facing in enumerate("WN"):
+            S.put(ts, 2 * k + f, draw(facing), signs.sign_props(facing))
+
+
+def build(preview=True):
+    vanilla = {t.name: t for t in T.read_tiles(open(
+        paths.tile_definitions().replace(".tiles.txt", ".tiles"), "rb").read())}
+    S = Sheets(Sprites(paths.texture_packs()), vanilla)
+    walls(S)
+    windows(S)
+    curtains(S)
+    props(S)
+    on_walls(S)
+    S.sets.sort(key=lambda ts: ts.id)
 
     os.makedirs(os.path.join(MEDIA, "texturepacks"), exist_ok=True)
     with open(os.path.join(MEDIA, "texturepacks", PACK_NAME + ".pack"), "wb") as f:
         # Pages named like vanilla's (Tiles2x0, ...) and no wider than its 1024: a page
         # named like one of its sprites could stand in for that sprite.
-        f.write(T.build_pack(images, page_size=1024, page_prefix="ProjectKhrusch"))
+        f.write(T.build_pack(S.images, page_size=1024, page_prefix="ProjectKhrusch"))
     with open(os.path.join(MEDIA, PACK_NAME + ".tiles"), "wb") as f:
-        f.write(T.write_tiles([ts, fixtures, windows, wide, curtains, narrow]))
+        f.write(T.write_tiles(S.sets))
 
     # Depth data goes in common/: in 42.23 the game did not read it from the 42.0/ folder
-    os.makedirs(os.path.join(COMMON, "depthmaps"), exist_ok=True)
+    depthmaps = os.path.join(COMMON, "depthmaps")
+    shutil.rmtree(depthmaps, ignore_errors=True)
+    os.makedirs(depthmaps)
     with open(os.path.join(COMMON, "tileGeometry.txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(geometry_file(len(windows.tiles), len(curtains.tiles)))
-    for tset, source in ((windows, lambda i: ("fixtures_windows_01", i % 2)),
-                         (curtains, lambda i: ("fixtures_windows_curtains_01", i % 4))):
-        depth_map(tset, images, source).save(
-            os.path.join(COMMON, "depthmaps", f"DEPTH_{tset.name}.png"), transparency=0)
-    for old in ("tileDepthTextureAssignments.txt", "tileGeometry.txt", "depthmaps"):
-        p = os.path.join(MEDIA, old)          # from earlier builds
-        if os.path.isdir(p):
-            shutil.rmtree(p)
-        elif os.path.exists(p):
-            os.remove(p)
+        f.write(geometry_file(S))
+    for ts in S.sets:
+        if ts.name in S.depths:
+            depth_map(ts, S.images, S.depths[ts.name]).save(
+                os.path.join(depthmaps, f"DEPTH_{ts.name}.png"), transparency=0)
 
-    # The tilesheet for TileZed, and a contact sheet
+    # The tilesheets, for TileZed
     os.makedirs(paths.CACHE, exist_ok=True)
-    for tset in (ts, fixtures, windows, wide, curtains, narrow):
-        sheet = Image.new("RGBA", (COLUMNS * T.FRAME_W, tset.rows * T.FRAME_H), (0, 0, 0, 0))
-        for name, img in images.items():
-            if name.rsplit("_", 1)[0] == tset.name:
-                i = int(name.rsplit("_", 1)[1])
+    for ts in S.sets:
+        sheet = Image.new("RGBA", (COLUMNS * T.FRAME_W, ts.rows * T.FRAME_H), (0, 0, 0, 0))
+        for i in range(len(ts.tiles)):
+            img = S.images.get(f"{ts.name}_{i}")
+            if img:
                 sheet.alpha_composite(img, ((i % COLUMNS) * T.FRAME_W, (i // COLUMNS) * T.FRAME_H))
-        sheet.save(os.path.join(paths.CACHE, tset.name + ".png"))
-    if not preview:
-        print(f"{len(images)} tiles in 6 tilesets; pack and .tiles written to {MEDIA}")
-        return ts
+        sheet.save(os.path.join(paths.CACHE, ts.name + ".png"))
+    if preview:
+        contact_sheet(S)
+    print(f"{len(S.images)} tiles in {len(S.sets)} tilesets; pack and .tiles written to {MEDIA}")
+
+
+def contact_sheet(S):
     from sheet import grid
+    w1, w2, w3, w4 = (f"khrusch_walls_0{k}" for k in (1, 2, 3, 4))
+    lamps, green = "khrusch_fixtures_01", f"{w1}_17"
     cells = []
     for label, base, *_ in STYLES:
-        for off in (0, 1, 8) if tile_name(base + 8) in images and base != 4 else (0, 1, 2):
-            cells.append((f"{base + off} {label[:6]}", [tile_name(base + off)]))
-    # The lamp on painted walls (W, N), and its E and S versions alone
-    cells.append(("lamp W", [tile_name(16), f"{FIXTURES}_0"]))
-    cells.append(("lamp N", [tile_name(17), f"{FIXTURES}_1"]))
-    cells.append(("lamp E", [f"{FIXTURES}_2"]))
-    cells.append(("lamp S", [f"{FIXTURES}_3"]))
-    # The wide window in its concrete wall: both halves on a north wall, in every state
+        for off in (0, 1, 8) if f"{w1}_{base + 8}" in S.images and base != 4 else (0, 1, 2):
+            cells.append((f"{base + off} {label[:7]}", [f"{w1}_{base + off}"]))
+    for p, paint in enumerate(PAINTS):
+        for v in range(1, len(WEAR)):
+            cells.append((f"{paint} {WEAR[v]}", [f"{w4}_{10 * p + 2 * (v - 1) + 1}"]))
+    cells += [("lamp W", [f"{w1}_16", f"{lamps}_0"]), ("lamp N", [green, f"{lamps}_1"]),
+              ("on column", [f"{lamps}_4"]), ("on column", [f"{lamps}_5"])]
+    # The windows in their concrete wall: both halves of the wide one, and the narrow one
     for s, state in enumerate(STATES):
         for h, half in enumerate("ABC"):
-            cells.append((f"window {half} {state}",
-                          [f"{NARROW_WALLS}_1" if half == "C" else f"{WIDE_WALLS}_{2 * h + 1}",
-                           f"{WINDOWS}_{8 * h + 2 * s + 1}"]))
-    grid(cells, os.path.join(ROOT, "Previews", "custom_tiles.png"), cols=9, scale=0.6,
-         title="Khrusch's own tiles: walls (W, N, window piece), emergency lamp, wide window",
-         sprites=dict(images))
-    print(f"{len(images)} tiles in 6 tilesets; pack and .tiles written to {MEDIA}")
-    return ts
+            wall = f"{w3}_1" if half == "C" else f"{w2}_{2 * h + 1}"
+            cells.append((f"window {half} {state}", [wall, f"khrusch_windows_01_{8 * h + 2 * s + 1}"]))
+    for g, (sun, front) in enumerate(GRILLES):
+        for h, half in enumerate("ABC"):
+            wall = f"{w3}_1" if half == "C" else f"{w2}_{2 * h + 1}"
+            cells.append((f"grille {half} {'front' if front else 'behind'}",
+                          [wall, f"khrusch_windows_02_{24 * g + 8 * h + 1}"]))
+    for d, style in enumerate(P.DOORS):
+        cells += [(f"door {style}", [f"khrusch_doors_01_{4 * d + k}"]) for k in range(4)]
+    cells += [(f"{what}", [f"khrusch_floors_01_{v}"]) for v, what in enumerate(P.SLABS)]
+    cells += [("grate", ["khrusch_floors_01_0", f"khrusch_props_01_{k}"]) for k in (0, 1)]
+    cells += [("rag mat", ["khrusch_floors_01_0", f"khrusch_props_01_{k}"]) for k in (2, 3)]
+    for m, (paint, broken) in enumerate(P.MAILBOXES):
+        for k in (0, 1):
+            cells.append((f"mail {paint}", [f"{w1}_{16 + k}", f"khrusch_props_01_{8 + 4 * m + k}"]))
+    cells += [("steps", [f"khrusch_stairs_01_{i}"]) for i in (0, 1, 2, 8, 9, 10)]
+    for r, paint in enumerate(P.RAILS):
+        cells += [(f"rail {paint}", [f"khrusch_railings_01_{8 * r + k}"]) for k in (0, 1, 4, 7)]
+    grid(cells, os.path.join(ROOT, "Previews", "custom_tiles.png"), cols=14, scale=0.6,
+         title="Khrusch's own tiles", sprites=dict(S.images))
 
 
 if __name__ == "__main__":

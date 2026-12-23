@@ -1,13 +1,15 @@
-"""Our windows, the wall pieces around them, and their curtains.
+"""Our windows, the wall pieces around them, their curtains and their grilles.
 
 The wide window is one squarish window over two squares, drawn in two halves. Half A holds one
 large pane; half B a casement with a small vent pane over it (the khrushchyovka pattern). C is
 the narrow window for kitchens and stair halls."""
+import math
+
 import numpy as np
 from PIL import Image, ImageDraw
 
 import tilepack as T
-from tile_base import on_wall, quad, seeded
+from tile_base import noise, on_wall, quad, seeded
 
 OPENING = {"A": (11, 64), "B": (0, 53),     # the hole in the wall, along s
            "C": (10, 54)}                   # C is the narrow window for kitchens and stairs
@@ -138,6 +140,83 @@ def wide_window(facing, half, state, ss=4):
     out[m, :3], out[m, 3] = rgb[m].astype(np.uint8), 255
     out[~window] = 0
     return Image.fromarray(out, "RGBA")
+
+
+# ---------------------------------------------------------------------------------------
+# Grilles for the ground floor (Pavel's reference, Dec 23): rays from one lower corner, two arcs
+# and a frame, welded from thin bars. The wide window has one grille over both halves.
+# ---------------------------------------------------------------------------------------
+# The same window with a grille, four kinds: where the sun rises (as seen in the picture) and
+# whether the bars are in front of the glass (seen from the street) or behind it (from inside)
+GRILLES = [("left", True), ("left", False), ("right", True), ("right", False)]
+GRILLE_PAINT, GRILLE_RUST = (206, 200, 184), (120, 74, 46)
+
+
+def _grille(facing, half, sun, ss=6):
+    """The bars alone, over the whole frame. Half B shows the right half of the same grille."""
+    p = on_wall(facing, ss)
+    if half == "C":
+        s0, s1 = OPENING["C"]
+    else:
+        s0, s1 = OPENING["A"][0], 64 + OPENING["B"][1]
+    if facing == "N":                        # the reveal takes the far end of the opening
+        s0 += 3
+    else:
+        s1 -= 3
+    shift = 64 if half == "B" else 0
+    x0, x1, y0, y1 = s0 + 1.6, s1 - 1.6, SILL + 4.8, HEAD - 1.6
+    w, h, left = x1 - x0, y1 - y0, sun == "left"
+
+    def at(x, y):                            # x, y from the corner where the sun rises
+        return (x0 + x if left else x1 - x), y0 + y
+
+    rays, small = (11, 9.0) if half != "C" else (7, 6.5)
+    lines = []
+    for k in range(rays):
+        a = math.radians(4 + 82 * k / (rays - 1))
+        far = min(w / math.cos(a), h / math.sin(a))
+        lines.append([at(small * math.cos(a), small * math.sin(a)),
+                      at(far * math.cos(a), far * math.sin(a))])
+    for r in (small, min(w, h) * (0.8 if half != "C" else 1.0)):
+        arc = [(r * math.cos(math.radians(d)), r * math.sin(math.radians(d))) for d in range(0, 91, 3)]
+        lines.append([at(x, y) for x, y in arc if x <= w and y <= h])
+    border = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+
+    img = Image.new("RGBA", (T.FRAME_W * ss, T.FRAME_H * ss), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for drop, colour in ((0.75, tuple(int(c * 0.45) for c in GRILLE_PAINT)), (0, GRILLE_PAINT)):
+        for pts, width in [(q, 1.2) for q in lines] + [(border, 1.9)]:
+            d.line([p(x - shift, y - drop) for x, y in pts], fill=colour + (255,),
+                   width=int(round(width * ss)))
+    return img.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS)
+
+
+def barred_window(facing, half, state, sun, front):
+    """wide_window with a grille. Baked into one sprite, so nothing lies at the window's depth."""
+    window, _ = opening_masks(facing, half)
+    shape = (T.FRAME_H, T.FRAME_W)
+    b = np.asarray(wide_window(facing, half, state)).astype(np.float32)
+    g = np.asarray(_grille(facing, half, sun)).astype(np.float32)
+    rng = seeded(f"grille/{facing}/{half}/{sun}")
+    bars, glass = g[..., 3:] / 255, b[..., 3:] / 255
+    rust = np.clip(noise(rng, 2.2, 2.2, shape) - 0.55, 0, 1)[..., None] * 0.9
+    dull = 1 - 0.10 * np.clip(noise(rng, 5, 5, shape), -1, 1)[..., None]
+    colour = g[..., :3] * dull * (0.86 if facing == "W" else 1.0)
+    colour = colour * (1 - rust) + np.array(GRILLE_RUST, np.float32) * rust
+    if front:
+        alpha = bars + glass * (1 - bars)
+        rgb = colour * bars + b[..., :3] * glass * (1 - bars)
+    else:
+        alpha = glass + bars * (1 - glass)
+        rgb = b[..., :3] * glass + colour * 0.72 * bars * (1 - glass)
+    out = np.concatenate([rgb / np.maximum(alpha, 1e-4), alpha * 255], axis=2)
+    out[~window] = 0
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
+
+
+def barred_props(facing, half, state):
+    """makeWindowInvincible: nobody can break the glass or climb through (vanilla's jail windows)."""
+    return dict(window_props(facing, half, state), GroupName="Barred White", makeWindowInvincible="")
 
 
 def wide_grime(plain, facing, half):

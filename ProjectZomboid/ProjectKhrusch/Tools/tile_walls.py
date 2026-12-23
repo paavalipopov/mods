@@ -1,14 +1,21 @@
 """Walls of our own, redrawn from vanilla ones: concrete panels, corridor paint, faded wallpaper."""
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
-from tile_base import WALL_FACES, seeded
+from tile_base import WALL_FACES, mix, noise, seeded, smooth
 
-# Lower paint, upper whitewash, and the thin line between them (corridors, stair halls)
-PAINTS = {"green": (70, 98, 78), "blue": (72, 92, 110), "brown": (112, 78, 62)}
-WHITEWASH = (226, 223, 212)
-PAINT_LINE = (60, 52, 48)
-PAINT_SPLIT = 0.42          # share of the wall height under the line
+# Corridors and stair halls: dark oil paint below, bare concrete above with whatever ran down it.
+# Each colour with the one under it, seen where the paint has come off
+PAINTS = {"green": ((62, 71, 59), (104, 107, 91)), "blue": ((58, 66, 74), (97, 103, 101)),
+          "brown": ((76, 62, 53), (112, 101, 86))}
+CONCRETE = (146, 147, 136)
+STREAK = (72, 74, 66)
+LIME = (178, 178, 165)                  # what is left of the whitewash
+PLASTER = (134, 131, 122)
+PAINT_LINE = (44, 42, 39)
+PAINT_SPLIT = 81                        # px over the floor
+SPAN, TALL = 64, 200                    # one square of wall as a texture: s across, t up
+WEAR = ("plain", "plain", "peeling", "leak", "crack", "scrawl")      # variants of a wall piece
 
 
 def aggregate(img, name):
@@ -90,26 +97,174 @@ def faded(img, name):
     return Image.fromarray(a.astype(np.uint8), "RGBA")
 
 
-def two_tone(lower):
-    """Paint the lower part of a plain wall, whitewash above, a thin line between."""
-    def paint(img, name, geometry):
+def _joined(name, variant, scale_t, scale_s):
+    """Noise for one variant of a wall square. All variants share their first and last columns, so
+    any two can stand side by side."""
+    edge = noise(seeded(f"{name}/edge/{scale_t}/{scale_s}"), scale_t, scale_s, (TALL, SPAN))
+    if scale_s >= 8:                    # broad shades would draw a stripe at every joint
+        edge = edge * 0.25
+    own = noise(seeded(f"{name}/{variant}/{scale_t}/{scale_s}"), scale_t, scale_s, (TALL, SPAN))
+    s = np.arange(SPAN)
+    w = smooth(np.minimum(s, SPAN - 1 - s), 2, 12)[None, :]
+    return edge * np.sqrt(1 - w) + own * np.sqrt(w)
+
+
+def _patch(name, centre, radius, t, s, rough):
+    """Above 0 inside an irregular patch, below 0 outside it."""
+    rng = seeded(name)
+    n = sum(k * noise(rng, q, q, (TALL, SPAN)) for k, q in ((1, 7), (0.7, 3), (0.45, 1.4)))
+    return 1 - ((s - centre[0]) / radius[0]) ** 2 - ((t - centre[1]) / radius[1]) ** 2 + rough * n
+
+
+def _broken(a, field, colour):
+    """Take the paint off down to `colour` where field > 0, with a shaded and a lit rim."""
+    m = field > 0
+    a = np.where(m[..., None], np.array(colour, np.float32), a)
+    a = np.where((m & ~np.roll(m, -1, 0))[..., None], a * 0.62, a)
+    return np.where((m & ~np.roll(m, 1, 0))[..., None], np.minimum(a * 1.18, 255), a)
+
+
+def worn_paint(paint, variant):
+    """One square of corridor wall, (TALL, SPAN, 3), t up from the floor. variant: see WEAR."""
+    lower, older = PAINTS[paint]
+    name = f"worn/{paint}"
+    t, s = (g.astype(np.float32) for g in np.mgrid[0:TALL, 0:SPAN])
+
+    def n(scale_t, scale_s):
+        return _joined(name, variant, scale_t, scale_s)
+
+    edge = PAINT_SPLIT + 1.1 * n(40, 9) + 0.5 * n(40, 3)            # the line was painted by hand
+    under = t < edge
+    a = np.where(under[..., None], np.array(lower, np.float32), np.array(CONCRETE, np.float32))
+    huge, big, mid = n(30, 22), n(16, 13), n(5, 5)
+    # Brush strokes run along the oil paint, the marks of the shuttering up the concrete
+    a *= (1 + 0.075 * huge + 0.06 * big + 0.045 * mid
+          + np.where(under, 0.085 * n(0.9, 13), 0.03 * n(26, 1.2) + 0.03 * n(1.6, 1.6)))[..., None]
+    # Water has run down the concrete for years: dark streaks, pale ones where the lime came out,
+    # most of them from the ceiling and some of them over the paint
+    tall = n(90, 1.3) + 0.55 * n(60, 3.2) + 0.35 * n(120, 7)
+    fade = 0.45 + 0.55 * smooth(t, PAINT_SPLIT - 30 + 26 * n(70, 2.2), 175)
+    dark = smooth(tall, 0.05, 1.25) * fade * np.where(under, 0.34, 0.66)
+    a = mix(a, STREAK, dark)
+    pale = smooth(-n(80, 1.7) - 0.3 * n(30, 6), 0.45, 1.3) * smooth(t, 60, 150)
+    a = mix(a, LIME, pale * np.where(under, 0.10, 0.42))
+    a = mix(a, older, np.where(under, 0.24, 0) * smooth(huge - 0.4 * big, 0.25, 1.4))
+    a *= (1 - 0.26 * smooth(t, 158 + 10 * big, 200))[..., None]
+    # A greasy band where shoulders and hands touch the wall
+    band = np.exp(-((t - (PAINT_SPLIT + 13 + 3 * big)) / 13.0) ** 2) * ~under * (0.15 + 0.07 * mid)
+    a *= 1 - band[..., None] * np.array([0.9, 1.0, 1.12], np.float32)
+    # Chipped specks, mop water and boots along the floor
+    a = mix(a, older, ((n(1.4, 1.4) > 1.05) & under & (t > 6)) * 0.6)
+    a = mix(a, STREAK, ((n(1.5, 1.5) > 1.15) & ~under) * 0.45)
+    dirt = np.clip(1 - t / (20 + 6 * n(60, 8) + 3 * n(60, 3)), 0, 1) ** 0.7
+    a = mix(a * (1 - 0.50 * dirt)[..., None], (42, 40, 36), 0.22 * dirt)
+    a = _damage(a, name, WEAR[variant], variant, t, s, older)
+    a = mix(a, PAINT_LINE, np.clip(1.6 - np.abs(t - edge), 0, 1) * (0.72 + 0.2 * mid))
+    a = mix(a, LIME, np.clip(1.2 - np.abs(t - edge + 2.2), 0, 1) * 0.16)      # light on its edge
+    a += seeded(f"{name}/{variant}/grain").normal(0, 3.0, (TALL, SPAN, 1))
+    return np.clip(a, 0, 255)
+
+
+def _damage(a, name, what, variant, t, s, older):
+    """What sets one variant apart. It stays clear of the square's ends, so squares still join."""
+    name = f"{name}/{variant}"
+    inside = np.clip((np.minimum(s, SPAN - 1 - s) - 4) / 5, 0, 1)
+
+    def drawn(draw, colour, strength, blur=0.0):
+        """Blend in lines drawn by draw(ImageDraw, point) at four times the size."""
+        img = Image.new("L", (SPAN * 4, TALL * 4), 0)
+        draw(ImageDraw.Draw(img), lambda x, y: (x * 4, (TALL - 1 - y) * 4))
+        if blur:
+            img = img.filter(ImageFilter.GaussianBlur(blur))
+        m = np.asarray(img.resize((SPAN, TALL), Image.BOX))[::-1].astype(np.float32) / 255
+        return mix(a, colour, np.clip(m * strength, 0, 0.9)), m
+
+    if what == "peeling":                       # the oil paint is off down to the plaster
+        f = _patch(name + "/a", (31, 46), (15, 21), t, s, 0.75) * inside + (inside - 1) * 3
+        f = np.where(t < PAINT_SPLIT + 1, f, f - 0.5)
+        a = _broken(_broken(a, f + 0.5, older), f, PLASTER)
+        spots = noise(seeded(name + "/spots"), 3, 3, (TALL, SPAN))
+        a = mix(a, (120, 112, 100), (f > 0) * np.clip(spots * 0.5, 0, 0.4))
+    elif what == "leak":                        # water came through the ceiling
+        f = _patch(name + "/a", (31, 202), (21, 66), t, s, 0.42)
+        f = f - 3 * (1 - np.clip((np.minimum(s, SPAN - 1 - s) - 2) / 5, 0, 1))
+        wet, rim = smooth(f, 0.0, 0.25), np.exp(-((f - 0.06) / 0.085) ** 2)
+        a = a * (1 - wet[..., None] * np.array([0.10, 0.17, 0.30], np.float32))
+        a = a * (1 - rim[..., None] * np.array([0.22, 0.30, 0.42], np.float32))
+        rng = seeded(name + "/runs")
+        for _ in range(5):
+            at, end, w = rng.uniform(16, 47), rng.uniform(20, 95), rng.uniform(0.8, 1.8)
+            run = np.exp(-((s - at - 0.6 * np.sin(t / 17 + at)) / w) ** 2)
+            run *= smooth(t, end, end + 45) * (1 - smooth(t, 140, 185))
+            a = a * (1 - run[..., None] * np.array([0.16, 0.22, 0.30], np.float32))
+    elif what == "crack":                       # a crack from the ceiling, some plaster gone by it
+        rng = seeded(name + "/crack")
+        trunk = []
+
+        def crack(d, p, at, drift, steps, width):
+            points = [at]
+            for _ in range(steps):
+                x, y = points[-1]
+                points.append((min(max(x + rng.uniform(-3.2, 3.2) + drift, 6), 57),
+                               y - rng.uniform(4, 9)))
+            d.line([p(*q) for q in points], fill=255, width=width)
+            return points
+
+        def draw(d, p):
+            trunk.extend(crack(d, p, (20, 192), 1.6, 15, 5))
+            crack(d, p, trunk[5], -1.8, 5, 3)
+            crack(d, p, trunk[9], 2.4, 4, 3)
+        a, m = drawn(draw, (62, 56, 50), 1.5)
+        a = np.where((np.roll(m, 1, 1) > 0.35)[..., None], np.minimum(a * 1.08, 255), a)
+        x, y = trunk[4]
+        a = _broken(a, _patch(name + "/a", (x + 6, y - 4), (10, 15), t, s, 0.8) + (inside - 1) * 3,
+                    (120, 118, 110))
+    elif what == "scrawl":                      # scuffs, scratches and somebody's signature
+        rng = seeded(name + "/marks")
+
+        def scuffs(d, p):
+            for _ in range(9):
+                x, y, w = rng.uniform(6, 40), rng.uniform(9, 40), rng.uniform(6, 17)
+                d.line([p(x, y), p(x + w, y + rng.uniform(-2, 2))], fill=255,
+                       width=int(rng.integers(4, 9)))
+
+        def scratches(d, p):
+            for _ in range(8):
+                x, y, w = rng.uniform(8, 46), rng.uniform(28, 74), rng.uniform(4, 13)
+                d.line([p(x, y), p(min(x + w, 58), y + w * rng.uniform(-0.7, 0.7))], fill=255, width=3)
+
+        def signature(d, p):
+            loops = []
+            for i in range(46):
+                u = i / 45
+                loops.append(p(12 + 38 * u + 3.4 * np.sin(i * 1.05),
+                               109 + 5.2 * np.cos(i * 1.05 + 0.6) * (0.65 + 0.5 * np.sin(i * 0.31)) + 2 * u))
+            d.line(loops, fill=255, width=4)
+            d.line([p(12, 101), p(53, 104)], fill=255, width=3)
+        for draw, colour, strength in ((scuffs, (30, 27, 24), 0.55), (scratches, older, 0.75),
+                                       (signature, (44, 48, 66), 0.72)):
+            a, _ = drawn(draw, colour, strength, blur=1.2)
+    return a
+
+
+def painted(paint, variant=0):
+    """Repaint a plain vanilla wall piece with worn_paint, keeping its outline and its shading."""
+    tex = worn_paint(paint, variant)
+
+    def paint_piece(img, geometry, off):
         top, bot = geometry
         a = np.asarray(img).astype(np.float32)
         lum = a[..., :3].mean(axis=2)
         vis = a[..., 3] > 0
         ref = np.median(lum[vis]) if vis.any() else 1.0
-        shade = np.clip(lum / max(ref, 1.0), 0.55, 1.25)[..., None]
+        shade = np.clip(lum / max(ref, 1.0), 0.55, 1.25)
         h, w = lum.shape
-        yy = np.arange(h)[:, None].repeat(w, axis=1)
-        height = np.where(bot >= 0, bot - top, 0)[None, :].repeat(h, axis=0)
-        above = np.where(bot >= 0, bot[None, :] - yy, 0)
-        under = above < height * PAINT_SPLIT
-        line = np.abs(above - height * PAINT_SPLIT) < 1.6
-        colour = np.where(under[..., None], np.array(lower, np.float32),
-                          np.array(WHITEWASH, np.float32))
-        colour = np.where(line[..., None], np.array(PAINT_LINE, np.float32), colour)
-        rng = seeded(name)
-        noise = rng.normal(0, 2.5, size=(h, w, 1)).astype(np.float32)
-        a[..., :3] = np.where(vis[..., None], np.clip(colour * shade + noise, 0, 255), a[..., :3])
+        x = np.arange(w)
+        west = np.full(w, off in (0, 8, 10)) if off not in (2, 3) else x < 64
+        s = np.clip(np.where(west, x - WALL_FACES["W"][0], x - WALL_FACES["N"][0]), 0, SPAN - 1)
+        t = np.clip(bot[None, :] - np.arange(h)[:, None], 0, TALL - 1)
+        light = np.where(west, 0.90, 1.0)[None, :]                  # west walls get less light
+        colour = tex[t, np.broadcast_to(s, t.shape)] * (shade * light)[..., None]
+        a[..., :3] = np.where(vis[..., None], np.clip(colour, 0, 255), a[..., :3])
         return Image.fromarray(a.astype(np.uint8), "RGBA")
-    return paint
+    return paint_piece

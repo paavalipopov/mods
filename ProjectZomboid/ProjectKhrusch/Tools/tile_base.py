@@ -64,3 +64,25 @@ def on_wall(facing, ss):
 
 def quad(p, s0, s1, t0, t1, out=0.0):
     return [p(s0, t0, out), p(s1, t0, out), p(s1, t1, out), p(s0, t1, out)]
+
+
+def smooth(x, lo, hi):
+    """0 below lo, 1 above hi, a soft step between."""
+    v = np.clip((x - lo) / (hi - lo), 0, 1)
+    return v * v * (3 - 2 * v)
+
+
+def mix(a, colour, share):
+    """Blend a colour into an (h, w, 3) picture; share is (h, w), 0-1."""
+    return a * (1 - share[..., None]) + np.array(colour, np.float32) * share[..., None]
+
+
+def noise(rng, scale_y, scale_x, shape, wrap_y=False):
+    """Smooth noise, about -1 to 1, that repeats along x (and along y with wrap_y)."""
+    h, w = shape
+    tall = h if wrap_y else 2 * h
+    f = np.fft.fft2(rng.normal(size=(tall, w)))
+    ky, kx = np.fft.fftfreq(tall)[:, None], np.fft.fftfreq(w)[None, :]
+    f *= np.exp(-2 * np.pi ** 2 * ((ky * scale_y) ** 2 + (kx * scale_x) ** 2))
+    n = np.real(np.fft.ifft2(f))[:h]
+    return n / (n.std() + 1e-9) / 2.2
