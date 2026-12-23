@@ -19,7 +19,7 @@ so it shines with the power off.
 Tileset khrusch_windows_01 (8 columns): the living-room window, two squares wide, in two halves
 (A 0-7, B 8-15; each W, N closed, then open, smashed and without glass, as in vanilla).
 Tileset khrusch_walls_02 (8 columns): wall pieces with the wide opening, 4 per wall style
-in the order of kit.WIDE_WALLS.
+in the order of kit.WIDE_WALLS, then the same for wall grime (kit.WIDE_GRIME).
 Tileset khrusch_curtains_01 (8 columns): its curtains, in the same two halves.
 """
 import os
@@ -207,6 +207,9 @@ def emergency_lamp(facing, ss=4):
 # s runs along the wall (0-64 per square), t up from the floor.
 # ---------------------------------------------------------------------------------------
 OPENING = {"A": (11, 64), "B": (0, 53)}     # the hole in the wall, along s
+# WindowShape says which opening the game outlines when it cuts a wall away. Vanilla's shapes 6
+# and 7 are the halves of a window two squares wide (s as above, t 60-188); ours fits inside.
+SHAPE = {"A": "6", "B": "7"}
 SILL, HEAD, TRANSOM = 60, 150, 124          # its bottom and top, and the bar under the vent
 WALL_FACES = {"W": (2, 223), "N": (60, 190)}    # where vanilla's wall sprites start
 GLASS = (153, 183, 193, 99)                 # vanilla's
@@ -343,9 +346,16 @@ def wide_window(facing, half, state, ss=4):
     return Image.fromarray(out, "RGBA")
 
 
+def wide_grime(plain, facing, half):
+    """Wall grime for a wall with the wide opening: the plain piece without the opening."""
+    window, reveal = opening_masks(facing, half)
+    a = np.asarray(plain).copy()
+    a[window | reveal] = 0
+    return Image.fromarray(a, "RGBA")
+
+
 # Curtains for the wide window: one rod over both halves, a panel at each outer side. Made from
-# vanilla's white curtains, without their soft shadows: the shadow writes depth, and the glass
-# under it would come out dotted.
+# vanilla's white curtains, without their soft shadows, which would lie on the glass.
 CURTAIN_SIDES = "WENS"                      # vanilla's order; open versions follow at +4
 CURTAIN_LEFT = {"W": 2, "E": 62, "N": 60, "S": 1}       # first pixel column of a square's share
 CURTAIN_SLOPE = {"W": -0.5, "E": -0.5, "N": 0.5, "S": 0.5}
@@ -380,10 +390,10 @@ def wide_curtain(closed_img, open_img, side, half, state):
     return Image.fromarray(out, "RGBA")
 
 
-def window_props(facing, state):
+def window_props(facing, half, state):
     """Vanilla's window properties, without those that let you pick the window up."""
     p = {"CustomName": "Window", "GroupName": "Wide White", "Facing": facing,
-         "attached" + facing: ""}
+         "WindowShape": SHAPE[half], "attached" + facing: ""}
     if state == "closed":
         p.update({"window" + facing: "", "IsClosedState": "", "OpenTileOffset": "2",
                   "SmashedTileOffset": "4", "GlassRemovedOffset": "6"})
@@ -402,7 +412,7 @@ def curtain_props(side, state):
 
 
 # Depth (B42): every vanilla window borrows the depth map of fixtures_windows_01_0 or _1 and
-# says where a curtain hangs. Without the same for ours, the frame flickers against the wall.
+# says where a curtain hangs; ours do the same.
 DEPTH = {"W": "fixtures_windows_01_0", "N": "fixtures_windows_01_1"}
 CURTAIN_OFFSET = {"W": "-0.4062 1.9688 0.0000", "N": "0.0000 1.9688 -0.4062"}
 
@@ -480,9 +490,9 @@ def build(preview=True):
             for f, facing in enumerate("WN"):
                 i = 8 * h + 2 * s + f
                 images[f"{WINDOWS}_{i}"] = wide_window(facing, half, state)
-                windows.tiles[i] = window_props(facing, state)
-    wide = T.Tileset(WIDE_WALLS, COLUMNS, (4 * len(kit.WIDE_WALLS) + COLUMNS - 1) // COLUMNS,
-                     ident=4)
+                windows.tiles[i] = window_props(facing, half, state)
+    pieces = 4 * (len(kit.WIDE_WALLS) + len(kit.WIDE_GRIME))
+    wide = T.Tileset(WIDE_WALLS, COLUMNS, (pieces + COLUMNS - 1) // COLUMNS, ident=4)
 
     def picture(tile):
         return images[norm(tile)] if norm(tile) in images else frame(sprites, norm(tile))
@@ -494,7 +504,15 @@ def build(preview=True):
                 name = {"W": "West", "N": "North"}[facing]
                 images[f"{WIDE_WALLS}_{i}"] = wide_wall(
                     picture(entry.tile(name)), picture(entry.tile(name + "Window")), facing, half)
-                wide.tiles[i] = {"Window" + facing: "", "wall": ""}
+                wide.tiles[i] = {"Window" + facing: "", "WindowShape": SHAPE[half], "wall": ""}
+    for k, entry in enumerate(kit.WIDE_GRIME, len(kit.WIDE_WALLS)):
+        for h, half in enumerate("AB"):
+            for f, facing in enumerate("WN"):
+                i = 4 * k + 2 * h + f
+                src = norm(entry.tile({"W": "West", "N": "North"}[facing]))
+                images[f"{WIDE_WALLS}_{i}"] = wide_grime(frame(sprites, src), facing, half)
+                sheet_, idx = src.rsplit("_", 1)
+                wide.tiles[i] = dict(vanilla[sheet_].tiles[int(idx)])
 
     # Its curtains (A in 0-7, B in 8-15; closed W, E, N, S, then the same drawn back)
     curtains = T.Tileset(CURTAINS, COLUMNS, 2, ident=5)

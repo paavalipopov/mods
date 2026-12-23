@@ -274,7 +274,7 @@ def layout_floor(b, level, problems=None):
                 if en in ("North", "NorthWindow", "NorthWest"):
                     s.floor_grime.append(gf.tile("North"))
             if gw and gw.tile(en):
-                s.wall_grime.append(gw.tile(en))
+                s.wall_grime.append(kit.wide_grime(gw, e.tile(en)) or gw.tile(en))
 
     # Remove the floor above stairs on the floor below
     if level > 0:

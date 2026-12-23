@@ -105,6 +105,17 @@ def wide_wall(entry, window):
     return entry
 
 
+def wide_grime(entry, wall_tile):
+    """The grime tile for a wall piece from khrusch_walls_02, or None for other walls. Vanilla's
+    grime is cut for a normal window and would lie across the wide one's glass."""
+    if not (wall_tile or "").startswith("khrusch_walls_02_"):
+        return None
+    for k, e in enumerate(WIDE_GRIME, len(WIDE_WALLS)):
+        if e is entry or e.tile("West") == entry.tile("West"):
+            return f"khrusch_walls_02_{4 * k + int(wall_tile.rsplit('_', 1)[1]) % 4:03d}"
+    return None
+
+
 RAILING_EXT = _e("exterior_walls", "railing: steel balusters, wood handrail",
                  West="fixtures_railings_01_028",
                  North="fixtures_railings_01_029",
@@ -171,6 +182,8 @@ GRIME_WALL_LIGHT = _e("grime_wall", "brown dirt",
                           ("NorthWestTrim", 42), ("SouthEastTrim", 43), ("WestDoubleLeft", 44),
                           ("WestDoubleRight", 45), ("NorthDoubleLeft", 46),
                           ("NorthDoubleRight", 47))})
+
+WIDE_GRIME = [GRIME_WALL_DARK, GRIME_WALL_LIGHT]     # drawn for the wide window too
 
 # ---------------------------------------------------------------------------------------
 # Doors, windows, stairs
