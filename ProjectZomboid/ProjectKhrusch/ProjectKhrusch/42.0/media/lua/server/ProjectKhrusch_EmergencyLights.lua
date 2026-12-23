@@ -6,7 +6,7 @@
 
 if isClient() then return end
 
-local R, G, B = 0.55, 0.05, 0.04
+local R, G, B = 0.2, 0.015, 0.01     -- barely visible: enough to make out a corridor
 local RADIUS = 4
 local failed = false
 
