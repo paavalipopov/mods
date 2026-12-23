@@ -166,7 +166,8 @@ def plan(b, level, path=None, title=None, px=PX, legend=True):
 
 
 def _is_rail(e):
-    return any("railings" in (t or "") for t in e.tiles.values())
+    import kit
+    return kit.is_railing(e)
 
 
 def _area_id(f, x, y):
@@ -299,6 +300,11 @@ def _tile_kinds():
         values = []
         for v in vars(kit).values():
             values += v if isinstance(v, list) else [v]     # palettes are lists of entries
+        for v in list(values):                                  # railings and dicts of entries
+            if isinstance(v, kit.Railing):
+                values += [*v.walls.values(), v.slope]
+            elif isinstance(v, dict):
+                values += [e for e in v.values() if isinstance(e, (TileEntry, FurnitureTiles))]
         for v in values:
             if isinstance(v, TileEntry):
                 names = {norm(t) for t in v.tiles.values() if t}
@@ -311,10 +317,12 @@ def _tile_kinds():
                 names = {norm(t) for e in v.entries.values() for t in e.values()}
                 if v.layer == "FloorFurniture":
                     floor |= names
-                elif v.layer in ("WallFurniture", "Walls"):
+                elif v.layer in ("WallFurniture", "Walls", kit.WALL_PAINT):
                     wall |= names
         floor |= {norm(t) for t in kit.GROUND_GRASS + kit.GROUND_ASPHALT + kit.GROUND_PAVING}
         floor.add(kit.CEILING)
+        for tile, (tiles, _) in kit.VARIANTS.items():
+            (floor if norm(tile) in floor else wall).update(norm(t) for t in tiles)
         _kinds = (floor, wall)
     return _kinds
 

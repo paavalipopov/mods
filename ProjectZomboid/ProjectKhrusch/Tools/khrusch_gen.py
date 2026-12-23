@@ -13,6 +13,7 @@ them together with their doors, windows and furniture.
 import random
 
 import kit
+import switches
 from tbx import Building
 
 FLAT_W, FLAT_D = 7, 6
@@ -77,6 +78,13 @@ class Place:
         x, y, d = self.edge(lx, ly, s)
         return self.f.window(x, y, d, **kw)
 
+    def outside(self, lx, ly, s):
+        """The square beyond side s of a local square, or None if it is off the floor."""
+        x, y = self.sq(lx, ly)
+        dx, dy = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[self.side(s)]
+        inside = 0 <= x + dx < self.f.w and 0 <= y + dy < self.f.h
+        return (x + dx, y + dy) if inside else None
+
     def furniture(self, item, against, lx, ly):
         """Place item with its back to local wall `against`.
 
@@ -108,39 +116,40 @@ class Place:
 STORIES = ("normal", "poor", "empty", "abandoned")
 
 
-def flat(p, R, rng, story="normal"):
+def flat(p, R, rng, story="normal", bars=False):
     """Draw one flat; rng picks the furniture variant.
 
     - story: "normal", "poor" (mattresses, boxes, little else), "empty" (only the
       bathroom and kitchen fittings) or "abandoned" (what was left behind, plus junk).
+    - bars: grilles on the windows (ground floor).
     """
     p.fill(R["living"], 0, 0, 4, 4)
     p.fill(R["kitchen"], 4, 0, 3, 4)
     p.fill(R["flat_hall"], 0, 4, 5, 2)
     p.fill(R["bath"], 5, 4, 2, 2)
 
-    entrance = kit.DOOR_FLAT if rng.random() < 0.7 else kit.DOOR_FLAT_WOOD
+    odds = kit.DOOR_ODDS.get(story, kit.DOOR_ODDS[None])
+    entrance = kit.DOORS_FLAT[rng.choices(list(odds), list(odds.values()))[0]]
     p.door(2, 5, "S", tile=entrance, frame=kit.FRAME_DARK)        # entrance
     p.door(1, 4, "N")                                              # hall -> living room
     p.door(4, 4, "N")                                              # hall -> kitchen
     p.door(5, 4, "W")                                              # hall -> bathroom
-    windows = wide_window(p, 1, 0, "N") + [p.window(5, 0, "N")]
-
-    # A light switch in every room, on the wall beside its door
-    for x, y in ((0, 3), (4, 3), (0, 5), (5, 5)):
-        p.furniture(kit.LIGHT_SWITCH, "W", x, y)
+    sun = rng.choice(["left", "right"]) if bars else None
+    windows = wide_window(p, 1, 0, "N", sun) + [narrow_window(p, 5, 0, "N", sun)]
 
     # Bathroom and kitchen fittings stay in every flat
     p.furniture(kit.BATH_SINK, "N", 5, 4)
     p.furniture(kit.TOILET, "N", 6, 4)
     p.furniture(kit.BATHTUB, "W", 5, 5)
-    p.furniture(kit.COUNTER, "E", 6, 2)
-    p.furniture(kit.KITCHEN_SINK, "E", 6, 2)
-    p.furniture(kit.STOVE, "E", 6, 3)
+    row = kitchen_row(p)
+    p.furniture(kit.STOVE, "E", 6, row[1])
+    p.furniture(kit.COUNTER, "E", 6, row[2])
+    p.furniture(kit.KITCHEN_SINK, "E", 6, row[2])
+    p.furniture(kit.COUNTER, "E", 6, row[3])
 
     if story == "normal":
         living_room(p, rng)
-        kitchen(p, rng)
+        kitchen(p)
         hall(p, rng)
     elif story == "poor":
         poor_flat(p, rng)
@@ -150,12 +159,31 @@ def flat(p, R, rng, story="normal"):
         raise ValueError(f"unknown flat story {story}")
     hang_curtains(windows, rng, story)
 
+    # A light switch in every room, near its door and in sight (see switches.py)
+    switches.place_in(p, 0, 4, 5, 2, (2, 5))
+    switches.place_in(p, 0, 0, 4, 4, (1, 3))
+    switches.place_in(p, 4, 0, 3, 4, (4, 3))
+    switches.place_in(p, 5, 4, 2, 2, (5, 4))
 
-def wide_window(p, lx, ly, side):
-    """The window two squares wide, in local squares (lx, ly) and (lx + 1, ly)."""
+
+def _from_street(p, side):
+    """Is a window on this local side seen from outside? (Its square is then the outer one.)"""
+    return p.side(side) in "SE"
+
+
+def wide_window(p, lx, ly, side, sun=None):
+    """The window two squares wide, in local squares (lx, ly) and (lx + 1, ly).
+    sun: the corner where the rays of its grille start, "left" or "right"; None for no grille."""
     edges = [p.edge(lx, ly, side), p.edge(lx + 1, ly, side)]
     edges.sort(key=lambda e: e[0] if e[2] == "N" else -e[1])      # half A comes first
-    return [p.f.window(x, y, d, tile=kit.WINDOW_WIDE[h]) for h, (x, y, d) in zip("AB", edges)]
+    tiles = [kit.WINDOW_BARRED[h, sun, _from_street(p, side)] if sun else kit.WINDOW_WIDE[h]
+             for h in "AB"]
+    return [p.f.window(x, y, d, tile=t) for t, (x, y, d) in zip(tiles, edges)]
+
+
+def narrow_window(p, lx, ly, side, sun=None):
+    tile = kit.WINDOW_BARRED["C", sun, _from_street(p, side)] if sun else kit.WINDOW
+    return p.window(lx, ly, side, tile=tile, curtains=None)
 
 
 def hang_curtains(windows, rng, story):
@@ -189,10 +217,10 @@ def poor_flat(p, rng):
         p.furniture(kit.TV, "E", 3, 2)
     if rng.random() < 0.5:
         p.furniture(kit.LITTER, "N", 1, 1)
-    p.furniture(kit.CHAIR, "W", 4, 0)
-    p.furniture(kit.KITCHEN_TABLE, "N", 5, 0)
+    p.furniture(kit.CHAIR, "N", 4, 0)
+    p.furniture(kit.KITCHEN_TABLE, "W", 4, 1)
     if rng.random() < 0.5:
-        p.furniture(kit.FRIDGE, "W", 4, 2)
+        p.furniture(kit.FRIDGE, "E", 6, kitchen_row(p)[0])
     p.furniture(kit.BOXES, "W", 0, 4)
     if rng.random() < 0.5:
         p.furniture(kit.BAGS, "S", 3, 5)
@@ -212,7 +240,7 @@ def abandoned_flat(p, rng):
     if rng.random() < 0.6:
         p.furniture(kit.BOXES, "E", 3, 3)
     if rng.random() < 0.5:
-        p.furniture(kit.KITCHEN_TABLE, "N", 5, 0)
+        p.furniture(kit.KITCHEN_TABLE, "W", 4, 1)
     p.furniture(kit.LITTER, "N", 5, 2)
     if rng.random() < 0.5:
         p.furniture(kit.BOXES, "W", 0, 4)
@@ -251,18 +279,22 @@ def living_room(p, rng):
         p.furniture(rng.choice([kit.RUG_RED, kit.RUG_GREEN]), "N", 1, 2)
 
 
-def kitchen(p, rng):
-    """Furnish the 3 x 4 kitchen (door on the south side of (4, 3)).
+def kitchen_row(p):
+    """Rows for the fridge, stove, sink and worktop, in one line along the kitchen's long wall. The
+    fridge goes to the end farther from the camera, where it hides nothing."""
+    return (0, 1, 2, 3) if p.side("N") in "NW" else (3, 2, 1, 0)
 
-    - A table under the window with a chair either side, all in one line.
-    - Row 1 stays free so both chairs can be reached.
-    - The fridge stands on the west wall by the door; the sink and stove on the east
-      wall are fittings that flat() adds to every flat.
-    """
-    p.furniture(kit.CHAIR, "W", 4, 0)
-    p.furniture(kit.KITCHEN_TABLE, "N", 5, 0)
-    p.furniture(kit.CHAIR, "E", 6, 0)
-    p.furniture(kit.FRIDGE, "W", 4, 2)
+
+def kitchen(p):
+    """Furnish the 3 x 4 kitchen (door on the south side of (4, 3)), as Pavel laid it out (Dec 23).
+
+    - One long wall: fridge, stove, sink and a worktop to cut on. flat() adds the last three to
+      every flat.
+    - The other: a chair, a table and a chair in one line, clear of the door."""
+    p.furniture(kit.FRIDGE, "E", 6, kitchen_row(p)[0])
+    p.furniture(kit.CHAIR, "N", 4, 0)
+    p.furniture(kit.KITCHEN_TABLE, "W", 4, 1)
+    p.furniture(kit.CHAIR, "S", 4, 2)
 
 
 # ---------------------------------------------------------------------------------------
@@ -278,9 +310,9 @@ def kitchen(p, rng):
 #   - Column 2, rows 1-3, is the open well.
 #   - Above floor 0, the well and the opening over the flight below form a 2 x 3 hole
 #     (room "well": no floor, no walls). Railings fence it, except where you step off.
+#   - A sloping railing runs along both sides of every flight.
 # ---------------------------------------------------------------------------------------
 HUB = (5, 5)
-RAIL = dict(exterior=kit.RAILING_EXT, interior=kit.RAILING_INT)
 
 
 def flight_col(level):
@@ -289,11 +321,13 @@ def flight_col(level):
 
 def stair_core(f, level, top_level, x0, y0, R, rail=None):
     """Add the stairs, hole and railings of the hub whose north-west square is (x0, y0)."""
-    rail = rail or RAIL
-    if level < top_level:
-        f.stairs(x0 + flight_col(level), y0, "N")
+    rail = rail or R["rail"]
+    up = flight_col(level) if level < top_level else None
+    if up is not None:
+        f.stairs(x0 + up, y0, "N")
+        for side in (0, 1):
+            f.furniture(rail.slope, "W", x0 + up + side, y0 + 1)
     if level == 0:
-        f.wall(x0 + 2, y0 + 1, "N", 3, **rail)               # fence the first flight
         return
 
     # Cut the hole: the well plus the opening over the flight below
@@ -301,21 +335,28 @@ def stair_core(f, level, top_level, x0, y0, R, rail=None):
     left, right = min(2, arrive), max(2, arrive)
     f.fill(R["well"], x0 + left, y0 + 1, right - left + 1, 3)
 
-    # Fence it on every side but the step-off edge
-    f.wall(x0 + left, y0 + 1, "N", 3, **rail)                # west side
-    f.wall(x0 + right + 1, y0 + 1, "N", 3, **rail)           # east side
-    f.wall(x0 + left, y0 + 4, "W", right - left + 1, **rail)  # south side
-    f.wall(x0 + 2, y0 + 1, "W", 1, **rail)                   # north side, well only
+    # Fence it on every side but the step-off edge. Beside the next flight that flight's own railing
+    # does it, and the edge stays open: no wall between the two rooms
+    f.wall(x0 + left, y0 + 1, "N", 3, **(rail.walls if up != left - 1 else {}))         # west side
+    f.wall(x0 + right + 1, y0 + 1, "N", 3, **(rail.walls if up != right + 1 else {}))   # east side
+    f.wall(x0 + left, y0 + 4, "W", right - left + 1, **rail.walls)      # south side
+    f.wall(x0 + 2, y0 + 1, "W", 1, **rail.walls)                        # north side, well only
 
 
-def roof_booth(f, level, x0, y0, R):
-    """The booth over a crossing's stairs, on the roof: the hub alone, with a metal door south."""
+def roof_booth(f, level, x0, y0, R, name=None):
+    """The booth over a crossing's stairs, on the roof: the hub alone, with a metal door south.
+    name: painted inside, and outside beside the door."""
     hx, hy = x0 + HUB[0], y0 + HUB[1]
     f.fill(R["booth"], hx, hy, 5, 5)
     stair_core(f, level, level, hx, hy, R)
     f.door(hx + 2, hy + 5, "N", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
-    f.furniture(kit.LIGHT_SWITCH, "N", hx + 1, hy)
     f.furniture(kit.EMERGENCY_LAMP, "W", hx, hy + 3)
+    f.furniture(kit.EMERGENCY_LAMP, "N", hx + 3, hy)
+    f.furniture(kit.LIGHT_SWITCH, "W", hx, hy + 4)
+    f.furniture(kit.FOOT_GRATE, "S", hx + 2, hy + 4)
+    if name:
+        for at in ((hx + 1, hy), (hx + 3, hy + 5)):
+            crossing_name(lambda item, sq: f.furniture(item, "N", *sq), at, name)
 
 
 def crossing_hall(f, x0, y0, R):
@@ -331,7 +372,6 @@ def laundry(p, R, level=1):
     """Fit 6 washers, 4 dryers and 2 folding tables."""
     p.fill(R["laundry"], 0, 0, 5, 5)
     p.door(4, 2, "E", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
-    p.furniture(kit.LIGHT_SWITCH, "E", 4, 1)
     for x in range(5):
         p.furniture(kit.WASHER, "N", x, 0)
     for y in range(1, 5):
@@ -348,7 +388,6 @@ def rubbish(p, R, level=1):
     """
     p.fill(R["rubbish"], 0, 0, 5, 5)
     p.door(4, 2, "E", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
-    p.furniture(kit.LIGHT_SWITCH, "E", 4, 1)
     p.furniture(kit.CHUTE, "N", 0, 0)
     if level == 0:
         p.furniture(kit.DUMPSTER, "N", 1, 0)
@@ -373,7 +412,6 @@ def storage(p, R, level=1):
     """Placeholder storage cages: shelves, a locker and boxes."""
     p.fill(R["storage"], 0, 0, 5, 5)
     p.door(4, 2, "E", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
-    p.furniture(kit.LIGHT_SWITCH, "E", 4, 1)
     p.furniture(kit.METAL_SHELF, "N", 0, 0)
     p.furniture(kit.METAL_SHELF, "N", 2, 0)
     p.furniture(kit.LOCKER, "N", 4, 0)
@@ -386,7 +424,6 @@ def electrical(p, R, level=1):
     """Placeholder electrical room: lockers standing in for switch cabinets."""
     p.fill(R["electrical"], 0, 0, 5, 5)
     p.door(4, 2, "E", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
-    p.furniture(kit.LIGHT_SWITCH, "E", 4, 1)
     for x in range(4):
         p.furniture(kit.LOCKER, "N", x, 0)
     p.furniture(kit.METAL_SHELF, "W", 0, 2)
@@ -396,23 +433,52 @@ SERVICES = {"laundry": laundry, "rubbish": rubbish, "storage": storage,
             "electrical": electrical}
 
 
+# On each arm of the stair hall, clear of the corner rooms' doors: emergency lamps on both walls,
+# and a light switch on the wall we see
+HALL_LAMPS = ((5, 4, "W"), (9, 0, "E"), (2, 5, "N"), (4, 9, "S"),
+              (12, 5, "N"), (10, 9, "S"), (5, 10, "W"), (9, 13, "E"))
+HALL_SWITCHES = ((6, 0, "N"), (1, 5, "N"), (14, 5, "N"), (5, 14, "W"))
+
+
+# What is painted on those walls: the crossing's name in every arm, with the floor beside it where
+# there is room, and what is behind the doors in the north and south arms
+HALL_NAMES = (((5, 1), (5, 0), "W"), ((3, 5), (4, 5), "N"), ((10, 5), (11, 5), "N"),
+              ((5, 13), None, "W"))
+HALL_LABELS = ((0, 5, 3), (2, 5, 10))            # corner (0 NW, 2 SW) and the square of its label
+
+
 def crossing(f, level, top_level, x0, y0, R,
-             corners=("laundry", "rubbish", "electrical", "storage")):
+             corners=("laundry", "rubbish", "electrical", "storage"), name=None):
     """Add a full crossing: stair hall, stair core and corner rooms (NW, NE, SW, SE).
 
     - Corner doors open onto the north and south arms.
+    - name: (row, column), painted on the walls with the floor's letter.
     """
     crossing_hall(f, x0, y0, R)
     stair_core(f, level, top_level, x0 + HUB[0], y0 + HUB[1], R)
-    f.furniture(kit.LIGHT_SWITCH, "W", x0 + 5, y0 + 1)
-    # Emergency lamps on each arm, clear of the corner rooms' doors
-    for lx, ly, d in ((5, 4, "W"), (2, 5, "N"), (12, 5, "N"), (5, 10, "W")):
+    for lx, ly, d in HALL_LAMPS:
         f.furniture(kit.EMERGENCY_LAMP, d, x0 + lx, y0 + ly)
+    for lx, ly, d in HALL_SWITCHES:
+        f.furniture(kit.LIGHT_SWITCH, d, x0 + lx, y0 + ly)
+    lamps = {(lx, ly) for lx, ly, d in HALL_LAMPS}
+    for lx, ly, d in [(k, 5, "N") for k in (*range(5), *range(10, 15))] + [
+            (5, k, "W") for k in (*range(5), *range(10, 15))]:
+        f.furniture(kit.STEELWORK["conduit to a lamp" if (lx, ly) in lamps else "conduit"], d,
+                    x0 + lx, y0 + ly)
+    for corner, lx, ly in HALL_LABELS:
+        f.furniture(kit.SIGNS[corners[corner]], "W", x0 + lx, y0 + ly)
+    if name:
+        for at, floor_at, d in HALL_NAMES:
+            crossing_name(lambda item, sq: f.furniture(item, d, x0 + sq[0], y0 + sq[1]), at, name)
+            if floor_at:
+                f.furniture(kit.SIGNS[f"floor {floor_letter(level)}"], d, x0 + floor_at[0],
+                            y0 + floor_at[1])
     spots = [(0, 0, False, False), (10, 0, True, False),
              (0, 10, False, True), (10, 10, True, True)]
     for kind, (cx, cy, fx, fy) in zip(corners, spots):
         p = Place(f, x0 + cx, y0 + cy, BLOCK, BLOCK, flip_x=fx, flip_y=fy)
         SERVICES[kind](p, R, level)
+        switches.place_in(p, 0, 0, BLOCK, BLOCK, (4, 2))
 
 
 # ---------------------------------------------------------------------------------------
@@ -426,24 +492,175 @@ def flat_place(f, x0, y0, side, i, vertical=False):
     return Place(f, gx, gy, FLAT_W, FLAT_D, flip_x=mirror, flip_y=side == "S", swap=vertical)
 
 
-def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=None):
+def flat_door(i):
+    """Where flat i's entrance is along the corridor."""
+    return FLAT_W * i + (2 if i % 2 == 0 else FLAT_W - 3)
+
+
+PASSAGE = 3                      # the flat on either side of a wing that is a passage downstairs
+SWITCHES = (1, 15, 33, 47)       # light switches along a corridor, on the wall we see
+# Room between the doors on that wall, by square along the corridor. Pipes and cabinets stand in the
+# same place on every floor; notices, two squares wide, change from floor to floor
+PIPES, CABINETS, VENTS = (5, 19, 34, 42), (13, 28, 40), (9, 21, 37)
+NOTICES = (7, 26, 35)
+SAYINGS = ("doors", "quiet", "light", "smoking", "warmth", "siren")
+
+
+def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=None, bars=False,
+         passages=None, ends=None):
     """Add a wing. flat_rooms maps ("N" | "S", i) to that flat's rooms.
 
     - Local x runs along the wing; vertical wings run south, with the local north row of
       flats on the west side.
     - stories maps ("N" | "S", i) to a flat story (default: all normal).
+    - bars: grilles on the flats' windows.
+    - passages maps "N" | "S" to (passage room, side room, its kind), on the ground floor: the flat
+      in the middle of that side is a way out to the courtyard.
+    - ends: the names (row, column) of the crossings at local x = 0 and at the other end.
     """
     w = Place(f, x0, y0, WING_L, WING_D, swap=vertical)
     w.fill(R["corridor"], 0, FLAT_D, WING_L, CORRIDOR)
-    w.furniture(kit.LIGHT_SWITCH, "N", 1, FLAT_D)
-    # An emergency lamp beside each north flat's door (doors are at 7k + 2 or 7k + 4)
+    # Emergency lamps on both walls, in turns: beside each north flat's door, then half-way
+    # between two south ones (doors are at 7k + 2 or 7k + 4)
     for k in range(FLATS_PER_SIDE):
         w.furniture(kit.EMERGENCY_LAMP, "N", 7 * k + 3, FLAT_D)
+        w.furniture(kit.EMERGENCY_LAMP, "S", 7 * k + 6, FLAT_D + CORRIDOR - 1)
+    for x in SWITCHES:
+        w.furniture(kit.LIGHT_SWITCH, "N", x, FLAT_D)
+    corridor_wall(w, level, seed, bool(passages))
+    if ends:
+        way_signs(w, FLAT_D, ends)
     for i in range(FLATS_PER_SIDE):
         for side in "NS":
-            p = flat_place(f, x0, y0, side, i, vertical)
+            rng = random.Random(f"{seed}/{level}/{side}{i}")
+            if passages and i == PASSAGE:
+                gx, gy = w.sq(i * FLAT_W, 0 if side == "N" else FLAT_D + CORRIDOR)
+                passage(Place(f, gx, gy, FLAT_W, FLAT_D, flip_y=side == "S", swap=vertical),
+                        *passages[side], rng)
+                continue
             story = (stories or {}).get((side, i), "normal")
-            flat(p, flat_rooms[side, i], random.Random(f"{seed}/{level}/{side}{i}"), story)
+            flat(flat_place(f, x0, y0, side, i, vertical), flat_rooms[side, i], rng, story, bars)
+            if story != "empty" and rng.random() < 0.3:
+                w.furniture(kit.RAG_MAT, side, flat_door(i),
+                            FLAT_D if side == "N" else FLAT_D + CORRIDOR - 1)
+
+
+def corridor_wall(w, level, seed, has_passage):
+    """What is on the corridor wall that we see: the line that feeds the lamps, pipes, cabinets,
+    flat numbers and notices."""
+    def put(item, x, squares=1):
+        w.furniture(item, "N", x, FLAT_D)
+        return set(range(x, x + squares))
+
+    lamps = {7 * k + 3 for k in range(FLATS_PER_SIDE)}
+    for x in range(WING_L):
+        put(kit.STEELWORK["conduit to a lamp" if x in lamps else "conduit"], x)
+    rng, taken = random.Random(f"{seed}/wall"), set()
+    for spots, name, count in ((PIPES, "pipes", 2), (CABINETS, "cabinet", 1), (VENTS, "vent", 2)):
+        for x in rng.sample(spots, count):
+            taken |= put(kit.STEELWORK[name], x)
+    letter = floor_letter(level)
+    for k in range(FLATS_PER_SIDE):
+        if not (has_passage and k == PASSAGE):
+            put(kit.SIGNS[f"flat {2 * k + 1}"], 7 * k + 3)
+            put(kit.SIGNS[f"flat on {letter}"], 7 * k + 3)
+    if has_passage:
+        taken |= put(kit.SIGNS["yard"], 7 * PASSAGE + 2, 2)
+    rng = random.Random(f"{seed}/{level}/notices")
+    free = [x for x in NOTICES if not taken & {x, x + 1}]
+    for x in rng.sample(free, min(len(free), rng.choice((0, 1, 1, 2)))):
+        put(kit.SIGNS[rng.choice(SAYINGS)], x, 2)
+
+
+def way_signs(p, y, ends, against="N", inset=0):
+    """Paint at both ends of a corridor's wall, on local row y, which crossing is behind the door
+    there. ends: the names of the crossings at its west or north end and at the other end."""
+    (x0, y0), (x1, y1) = p.sq(0, y), p.sq(p.w - 1, y)
+    forward = x0 + y0 < x1 + y1                         # does local x run east or south?
+    for x, arrow in ((inset, inset + 1), (p.w - 1 - inset, p.w - 2 - inset)):
+        far = (x > p.w / 2) == forward                  # at the east or south end
+        # The west end of a north wall is on the left as you look at it, and so is the south end of
+        # a west wall
+        side = "left" if far == (p.side(against) == "W") else "right"
+        crossing_name(lambda item, at: p.furniture(item, against, at, y), x, ends[far])
+        p.furniture(kit.SIGNS[f"arrow {side}"], against, arrow, y)
+
+
+def floor_letter(level):
+    return kit.FLOOR_LETTERS[level]
+
+
+def crossing_name(put, at, name):
+    """Paint a crossing's name, letters over numbers, with put(item, at)."""
+    row, column = name
+    put(kit.SIGNS[f"row {row}"], at)
+    put(kit.SIGNS[f"column {column}"], at)
+
+
+# ---------------------------------------------------------------------------------------
+# Passage 7 x 6, in place of a ground-floor flat: a way from the corridor (local south) out to the
+# courtyard (local north), with the wing's mailboxes on the wall we see, and a side room.
+#
+#   x: 0 1 2 | 3 4 5 6
+#      passage | mailroom, caretaker's post or pram store
+# ---------------------------------------------------------------------------------------
+def passage(p, R, side, kind, rng):
+    p.fill(R, 0, 0, 3, FLAT_D)
+    p.fill(side, 3, 0, 4, FLAT_D)
+    p.door(1, 0, "N", tile=kit.DOOR_SECTION, frame=kit.FRAME_DARK)         # out
+    p.door(1, 5, "S", tile=kit.DOOR_SECTION, frame=kit.FRAME_DARK)         # to the corridor
+    p.door(3, 4, "W", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
+    narrow_window(p, 5, 0, "N", rng.choice(["left", "right"]))
+    boxes = rng.randrange(2)                                               # blue or green
+    for y in range(4):
+        p.furniture(kit.MAILBOXES[boxes + (2 if rng.random() < 0.3 else 0)], "W", 0, y)
+    p.furniture(kit.EMERGENCY_LAMP, "W", 0, 4)
+    p.furniture(kit.EMERGENCY_LAMP, "E", 2, 1)
+    p.furniture(kit.SIGNS["mail"], "W", 0, 1)
+    p.furniture(kit.RAG_MAT, "N", 1, 0)
+    step = p.outside(1, 0, "N")
+    if step:
+        p.f.furniture(kit.FOOT_GRATE, p.side("N"), *step)
+    SIDE_ROOMS[kind](p, rng)
+    switches.place_in(p, 0, 0, 3, FLAT_D, (1, 5))
+    switches.place_in(p, 3, 0, 4, FLAT_D, (3, 4))
+
+
+def mailroom(p, rng):
+    """Shelves of parcels, a sorting table, and a counter across the room."""
+    p.furniture(kit.METAL_SHELF, "E", 6, 0)
+    p.furniture(kit.METAL_SHELF, "E", 6, 2)
+    p.furniture(kit.DESK, "N", 3, 0)
+    p.furniture(kit.CHAIR, "S", 3, 1)
+    p.furniture(kit.BOXES, "S", 5, 5)
+    p.furniture(kit.BOXES, "S", 6, 5)
+    p.furniture(kit.FOLDING_TABLE, "W", 4, 2)
+    if rng.random() < 0.5:
+        p.furniture(kit.LITTER, "N", 5, 3)
+
+
+def watch(p, rng):
+    """Where the caretaker sits: a desk by the door, a sofa, a stove and a TV."""
+    p.furniture(kit.DESK, "N", 3, 0)
+    p.furniture(kit.CHAIR, "S", 3, 1)
+    p.furniture(kit.SOFA, "E", 6, 1)
+    p.furniture(kit.TV, "S", 6, 5)
+    p.furniture(kit.TALL_LOCKER, "E", 6, 4)
+    if rng.random() < 0.5:
+        p.furniture(kit.PLANT, "N", 6, 0)
+
+
+def prams(p, rng):
+    """The pram store, long since full of what nobody could carry upstairs."""
+    p.furniture(kit.METAL_SHELF, "E", 6, 0)
+    p.furniture(kit.BOXES, "N", 3, 0)
+    p.furniture(rng.choice([kit.MATTRESS, kit.BOXES]), "E", 6, 3)
+    p.furniture(kit.OLD_CHAIR, "S", 5, 5)
+    p.furniture(rng.choice([kit.DRESSER, kit.BOXES]), "S", 6, 5)
+    p.furniture(kit.LITTER, "N", 4, 2)
+
+
+SIDE_ROOMS = {"mailroom": mailroom, "watch": watch, "prams": prams}
 
 
 def section_door(f, x, y, d):

@@ -12,13 +12,14 @@ Square.tiles() lists a square's tiles in BuildingEd's section order, which is th
 of the TMX layers and so the order of the tiles in the game's map files.
 """
 import kit
+from tbx import TileEntry
 
 
 class Square:
     __slots__ = ("x", "y", "exterior", "wallN", "wallW", "wallN_furn", "wallW_furn",
                  "walls", "floor", "door", "frame", "window", "curtains", "curtains_es",
                  "furniture", "wall_furn", "wall_furn_es", "rugs", "floor_grime",
-                 "wall_grime", "stairs", "notes")
+                 "wall_grime", "wall_paint", "stairs", "notes")
 
     def __init__(self, x, y):
         self.x, self.y = x, y
@@ -38,6 +39,7 @@ class Square:
         self.rugs = []         # FloorFurniture tiles, drawn on the floor
         self.floor_grime = []
         self.wall_grime = []
+        self.wall_paint = []   # signs and steelwork, part of the wall (map only)
         self.stairs = None
         self.notes = []
 
@@ -56,6 +58,7 @@ class Square:
                 out.append(t)
         out += [t for t in (self.wallW_furn, self.wallN_furn) if t]
         out += self.wall_grime[:2]
+        out += self.wall_paint
         out += self.wall_furn[-2:]
         out += [t for t in (self.frame, self.door[0] if self.door else None, self.window) if t]
         out += self.curtains[-1:]
@@ -253,7 +256,9 @@ def layout_floor(b, level, problems=None):
                 x, y = o.x + tx, o.y + ty
                 if (x, y) not in sq:
                     continue
-                if o.ftiles.layer == "FloorFurniture":
+                if o.ftiles.layer == kit.WALL_PAINT:
+                    sq[x, y].wall_paint.append(tile)
+                elif o.ftiles.layer == "FloorFurniture":
                     sq[x, y].rugs.append(tile)
                 elif o.ftiles.layer == "WallFurniture":
                     (sq[x, y].wall_furn if o.orient in ("W", "N") else
@@ -270,6 +275,8 @@ def layout_floor(b, level, problems=None):
         s = sq[x, y]
         gf, gw = rooms[i].tiles["GrimeFloor"], rooms[i].tiles["GrimeWall"]
         for e, en in s.walls:
+            if kit.is_railing(e):
+                continue
             if gf:
                 if en in ("West", "WestWindow", "NorthWest"):
                     s.floor_grime.append(gf.tile("West"))
@@ -277,6 +284,18 @@ def layout_floor(b, level, problems=None):
                     s.floor_grime.append(gf.tile("North"))
             if gw and gw.tile(en):
                 s.wall_grime.append(kit.window_grime(gw, e.tile(en)) or gw.tile(en))
+
+    # Old paint and concrete differ from square to square
+    for (x, y), s in sq.items():
+        if s.floor:
+            s.floor = kit.vary(s.floor, x, y, level)
+        for pair in s.walls:
+            if pair[1] in ("West", "North") and _real(pair[0]):
+                tile = pair[0].tile(pair[1])
+                other = kit.vary(tile, x, y, level)
+                if other != tile:
+                    pair[0] = TileEntry(pair[0].category, dict(pair[0].tiles, **{pair[1]: other}),
+                                        pair[0].label)
 
     # Remove the floor above stairs on the floor below
     if level > 0:

@@ -13,6 +13,7 @@ from layout import layout_floor
 from pzdata import TileDefs, norm
 
 STACKS = {"counter", "sink"}     # labels allowed to share a square
+OVER_HOLES = {"railing", "steel column"}     # may stand on a square without a floor
 _td = None
 
 
@@ -35,15 +36,17 @@ def check(b, start_room="Stair hall"):
     for lv, f in enumerate(b.floors):
         used = {}
         for o in f.objects:
-            if o.kind != "furniture" or o.ftiles.layer in ("FloorFurniture", "WallFurniture"):
+            if o.kind != "furniture" or o.ftiles.layer != "Furniture":
                 continue
             for (tx, ty) in o.ftiles.entries[o.orient]:
                 x, y = o.x + tx, o.y + ty
                 if not (0 <= x < W and 0 <= y < H) or f.grid[y][x] is None:
                     problems.append(f"floor {lv}: {o.ftiles.label} at {x},{y} is outside any room")
                     continue
-                if lays[lv][x, y].floor is None:
+                if lays[lv][x, y].floor is None and o.ftiles.label not in OVER_HOLES:
                     problems.append(f"floor {lv}: {o.ftiles.label} at {x},{y} stands on a hole")
+                if o.ftiles.label == "railing":
+                    continue                    # on an edge, it takes no room
                 if (x, y) in used:
                     a, bb = used[x, y], o.ftiles.label
                     if not ({a, bb} <= STACKS):

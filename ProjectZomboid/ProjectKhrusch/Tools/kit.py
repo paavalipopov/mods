@@ -9,6 +9,10 @@ the B41 TileZed shows them only with the B42 tile images from make_tilesheets.py
 Furniture orientations: W/N/E/S name the wall the piece stands against (W = back to the
 west wall, facing east), as in BuildingEd.
 """
+import zlib
+
+import tile_signs
+import tile_steel
 from tbx import TileEntry, FurnitureTiles, Room
 
 
@@ -92,16 +96,16 @@ W_BATH = BATH_TILES[0]
 # window 4 each in khrusch_walls_02 (W and N for half A, W and N for half B), for the narrow one
 # 2 each in khrusch_walls_03 (W, N)
 WIDE_WALLS = [EXT_WALL] + WALLPAPERS
-NARROW_WALLS = [EXT_WALL, W_KITCHEN] + CORRIDOR_PAINTS
+NARROW_WALLS = [EXT_WALL, W_KITCHEN] + CORRIDOR_PAINTS + PAINTS[1:] + [W_UTILITY]
 
 
 def window_wall(entry, window):
     """The wall entry whose window pieces fit `window`, one of our windows (a TileEntry).
     Other windows get `entry` itself; a wall we have no pieces for raises ValueError."""
     west = window.tile("West") or ""
-    if not west.startswith("khrusch_windows_01_"):
+    if not west.startswith("khrusch_windows_"):
         return entry
-    half = int(west.rsplit("_", 1)[1]) // 8                  # 0 = A, 1 = B, 2 = C
+    half = int(west.rsplit("_", 1)[1]) % 24 // 8             # 0 = A, 1 = B, 2 = C
     walls, tiles, step = ((NARROW_WALLS, "khrusch_walls_03", 2) if half == 2 else
                           (WIDE_WALLS, "khrusch_walls_02", 4))
     for k, e in enumerate(walls):
@@ -127,16 +131,31 @@ def window_grime(entry, wall_tile):
     raise ValueError(f"no grime piece for {entry.label}")
 
 
-RAILING_EXT = _e("exterior_walls", "railing: steel balusters, wood handrail",
-                 West="fixtures_railings_01_028",
-                 North="fixtures_railings_01_029",
-                 NorthWest="fixtures_railings_01_030",
-                 SouthEast="fixtures_railings_01_031")
-RAILING_INT = _e("interior_walls", "railing: steel balusters, wood handrail",
-                 West="fixtures_railings_01_028",
-                 North="fixtures_railings_01_029",
-                 NorthWest="fixtures_railings_01_030",
-                 SouthEast="fixtures_railings_01_031")
+
+
+class Railing:
+    """A level railing (a wall, for exterior and interior squares) and the sloping one that goes with
+    it along a flight of stairs that climbs north (furniture on the west edges of three squares)."""
+
+    def __init__(self, label, tileset, level, slope):
+        names = ("West", "North", "NorthWest", "SouthEast")
+        tiles = {en: f"{tileset}_{level + k:03d}" for k, en in enumerate(names)}
+        self.walls = dict(exterior=_e("exterior_walls", label, **tiles),
+                          interior=_e("interior_walls", label, **tiles))
+        self.slope = _f("railing", W=[(0, k, f"{tileset}_{n:03d}") for k, n in enumerate(slope)])
+
+
+RAILING_WOOD = Railing("railing: steel, wooden handrail", "fixtures_railings_01", 28, (5, 6, 7))
+RAILING_STEEL = Railing("railing: dark steel", "fixtures_railings_01", 36, (21, 22, 23))
+# Ours: the bars in the wall's colour, a red-brown handrail
+RAILINGS_PAINTED = [Railing(f"railing: {c} bars, brown handrail", "khrusch_railings_01", 8 * k,
+                            (8 * k + 5, 8 * k + 6, 8 * k + 7))
+                    for k, c in enumerate(("green", "blue", "brown"))]
+
+
+def is_railing(entry):
+    return any("railings" in (t or "") for t in entry.tiles.values())
+
 
 # ---------------------------------------------------------------------------------------
 # Floors
@@ -145,8 +164,9 @@ F_PUBLIC = _e("floors", "worn grey-green tiles",
               Floor="floors_interior_tilesandwood_01_014")
 F_LAUNDRY = _e("floors", "dark grey tiles",
                Floor="location_restaurant_bar_01_024")
-F_UTILITY = _e("floors", "grey concrete",
-               Floor="floors_interior_tilesandwood_01_018")
+F_UTILITY = _e("floors", "old concrete",                     # ours; see VARIANTS
+               Floor="khrusch_floors_01_000")
+F_STAIRHALL = F_CORRIDOR = F_UTILITY
 F_FLAT_HALL = _e("floors", "worn grey boards",
                  Floor="industry_railroad_05_044")
 F_LIVING = _e("floors", "old boards painted red-brown",
@@ -199,33 +219,27 @@ WIDE_GRIME = [GRIME_WALL_DARK, GRIME_WALL_LIGHT]     # drawn for the wide window
 # ---------------------------------------------------------------------------------------
 # Doors, windows, stairs
 # ---------------------------------------------------------------------------------------
-# Flat entrances: full-height solid doors, mostly dark red-brown (reads as padded), some wood
-DOOR_FLAT = _e("doors", "flat entrance: dark red-brown panels",
-               West="fixtures_doors_01_012",
-               North="fixtures_doors_01_013",
-               WestOpen="fixtures_doors_01_014",
-               NorthOpen="fixtures_doors_01_015")
-DOOR_FLAT_WOOD = _e("doors", "flat entrance: brown wood panels",
-                    West="fixtures_doors_01_004",
-                    North="fixtures_doors_01_005",
-                    WestOpen="fixtures_doors_01_006",
-                    NorthOpen="fixtures_doors_01_007")
+def _steel_door(label, k):
+    """Door k of ours (tile_props.DOORS)."""
+    return _e("doors", label, **{en: f"khrusch_doors_01_{4 * k + i:03d}" for i, en in
+                                 enumerate(("West", "North", "WestOpen", "NorthOpen"))})
+
+
+# Flat entrances: steel doors, painted brown or green, red primer, or battered grey
+DOORS_FLAT = {c: _steel_door(f"steel flat door: {c}", d)
+              for d, c in enumerate(("brown", "green", "primer", "grey"))}
+DOOR_FLAT = DOORS_FLAT["brown"]
+DOOR_ODDS = {"abandoned": {"grey": 60, "primer": 30, "brown": 10},      # by flat story
+             None: {"brown": 45, "green": 22, "primer": 13, "grey": 20}}
 # Doors inside flats: plain white panel doors, no glass
 DOOR_INNER = _e("doors", "white panels",
                 West="fixtures_doors_01_000",
                 North="fixtures_doors_01_001",
                 WestOpen="fixtures_doors_01_002",
                 NorthOpen="fixtures_doors_01_003")
-DOOR_SERVICE = _e("doors", "grey metal",
-                  West="fixtures_doors_02_048",
-                  North="fixtures_doors_02_049",
-                  WestOpen="fixtures_doors_02_050",
-                  NorthOpen="fixtures_doors_02_051")
-DOOR_SECTION = _e("doors", "section door: dark, glazed",
-                  West="fixtures_doors_01_040",
-                  North="fixtures_doors_01_041",
-                  WestOpen="fixtures_doors_01_042",
-                  NorthOpen="fixtures_doors_01_043")
+DOOR_SERVICE = _steel_door("service door: steel with louvres", 5)
+# Between corridors and stair halls, and on the way in: a steel gate with a wheel (ours)
+DOOR_SECTION = _steel_door("section door: steel gate", 4)
 FRAME = _e("door_frames", "white frame",
            West="fixtures_doors_frames_01_000",
            North="fixtures_doors_frames_01_001")
@@ -242,6 +256,14 @@ WINDOW = _e("windows", "narrow white window",
 WINDOW_WIDE = {h: _e("windows", f"wide white window, half {h}",
                      West=f"khrusch_windows_01_{b:03d}", North=f"khrusch_windows_01_{b + 1:03d}")
                for h, b in (("A", 0), ("B", 8))}
+# The same windows with a sunburst grille, for the ground floor: (half, where the sun rises, are we
+# looking from the street). Nobody can break them or climb through them
+GRILLE_KINDS = [("left", True), ("left", False), ("right", True), ("right", False)]
+WINDOW_BARRED = {(h, sun, front): _e("windows", f"barred window {h}, sun {sun}",
+                                     West=f"khrusch_windows_02_{24 * g + b:03d}",
+                                     North=f"khrusch_windows_02_{24 * g + b + 1:03d}")
+                 for g, (sun, front) in enumerate(GRILLE_KINDS)
+                 for h, b in (("A", 0), ("B", 8), ("C", 16))}
 CURTAINS_OURS = {(h, st): _e("curtains", f"white curtains {h}, {st}",       # C: narrow window
                              **{side: f"khrusch_curtains_01_{b + 4 * (st == 'open') + k:03d}"
                                 for k, side in enumerate(("West", "East", "North", "South"))})
@@ -251,13 +273,9 @@ CURTAINS = _e("curtains", "white net curtains",
               East="fixtures_windows_curtains_01_009",
               North="fixtures_windows_curtains_01_010",
               South="fixtures_windows_curtains_01_011")
-STAIRS = _e("stairs", "concrete steps",
-            West1="location_hospitality_sunstarmotel_01_040",
-            West2="location_hospitality_sunstarmotel_01_041",
-            West3="location_hospitality_sunstarmotel_01_042",
-            North1="location_hospitality_sunstarmotel_01_048",
-            North2="location_hospitality_sunstarmotel_01_049",
-            North3="location_hospitality_sunstarmotel_01_050")
+STAIRS = _e("stairs", "concrete steps", **{f"{side}{k + 1}": f"khrusch_stairs_01_{b + k:03d}"
+                                          for side, b in (("West", 0), ("North", 8))
+                                          for k in range(3)})
 
 BUILDING_TILES = {"ExteriorWall": EXT_WALL, "Door": DOOR_INNER, "DoorFrame": FRAME,
                   "Window": WINDOW, "Curtains": CURTAINS, "Stairs": STAIRS}
@@ -272,6 +290,7 @@ def rooms():
     R = {}
     R["corridor"] = corridor_room(W_PUBLIC)
     R["stairhall"] = stairhall_room(W_PUBLIC)
+    R["rail"] = RAILINGS_PAINTED[0]
     # The open well and the opening above each flight. No floor, no walls of its own:
     # railings are drawn as wall objects around it.
     R["well"] = Room("Stair well (open)", "stairwell", (40, 40, 60), None, None)
@@ -289,14 +308,31 @@ def rooms():
 
 
 def corridor_room(paint):
-    return Room("Corridor", "hall", (120, 190, 170), paint, F_PUBLIC,
+    return Room("Corridor", "hall", (120, 190, 170), paint, F_CORRIDOR,
                 grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
 
 
 def stairhall_room(paint):
-    # No wall grime in the stair hall: it would smear the railings too
-    return Room("Stair hall", "stairwell", (150, 200, 230), paint, F_PUBLIC,
-                grime_floor=GRIME_FLOOR_DARK)
+    return Room("Stair hall", "stairwell", (150, 200, 230), paint, F_STAIRHALL,
+                grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
+
+
+def passage_room(tag, paint):
+    return Room(f"Passage {tag}", "lobby", (170, 210, 160), paint, F_UTILITY,
+                grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
+
+
+SIDE_ROOMS = {          # beside a passage. kind: (label, internal name, colour, walls, floor)
+    "mailroom": ("Mailroom", "post", (230, 200, 120), PAINTS[1], F_PUBLIC),
+    "watch": ("Caretaker's post", "khruschroom", (200, 170, 200), PAINTS[2], F_KITCHEN),
+    "prams": ("Pram store", "storageunit", (170, 150, 120), W_UTILITY, F_UTILITY),
+}
+
+
+def side_room(kind, tag):
+    label, internal, colour, wall, floor = SIDE_ROOMS[kind]
+    return Room(f"{label} {tag}", internal, colour, wall, floor,
+                grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
 
 
 def flat_rooms(tag="", dirty=False, rng=None):
@@ -313,9 +349,11 @@ def flat_rooms(tag="", dirty=False, rng=None):
     t = f"Flat {tag}: " if tag else "Flat: "
     worn = (dict(grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK) if dirty else
             dict(grime_floor=GRIME_FLOOR_LIGHT, grime_wall=GRIME_WALL_LIGHT))
-    return {"flat_hall": Room(t + "hall", "hall", (210, 180, 140), hall, F_FLAT_HALL,
+    # Halls and living rooms have loot lists of their own (ProjectKhrusch_Loot.lua): vanilla's "hall"
+    # is a utility closet full of tools and scrap, and the living room is also the bedroom here
+    return {"flat_hall": Room(t + "hall", "khruschhall", (210, 180, 140), hall, F_FLAT_HALL,
                               **worn),
-            "living": Room(t + "living room", "livingroom", (230, 150, 110), living, F_LIVING,
+            "living": Room(t + "living room", "khruschroom", (230, 150, 110), living, F_LIVING,
                            **worn),
             "kitchen": Room(t + "kitchen", "kitchen", (240, 220, 120), W_KITCHEN, F_KITCHEN,
                             **worn),
@@ -532,6 +570,42 @@ EMERGENCY_LAMP = _f("emergency lamp", layer="WallFurniture",
                     E=[(0, 0, "khrusch_fixtures_01_002")],
                     S=[(0, 0, "khrusch_fixtures_01_003")])
 
+# Ours: a steel bank of mailboxes on the wall (a container with vanilla's mail in it)
+MAILBOXES = [_f(f"mailboxes, {what}", layer="WallFurniture",
+                **{side: [(0, 0, f"khrusch_props_01_{8 + 4 * m + k:03d}")]
+                   for k, side in enumerate("WNES")})
+             for m, what in enumerate(("blue", "green", "blue, broken open", "green, broken open"))]
+
+
+def _floor_piece(label, base):
+    """A thing on the floor in front of a door, turned to the wall the door is in."""
+    return _f(label, layer="FloorFurniture",
+              **{side: [(0, 0, f"khrusch_props_01_{base + (side in 'WE'):03d}")] for side in "WNES"})
+
+
+FOOT_GRATE = _floor_piece("foot grate", 0)
+RAG_MAT = _floor_piece("rag mat", 2)
+
+# Ours: words and steelwork on north and west walls. The game makes them part of the wall
+WALL_PAINT = "WallPaint"
+
+
+def _on_wall(label, tileset, first, squares):
+    """Tiles W, N for each square; square 0 is on the left as you look at the wall, which is the
+    south end of a west wall."""
+    def tile(q, side):
+        return f"{tileset}_{first + 2 * q + (side == 'N'):03d}"
+    return _f(label, layer=WALL_PAINT,
+              N=[(q, 0, tile(q, "N")) for q in range(squares)],
+              W=[(0, squares - 1 - q, tile(q, "W")) for q in range(squares)])
+
+
+FLOOR_LETTERS = tile_signs.FLOORS           # Cyrillic, from the ground up
+SIGNS = {name: _on_wall(f"sign: {name}", "khrusch_signs_01", first, squares)
+         for name, (first, squares) in tile_signs.sign_index().items()}
+STEELWORK = {name: _on_wall(name, "khrusch_steel_01", 2 * k, 1)
+             for k, name in enumerate(tile_steel.STEELWORK)}
+
 # ---------------------------------------------------------------------------------------
 # Factory (khrusch_factory.py). Room names are vanilla ones with fitting loot lists:
 # metalfabrication, metalshipping, factorystorage, weldingworkshop, controlroom, ...
@@ -540,11 +614,6 @@ W_FACTORY = CORRIDOR_PAINTS[1]
 F_FACTORY = _e("floors", "worn concrete slabs", Floor="industry_01_007")
 F_DECK = _e("floors", "rusty metal deck", Floor="industry_01_039")
 F_BRIDGE = _e("floors", "dark metal grating", Floor="industry_01_012")
-RAILING_STEEL = _e("exterior_walls", "railing: dark steel",
-                   West="fixtures_railings_01_036", North="fixtures_railings_01_037",
-                   NorthWest="fixtures_railings_01_038", SouthEast="fixtures_railings_01_039")
-RAILING_STEEL_INT = _e("interior_walls", "railing: dark steel", **RAILING_STEEL.tiles)
-
 
 def factory_rooms():
     """Shared rooms of one factory; its smaller rooms come from factory_room()."""
@@ -623,6 +692,8 @@ TANK = _f("tank", N=_run("industry_02", (280, 281, 282, 283), "x"),
           E=_run("industry_02", (295, 294, 293, 292), "y"))
 TUMBLER = _machine("mixing drum", "industry_04", (0,), (4,), (2,), (6,))
 COLUMN = _machine("steel column", "industry_01", (48,), (49,), (48,), (49,))
+COLUMN_LAMP = _f("steel column", **{side: [(0, 0, f"khrusch_fixtures_01_00{4 + (side in 'NS')}")]
+                                   for side in "WNES"})     # the same with an emergency lamp
 BARREL = _machine("barrel", "industry_01", (22,), (22,), (23,), (23,))
 PALLET = _machine("empty pallet", "construction_01", (5,), (5,), (5,), (5,))
 PALLET_FULL = _machine("loaded pallet", "construction_01", (4,), (4,), (4,), (4,))
@@ -671,5 +742,28 @@ GROUND_GRASS = ["blends_natural_01_16", "blends_natural_01_21", "blends_natural_
                 "blends_natural_01_23"]
 GROUND_ASPHALT = ["blends_street_01_96", "blends_street_01_101", "blends_street_01_102",
                   "blends_street_01_103"]
-GROUND_PAVING = ["floors_exterior_tilesandstone_01_3", "floors_exterior_tilesandstone_01_5",
-                 "floors_exterior_tilesandstone_01_6"]
+GROUND_PAVING = ["floors_exterior_tilesandstone_01_3"]      # concrete slabs
+
+# ---------------------------------------------------------------------------------------
+# Variants: tiles that take turns on the map, so that wear doesn't repeat on every square.
+# BuildingEd tile name -> ([tile], [odds]). The templates keep the first one.
+# ---------------------------------------------------------------------------------------
+VARIANTS = {"khrusch_floors_01_000": ([f"khrusch_floors_01_{v:03d}" for v in range(8)],
+                                      [25, 25, 24, 5, 5, 6, 5, 5])}
+for _p, _entry in enumerate(CORRIDOR_PAINTS):
+    for _f_, _side in enumerate(("West", "North")):        # plain, plain, peeling, leak, crack, scrawl
+        VARIANTS[_entry.tile(_side)] = (
+            [_entry.tile(_side)] + [f"khrusch_walls_04_{10 * _p + 2 * _v + _f_:03d}" for _v in range(5)],
+            [34, 34, 12, 7, 9, 4])
+
+
+def vary(tile, x, y, level):
+    """The variant of a tile for one square, always the same for the same square."""
+    if tile not in VARIANTS:
+        return tile
+    tiles, odds = VARIANTS[tile]
+    n = zlib.crc32(f"{tile},{x},{y},{level}".encode()) % sum(odds)
+    for t, k in zip(tiles, odds):
+        n -= k
+        if n < 0:
+            return t
