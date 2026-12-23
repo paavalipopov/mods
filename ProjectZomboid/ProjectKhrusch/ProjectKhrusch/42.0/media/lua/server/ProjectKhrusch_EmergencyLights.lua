@@ -1,8 +1,8 @@
 -- ProjectKhrusch: dim red emergency lights in corridors and stair halls.
 --
--- The lamp tiles (khrusch_fixtures_01_0 to _3) are plain wall objects. When a square with one
--- loads, this adds a weak red light there. The light doesn't run on grid power, so it stays on
--- after the power goes out.
+-- The lamp tiles (khrusch_fixtures_01) are plain objects: lamps on walls (0 to 3) and on steel
+-- columns (4 and 5). When a square with one loads, this adds a weak red light there. The light
+-- doesn't run on grid power, so it stays on after the power goes out.
 
 if isClient() then return end
 
@@ -35,6 +35,6 @@ local function addLight(isoObject)
     end
 end
 
-for i = 0, 3 do
+for i = 0, 5 do
     MapObjects.OnLoadWithSprite("khrusch_fixtures_01_" .. i, addLight, 5)
 end
