@@ -18,7 +18,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 - `Templates/`: BuildingEd files (`.tbx`, version 3). Open them in TileZed with Tools > Building Editor, then File > Open.
   - `flat_7x6.tbx`: one flat.
     - Rooms: hall 5×2, bathroom 2×2, kitchen 3×4, living room 4×4.
-    - Windows face north (the courtyard): the wide window in the living room, a single one in the kitchen. Curtains are closed, drawn back or missing. The entrance is on the south side (the corridor).
+    - Windows face north (the courtyard): the wide window in the living room, a narrow one in the kitchen. Curtains are closed, drawn back or missing. The entrance is on the south side (the corridor).
     - The kitchen table stands under the window with a chair either side, in one line.
     - Furniture varies from flat to flat: wardrobe, sideboard or bookcases; double or single bed; TV, bookcase, plant or lamp; sometimes a rug or a coffee table.
   - `stair_core_3f.tbx`: the crossing's stair hall (four arms and the hub) over 3 floors.
@@ -41,13 +41,14 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 ## Our own tiles
 
 - `Tools/build_tiles.py` redraws vanilla walls into the tileset `khrusch_walls_01` (picture: `Previews/custom_tiles.png`):
-  - concrete with small stones in it, for the outer walls, and a low parapet with a rail in the same concrete for the roof edge (from `walls_garage_02`);
+  - concrete panels with small stones in them, for the outer walls: seams along every floor and between panels, one panel per room (`layout.py` places the vertical seams; rooms over 5 squares get several panels); and a low parapet with a rail in the same concrete for the roof edge (from `walls_garage_02`);
   - corridor paint: green, blue or brown oil paint below, whitewash above, with a thin dark line between (from `walls_interior_house_03`); each wing and each stair hall keeps one colour on every floor;
   - three faded wallpapers (from `walls_interior_house_02`–`04`), in the flats' wallpaper mix.
 - It also draws the tileset `khrusch_fixtures_01`: a small red emergency lamp for W, N, E and S walls (0–3). The lamps sit beside each north flat's door in the corridors and on the four arms of each stair hall.
-- `khrusch_windows_01` is the living-room window: one squarish white window over two squares, with three panes. It is drawn in two halves (A 0–7, B 8–15), and each half opens and breaks on its own, like any window. `khrusch_walls_02` holds the wall pieces with the wide opening, 4 per style in the order of `WIDE_WALLS` in `kit.py`; `layout.py` puts them in wherever a wide window stands. `khrusch_curtains_01` holds its curtains, with one rod over both halves.
-  - Nothing that lies on the wall may share a pixel with the window: they are at the same depth, and the game mixes them in a dotted pattern. So the reveal stops where the frame starts, and wall grime has its own pieces with the wide opening (`WIDE_GRIME`).
-  - `tileDepthTextureAssignments.txt` and `tileGeometry.txt` give the windows and curtains vanilla's depth maps and curtain positions.
+- `khrusch_windows_01` holds the windows, white with a small vent pane: the living-room one is a squarish window over two squares, drawn in two halves (A 0–7, B 8–15) that open and break on their own; the narrow one (C 16–23) is for kitchens and stair halls. `khrusch_curtains_01` holds their curtains.
+  - `khrusch_walls_02` and `khrusch_walls_03` hold the wall pieces for them, in the order of `WIDE_WALLS` and `NARROW_WALLS` in `kit.py`; `layout.py` puts them in. A new wall style needs a place in those lists first.
+  - Nothing that lies on the wall may share a pixel with the window: they are at the same depth, and the game mixes them in a dotted pattern. So the reveal stops where the frame starts, and wall grime has its own pieces (`WIDE_GRIME`).
+  - `depthmaps/DEPTH_*.png` tells the game what stands in front of what. Without it, the curtains hung in front of a bed against the same wall. `tileGeometry.txt` gives the curtains' position on each window.
 - It writes `ProjectKhrusch/42.0/media/texturepacks/ProjectKhrusch.pack` and `ProjectKhrusch/42.0/media/ProjectKhrusch.tiles`, which git ignores; `mod.info` loads them (`pack=`, `tiledef=`). `build_map.py` runs it first.
 - TileZed doesn't know these tilesets yet, so the templates show those walls, lamps and windows as missing tiles there.
 
