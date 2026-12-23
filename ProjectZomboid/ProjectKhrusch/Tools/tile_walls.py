@@ -2,12 +2,13 @@
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from tile_base import WALL_FACES, mix, noise, seeded, smooth
+from tile_base import DIRTY, WALL_FACES, mix, noise, seeded, smooth
 
 # Corridors and stair halls: dark oil paint below, bare concrete above with whatever ran down it.
-# Each colour with the one under it, seen where the paint has come off
-PAINTS = {"green": ((62, 71, 59), (104, 107, 91)), "blue": ((58, 66, 74), (97, 103, 101)),
-          "brown": ((76, 62, 53), (112, 101, 86))}
+# One colour, a leaf green with a hint of blue, in three batches that didn't quite match. Each with
+# the coat under it, seen where the paint has come off
+PAINTS = {"leaf": ((58, 96, 74), (106, 122, 102)), "pine": ((50, 87, 72), (100, 116, 104)),
+          "washed": ((67, 101, 81), (114, 126, 107))}
 CONCRETE = (146, 147, 136)
 STREAK = (72, 74, 66)
 LIME = (178, 178, 165)                  # what is left of the whitewash
@@ -123,8 +124,9 @@ def _broken(a, field, colour):
     return np.where((m & ~np.roll(m, 1, 0))[..., None], np.minimum(a * 1.18, 255), a)
 
 
-def worn_paint(paint, variant):
-    """One square of corridor wall, (TALL, SPAN, 3), t up from the floor. variant: see WEAR."""
+def worn_paint(paint, variant, dirt=DIRTY):
+    """One square of corridor wall, (TALL, SPAN, 3), t up from the floor. variant: see WEAR.
+    dirt: how much of the streaks, stains and grime (0-1)."""
     lower, older = PAINTS[paint]
     name = f"worn/{paint}"
     t, s = (g.astype(np.float32) for g in np.mgrid[0:TALL, 0:SPAN])
@@ -144,26 +146,26 @@ def worn_paint(paint, variant):
     a = mix(np.full((TALL, SPAN, 3), CONCRETE, np.float32), lower, cover)
     huge, big, mid = n(30, 22), n(16, 13), n(5, 5)
     # Brush strokes run along the oil paint, the marks of the shuttering up the concrete
-    a *= (1 + 0.075 * huge + 0.06 * big + 0.045 * mid
+    a *= (1 + (0.4 + 0.6 * dirt) * (0.075 * huge + 0.06 * big + 0.045 * mid)
           + by_paint(0.085 * n(0.9, 13), 0.03 * n(26, 1.2) + 0.03 * n(1.6, 1.6)))[..., None]
     # Water has run down the concrete for years: dark streaks, pale ones where the lime came out,
     # most of them from the ceiling and some of them over the paint
     tall = n(90, 1.3) + 0.55 * n(60, 3.2) + 0.35 * n(120, 7)
     fade = 0.45 + 0.55 * smooth(t, PAINT_SPLIT - 30 + 26 * n(70, 2.2), 175)
-    dark = smooth(tall, 0.05, 1.25) * fade * by_paint(0.34, 0.66)
-    a = mix(a, STREAK, dark)
+    dark = smooth(tall, 0.05, 1.25) * fade * by_paint(0.46, 0.66)
+    a = mix(a, STREAK, dark * dirt)
     pale = smooth(-n(80, 1.7) - 0.3 * n(30, 6), 0.45, 1.3) * smooth(t, 60, 150)
     a = mix(a, LIME, pale * by_paint(0.10, 0.42))
-    a = mix(a, older, 0.24 * cover * smooth(huge - 0.4 * big, 0.25, 1.4))
-    a *= (1 - 0.26 * smooth(t, 158 + 10 * big, 200))[..., None]
+    a = mix(a, older, 0.34 * dirt * cover * smooth(huge - 0.4 * big, 0.25, 1.4))
+    a *= (1 - (0.1 + 0.16 * dirt) * smooth(t, 158 + 10 * big, 200))[..., None]
     # A greasy band where shoulders and hands touch the wall
     band = np.exp(-((t - (PAINT_SPLIT + 6 + 3 * big)) / 15.0) ** 2) * (1 - cover) * (0.17 + 0.07 * mid)
-    a *= 1 - band[..., None] * np.array([0.9, 1.0, 1.12], np.float32)
+    a *= 1 - dirt * band[..., None] * np.array([0.9, 1.0, 1.12], np.float32)
     # Chipped specks, mop water and boots along the floor
-    a = mix(a, older, ((n(1.4, 1.4) > 1.05) & (cover > 0.7) & (t > 6)) * 0.6)
-    a = mix(a, STREAK, ((n(1.5, 1.5) > 1.15) & (cover < 0.3)) * 0.45)
-    dirt = np.clip(1 - t / (20 + 6 * n(60, 8) + 3 * n(60, 3)), 0, 1) ** 0.7
-    a = mix(a * (1 - 0.50 * dirt)[..., None], (42, 40, 36), 0.22 * dirt)
+    a = mix(a, older, ((n(1.4, 1.4) > 1.05) & (cover > 0.7) & (t > 6)) * 0.6 * dirt)
+    a = mix(a, STREAK, ((n(1.5, 1.5) > 1.15) & (cover < 0.3)) * 0.45 * dirt)
+    low = np.clip(1 - t / (20 + 6 * n(60, 8) + 3 * n(60, 3)), 0, 1) ** 0.7
+    a = mix(a * (1 - 0.50 * dirt * low)[..., None], (42, 40, 36), 0.22 * dirt * low)
     a = _damage(a, name, WEAR[variant], variant, t, s, older)
     a += seeded(f"{name}/{variant}/grain").normal(0, 3.0, (TALL, SPAN, 1))
     return np.clip(a, 0, 255)
@@ -251,9 +253,9 @@ def _damage(a, name, what, variant, t, s, older):
     return a
 
 
-def painted(paint, variant=0):
+def painted(paint, variant=0, dirt=DIRTY):
     """Repaint a plain vanilla wall piece with worn_paint, keeping its outline and its shading."""
-    tex = worn_paint(paint, variant)
+    tex = worn_paint(paint, variant, dirt)
 
     def paint_piece(img, geometry, off):
         top, bot = geometry

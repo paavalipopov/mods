@@ -20,6 +20,10 @@ WALL_PLANES = {
 WALL_FACES = {"W": (2, 223), "N": (60, 190)}    # where vanilla's wall sprites start
 
 
+# How much dirt our walls and floors carry: in most of the block, and in its run-down parts
+TIDY, DIRTY = 0.4, 1.0
+
+
 def frame(sprites, name):
     r = sprites.get(name)
     img = Image.new("RGBA", (T.FRAME_W, T.FRAME_H), (0, 0, 0, 0))

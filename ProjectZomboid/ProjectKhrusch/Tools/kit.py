@@ -70,10 +70,12 @@ WALLPAPERS = [_walls("interior_walls", "cream floral wallpaper", "walls_interior
               _walls("interior_walls", "faded green damask", "khrusch_walls_01", 64)]
 PARAPET = _walls("exterior_walls", "concrete parapet with a rail", "khrusch_walls_01", 4)   # ours
 # Corridors and stair halls: oil paint below, whitewash above (ours, build_tiles.py)
-CORRIDOR_PAINTS = [_walls("interior_walls", "green paint, whitewash", "khrusch_walls_01", 16),
-                   _walls("interior_walls", "blue paint, whitewash", "khrusch_walls_01", 20),
-                   _walls("interior_walls", "brown paint, whitewash", "khrusch_walls_01", 32)]
-W_PUBLIC = CORRIDOR_PAINTS[0]
+CORRIDOR_PAINTS = [_walls("interior_walls", "leaf paint, whitewash", "khrusch_walls_01", 16),
+                   _walls("interior_walls", "pine paint, whitewash", "khrusch_walls_01", 20),
+                   _walls("interior_walls", "washed paint, whitewash", "khrusch_walls_01", 32)]
+DIRTY_PAINTS = [_walls("interior_walls", "leaf paint, dirty", "khrusch_walls_01", 36),    # run-down parts
+                _walls("interior_walls", "pine paint, dirty", "khrusch_walls_01", 68),
+                _walls("interior_walls", "washed paint, dirty", "khrusch_walls_01", 80)]
 PAINTS = [_walls("interior_walls", "off-white paint", "walls_interior_house_03", 20),
           _walls("interior_walls", "beige paint", "walls_interior_house_03", 32),
           _walls("interior_walls", "sage paint", "walls_interior_house_01", 20)]
@@ -96,7 +98,7 @@ W_BATH = BATH_TILES[0]
 # window 4 each in khrusch_walls_02 (W and N for half A, W and N for half B), for the narrow one
 # 2 each in khrusch_walls_03 (W, N)
 WIDE_WALLS = [EXT_WALL] + WALLPAPERS
-NARROW_WALLS = [EXT_WALL, W_KITCHEN] + CORRIDOR_PAINTS + PAINTS[1:] + [W_UTILITY]
+NARROW_WALLS = [EXT_WALL, W_KITCHEN] + CORRIDOR_PAINTS + DIRTY_PAINTS + PAINTS[1:] + [W_UTILITY]
 
 
 def window_wall(entry, window):
@@ -151,7 +153,7 @@ RAILING_STEEL = Railing("railing: dark steel", "fixtures_railings_01", 36, (21, 
 # chose steel (Dec 23)
 RAILINGS_PAINTED = [Railing(f"railing: {c} bars, brown handrail", "khrusch_railings_01", 8 * k,
                             (8 * k + 5, 8 * k + 6, 8 * k + 7))
-                    for k, c in enumerate(("green", "blue", "brown"))]
+                    for k, c in enumerate(("leaf", "pine", "washed"))]
 
 
 def is_railing(entry):
@@ -167,7 +169,7 @@ F_LAUNDRY = _e("floors", "dark grey tiles",
                Floor="location_restaurant_bar_01_024")
 F_UTILITY = _e("floors", "old concrete",                     # ours; see VARIANTS
                Floor="khrusch_floors_01_000")
-F_STAIRHALL = F_CORRIDOR = F_UTILITY
+F_DIRTY = _e("floors", "old concrete, dirty", Floor="khrusch_floors_01_008")
 F_FLAT_HALL = _e("floors", "worn grey boards",
                  Floor="industry_railroad_05_044")
 F_LIVING = _e("floors", "old boards painted red-brown",
@@ -285,42 +287,48 @@ BUILDING_TILES = {"ExteriorWall": EXT_WALL, "Door": DOOR_INNER, "DoorFrame": FRA
 # ---------------------------------------------------------------------------------------
 # Rooms (Name shown in BuildingEd, InternalName drives loot and zombie spawns)
 # ---------------------------------------------------------------------------------------
-def rooms():
-    """Fresh Room objects for the shared spaces of one building."""
-    dirty = dict(grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
+GRIMY = dict(grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
+
+
+def rooms(dirty=False):
+    """Fresh Room objects for the shared spaces of one building. dirty: for its run-down parts."""
+    utility = dict(wall=W_UTILITY, floor=F_DIRTY if dirty else F_UTILITY, **(GRIMY if dirty else {}))
     R = {}
-    R["corridor"] = corridor_room(W_PUBLIC)
-    R["stairhall"] = stairhall_room(W_PUBLIC)
+    R["corridor"] = corridor_room(0, dirty)
+    R["stairhall"] = stairhall_room(0, dirty)
     R["rail"] = RAILING_STEEL
     # The open well and the opening above each flight. No floor, no walls of its own:
     # railings are drawn as wall objects around it.
     R["well"] = Room("Stair well (open)", "stairwell", (40, 40, 60), None, None)
     # The booth over the stairs, on the roof
-    R["booth"] = Room("Roof booth", "stairwell", (130, 170, 200), W_UTILITY, F_UTILITY,
+    R["booth"] = Room("Roof booth", "stairwell", (130, 170, 200), W_UTILITY, F_DIRTY,
                       grime_floor=GRIME_FLOOR_DARK)
-    R["laundry"] = Room("Laundry", "laundry", (110, 160, 230), W_LAUNDRY, F_LAUNDRY, **dirty)
-    R["rubbish"] = Room("Rubbish room", "garbage", (150, 140, 90), W_UTILITY, F_UTILITY,
-                        **dirty)
-    R["storage"] = Room("Storage cages", "storageunit", (170, 150, 120), W_UTILITY, F_UTILITY,
-                        **dirty)
-    R["electrical"] = Room("Electrical room", "janitor", (200, 170, 80), W_UTILITY, F_UTILITY,
-                           **dirty)
+    R["laundry"] = Room("Laundry", "laundry", (110, 160, 230), W_LAUNDRY, F_LAUNDRY,
+                        **(GRIMY if dirty else dict(grime_floor=GRIME_FLOOR_DARK)))
+    R["rubbish"] = Room("Rubbish room", "garbage", (150, 140, 90), W_UTILITY, F_DIRTY, **GRIMY)
+    R["storage"] = Room("Storage cages", "storageunit", (170, 150, 120), **utility)
+    R["electrical"] = Room("Electrical room", "janitor", (200, 170, 80), **utility)
     return R
 
 
-def corridor_room(paint):
-    return Room("Corridor", "hall", (120, 190, 170), paint, F_CORRIDOR,
-                grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
+def _painted_room(name, internal, colour, paint, dirty):
+    """A room of the block's common space. paint: one of CORRIDOR_PAINTS, by number. dirty: with the
+    dirt of a run-down part."""
+    if dirty:
+        return Room(name, internal, colour, DIRTY_PAINTS[paint], F_DIRTY, **GRIMY)
+    return Room(name, internal, colour, CORRIDOR_PAINTS[paint], F_UTILITY)
 
 
-def stairhall_room(paint):
-    return Room("Stair hall", "stairwell", (150, 200, 230), paint, F_STAIRHALL,
-                grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
+def corridor_room(paint, dirty=False):
+    return _painted_room("Corridor", "hall", (120, 190, 170), paint, dirty)
 
 
-def passage_room(tag, paint):
-    return Room(f"Passage {tag}", "lobby", (170, 210, 160), paint, F_UTILITY,
-                grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
+def stairhall_room(paint, dirty=False):
+    return _painted_room("Stair hall", "stairwell", (150, 200, 230), paint, dirty)
+
+
+def passage_room(tag, paint, dirty=False):
+    return _painted_room(f"Passage {tag}", "lobby", (170, 210, 160), paint, dirty)
 
 
 SIDE_ROOMS = {          # beside a passage. kind: (label, internal name, colour, walls, floor)
@@ -330,10 +338,10 @@ SIDE_ROOMS = {          # beside a passage. kind: (label, internal name, colour,
 }
 
 
-def side_room(kind, tag):
+def side_room(kind, tag, dirty=False):
     label, internal, colour, wall, floor = SIDE_ROOMS[kind]
     return Room(f"{label} {tag}", internal, colour, wall, floor,
-                grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
+                **(GRIMY if dirty else dict(grime_floor=GRIME_FLOOR_DARK)))
 
 
 def flat_rooms(tag="", dirty=False, rng=None):
@@ -341,24 +349,29 @@ def flat_rooms(tag="", dirty=False, rng=None):
     wall between squares of *different* rooms, so two neighbouring flats sharing a
     'kitchen' room would have no wall between their kitchens.
 
-    - dirty: dark grime instead of the usual brown, for poor and abandoned flats.
+    - dirty: dark grime in every room, for poor and abandoned flats. The others have brown grime
+      in some rooms.
     - rng: pick this flat's wallpaper, hall paint and bathroom tiles from the palettes
-      (WALLPAPERS, PAINTS, BATH_TILES); without it, the first of each."""
+      (WALLPAPERS, PAINTS, BATH_TILES), and its grime; without it, the first of each."""
     living = rng.choice(WALLPAPERS) if rng else W_LIVING
     hall = rng.choice(PAINTS) if rng else W_FLAT_HALL
     bath = rng.choice(BATH_TILES) if rng else W_BATH
     t = f"Flat {tag}: " if tag else "Flat: "
-    worn = (dict(grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK) if dirty else
-            dict(grime_floor=GRIME_FLOOR_LIGHT, grime_wall=GRIME_WALL_LIGHT))
+
+    def worn():
+        if dirty:
+            return GRIMY
+        return dict(grime_floor=GRIME_FLOOR_LIGHT if rng is None or rng.random() < 0.6 else None,
+                    grime_wall=GRIME_WALL_LIGHT if rng is not None and rng.random() < 0.3 else None)
     # Halls and living rooms have loot lists of their own (ProjectKhrusch_Loot.lua): vanilla's "hall"
     # is a utility closet full of tools and scrap, and the living room is also the bedroom here
     return {"flat_hall": Room(t + "hall", "khruschhall", (210, 180, 140), hall, F_FLAT_HALL,
-                              **worn),
+                              **worn()),
             "living": Room(t + "living room", "khruschroom", (230, 150, 110), living, F_LIVING,
-                           **worn),
+                           **worn()),
             "kitchen": Room(t + "kitchen", "kitchen", (240, 220, 120), W_KITCHEN, F_KITCHEN,
-                            **worn),
-            "bath": Room(t + "bathroom", "bathroom", (120, 200, 230), bath, F_BATH, **worn)}
+                            **worn()),
+            "bath": Room(t + "bathroom", "bathroom", (120, 200, 230), bath, F_BATH, **worn())}
 
 
 # ---------------------------------------------------------------------------------------
@@ -611,7 +624,7 @@ STEELWORK = {name: _on_wall(name, "khrusch_steel_01", 2 * k, 1)
 # Factory (khrusch_factory.py). Room names are vanilla ones with fitting loot lists:
 # metalfabrication, metalshipping, factorystorage, weldingworkshop, controlroom, ...
 # ---------------------------------------------------------------------------------------
-W_FACTORY = CORRIDOR_PAINTS[1]
+W_FACTORY = DIRTY_PAINTS[1]
 F_FACTORY = _e("floors", "worn concrete slabs", Floor="industry_01_007")
 F_DECK = _e("floors", "rusty metal deck", Floor="industry_01_039")
 F_BRIDGE = _e("floors", "dark metal grating", Floor="industry_01_012")
@@ -626,8 +639,7 @@ def factory_rooms():
         "void": Room("Open to below", "empty", (40, 40, 60), None, None),
         "deck": Room("Gallery", "metalfabrication", (200, 150, 110), W_FACTORY, F_DECK),
         "bridge": Room("Bridge", "metalfabrication", (170, 120, 90), None, F_BRIDGE),
-        "corridor": Room("Factory corridor", "hall", (120, 190, 170), W_FACTORY, F_UTILITY,
-                         grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK),
+        "corridor": Room("Factory corridor", "hall", (120, 190, 170), W_FACTORY, F_DIRTY, **GRIMY),
     }
 
 
@@ -654,8 +666,7 @@ FACTORY_ROOMS = {       # kind: (label, internal name, colour, walls, floor)
 
 def factory_room(kind, tag=""):
     label, internal, colour, wall, floor = FACTORY_ROOMS[kind]
-    return Room(f"{label} {tag}".strip(), internal, colour, wall, floor,
-                grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
+    return Room(f"{label} {tag}".strip(), internal, colour, wall, floor, **GRIMY)
 
 
 def _run(ts, tiles, along):
@@ -749,13 +760,13 @@ GROUND_PAVING = ["floors_exterior_tilesandstone_01_3"]      # concrete slabs
 # Variants: tiles that take turns on the map, so that wear doesn't repeat on every square.
 # BuildingEd tile name -> ([tile], [odds]). The templates keep the first one.
 # ---------------------------------------------------------------------------------------
-VARIANTS = {"khrusch_floors_01_000": ([f"khrusch_floors_01_{v:03d}" for v in range(8)],
-                                      [25, 25, 24, 5, 5, 6, 5, 5])}
-for _p, _entry in enumerate(CORRIDOR_PAINTS):
+VARIANTS = {f"khrusch_floors_01_{_v:03d}": ([f"khrusch_floors_01_{_v + _k:03d}" for _k in range(8)], _odds)
+            for _v, _odds in ((0, [28, 28, 28, 4, 4, 2, 4, 2]), (8, [25, 25, 24, 5, 5, 6, 5, 5]))}
+for _p, _entry in enumerate(CORRIDOR_PAINTS + DIRTY_PAINTS):
     for _f_, _side in enumerate(("West", "North")):        # plain, plain, peeling, leak, crack, scrawl
         VARIANTS[_entry.tile(_side)] = (
             [_entry.tile(_side)] + [f"khrusch_walls_04_{10 * _p + 2 * _v + _f_:03d}" for _v in range(5)],
-            [34, 34, 12, 7, 9, 4])
+            [34, 34, 12, 7, 9, 4] if _entry in DIRTY_PAINTS else [42, 42, 5, 3, 5, 3])
 
 
 def vary(tile, x, y, level):

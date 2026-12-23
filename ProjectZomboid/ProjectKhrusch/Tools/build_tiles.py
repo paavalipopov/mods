@@ -15,7 +15,8 @@ The drawing is in tile_walls.py, tile_windows.py and tile_props.py. Tilesets (8 
   khrusch_walls_02     wall pieces with the wide opening, 4 per wall style in the order of
                        kit.WIDE_WALLS, then the same for wall grime (kit.WIDE_GRIME)
   khrusch_walls_03     the same for the narrow window, 2 per wall style (kit.NARROW_WALLS)
-  khrusch_walls_04     worn variants of the corridor paints: 10 per paint, W and N for each
+  khrusch_walls_04     worn variants of the corridor paints: 10 per paint, W and N for each; the
+                       three tidy ones, then the three dirty ones
   khrusch_windows_01   the living-room window, two squares wide, in two halves (A 0-7, B 8-15; each
                        W, N closed, then open, smashed and without glass, as in vanilla), and the
                        narrow window for kitchens and stair halls (C, 16-23)
@@ -25,7 +26,7 @@ The drawing is in tile_walls.py, tile_windows.py and tile_props.py. Tilesets (8 
                        Their light comes from ProjectKhrusch_EmergencyLights.lua, not from the tile,
                        so it shines with the power off
   khrusch_doors_01     steel flat doors, 4 per style (kit.DOORS_FLAT): W, N, open W, open N
-  khrusch_floors_01    old concrete, 8 variants
+  khrusch_floors_01    old concrete, 8 variants: tidy (0-7) and dirty (8-15)
   khrusch_props_01     foot grates (0, 1), rag mats (2, 3), mailboxes (8-23)
   khrusch_stairs_01    concrete steps in vanilla's layout: W 0-2, N 8-10
   khrusch_railings_01  painted railings, 8 per paint: level W, N, NW, SE, then for a north flight
@@ -44,8 +45,8 @@ import tile_steel as steel
 import tilepack as T
 from pzdata import norm
 from pzpack import Sprites
-from tile_base import corner_geometry, frame, wall_columns
-from tile_walls import PAINTS, WEAR, aggregate, faded, painted, panel
+from tile_base import DIRTY, TIDY, corner_geometry, frame, wall_columns
+from tile_walls import WEAR, aggregate, faded, painted, panel
 from tile_windows import (CURTAIN_SIDES, GRILLES, SHAPE, STATES, barred_props, barred_window,
                           curtain_props, wide_curtain, wide_grime, wide_wall, wide_window,
                           window_props)
@@ -64,9 +65,12 @@ OFFSETS = (0, 1, 2, 3, 8, 9, 10, 11)
 STYLES = [
     ("concrete panels", 0, "walls_garage_02", 16, "panel"),
     ("concrete parapet", 4, "walls_garage_02", 20, "aggregate"),
-    ("green paint, whitewash", 16, "walls_interior_house_03", 20, "green"),
-    ("blue paint, whitewash", 20, "walls_interior_house_03", 20, "blue"),
-    ("brown paint, whitewash", 32, "walls_interior_house_03", 20, "brown"),
+    ("leaf paint, whitewash", 16, "walls_interior_house_03", 20, ("leaf", TIDY)),
+    ("pine paint, whitewash", 20, "walls_interior_house_03", 20, ("pine", TIDY)),
+    ("washed paint, whitewash", 32, "walls_interior_house_03", 20, ("washed", TIDY)),
+    ("dirty leaf paint", 36, "walls_interior_house_03", 20, ("leaf", DIRTY)),
+    ("dirty pine paint", 68, "walls_interior_house_03", 20, ("pine", DIRTY)),
+    ("dirty washed paint", 80, "walls_interior_house_03", 20, ("washed", DIRTY)),
     ("faded floral wallpaper", 48, "walls_interior_house_03", 52, "faded"),
     ("faded pink wallpaper", 52, "walls_interior_house_04", 52, "faded"),
     ("faded green damask", 64, "walls_interior_house_02", 84, "faded"),
@@ -201,7 +205,8 @@ class Sheets:
 
 def walls(S):
     ts = S.tileset("khrusch_walls_01", 1, max(b for _, b, *_ in STYLES) + 12)
-    worn = S.tileset("khrusch_walls_04", 7, 10 * len(PAINTS))
+    paints = [how for *_, how in STYLES if isinstance(how, tuple)]
+    worn = S.tileset("khrusch_walls_04", 7, 10 * len(paints))
     for label, base, src, sbase, how in STYLES:
         # Wall geometry comes from the plain W and N pieces of the same vanilla style
         geo_w = wall_columns(frame(S.sprites, f"{src}_{sbase}"))
@@ -218,17 +223,18 @@ def walls(S):
             elif how == "faded":
                 img = faded(img, name)
             else:
-                img = painted(how)(img, corner_geometry(off, geo_w, geo_n), off)
+                img = painted(how[0], dirt=how[1])(img, corner_geometry(off, geo_w, geo_n), off)
             props = S.props(f"{src}_{sbase + off}")
             for key in ("CornerNorthWall", "CornerWestWall"):
                 if key in props:
                     props[key] = f"{ts.name}_{base + int(props[key].rsplit('_', 1)[1]) - sbase}"
             S.put(ts, base + off, img, props)
-        if how in PAINTS:                 # the other variants of its plain W and N pieces
+        if how in paints:                 # the other variants of its plain W and N pieces
             for v in range(1, len(WEAR)):
+                paint = painted(how[0], v, how[1])
                 for f, geo in enumerate((geo_w, geo_n)):
-                    S.put(worn, 10 * list(PAINTS).index(how) + 2 * (v - 1) + f,
-                          painted(how, v)(frame(S.sprites, f"{src}_{sbase + f}"), geo, f),
+                    S.put(worn, 10 * paints.index(how) + 2 * (v - 1) + f,
+                          paint(frame(S.sprites, f"{src}_{sbase + f}"), geo, f),
                           S.props(f"{src}_{sbase + f}"))
     # Outer walls with the seam between two panels on their left edge: W and N, plain pieces only
     for f, facing in enumerate("WN"):
@@ -305,12 +311,13 @@ def props(S):
             S.put(ts, 4 * d + k, P.steel_door(S.sprites, style, k),
                   dict(S.props(f"{tileset}_{base + k}"), MaterialType="Metal_Solid"))
 
-    ts = S.tileset("khrusch_floors_01", 9, len(P.SLABS), lambda i: ("preset_depthmaps_01", 0))
+    ts = S.tileset("khrusch_floors_01", 9, 2 * len(P.SLABS), lambda i: ("preset_depthmaps_01", 0))
     outline = frame(S.sprites, "floors_interior_tilesandwood_01_18")
-    for v in range(len(P.SLABS)):
-        S.put(ts, v, P.lay_flat(P.concrete_slab(v), outline),
-              {"CustomName": "Concrete Floor", "MaterialType": "Concrete", "attachedFloor": "",
-               "diamondFloor": "", "solidfloor": ""})
+    for k, dirt in enumerate((TIDY, DIRTY)):
+        for v in range(len(P.SLABS)):
+            S.put(ts, len(P.SLABS) * k + v, P.lay_flat(P.concrete_slab(v, dirt), outline),
+                  {"CustomName": "Concrete Floor", "MaterialType": "Concrete", "attachedFloor": "",
+                   "diamondFloor": "", "solidfloor": ""})
 
     ts = S.tileset("khrusch_props_01", 10, 24,
                    lambda i: ("floors_rugs_01", 0) if i < 8 else ("lighting_indoor_01", ON_WALL[i % 4]),
@@ -411,9 +418,9 @@ def contact_sheet(S):
     for label, base, *_ in STYLES:
         for off in (0, 1, 8) if f"{w1}_{base + 8}" in S.images and base != 4 else (0, 1, 2):
             cells.append((f"{base + off} {label[:7]}", [f"{w1}_{base + off}"]))
-    for p, paint in enumerate(PAINTS):
+    for p in range(len(kit.CORRIDOR_PAINTS + kit.DIRTY_PAINTS)):
         for v in range(1, len(WEAR)):
-            cells.append((f"{paint} {WEAR[v]}", [f"{w4}_{10 * p + 2 * (v - 1) + 1}"]))
+            cells.append((WEAR[v], [f"{w4}_{10 * p + 2 * (v - 1) + 1}"]))
     cells += [("lamp W", [f"{w1}_16", f"{lamps}_0"]), ("lamp N", [green, f"{lamps}_1"]),
               ("on column", [f"{lamps}_4"]), ("on column", [f"{lamps}_5"])]
     # The windows in their concrete wall: both halves of the wide one, and the narrow one
@@ -428,7 +435,7 @@ def contact_sheet(S):
                           [wall, f"khrusch_windows_02_{24 * g + 8 * h + 1}"]))
     for d, style in enumerate(P.DOORS):
         cells += [(f"door {style}", [f"khrusch_doors_01_{4 * d + k}"]) for k in range(4)]
-    cells += [(f"{what}", [f"khrusch_floors_01_{v}"]) for v, what in enumerate(P.SLABS)]
+    cells += [(what, [f"khrusch_floors_01_{v}"]) for v, what in enumerate(P.SLABS * 2)]
     cells += [("grate", ["khrusch_floors_01_0", f"khrusch_props_01_{k}"]) for k in (0, 1)]
     cells += [("rag mat", ["khrusch_floors_01_0", f"khrusch_props_01_{k}"]) for k in (2, 3)]
     for m, (paint, broken) in enumerate(P.MAILBOXES):

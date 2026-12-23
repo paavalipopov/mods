@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 import tilepack as T
-from tile_base import WALL_FACES, WALL_PLANES, frame, mix, noise, seeded, smooth
+from tile_base import DIRTY, WALL_FACES, WALL_PLANES, frame, mix, noise, seeded, smooth
 
 LAMP_FACINGS = ("W", "N", "E", "S")
 # Lamps on vanilla's steel column: the column's tile, and the plane of the flange we face
@@ -249,8 +249,9 @@ def lay_flat(tex, outline=None):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
 
 
-def concrete_slab(variant):
-    """One square of old concrete floor. All variants share their outer edge, so they join."""
+def concrete_slab(variant, dirt=DIRTY):
+    """One square of old concrete floor. All variants share their outer edge, so they join. dirt: how
+    much of the stains and trodden-in dirt (0-1)."""
     name, what = "floor/concrete", SLABS[variant]
     size = (TEXELS, TEXELS)
     q = np.arange(TEXELS)
@@ -263,9 +264,9 @@ def concrete_slab(variant):
         own = noise(seeded(f"{name}/{variant}/{scale}"), scale, scale, size, wrap_y=True)
         return edge * (0.3 if scale >= 10 else 1) * np.sqrt(1 - w) + own * np.sqrt(w)
 
-    a = np.ones(size + (3,), np.float32) * np.array(CONCRETE, np.float32)
-    a *= (1 + 0.055 * n(14) + 0.045 * n(5) + 0.035 * n(1.6))[..., None]
-    a *= (1 - 0.16 * np.clip(n(9) - 0.35, 0, 1))[..., None]          # dirt trodden in
+    a = np.ones(size + (3,), np.float32) * np.array(CONCRETE, np.float32) * (1.06 - 0.06 * dirt)
+    a *= (1 + (0.3 + 0.7 * dirt) * (0.055 * n(14) + 0.045 * n(5)) + 0.035 * n(1.6))[..., None]
+    a *= (1 - 0.16 * dirt * np.clip(n(9) - 0.35, 0, 1))[..., None]      # dirt trodden in
     grit = n(0.9)
     a *= np.where(grit > 1.15, 1.16, np.where(grit < -1.2, 0.80, 1.0))[..., None]
     rng = seeded(f"{name}/{variant}/extra")
@@ -292,7 +293,7 @@ def concrete_slab(variant):
         a = mix(a, (48, 45, 41), np.clip(m * 1.4, 0, 0.85))
         a = np.where((np.roll(m, 1, 0) > 0.3)[..., None], a * 1.10, a)
     elif what == "stain":
-        a *= (1 - 0.24 * smooth(patch(46, 50, 30, 23, 0.6), 0, 0.7))[..., None]
+        a *= (1 - 0.24 * (0.4 + 0.6 * dirt) * smooth(patch(46, 50, 30, 23, 0.6), 0, 0.7))[..., None]
     elif what == "patched":                     # newer cement
         m = patch(50, 45, 25, 19, 0.35) > 0
         a = np.where(m[..., None], a * 0.55 + np.array((136, 133, 126), np.float32) * 0.45, a)
@@ -444,8 +445,8 @@ def mail_props(facing, paint):
 STEPS_SOURCE = "location_hospitality_sunstarmotel_01"   # W 40-42, N 48-50
 RAIL_SOURCE = "fixtures_railings_01"
 RAIL_TILES = (28, 29, 30, 31, 4, 5, 6, 7)       # level W, N, corner, post; then down a north flight
-RAILS = {"green": ((70, 81, 66), (84, 48, 39)), "blue": ((66, 75, 84), (84, 48, 39)),
-         "brown": ((86, 70, 60), (66, 41, 34))}         # bars painted like the walls, handrail
+RAILS = {"leaf": ((68, 108, 84), (84, 48, 39)), "pine": ((60, 98, 82), (84, 48, 39)),
+         "washed": ((77, 112, 91), (84, 48, 39))}       # bars painted like the walls, handrail
 
 
 def concrete_steps(sprites, i):

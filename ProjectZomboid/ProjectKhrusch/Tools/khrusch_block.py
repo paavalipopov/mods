@@ -79,6 +79,10 @@ class Block:
         self.stories, self.themes = {}, {}
         for w in self.wings:
             self._plan_wing(w)
+        # A crossing where two or more poor wings meet is run down too
+        self.run_down = {(i, j) for i, j in self.crossings
+                         if sum(self.themes.get((w, 0)) == "poor wing" for w in (
+                             (i, j, False), (i - 1, j, False), (i, j, True), (i, j - 1, True))) > 1}
 
     def rng(self, name):
         return random.Random(f"{self.seed}/{name}")
@@ -155,7 +159,7 @@ class Block:
 def build_cell(plan, cx, cy, size=CELL):
     """-> the building with everything of the block that stands in cell (cx, cy)."""
     b = G.new_building(size, size, plan.floors + 1)     # the last one is the roof, with its booths
-    R = kit.rooms()
+    shared = {dirty: kit.rooms(dirty) for dirty in (False, True)}
     dx, dy = cx * size, cy * size
 
     def here(x, y, w=1, h=1):
@@ -178,7 +182,8 @@ def build_cell(plan, cx, cy, size=CELL):
         at = here(*plan.crossing_at(i, j), CROSS, CROSS)
         if not at:
             continue
-        rooms = dict(R, stairhall=kit.stairhall_room(kit.CORRIDOR_PAINTS[paint]))
+        dirty = (i, j) in plan.run_down
+        rooms = dict(shared[dirty], stairhall=kit.stairhall_room(paint, dirty))
         G.roof_booth(b.floors[plan.floors], plan.floors, *at, rooms, name=plan.name(i, j))
         for lv, f in enumerate(b.floors[:plan.floors]):
             G.crossing(f, lv, plan.floors, *at, rooms, corners=kinds, name=plan.name(i, j))
@@ -201,11 +206,13 @@ def build_cell(plan, cx, cy, size=CELL):
         x0, y0 = plan.wing_at(w)
         at = here(x0, y0, *((G.WING_D, WING_L) if vertical else (WING_L, G.WING_D)))
         name = wing_name(w)
-        corridor = kit.corridor_room(kit.CORRIDOR_PAINTS[plan.paints[w]])
+        paint = plan.paints[w]
+        corridors = {dirty: kit.corridor_room(paint, dirty) for dirty in (False, True)}
         i, j = w[:2]
         names = plan.name(i, j), plan.name(i, j + 1) if vertical else plan.name(i + 1, j)
         for lv, f in enumerate(b.floors[:plan.floors]):
             if at:
+                dirty = plan.themes[w, lv] != "mixed"
                 stories = plan.stories[w, lv]
                 rooms = {key: kit.flat_rooms(
                     f"{name} {lv}{key[0]}{key[1] + 1}", dirty=st in ("poor", "abandoned"),
@@ -218,11 +225,11 @@ def build_cell(plan, cx, cy, size=CELL):
                         kind = plan.rng(f"{name}/{side}/passage").choices(
                             list(SIDE_ROOMS), list(SIDE_ROOMS.values()))[0]
                         tag = f"{name}{side}"
-                        passages[side] = (kit.passage_room(tag, kit.CORRIDOR_PAINTS[plan.paints[w]]),
-                                          kit.side_room(kind, tag), kind)
-                G.wing(f, lv, *at, dict(R, corridor=corridor), rooms, seed=f"{plan.seed}/{name}",
-                       vertical=vertical, stories=stories, bars=lv == 0, passages=passages,
-                       ends=names)
+                        passages[side] = (kit.passage_room(tag, paint, dirty),
+                                          kit.side_room(kind, tag, dirty), kind)
+                G.wing(f, lv, *at, dict(shared[dirty], corridor=corridors[dirty]), rooms,
+                       seed=f"{plan.seed}/{name}", vertical=vertical, stories=stories, bars=lv == 0,
+                       passages=passages, ends=names)
             # Doors between the corridor and the crossing arms at both ends
             ends = (((x0 + FLAT_D + 1, y0, "N"), (x0 + FLAT_D + 1, y0 + WING_L, "N")) if vertical else
                     ((x0, y0 + FLAT_D + 1, "W"), (x0 + WING_L, y0 + FLAT_D + 1, "W")))
