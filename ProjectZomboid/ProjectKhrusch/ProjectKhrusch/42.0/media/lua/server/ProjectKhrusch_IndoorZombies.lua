@@ -1,18 +1,21 @@
--- ProjectKhrusch: zombies inside the block after a start in a flat.
+-- ProjectKhrusch: how many zombies stand in the block, and where.
 --
--- The game empties the building a new character starts in, and the whole Khrusch block is one
--- building, so a start in a flat would leave every room of the block empty. Right after a new
--- character starts, this marks some flats and service rooms as not visited again, except the
--- rooms around the start (your own flat), so the game fills them as their chunks load. Rooms
--- that are loaded already get zombies here, away from the start.
+-- The block is one building in each 256 x 256 cell, with thousands of rooms. Left alone, the game
+-- would put up to 40 zombies in every corridor, over 3,000 at once around a player, and it empties
+-- the whole building a new character starts in. So this script decides:
 --
--- Corridors, stair halls and other large rooms stay marked as visited, and this script fills
--- them when they load: the game puts up to 40 zombies in one corridor, which loaded over 3,000 at
--- once in a 6-floor block. The rooms still to fill are kept in the world's mod data, so they
--- survive a save.
+--   - In a new world, before anything loads, it picks some flats and service rooms and leaves them
+--     for the game to fill as their chunks load. The other rooms are marked as visited: empty.
+--   - Corridors, stair halls and other large rooms are filled by this script when they load. The
+--     ones still to fill are kept in the world's mod data, so they survive a save.
+--   - When a new character starts, the picked rooms of the start building are given back, except
+--     those around the start: your own flat stays empty.
+
+if isClient() then return end
 
 local KEEP_RADIUS = 6       -- rooms this close to the start stay empty: your flat
-local SAFE_RADIUS = 12      -- no zombie is placed closer than this to the start
+local SAFE_RADIUS = 12      -- no zombie is placed closer than this to a player
+local BLOCK_ROOMS = 1000    -- a building with more rooms than this is ours
 -- Expected zombies per square of floor, before the sandbox population multiplier
 local PER_SQUARE = {
     stairwell = 1 / 20,     -- stair halls
@@ -26,7 +29,8 @@ local PER_SQUARE = {
 local SHARE = { flat = 0.25, service = 0.5 }
 local SPREAD = 0.8          -- corridors and stair halls vary by this much around the average
 local FLAT = 7              -- squares: rooms this close together count as one flat
-local SERVICE = { laundry = true, garbage = true, storageunit = true, janitor = true }
+local SERVICE = { laundry = true, garbage = true, storageunit = true, janitor = true, post = true,
+    lobby = true }
 
 local DATA = "ProjectKhrusch_IndoorZombies"
 
@@ -44,10 +48,11 @@ local function kind(room)
     local name = room:getName()
     if name == "stairwell" then return "stairwell" end
     if SERVICE[name] then return "service" end
-    if name == "hall" and area(room) > 40 then return "corridor" end
-    if name == "metalfabrication" and area(room) > 300 then return "factory" end
     if name == "empty" then return nil end      -- open space above a factory hall: no floor
-    if area(room) > 30 then return "workroom" end
+    local squares = area(room)
+    if name == "hall" and squares > 40 then return "corridor" end
+    if name == "metalfabrication" and squares > 300 then return "factory" end
+    if squares > 30 then return "workroom" end
     return "flat"
 end
 
@@ -74,31 +79,6 @@ local function populationMultiplier()
     return (zc and tonumber(zc.PopulationMultiplier)) or 1
 end
 
--- Places zombies in a room whose squares are all loaded; returns nil if they aren't.
--- `room` holds x1, y1, x2, y2, z and the room's internal name.
-local function fill(room, count, px, py)
-    local cell = getCell()
-    if not cell:getGridSquare(room.x1, room.y1, room.z)
-            or not cell:getGridSquare(room.x2 - 1, room.y2 - 1, room.z) then
-        return nil
-    end
-    local placed = 0
-    for _ = 1, count do
-        for _ = 1, 8 do
-            local x, y = ZombRand(room.x1, room.x2), ZombRand(room.y1, room.y2)
-            local sq = cell:getGridSquare(x, y, room.z)
-            local r = sq and sq:getRoom()
-            if r and r:getRoomDef():getName() == room.name and sq:isFree(false)
-                    and (x - px) ^ 2 + (y - py) ^ 2 > SAFE_RADIUS ^ 2 then
-                addZombiesInOutfit(x, y, room.z, 1, nil, 50)
-                placed = placed + 1
-                break
-            end
-        end
-    end
-    return placed
-end
-
 local function countFor(room, what, mult)
     local expected = area(room) * PER_SQUARE[what] * mult
     if not SHARE[what] then
@@ -111,16 +91,68 @@ local function countFor(room, what, mult)
     return count
 end
 
+local function entryFor(room, count)
+    return { x1 = room:getX(), y1 = room:getY(), x2 = room:getX2(), y2 = room:getY2(),
+        z = room:getZ(), name = room:getName(), count = count }
+end
+
+local function players()
+    local list = {}
+    if isServer() then
+        local online = getOnlinePlayers()
+        for i = 0, online:size() - 1 do
+            list[#list + 1] = online:get(i)
+        end
+    else
+        for i = 0, getNumActivePlayers() - 1 do
+            list[#list + 1] = getSpecificPlayer(i)
+        end
+    end
+    return list
+end
+
+local function safe(x, y, people)
+    for _, p in ipairs(people) do
+        if (x - p:getX()) ^ 2 + (y - p:getY()) ^ 2 <= SAFE_RADIUS ^ 2 then
+            return false
+        end
+    end
+    return true
+end
+
+-- Places an entry's zombies if all its room's squares are loaded; returns nil if they aren't
+local function fill(entry, people)
+    local cell = getCell()
+    if not cell:getGridSquare(entry.x1, entry.y1, entry.z)
+            or not cell:getGridSquare(entry.x2 - 1, entry.y2 - 1, entry.z) then
+        return nil
+    end
+    local placed = 0
+    for _ = 1, entry.count do
+        for _ = 1, 8 do
+            local x, y = ZombRand(entry.x1, entry.x2), ZombRand(entry.y1, entry.y2)
+            local sq = cell:getGridSquare(x, y, entry.z)
+            local r = sq and sq:getRoom()
+            if r and r:getRoomDef():getName() == entry.name and sq:isFree(false) and safe(x, y, people) then
+                addZombiesInOutfit(x, y, entry.z, 1, nil, 50)
+                placed = placed + 1
+                break
+            end
+        end
+    end
+    return placed
+end
+
 -- Fills the corridors and halls that have loaded since the last call
 local function fillWaiting()
     local waiting = ModData.getOrCreate(DATA).rooms
-    local player = getSpecificPlayer(0)
-    if not waiting or not player then
+    local people = players()
+    if not waiting or #people == 0 then
         return 0
     end
     local total = 0
     for i = #waiting, 1, -1 do
-        local placed = fill(waiting[i], waiting[i].count, player:getX(), player:getY())
+        local placed = fill(waiting[i], people)
         if placed then
             total = total + placed
             table.remove(waiting, i)
@@ -129,71 +161,97 @@ local function fillWaiting()
     return total
 end
 
+-- Goes over one building of the block. Large rooms go to `waiting`; the other rooms are kept for
+-- the game or marked as visited.
+local function prepareBuilding(def, waiting, mult)
+    def:setAlarmed(false)
+    local rooms, kept = def:getRooms(), 0
+    for i = 0, rooms:size() - 1 do
+        local room = rooms:get(i)
+        local what = kind(room)
+        if what and SHARE[what] and chosen(room, what) then
+            kept = kept + 1
+        else
+            room:setExplored(true)
+            local count = what and not SHARE[what] and countFor(room, what, mult) or 0
+            if count > 0 then
+                waiting[#waiting + 1] = entryFor(room, count)
+            end
+        end
+    end
+    return kept
+end
+
+-- A new world: goes over the whole block before its chunks load
+local function prepare(isNewGame)
+    if not isNewGame then
+        return
+    end
+    local started = getTimestampMs()
+    local buildings = getWorld():getMetaGrid():getBuildings()
+    local waiting, mult = {}, populationMultiplier()
+    local found, kept = 0, 0
+    for i = 0, buildings:size() - 1 do
+        local def = buildings:get(i)
+        if def:getRooms():size() > BLOCK_ROOMS then
+            found = found + 1
+            kept = kept + prepareBuilding(def, waiting, mult)
+        end
+    end
+    if found == 0 then
+        return
+    end
+    ModData.getOrCreate(DATA).rooms = waiting
+    print(string.format("ProjectKhrusch: prepared %d buildings in %d ms: %d rooms left to the game, "
+        .. "%d corridors and halls to fill", found, getTimestampMs() - started, kept, #waiting))
+end
+
+-- A new character: gives the picked rooms of the start building back to the game
 local function release(player)
     local sq = player:getCurrentSquare()
     local building = sq and sq:getBuilding()
-    if not building then
-        return
-    end
-    local rooms = building:getDef():getRooms()
-    if rooms:size() < 1000 then
-        return      -- not the Khrusch block: leave the game's start rules alone
+    local rooms = building and building:getDef():getRooms()
+    if not rooms or rooms:size() <= BLOCK_ROOMS then
+        return      -- not the block: leave the game's start rules alone
     end
     local px, py, pz = player:getX(), player:getY(), math.floor(player:getZ())
-    local mult = populationMultiplier()
-    local waiting = {}
-    local visited, released, placed = 0, 0, 0
+    local people, mult = players(), populationMultiplier()
+    local released, placed = 0, 0
     for i = 0, rooms:size() - 1 do
         local room = rooms:get(i)
-        if room:isExplored() then
-            visited = visited + 1
-        end
         local what = kind(room)
-        local entry = { x1 = room:getX(), y1 = room:getY(), x2 = room:getX2(), y2 = room:getY2(),
-            z = room:getZ(), name = room:getName() }
-        if not what then
-            entry.count = 0
-        elseif not SHARE[what] then
-            entry.count = countFor(room, what, mult)
-            if entry.count > 0 then
-                waiting[#waiting + 1] = entry
-            end
-        elseif chosen(room, what)
+        if what and SHARE[what] and chosen(room, what)
                 and (room:getZ() ~= pz or distanceToRoom(room, px, py) > KEEP_RADIUS) then
             room:setExplored(false)
             released = released + 1
-            placed = placed + (fill(entry, countFor(room, what, mult), px, py) or 0)
+            placed = placed + (fill(entryFor(room, countFor(room, what, mult)), people) or 0)
         end
     end
-    local data = ModData.getOrCreate(DATA)
-    data.rooms = data.rooms or waiting      -- a second character keeps the first one's list
-    local common = #data.rooms
     placed = placed + fillWaiting()
-    print(string.format("ProjectKhrusch: start building has %d rooms, %d marked visited; %d released, "
-        .. "%d corridors and halls to fill, %d zombies placed in loaded rooms",
-        rooms:size(), visited, released, common, placed))
+    print(string.format("ProjectKhrusch: start building has %d rooms; %d given back to the game, "
+        .. "%d zombies placed in loaded rooms", rooms:size(), released, placed))
+end
+
+local function guarded(what, f, ...)
+    local ok, err = pcall(f, ...)
+    if not ok then
+        print("ProjectKhrusch: " .. what .. " failed: " .. tostring(err))
+    end
 end
 
 local function onTick()
     Events.OnTick.Remove(onTick)
     pending = false
     local player = getSpecificPlayer(0)
-    if not player or player:isDead() then
-        return
-    end
-    local ok, err = pcall(release, player)
-    if not ok then
-        print("ProjectKhrusch: indoor zombies failed: " .. tostring(err))
+    if player and not player:isDead() then
+        guarded("releasing rooms", release, player)
     end
 end
 
 -- Run once, on the first tick after a character starts (the game has emptied the building by then)
 local function schedule()
-    if pending then
-        return
-    end
     local player = getSpecificPlayer(0)
-    if not player or player:getHoursSurvived() > 1 then
+    if pending or not player or player:getHoursSurvived() > 1 then
         return
     end
     local md = player:getModData()
@@ -205,9 +263,12 @@ local function schedule()
     Events.OnTick.Add(onTick)
 end
 
+Events.OnInitGlobalModData.Add(function(isNewGame)
+    guarded("preparing rooms", prepare, isNewGame)
+end)
 Events.EveryOneMinute.Add(function()
     if not pending then
-        fillWaiting()
+        guarded("filling rooms", fillWaiting)
     end
 end)
 Events.OnNewGame.Add(schedule)
