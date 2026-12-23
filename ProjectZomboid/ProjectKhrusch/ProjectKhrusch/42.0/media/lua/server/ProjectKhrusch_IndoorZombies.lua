@@ -6,8 +6,8 @@
 -- rooms around the start (your own flat), so the game fills them as their chunks load. Rooms
 -- that are loaded already get zombies here, away from the start.
 --
--- Corridors, stair halls and factory halls stay marked as visited, and this script fills them
--- when they load: the game puts up to 40 zombies in one corridor, which loaded over 3,000 at
+-- Corridors, stair halls and other large rooms stay marked as visited, and this script fills
+-- them when they load: the game puts up to 40 zombies in one corridor, which loaded over 3,000 at
 -- once in a 6-floor block. The rooms still to fill are kept in the world's mod data, so they
 -- survive a save.
 
@@ -18,6 +18,7 @@ local PER_SQUARE = {
     stairwell = 1 / 20,     -- stair halls
     corridor = 1 / 15,      -- wing corridors (internal name "hall", but long)
     factory = 1 / 60,       -- factory halls and galleries, thousands of squares each
+    workroom = 1 / 25,      -- any other room larger than a room in a flat (stores, offices)
     flat = 1 / 70,          -- rooms in flats
     service = 1 / 50,       -- laundries, rubbish rooms, storage, electrical rooms
 }
@@ -46,6 +47,7 @@ local function kind(room)
     if name == "hall" and area(room) > 40 then return "corridor" end
     if name == "metalfabrication" and area(room) > 300 then return "factory" end
     if name == "empty" then return nil end      -- open space above a factory hall: no floor
+    if area(room) > 30 then return "workroom" end
     return "flat"
 end
 
