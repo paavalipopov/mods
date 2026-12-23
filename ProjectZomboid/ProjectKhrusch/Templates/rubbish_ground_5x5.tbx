@@ -37,7 +37,7 @@
   <tile enum="NorthDoor" tile="khrusch_walls_01_011"/>
  </tile_entry>
  <tile_entry category="floors">
-  <tile enum="Floor" tile="khrusch_floors_01_000"/>
+  <tile enum="Floor" tile="khrusch_floors_01_008"/>
  </tile_entry>
  <tile_entry category="grime_floor">
   <tile enum="West" tile="overlay_grime_floor_01_000"/>
