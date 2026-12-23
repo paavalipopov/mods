@@ -8,9 +8,10 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 
 - A world of its own on 3 × 3 cells of 256 × 256 squares: 9 × 9 courtyards, 6 floors and a flat roof, with grass and a road around it. A factory takes the courtyard in the middle. Pictures: `Previews/map_*.png`.
 - About 14,400 flats with stories: most are lived in, some poor (mattresses, boxes), empty (only the fittings) or abandoned (what was left behind, junk, darker grime). Some wings are poor on every floor, and some single floors are poor.
-- Halls are steel and concrete: dark paint brushed over streaked whitewash, concrete floors, steel gates between corridors and crossings, pipes, switch cabinets, painted notices.
+- Halls are steel and concrete: leaf-green paint with a hint of blue, brushed over streaked whitewash; concrete floors, steel gates between corridors and crossings, dark steel railings, pipes, switch cabinets, painted notices.
+- Poor wings and floors, crossings where two poor wings meet, and the factory are run down: darker streaks and stains, more damage, grime along the walls. The rest carries much less dirt.
 - Every crossing has a name of letters and numbers, painted on its walls and beside the doors at the corridor ends. Numbers go up to the east, letters to the south; HVS-374 is the north-west corner of the factory. They are painted through a stencil, with the floor's letter as tall as both lines. Floors have Cyrillic letters from the ground up: А, Б, В, Г, Д, Е. North and west flats have their number by the door (05Б).
-- On the ground floor, the flat in the middle of each side of a wing is a passage out to the courtyard, with mailboxes and a side room: a mailroom, a caretaker's post or a pram store. Ground-floor windows have sunburst grilles. The outer crossings have entrances.
+- On the ground floor, the flat in the middle of each side of a wing is a passage out to the courtyard, with mailboxes and a side room: a mailroom, a caretaker's post or a pram store. Ground-floor windows have sunburst grilles: a big sun in a lower corner and a few thick rays. The outer crossings have entrances.
 - You start in a flat's hall, anywhere or beside the factory.
 - Build: `python Tools/build_map.py` (`--courts`, `--floors`, `--seed`, `--no-factory`, `--no-previews`, `--jobs`). It writes the map into `ProjectKhrusch/common/media/maps/ProjectKhrusch/`, which git ignores. `--courts 3` builds a block that fits in one cell, for quick tests. The map must stay in `common/`: in 42.23 the game missed a map kept in the `42.0/` version folder when the mod had no `common/` folder.
 - Play: `Tools\Stage-Release.ps1` copies the mod to `Zomboid\mods\ProjectKhrusch`. Enable it in Mods and restart the game; Solo then shows Select World, with "Khrusch". `TESTING.md` lists what to look at. A saved world keeps the map it was made with, so start a new one after a rebuild.
@@ -46,16 +47,17 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 
 | Tileset | What | Drawn in |
 | --- | --- | --- |
-| `khrusch_walls_01`, `_04` | outer concrete panels, roof parapet, corridor walls in green, blue and brown with worn variants, three faded wallpapers | `tile_walls.py` |
+| `khrusch_walls_01`, `_04` | outer concrete panels, roof parapet, corridor walls in three close shades of green, tidy and dirty, with worn variants, three faded wallpapers | `tile_walls.py` |
 | `khrusch_walls_02`, `_03` | wall pieces around our windows, in the order of `WIDE_WALLS` and `NARROW_WALLS` in `kit.py`; a new wall style with such a window needs a place in those lists | `tile_windows.py` |
 | `khrusch_windows_01`, `_02`, `khrusch_curtains_01` | the wide window in two halves (A 0–7, B 8–15) and the narrow one (C 16–23), plain and with grilles; their curtains | `tile_windows.py` |
 | `khrusch_doors_01` | steel doors: four for flats, the gate, the service door | `tile_props.py` |
-| `khrusch_floors_01`, `khrusch_stairs_01`, `khrusch_railings_01` | concrete floors and steps, painted railings | `tile_props.py` |
+| `khrusch_floors_01`, `khrusch_stairs_01`, `khrusch_railings_01` | concrete floors (tidy and dirty) and steps, painted railings (not in the map now) | `tile_props.py` |
 | `khrusch_fixtures_01`, `khrusch_props_01` | red lamps on walls and steel columns; foot grates, rag mats, mailboxes | `tile_props.py` |
 | `khrusch_signs_01`, `khrusch_steel_01` | names, floor letters, flat numbers, arrows, notices; cabinets, pipes, vents, conduit | `tile_signs.py`, `tile_steel.py` |
 
 - Outer walls: seams along every floor and between panels, one panel per room (`layout.py` places the vertical seams; rooms over 5 squares get several panels).
 - Wear: `VARIANTS` in `kit.py` lists tiles that take turns on the map, picked by place. All variants of a wall or floor share their edges, so any two can stand side by side.
+- Dirt: `TIDY` and `DIRTY` in `tile_base.py` set how strong the streaks, stains and grime are. Rooms of the common space come in both kinds (`dirty=` in `kit.py`); `khrusch_block.py` decides where.
 - Signs and steelwork are `WallOverlay` tiles: the game makes them part of the wall, and any number can share a square. They only work on north and west walls, the ones we see from inside. The letters are strokes of our own, so the build needs no font.
 - Nothing that lies on the wall may share a pixel with a window: they are at the same depth, and the game mixes them in a dotted pattern. So the reveal stops where the frame starts, wall grime has its own pieces (`WIDE_GRIME`), and the grilles are drawn into the window itself.
 - Barred windows carry the property of vanilla's jail windows, `makeWindowInvincible`.
@@ -112,7 +114,7 @@ The whole block is one building on purpose: the game hides the upper floors of t
 - Level railings are walls (`fixtures_railings_01_028`–`031`, repainted): they are hoppable, and a sheet rope can be tied to them. The sloping ones beside the stairs are furniture on the west edges of three squares. `kit.Railing` holds both kinds of one style.
 - Furniture orientation (W/N/E/S) names the wall a piece stands against: a W piece faces east. Pieces against south or east walls face away from the camera, as in vanilla.
 - Rugs sit in BuildingEd's floor-furniture layer, under other furniture.
-- Grime (dirt along the bottom of walls and the floor beside them) is set per room: dark in corridors and service rooms, brown in flats. The stair hall has floor grime only, because wall grime would also smear the railings.
+- Grime (vanilla's dirt along the bottom of walls and the floor beside them) is set per room: dark in run-down corridors, stair halls and flats, brown in some rooms of the other flats, none in tidy corridors.
 - Each flat's furniture comes from a random generator seeded with the flat's place and floor, so rebuilding gives the same flats.
 - Doors: ours are steel, for flats, service rooms, and the gates between corridors and crossings and on the way in; doors inside flats are vanilla's plain white panel doors (`fixtures_doors_01_000`). A door's frame comes from the wall it sits in, so it follows the room's wallpaper.
 - Red lamps: in corridors, every 3 or 4 squares on alternate walls; two on every arm of a stair hall. No square of a corridor or stair hall is farther than about 4 squares from one.
