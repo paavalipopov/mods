@@ -129,6 +129,8 @@ def main():
     ap.add_argument("--courts", type=int, default=3)
     ap.add_argument("--floors", type=int, default=6)
     ap.add_argument("--seed", default="khrusch")
+    ap.add_argument("--factory", action="store_true",
+                    help="put the draft factory in the middle courtyard")
     ap.add_argument("--no-previews", action="store_true")
     a = ap.parse_args()
 
@@ -136,7 +138,8 @@ def main():
     import build_tiles   # our own tiles first: the map uses them
     build_tiles.build(preview=not a.no_previews)
     b, info = KB.build_block(courts=a.courts, floors=a.floors, seed=a.seed,
-                             origin=(24, 24) if a.courts == 3 else (40, 40))
+                             origin=(24, 24) if a.courts == 3 else (40, 40),
+                             factories=[(a.courts // 2, a.courts // 2)] if a.factory else [])
     print(f"block: {a.courts} x {a.courts} courtyards, {a.floors} floors, "
           f"{len(b.rooms())} BuildingEd rooms ({time.time() - t0:.1f}s)")
 

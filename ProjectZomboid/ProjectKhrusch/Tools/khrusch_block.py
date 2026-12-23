@@ -9,11 +9,13 @@ set inside one 256 x 256 cell with open ground around it.
   - Flats get stories (normal, poor, empty, abandoned); some wings are poor throughout
     and some floors of a wing are poor. Everything is seeded, so rebuilding gives the
     same block.
+  - A courtyard can be a factory instead, with its four wings (khrusch_factory.py).
 """
 import random
 from collections import Counter
 
 import kit
+import khrusch_factory as F
 import khrusch_gen as G
 from khrusch_gen import CROSS, WING_L, FLAT_D, FLATS_PER_SIDE
 
@@ -42,6 +44,11 @@ def wing_name(w):
     return f"{'V' if vertical else 'H'}{i}{j}"
 
 
+def court_wings(i, j):
+    """The four wings around courtyard (i, j): north, south, west and east."""
+    return [(i, j, False), (i, j + 1, False), (i, j, True), (i + 1, j, True)]
+
+
 def plan_stories(wings, floors, seed):
     """-> ({(wing, level): {(side, i): story}}, {(wing, level): theme})"""
     plan, themes = {}, {}
@@ -62,8 +69,10 @@ def plan_stories(wings, floors, seed):
     return plan, themes
 
 
-def build_block(courts=3, floors=6, origin=(24, 24), size=256, seed="khrusch"):
+def build_block(courts=3, floors=6, origin=(24, 24), size=256, seed="khrusch", factories=()):
     """-> (building, info). The building covers the whole size x size cell.
+
+    factories: courtyards (i, j) that become factories.
 
     info: "spawns" [(x, y, z)] in flat halls, "stories" Counter, "themes", "origin",
     "extent" (block width).
@@ -84,7 +93,8 @@ def build_block(courts=3, floors=6, origin=(24, 24), size=256, seed="khrusch"):
             rng.shuffle(kinds)
             corners[i, j] = tuple(kinds)
 
-    wings = wing_list(courts)
+    taken = {w for ij in factories for w in court_wings(*ij)}
+    wings = [w for w in wing_list(courts) if w not in taken]
     plan, themes = plan_stories(wings, floors, seed)
     info = {"spawns": [], "stories": Counter(), "themes": themes, "origin": origin,
             "extent": ext, "courts": courts, "floors": floors}
@@ -96,6 +106,10 @@ def build_block(courts=3, floors=6, origin=(24, 24), size=256, seed="khrusch"):
 
     for i, j in corners:
         G.roof_booth(b.floors[floors], floors, ox + MODULE * i, oy + MODULE * j, R)
+
+    for i, j in factories:
+        F.factory(b, ox + MODULE * i + CROSS, oy + MODULE * j + CROSS, floors,
+                  seed=f"{seed}/factory{i}{j}")
 
     for lv, f in enumerate(b.floors[:floors]):
         for (i, j), kinds in corners.items():
