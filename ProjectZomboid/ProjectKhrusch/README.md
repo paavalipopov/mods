@@ -48,7 +48,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 - `khrusch_windows_01` holds the windows, white with a small vent pane: the living-room one is a squarish window over two squares, drawn in two halves (A 0–7, B 8–15) that open and break on their own; the narrow one (C 16–23) is for kitchens and stair halls. `khrusch_curtains_01` holds their curtains.
   - `khrusch_walls_02` and `khrusch_walls_03` hold the wall pieces for them, in the order of `WIDE_WALLS` and `NARROW_WALLS` in `kit.py`; `layout.py` puts them in. A new wall style needs a place in those lists first.
   - Nothing that lies on the wall may share a pixel with the window: they are at the same depth, and the game mixes them in a dotted pattern. So the reveal stops where the frame starts, and wall grime has its own pieces (`WIDE_GRIME`).
-  - `depthmaps/DEPTH_*.png` tells the game what stands in front of what. Without it, the curtains hung in front of a bed against the same wall. `tileGeometry.txt` gives the curtains' position on each window.
+  - `common/media/depthmaps/DEPTH_*.png` and `common/media/tileGeometry.txt` tell the game what stands in front of what. They must be in `common/` (in 42.23 the game skipped them in `42.0/`), and curtains must be `Translucent`; otherwise curtains hang in front of a bed against the same wall.
 - It writes `ProjectKhrusch/42.0/media/texturepacks/ProjectKhrusch.pack` and `ProjectKhrusch/42.0/media/ProjectKhrusch.tiles`, which git ignores; `mod.info` loads them (`pack=`, `tiledef=`). `build_map.py` runs it first.
 - TileZed doesn't know these tilesets yet, so the templates show those walls, lamps and windows as missing tiles there.
 
