@@ -143,13 +143,17 @@ def wide_window(facing, half, state, ss=4):
 
 
 # ---------------------------------------------------------------------------------------
-# Grilles for the ground floor (Pavel's reference, Dec 23): rays from one lower corner, two arcs
-# and a frame, welded from thin bars. The wide window has one grille over both halves.
+# Grilles for the ground floor, after a photo Pavel sent: a sun in one lower corner and a frame,
+# welded from bars. The photo has 11 thin rays; at the game's scale they blurred together, so ours has
+# few, thick ones and a big sun, half a pane in radius. The wide window has one grille over both
+# halves.
 # ---------------------------------------------------------------------------------------
 # The same window with a grille, four kinds: where the sun rises (as seen in the picture) and
 # whether the bars are in front of the glass (seen from the street) or behind it (from inside)
 GRILLES = [("left", True), ("left", False), ("right", True), ("right", False)]
-GRILLE_PAINT, GRILLE_RUST = (206, 200, 184), (120, 74, 46)
+GRILLE_PAINT, GRILLE_RUST = (210, 204, 188), (120, 74, 46)
+# Degrees of the rays, and the width of rays, sun and frame
+GRILLE_WIDE, GRILLE_NARROW = ((18, 36, 54, 72), 3.4, 3.6, 2.8), ((28, 52, 73), 3.0, 3.2, 2.6)
 
 
 def _grille(facing, half, sun, ss=6):
@@ -170,24 +174,24 @@ def _grille(facing, half, sun, ss=6):
     def at(x, y):                            # x, y from the corner where the sun rises
         return (x0 + x if left else x1 - x), y0 + y
 
-    rays, small = (11, 9.0) if half != "C" else (7, 6.5)
+    rays, ray_w, sun_w, frame_w = GRILLE_NARROW if half == "C" else GRILLE_WIDE
+    radius = w / 2 if half == "C" else w / 4                # half a pane
     lines = []
-    for k in range(rays):
-        a = math.radians(4 + 82 * k / (rays - 1))
+    for a in map(math.radians, rays):
         far = min(w / math.cos(a), h / math.sin(a))
-        lines.append([at(small * math.cos(a), small * math.sin(a)),
-                      at(far * math.cos(a), far * math.sin(a))])
-    for r in (small, min(w, h) * (0.8 if half != "C" else 1.0)):
-        arc = [(r * math.cos(math.radians(d)), r * math.sin(math.radians(d))) for d in range(0, 91, 3)]
-        lines.append([at(x, y) for x, y in arc if x <= w and y <= h])
-    border = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+        lines.append(([at(r * math.cos(a), r * math.sin(a)) for r in (radius, far)], ray_w))
+    arc = [math.radians(d) for d in range(0, 91, 3)]
+    lines.append(([at(radius * math.cos(a), radius * math.sin(a)) for a in arc], sun_w))
+    lines.append(([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], frame_w))
 
     img = Image.new("RGBA", (T.FRAME_W * ss, T.FRAME_H * ss), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    for drop, colour in ((0.75, tuple(int(c * 0.45) for c in GRILLE_PAINT)), (0, GRILLE_PAINT)):
-        for pts, width in [(q, 1.2) for q in lines] + [(border, 1.9)]:
+    # A dark edge first: the bars must stand out from the white frame and curtains behind them
+    edge = tuple(int(c * 0.36) for c in GRILLE_PAINT)
+    for drop, grow, colour in ((0.6, 1.5, edge), (0, 0, GRILLE_PAINT)):
+        for pts, width in lines:
             d.line([p(x - shift, y - drop) for x, y in pts], fill=colour + (255,),
-                   width=int(round(width * ss)))
+                   width=int(round((width + grow) * ss)), joint="curve")
     return img.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS)
 
 
