@@ -12,7 +12,6 @@ CONCRETE = (146, 147, 136)
 STREAK = (72, 74, 66)
 LIME = (178, 178, 165)                  # what is left of the whitewash
 PLASTER = (134, 131, 122)
-PAINT_LINE = (44, 42, 39)
 PAINT_SPLIT = 81                        # px over the floor
 SPAN, TALL = 64, 200                    # one square of wall as a texture: s across, t up
 WEAR = ("plain", "plain", "peeling", "leak", "crack", "scrawl")      # variants of a wall piece
@@ -133,34 +132,39 @@ def worn_paint(paint, variant):
     def n(scale_t, scale_s):
         return _joined(name, variant, scale_t, scale_s)
 
-    edge = PAINT_SPLIT + 1.1 * n(40, 9) + 0.5 * n(40, 3)            # the line was painted by hand
-    under = t < edge
-    a = np.where(under[..., None], np.array(lower, np.float32), np.array(CONCRETE, np.float32))
+    # The dark paint was brushed over the whitewash up to about the same height, with no line between
+    # them: a wavering edge that thins out over the last few px, bristle marks in it, a few runs
+    edge = PAINT_SPLIT + 1.5 * n(40, 9) + 0.9 * n(40, 3)
+    cover = smooth(edge - t + 1.8 * n(1.0, 6), -1.5, 3.0)
+    cover *= 1 - 0.5 * smooth(t, edge - 13, edge) * smooth(n(0.9, 9), 0.0, 1.0)
+
+    def by_paint(on_paint, on_wall):
+        return on_wall + (on_paint - on_wall) * cover
+
+    a = mix(np.full((TALL, SPAN, 3), CONCRETE, np.float32), lower, cover)
     huge, big, mid = n(30, 22), n(16, 13), n(5, 5)
     # Brush strokes run along the oil paint, the marks of the shuttering up the concrete
     a *= (1 + 0.075 * huge + 0.06 * big + 0.045 * mid
-          + np.where(under, 0.085 * n(0.9, 13), 0.03 * n(26, 1.2) + 0.03 * n(1.6, 1.6)))[..., None]
+          + by_paint(0.085 * n(0.9, 13), 0.03 * n(26, 1.2) + 0.03 * n(1.6, 1.6)))[..., None]
     # Water has run down the concrete for years: dark streaks, pale ones where the lime came out,
     # most of them from the ceiling and some of them over the paint
     tall = n(90, 1.3) + 0.55 * n(60, 3.2) + 0.35 * n(120, 7)
     fade = 0.45 + 0.55 * smooth(t, PAINT_SPLIT - 30 + 26 * n(70, 2.2), 175)
-    dark = smooth(tall, 0.05, 1.25) * fade * np.where(under, 0.34, 0.66)
+    dark = smooth(tall, 0.05, 1.25) * fade * by_paint(0.34, 0.66)
     a = mix(a, STREAK, dark)
     pale = smooth(-n(80, 1.7) - 0.3 * n(30, 6), 0.45, 1.3) * smooth(t, 60, 150)
-    a = mix(a, LIME, pale * np.where(under, 0.10, 0.42))
-    a = mix(a, older, np.where(under, 0.24, 0) * smooth(huge - 0.4 * big, 0.25, 1.4))
+    a = mix(a, LIME, pale * by_paint(0.10, 0.42))
+    a = mix(a, older, 0.24 * cover * smooth(huge - 0.4 * big, 0.25, 1.4))
     a *= (1 - 0.26 * smooth(t, 158 + 10 * big, 200))[..., None]
     # A greasy band where shoulders and hands touch the wall
-    band = np.exp(-((t - (PAINT_SPLIT + 13 + 3 * big)) / 13.0) ** 2) * ~under * (0.15 + 0.07 * mid)
+    band = np.exp(-((t - (PAINT_SPLIT + 6 + 3 * big)) / 15.0) ** 2) * (1 - cover) * (0.17 + 0.07 * mid)
     a *= 1 - band[..., None] * np.array([0.9, 1.0, 1.12], np.float32)
     # Chipped specks, mop water and boots along the floor
-    a = mix(a, older, ((n(1.4, 1.4) > 1.05) & under & (t > 6)) * 0.6)
-    a = mix(a, STREAK, ((n(1.5, 1.5) > 1.15) & ~under) * 0.45)
+    a = mix(a, older, ((n(1.4, 1.4) > 1.05) & (cover > 0.7) & (t > 6)) * 0.6)
+    a = mix(a, STREAK, ((n(1.5, 1.5) > 1.15) & (cover < 0.3)) * 0.45)
     dirt = np.clip(1 - t / (20 + 6 * n(60, 8) + 3 * n(60, 3)), 0, 1) ** 0.7
     a = mix(a * (1 - 0.50 * dirt)[..., None], (42, 40, 36), 0.22 * dirt)
     a = _damage(a, name, WEAR[variant], variant, t, s, older)
-    a = mix(a, PAINT_LINE, np.clip(1.6 - np.abs(t - edge), 0, 1) * (0.72 + 0.2 * mid))
-    a = mix(a, LIME, np.clip(1.2 - np.abs(t - edge + 2.2), 0, 1) * 0.16)      # light on its edge
     a += seeded(f"{name}/{variant}/grain").normal(0, 3.0, (TALL, SPAN, 1))
     return np.clip(a, 0, 255)
 
