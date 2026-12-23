@@ -1,16 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<building version="3" width="7" height="6" ExteriorWall="9" ExteriorWallTrim="0" Door="7" DoorFrame="5" Window="21" Curtains="1" Shutters="0" Stairs="20" RoofCap="0" RoofSlope="0" RoofTop="0" GrimeWall="0">
+<building version="3" width="7" height="6" ExteriorWall="9" ExteriorWallTrim="0" Door="7" DoorFrame="5" Window="23" Curtains="1" Shutters="0" Stairs="20" RoofCap="0" RoofSlope="0" RoofTop="0" GrimeWall="0">
  <tile_entry category="curtains">
   <tile enum="West" tile="fixtures_windows_curtains_01_008"/>
   <tile enum="East" tile="fixtures_windows_curtains_01_009"/>
   <tile enum="North" tile="fixtures_windows_curtains_01_010"/>
   <tile enum="South" tile="fixtures_windows_curtains_01_011"/>
- </tile_entry>
- <tile_entry category="curtains">
-  <tile enum="West" tile="fixtures_windows_curtains_01_012"/>
-  <tile enum="East" tile="fixtures_windows_curtains_01_013"/>
-  <tile enum="North" tile="fixtures_windows_curtains_01_014"/>
-  <tile enum="South" tile="fixtures_windows_curtains_01_015"/>
  </tile_entry>
  <tile_entry category="curtains">
   <tile enum="West" tile="khrusch_curtains_01_000"/>
@@ -23,6 +17,12 @@
   <tile enum="East" tile="khrusch_curtains_01_009"/>
   <tile enum="North" tile="khrusch_curtains_01_010"/>
   <tile enum="South" tile="khrusch_curtains_01_011"/>
+ </tile_entry>
+ <tile_entry category="curtains">
+  <tile enum="West" tile="khrusch_curtains_01_020"/>
+  <tile enum="East" tile="khrusch_curtains_01_021"/>
+  <tile enum="North" tile="khrusch_curtains_01_022"/>
+  <tile enum="South" tile="khrusch_curtains_01_023"/>
  </tile_entry>
  <tile_entry category="door_frames">
   <tile enum="West" tile="fixtures_doors_frames_01_000"/>
@@ -143,16 +143,16 @@
   <tile enum="North3" tile="location_hospitality_sunstarmotel_01_050"/>
  </tile_entry>
  <tile_entry category="windows">
-  <tile enum="West" tile="fixtures_windows_01_008"/>
-  <tile enum="North" tile="fixtures_windows_01_009"/>
- </tile_entry>
- <tile_entry category="windows">
   <tile enum="West" tile="khrusch_windows_01_000"/>
   <tile enum="North" tile="khrusch_windows_01_001"/>
  </tile_entry>
  <tile_entry category="windows">
   <tile enum="West" tile="khrusch_windows_01_008"/>
   <tile enum="North" tile="khrusch_windows_01_009"/>
+ </tile_entry>
+ <tile_entry category="windows">
+  <tile enum="West" tile="khrusch_windows_01_016"/>
+  <tile enum="North" tile="khrusch_windows_01_017"/>
  </tile_entry>
  <furniture layer="WallFurniture">
   <entry orient="W">
@@ -466,9 +466,9 @@
   <object type="door" FrameTile="5" x="1" y="4" dir="N" Tile="7"/>
   <object type="door" FrameTile="5" x="4" y="4" dir="N" Tile="7"/>
   <object type="door" FrameTile="5" x="5" y="4" dir="W" Tile="7"/>
-  <object type="window" CurtainsTile="3" ShuttersTile="0" x="1" y="0" dir="N" Tile="22"/>
-  <object type="window" CurtainsTile="4" ShuttersTile="0" x="2" y="0" dir="N" Tile="23"/>
-  <object type="window" CurtainsTile="2" ShuttersTile="0" x="5" y="0" dir="N" Tile="21"/>
+  <object type="window" CurtainsTile="2" ShuttersTile="0" x="1" y="0" dir="N" Tile="21"/>
+  <object type="window" CurtainsTile="3" ShuttersTile="0" x="2" y="0" dir="N" Tile="22"/>
+  <object type="window" CurtainsTile="4" ShuttersTile="0" x="5" y="0" dir="N" Tile="23"/>
   <object type="furniture" FurnitureTiles="0" orient="W" x="0" y="3"/>
   <object type="furniture" FurnitureTiles="0" orient="W" x="4" y="3"/>
   <object type="furniture" FurnitureTiles="0" orient="W" x="0" y="5"/>

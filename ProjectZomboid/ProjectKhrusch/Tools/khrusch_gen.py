@@ -163,8 +163,8 @@ def hang_curtains(windows, rng, story):
     odds = {"normal": (35, 50, 15), "poor": (25, 25, 50)}.get(story, (5, 15, 80))
     living, kitchen = (rng.choices(["closed", "open", None], odds)[0] for _ in range(2))
     for h, w in zip("AB", windows):
-        w.curtains = kit.CURTAINS_WIDE.get((h, living))
-    windows[-1].curtains = {"closed": kit.CURTAINS, "open": kit.CURTAINS_OPEN}.get(kitchen)
+        w.curtains = kit.CURTAINS_OURS.get((h, living))
+    windows[-1].curtains = kit.CURTAINS_OURS.get(("C", kitchen))
 
 
 def hall(p, rng):

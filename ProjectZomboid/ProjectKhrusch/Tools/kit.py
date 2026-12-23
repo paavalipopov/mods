@@ -34,7 +34,10 @@ def _f(label, corners=False, layer="Furniture", **orients):
 # ---------------------------------------------------------------------------------------
 # Walls (railings are walls too: steel balusters, hoppable, a sheet rope can be tied)
 # ---------------------------------------------------------------------------------------
-EXT_WALL = _walls("exterior_walls", "concrete with stones", "khrusch_walls_01", 0)   # ours
+EXT_WALL = _walls("exterior_walls", "concrete panels", "khrusch_walls_01", 0)   # ours
+# The same with the seam between two panels on its left edge (layout.py picks the places)
+EXT_SEAM = _e("exterior_walls", "concrete panels, seam", **dict(
+    EXT_WALL.tiles, West="khrusch_walls_01_012", North="khrusch_walls_01_013"))
 W_LAUNDRY = _e("interior_walls", "grey paint over white tiles",
                West="walls_interior_bathroom_01_016",
                North="walls_interior_bathroom_01_017",
@@ -85,35 +88,43 @@ BATH_TILES = [_walls("interior_walls", "white tiles, blue diamonds", "walls_inte
               _walls("interior_walls", "white tiles", "walls_interior_bathroom_01", 20),
               _walls("interior_walls", "yellow tiles", "walls_interior_bathroom_01", 96)]
 W_BATH = BATH_TILES[0]
-# Walls that can hold the wide window; build_tiles.py draws 4 pieces for each into
-# khrusch_walls_02, in this order: W and N for half A, W and N for half B
+# Walls that can hold our windows. build_tiles.py draws their pieces in this order: for the wide
+# window 4 each in khrusch_walls_02 (W and N for half A, W and N for half B), for the narrow one
+# 2 each in khrusch_walls_03 (W, N)
 WIDE_WALLS = [EXT_WALL] + WALLPAPERS
+NARROW_WALLS = [EXT_WALL, W_KITCHEN] + CORRIDOR_PAINTS
 
 
-def wide_wall(entry, window):
-    """The wall entry whose window pieces fit `window` (a TileEntry), or `entry` itself."""
+def window_wall(entry, window):
+    """The wall entry whose window pieces fit `window`, one of our windows (a TileEntry).
+    Other windows get `entry` itself; a wall we have no pieces for raises ValueError."""
     west = window.tile("West") or ""
     if not west.startswith("khrusch_windows_01_"):
         return entry
-    half = 0 if int(west.rsplit("_", 1)[1]) < 8 else 2
-    for k, e in enumerate(WIDE_WALLS):
+    half = int(west.rsplit("_", 1)[1]) // 8                  # 0 = A, 1 = B, 2 = C
+    walls, tiles, step = ((NARROW_WALLS, "khrusch_walls_03", 2) if half == 2 else
+                          (WIDE_WALLS, "khrusch_walls_02", 4))
+    for k, e in enumerate(walls):
         if e.tile("West") == entry.tile("West"):
-            base = 4 * k + half
+            base = step * k + (0 if half == 2 else 2 * half)
             return TileEntry(entry.category, dict(
-                entry.tiles, WestWindow=f"khrusch_walls_02_{base:03d}",
-                NorthWindow=f"khrusch_walls_02_{base + 1:03d}"), entry.label + ", wide window")
-    return entry
+                entry.tiles, WestWindow=f"{tiles}_{base:03d}",
+                NorthWindow=f"{tiles}_{base + 1:03d}"), entry.label + ", our window")
+    raise ValueError(f"no wall piece for {window.label} in {entry.label}")
 
 
-def wide_grime(entry, wall_tile):
-    """The grime tile for a wall piece from khrusch_walls_02, or None for other walls. Vanilla's
-    grime is cut for a normal window and would lie across the wide one's glass."""
-    if not (wall_tile or "").startswith("khrusch_walls_02_"):
+def window_grime(entry, wall_tile):
+    """The grime tile for one of the wall pieces above, or None for other walls. Vanilla's grime
+    is cut for its own windows and would lie across our glass."""
+    tileset, _, n = (wall_tile or "").rpartition("_")
+    walls, step = {"khrusch_walls_02": (WIDE_WALLS, 4),
+                   "khrusch_walls_03": (NARROW_WALLS, 2)}.get(tileset, (None, 0))
+    if walls is None:
         return None
-    for k, e in enumerate(WIDE_GRIME, len(WIDE_WALLS)):
-        if e is entry or e.tile("West") == entry.tile("West"):
-            return f"khrusch_walls_02_{4 * k + int(wall_tile.rsplit('_', 1)[1]) % 4:03d}"
-    return None
+    for k, e in enumerate(WIDE_GRIME, len(walls)):
+        if e.tile("West") == entry.tile("West"):
+            return f"{tileset}_{step * k + int(n) % step:03d}"
+    raise ValueError(f"no grime piece for {entry.label}")
 
 
 RAILING_EXT = _e("exterior_walls", "railing: steel balusters, wood handrail",
@@ -221,24 +232,20 @@ FRAME = _e("door_frames", "white frame",
 FRAME_DARK = _e("door_frames", "dark frame",
                 West="fixtures_doors_frames_01_004",
                 North="fixtures_doors_frames_01_005")
-WINDOW = _e("windows", "white wooden frame",
-            West="fixtures_windows_01_008",
-            North="fixtures_windows_01_009")
+# Kitchens and stair halls: a narrow white window, one pane with a small vent pane over it (ours)
+WINDOW = _e("windows", "narrow white window",
+            West="khrusch_windows_01_016",
+            North="khrusch_windows_01_017")
 # Living rooms: one squarish window two squares wide, in two halves (ours, build_tiles.py).
 # A is the half on the left as you look at it: the west square of a north wall, the south
 # square of a west wall. The wall pieces around it have a wider opening (WIDE_WALLS).
 WINDOW_WIDE = {h: _e("windows", f"wide white window, half {h}",
                      West=f"khrusch_windows_01_{b:03d}", North=f"khrusch_windows_01_{b + 1:03d}")
                for h, b in (("A", 0), ("B", 8))}
-CURTAINS_WIDE = {(h, st): _e("curtains", f"wide white curtains, half {h}, {st}",
+CURTAINS_OURS = {(h, st): _e("curtains", f"white curtains {h}, {st}",       # C: narrow window
                              **{side: f"khrusch_curtains_01_{b + 4 * (st == 'open') + k:03d}"
                                 for k, side in enumerate(("West", "East", "North", "South"))})
-                 for h, b in (("A", 0), ("B", 8)) for st in ("closed", "open")}
-CURTAINS_OPEN = _e("curtains", "white curtains, drawn back",
-                   West="fixtures_windows_curtains_01_012",
-                   East="fixtures_windows_curtains_01_013",
-                   North="fixtures_windows_curtains_01_014",
-                   South="fixtures_windows_curtains_01_015")
+                 for h, b in (("A", 0), ("B", 8), ("C", 16)) for st in ("closed", "open")}
 CURTAINS = _e("curtains", "white net curtains",
               West="fixtures_windows_curtains_01_008",
               East="fixtures_windows_curtains_01_009",

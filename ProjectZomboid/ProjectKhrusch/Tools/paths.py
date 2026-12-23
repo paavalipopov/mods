@@ -82,6 +82,11 @@ def texture_packs():
             for n in ("Tiles2x.pack", "Tiles2x.floor.pack")]
 
 
+def depth_map(tileset):
+    m = need(media(), "game media copy")
+    return need(os.path.join(m, "depthmaps", f"DEPTH_{tileset}.png"), f"depth map of {tileset}")
+
+
 def tilezed_file(name):
     t = tilezed()
     return need(t and os.path.join(t, name), name)

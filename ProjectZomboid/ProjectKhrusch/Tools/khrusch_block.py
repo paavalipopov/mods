@@ -130,7 +130,7 @@ def build_block(courts=3, floors=6, origin=(24, 24), size=256, seed="khrusch", f
                 if lv == 0:
                     f.door(x, y, d, tile=kit.DOOR_SECTION, frame=kit.FRAME_DARK)
                 else:
-                    f.window(x, y, d)
+                    f.window(x, y, d, curtains=None)
 
         for w in wings:
             i, j, vertical = w

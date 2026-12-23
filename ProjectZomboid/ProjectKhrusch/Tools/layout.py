@@ -230,7 +230,7 @@ def layout_floor(b, level, problems=None):
             _cut(s, o.dir, "Window")
             for pair in s.walls:
                 if pair[1] == ("West" if o.dir == "W" else "North") + "Window":
-                    pair[0] = kit.wide_wall(pair[0], o.tile)
+                    pair[0] = kit.window_wall(pair[0], o.tile)
             s.window = o.tile.tile("West" if o.dir == "W" else "North")
             if o.curtains:
                 if s.exterior:
@@ -261,6 +261,8 @@ def layout_floor(b, level, problems=None):
                 else:
                     sq[x, y].furniture.append(tile)
 
+    _panel_seams(f, sq)
+
     # Add grime along the walls of rooms that have it (none by doors on the floor)
     for (x, y), i in I.items():
         if i < 0:
@@ -274,7 +276,7 @@ def layout_floor(b, level, problems=None):
                 if en in ("North", "NorthWindow", "NorthWest"):
                     s.floor_grime.append(gf.tile("North"))
             if gw and gw.tile(en):
-                s.wall_grime.append(kit.wide_grime(gw, e.tile(en)) or gw.tile(en))
+                s.wall_grime.append(kit.window_grime(gw, e.tile(en)) or gw.tile(en))
 
     # Remove the floor above stairs on the floor below
     if level > 0:
@@ -287,6 +289,61 @@ def layout_floor(b, level, problems=None):
                     sq[x, y].floor = None
                     sq[x, y].notes.append("stairwell")
     return sq
+
+
+PANEL_MAX = 5        # squares: a longer panel is split
+
+
+def _panel_seams(f, sq):
+    """Give the concrete outer walls their vertical seams: one panel per room behind the wall.
+
+    - Long rooms get several panels, 3 and 4 squares wide in turn (flats have the same rhythm).
+    - A seam sits on the left edge of a plain wall piece as you look at it: the west edge of a
+      north wall, the south edge of a west wall. Windows and doors never get one."""
+    plain = kit.EXT_WALL.tile("West")
+
+    def piece(x, y, d):
+        """The [entry, enum] of our concrete on edge d of a square, or None."""
+        s = sq.get((x, y))
+        for p in s.walls if s else ():
+            if _real(p[0]) and p[0].tile("West") == plain and p[1].startswith(d):
+                return p
+        return None
+
+    for d in ("North", "West"):
+        runs = {}                              # along the wall: {line: [(position, room)]}
+        for (x, y), s in sq.items():
+            if s.exterior and piece(x, y, d):
+                room = f.room_at(x, y - 1) if d == "North" else f.room_at(x - 1, y)
+                if room is not None:
+                    # Positions grow to the right as you look at the wall
+                    line, pos = (y, x) if d == "North" else (x, -y)
+                    runs.setdefault(line, []).append((pos, room))
+        for line, items in runs.items():
+            items.sort(key=lambda i: i[0])
+            groups = []
+            for pos, room in items:
+                if groups and groups[-1][1] is room and groups[-1][0][-1] == pos - 1:
+                    groups[-1][0].append(pos)
+                else:
+                    groups.append(([pos], room))
+            for squares, _ in groups:
+                seams, start = [squares[0]], squares[0]
+                while squares[-1] + 1 - start > PANEL_MAX:
+                    for step in (4, 3, 5, 2):
+                        p = _at(piece, line, start + step, d)
+                        if p and p[1] == d:
+                            break
+                    start += step
+                    seams.append(start)
+                for pos in seams:
+                    p = _at(piece, line, pos, d)
+                    if p and p[1] == d:
+                        p[0] = kit.EXT_SEAM
+
+
+def _at(piece, line, pos, d):
+    return piece(pos, line, d) if d == "North" else piece(line, -pos, d)
 
 
 def _edge_has_wall(s, d):
