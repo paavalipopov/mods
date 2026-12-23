@@ -96,7 +96,7 @@ class Block:
                 for side in "NS" for k in range(FLATS_PER_SIDE) if lv > 0 or k != PASSAGE}
 
     def name(self, i, j):
-        """The name of crossing (i, j): letters by row and numbers by column, YYY-555 at the
+        """The name of crossing (i, j): letters by row and numbers by column, HVS-374 at the
         north-west corner of the middle courtyard."""
         middle = self.courts // 2
         return tile_signs.row_name(j - middle), tile_signs.column_name(i - middle)
