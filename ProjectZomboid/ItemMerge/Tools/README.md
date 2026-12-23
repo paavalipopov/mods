@@ -52,10 +52,12 @@ tabs aren't in this repository.
 
 ## Test server (since Dec 6, 2026)
 
-`server/` runs the Linux dedicated server (42.22.2) in Claude's device shell, with the tutorial map and this mod.
+`server/` runs the Linux dedicated server in Claude's device shell, with the tutorial map and this mod.
 
 - The server comes from `C:\Users\paava\pzserver-linux\server.tar`. It is the Linux server without
-  Muldraugh, music and videos, about 2 GB.
+  Muldraugh, music and videos, about 2 GB, from game 42.22.2.
+- `setup.sh` copies the installed game's Java, Lua and scripts over it, so tests run on the installed
+  version. The Linux libraries stay at 42.22.2, which works while the game's native methods don't change.
 - `bash server/setup.sh` unpacks it to `$HOME/pzserver` and writes the `itemmerge` profile to `$HOME/pzcache`.
   Run it once per session, since that disk is wiped when the session ends.
 - `bash server/start.sh <log name>` copies the mod folder (`../ItemMerge`), starts the server, waits for
