@@ -69,11 +69,11 @@ Lua in `ProjectKhrusch/42.0/media/lua/server/`:
 
 - `ProjectKhrusch_IndoorZombies.lua`: how many zombies stand in the block. Left alone, the game puts up to 40 in every corridor and empties the whole building a new character starts in. So in a new world, before anything loads, this leaves a quarter of the flats and half of the service rooms for the game to fill and marks the rest as visited. Corridors, stair halls and other rooms over 30 squares it fills itself as they load; the list is kept in the world's mod data. After a start it gives the picked rooms of the start building back, except the start flat, and keeps 12 squares around you clear. Densities are at the top of the file. It logs two lines to `console.txt`.
 - `ProjectKhrusch_EmergencyLights.lua`: puts a weak red light at each emergency lamp when its square loads, a wider one on the factory's columns. The light isn't on the grid, so it stays on after the power goes out.
-- `ProjectKhrusch_Siren.lua`: the block's alarm. The game gives alarms to whole buildings, so the block's own one is off. Instead, some sections (a courtyard with the wings north and west of it) have an air-raid siren: the first time somebody walks into one, it howls on the roof for 45 seconds and draws zombies from 100 squares around. The sandbox setting for house alarms decides how many sections have one, 1 in 10 by default. The sound is ours (`scripts/ProjectKhrusch_sounds.txt`, `sound/khrusch_siren.ogg`, made by `Tools/make_siren.py`); vanilla's house alarm stays as it is in other worlds.
+- `ProjectKhrusch_Siren.lua`: the block's alarm. The game gives alarms to whole buildings, and ours are too big for that, so those are off. Instead, some sections (a courtyard with the wings north and west of it) have an air-raid siren: the first time somebody walks into one, it howls on the roof for 45 seconds and draws zombies from 100 squares around. The sandbox setting for house alarms decides how many sections have one, 1 in 10 by default. The sound is ours (`scripts/ProjectKhrusch_sounds.txt`, `sound/khrusch_siren.ogg`, made by `Tools/make_siren.py`); vanilla's house alarm stays as it is in other worlds.
 - `ProjectKhrusch_Loot.lua`: what flats hold. Halls (`khruschhall`) have coats, shoes and small things by the door; rooms (`khruschroom`) have clothes, linen, books, tapes and dishes. Vanilla's own `hall` is a utility closet full of tools and scrap.
 - `ProjectKhrusch_Weather.lua`: weather isn't stored in the map; the game simulates it while you play. In the Khrusch world only, this pins the fog (0.7 of the thickest) and the cloud cover, keeps rain and snow at zero and stops each weather period as it starts.
 
-The whole block is one building on purpose: the game hides the upper floors of the building you are in, so separate buildings side by side would draw their upper floors over you.
+Each cell's part of the block is one building on purpose: the game hides the upper floors of the building you are in, so many small buildings side by side would draw their upper floors over you. At a cell border that still happens: from about 24 squares away, the next cell's roof covers the far end of a corridor.
 
 ## Tile images for TileZed
 
@@ -129,7 +129,8 @@ The whole block is one building on purpose: the game hides the upper floors of t
 - The roof is one more BuildingEd floor: it holds only the booths over the stair cores, 5 × 5 with a metal door on the south side.
 - Zombies are set per 8 × 8 chunk. Vanilla B42 cells use 0 to 10, mostly 0; the block uses 3 inside, 1 in crossings and 1 outside.
 - The block starts at (64, 64), a multiple of the 64-square module, so no wing or crossing lies across a cell border. A door, wall or parapet on the border belongs to the square east or south of it, and so to that cell.
-- The block is one building over all cells. The TIS tools make one per cell, as `lotgen.write` does; `lotgen.join_buildings` then moves all rooms into the header of cell 0, 0, with rects that run on into the other cells, and squares there have no room index. Vanilla does the same with a building that crosses a border (up to 71 squares past it, to the east or south).
+- The part of the block in one cell is one building, as the TIS tools would make it, because its rooms touch. `lotgen` could split it (per flat or per section) by changing the building list only.
+- One building over all cells is possible too: one header lists all rooms, with rects that run on into the other cells, as vanilla does for buildings that cross a border. It cured the roofs at the borders, but a new area took 11 seconds to load instead of 2, and running through new corridors stuttered (Dec 23, 42.23). So loading time grows with the number of rooms in a building.
 
 ## Next
 
