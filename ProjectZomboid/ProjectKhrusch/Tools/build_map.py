@@ -147,7 +147,7 @@ def build_one(job):
                               roof_extra=make_vents(plan, cx, cy),
                               beyond=lambda x, y: plan.under_roof(x + dx, y + dy))
     problems += lotgen.write(cm, cx, cy, MAP_DIR, tiledefs=TileDefs(),
-                             zombies=make_zombies(plan, cx, cy))
+                             zombies=make_zombies(plan, cx, cy), joined=(cx, cy) != plan.cells()[0])
     info = {"cell": [cx, cy], "rooms": len(cm.rooms), "buildings": len(cm.buildings),
             "largest_building_rooms": max((len(x) for x in cm.buildings), default=0),
             "squares": sum(len(st) for st in cm.levels.values()),
@@ -193,6 +193,8 @@ def main():
                   f"{info['seconds']}s")
             for p in problems[:10]:
                 print("    problem:", p)
+    if len(cells) > 1:
+        lotgen.join_buildings(MAP_DIR, cells, cells[0])
     spawns = plan.spawns()
     write_map_files(plan, spawns)
     names = sum((i.pop("room_names") for i in infos), Counter())

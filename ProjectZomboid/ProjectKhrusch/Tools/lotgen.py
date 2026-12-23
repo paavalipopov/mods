@@ -265,10 +265,12 @@ def _buildings(cm):
     cm.buildings = sorted(groups.values())
 
 
-def write(cm, cell_x, cell_y, outdir, tiledefs=None, zombies=None):
+def write(cm, cell_x, cell_y, outdir, tiledefs=None, zombies=None, joined=False):
     """Write X_Y.lotheader, world_X_Y.lotpack and chunkdata_X_Y.bin.
 
     - zombies(cx, cy) -> intensity byte per 8 x 8 chunk (vanilla B42 uses 0-10).
+    - joined: another cell's header will list this cell's rooms (join_buildings), so the squares
+      get no room index, like vanilla's squares of a building that belongs to the next cell.
     - tiledefs: pzdata.TileDefs, for chunkdata and for checking that every tile exists.
     Returns a list of warnings.
     """
@@ -294,7 +296,7 @@ def write(cm, cell_x, cell_y, outdir, tiledefs=None, zombies=None):
     for z, st in cm.levels.items():
         for (x, y), ts in st.items():
             cx, cy = x // L.CHUNK, y // L.CHUNK
-            room = cm.room_sq.get((x, y, z), -1)
+            room = -1 if joined else cm.room_sq.get((x, y, z), -1)
             chunks.setdefault((cx, cy), {})[x % L.CHUNK, y % L.CHUNK, z] = (
                 room, [index[t] for t in ts])
 
@@ -306,6 +308,34 @@ def write(cm, cell_x, cell_y, outdir, tiledefs=None, zombies=None):
     with open(os.path.join(outdir, f"chunkdata_{cell_x}_{cell_y}.bin"), "wb") as fh:
         fh.write(L.write_chunkdata(chunk_bits(cm, tiledefs)))
     return warnings
+
+
+def join_buildings(outdir, cells, home):
+    """Make the rooms of all these cells one building, listed in cell `home`'s header.
+
+    The game hides the upper floors of the building you are in, not those of the building next to
+    it, so a structure that goes on over cell borders has to be one building. Vanilla does the same
+    with a building that crosses a border: one header lists it, with room rects that run past that
+    cell (east and south only, so `home` is the north-west cell)."""
+    def path(c):
+        return os.path.join(outdir, f"{c[0]}_{c[1]}.lotheader")
+
+    headers = {}
+    for c in cells:
+        with open(path(c), "rb") as fh:
+            headers[c] = L.read_header(fh.read())
+    rooms = []
+    for c in sorted(cells, key=lambda c: c != home):    # home first: its squares keep their indices
+        dx, dy = (c[0] - home[0]) * L.CELL, (c[1] - home[1]) * L.CELL
+        for r in headers[c].rooms:
+            r.rects = [(x + dx, y + dy, w, d) for x, y, w, d in r.rects]
+            r.objects = [(kind, x + dx, y + dy) for kind, x, y in r.objects]
+        rooms += headers[c].rooms
+        headers[c].rooms, headers[c].buildings = [], []
+    headers[home].rooms, headers[home].buildings = rooms, [list(range(len(rooms)))]
+    for c, h in headers.items():
+        with open(path(c), "wb") as fh:
+            fh.write(L.write_header(h))
 
 
 def chunk_bits(cm, tiledefs):
