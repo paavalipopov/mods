@@ -69,14 +69,17 @@ def lamp_props(facing):
 DOOR_SOURCE = ("fixtures_doors_01", 52)         # closed W and N, open W and N
 DOOR_W, DOOR_H = 50, 153
 DOORS = {"brown": (88, 62, 48), "green": (62, 76, 62), "primer": (100, 62, 52),
-         "grey": (104, 104, 100), "gate": (76, 82, 80), "service": (94, 97, 92)}
+         "grey": (104, 104, 100), "gate": (76, 82, 80), "service": (94, 97, 92),
+         "yard": (80, 87, 84)}
+PANE = (9, 41, 79, 141)                         # the yard door's window: u from, to, v from, to
+PANE_GLASS = (150, 178, 184, 105)               # see-through, like vanilla's
 DOOR_RUST = (98, 58, 36)
 # Per picture: the first column of the leaf, is the lock on the left, how much light it gets
 LEAVES = ((8, True, 0.84), (69, False, 1.0), (54, False, 1.0), (22, True, 0.84))
 
 
 def _door_leaf(style, ss=6):
-    """The flat texture of one door, (DOOR_H, DOOR_W, 3), v up."""
+    """The flat texture of one door, (DOOR_H, DOOR_W, 4), v up."""
     rng = seeded(f"door/{style}")
     v, u = (g.astype(np.float32) for g in np.mgrid[0:DOOR_H, 0:DOOR_W])
 
@@ -142,6 +145,26 @@ def _door_leaf(style, ss=6):
                 line(25, 81, 25 + r * np.cos(a), 81 + r * np.sin(a), colour, width * 0.8)
         disc(25, 81, 3.6, black)
         disc(25, 81.5, 2.5, bright)
+    elif style == "yard":                       # out to a courtyard: wired glass behind two bars
+        box(3, 47, 3.5, 149.5, 1.1, raised=False)
+        u0, u1, v0, v1 = PANE
+        for x in np.arange(u0 + 4, u1, 5.4):
+            line(x, v0, x, v1, (176, 184, 182, 210), 0.45)
+        for y in np.arange(v0 + 4, v1, 5.4):
+            line(u0, y, u1, y, (176, 184, 182, 210), 0.45)
+        for y in (v0 + 20.5, v1 - 20.5):                        # the bars
+            line(u0, y - 0.9, u1, y - 0.9, black, 3.4)
+            line(u0, y, u1, y, steel, 2.2)
+        for x0, x1, y0, y1 in ((u0 - 3, u1 + 3, v1, v1 + 3), (u0 - 3, u1 + 3, v0 - 3, v0),
+                               (u0 - 3, u0, v0, v1), (u1, u1 + 3, v0, v1)):
+            rect(x0, x1, y0, y1, (92, 98, 95, 255))             # its frame, bolted on
+        box(u0 - 3, u1 + 3, v0 - 3, v1 + 3, 0.9)
+        box(u0, u1, v0, v1, 0.9, raised=False)
+        for x in (u0 - 1.5, (u0 + u1) / 2, u1 + 1.5):
+            for y in (v0 - 1.5, v1 + 1.5):
+                disc(x, y, 0.8, (30, 30, 28, 200))
+        rect(5, 45, 5, 27, (112, 112, 106, 255))                # kick plate
+        box(5, 45, 5, 27, 0.9)
     elif style == "service":                    # rooms off the stair halls: louvres at the bottom
         box(3.4, 46.6, 4, 149, 1.0, raised=False)
         box(9, 41, 12, 42, 0.8, raised=False)
@@ -165,8 +188,9 @@ def _door_leaf(style, ss=6):
         rect(41, 45.5, 60, 74, steel)
         box(41, 45.5, 60, 74, 0.6)
         disc(43.2, 63.5, 0.9, black)
-        disc(43.2, 92 if style == "grey" else 84, 1.9, steel)
-        disc(43.2, 92 if style == "grey" else 84, 0.8, black)
+        if style != "yard":
+            disc(43.2, 92 if style == "grey" else 84, 1.9, steel)
+            disc(43.2, 92 if style == "grey" else 84, 0.8, black)
     if style in ("green", "primer"):            # the handle: a bent bar, or a lever
         line(38.5, 56, 38.5, 80, black, 2.2)
         line(38.1, 56, 38.1, 80, bright, 1.0)
@@ -177,7 +201,7 @@ def _door_leaf(style, ss=6):
         line(43, 70, 34, 70, bright, 1.2)
 
     o = np.asarray(img.resize((DOOR_W, DOOR_H), Image.LANCZOS)).astype(np.float32)[::-1]
-    k = o[..., 3:] / 255
+    k = np.clip(o[..., 3:] / 255, 0, 1)
     paint = k[..., 0] <= 0.75                   # not the fittings
     a = np.ones((DOOR_H, DOOR_W, 3), np.float32) * np.array(DOORS[style], np.float32)
     a *= (1 + 0.05 * n(14, 10) + 0.03 * n(18, 1.0) + 0.02 * n(1, 1))[..., None]
@@ -193,7 +217,15 @@ def _door_leaf(style, ss=6):
     a = mix(a, (60, 40, 30), np.clip((worn - 1.75) * 2, 0, 1) * 0.7 * paint)
     a *= (1 - 0.2 * np.clip(n(40, 0.9) - 0.75, 0, 1) * smooth(v, 0, 50))[..., None]
     a += rng.normal(0, 2.0, (DOOR_H, DOOR_W, 1))
-    return np.clip(a, 0, 255)
+    alpha = np.full((DOOR_H, DOOR_W, 1), 255.0, np.float32)
+    if style == "yard":
+        u0, u1, v0, v1 = PANE
+        pane = ((u >= u0) & (u < u1) & (v >= v0) & (v < v1))[..., None]
+        glass = np.array(PANE_GLASS[:3], np.float32) * (1 + 0.10 * n(12, 9)[..., None])
+        glass += 26 * np.exp(-(((u - u0) * 1.2 - (v - v0) * 0.45 + 6) / 3.5) ** 2)[..., None]     # a reflection
+        a = np.where(pane, glass * (1 - k) + o[..., :3] * k, a)
+        alpha = np.where(pane, PANE_GLASS[3] + (255 - PANE_GLASS[3]) * k, alpha)
+    return np.clip(np.concatenate([a, alpha], 2), 0, 255)
 
 
 def steel_door(sprites, style, k):
@@ -207,6 +239,7 @@ def steel_door(sprites, style, k):
     # The edges of the leaf keep vanilla's shading
     shade = 0.35 + 0.75 * van[..., :3].mean(axis=2) / 128
     out[..., :3] = np.clip(np.array(DOORS[style], np.float32) * shade[..., None], 0, 255)
+    out[..., 3] = 255
     for i in range(DOOR_W):
         x = first + i
         ys = np.nonzero(vis[:, x])[0]
@@ -214,10 +247,17 @@ def steel_door(sprites, style, k):
             continue
         top, bottom = ys[0] + (3 if k < 2 else 4), ys[-1]
         for y in range(max(top, bottom - DOOR_H + 1), bottom + 1):
-            out[y, x, :3] = leaf[bottom - y, DOOR_W - 1 - i if lock_left else i] * light
-    out[..., 3] = 255
+            out[y, x] = leaf[bottom - y, DOOR_W - 1 - i if lock_left else i] * (light, light, light, 1)
     out[~vis] = 0
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
+
+
+def door_props(props, style):
+    """A vanilla door's properties, for ours. One with a window can be seen through."""
+    props = dict(props, MaterialType="Metal_Solid")
+    if style == "yard":
+        props.update(Material3="Glass", doorTrans="")
+    return props
 
 
 # ---------------------------------------------------------------------------------------

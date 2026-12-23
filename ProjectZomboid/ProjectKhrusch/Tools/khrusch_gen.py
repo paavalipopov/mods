@@ -564,8 +564,6 @@ def corridor_wall(w, level, seed, has_passage):
         if not (has_passage and k == PASSAGE):
             put(kit.SIGNS[f"flat {2 * k + 1}"], 7 * k + 3)
             put(kit.SIGNS[f"flat on {letter}"], 7 * k + 3)
-    if has_passage:
-        taken |= put(kit.SIGNS["yard"], 7 * PASSAGE + 2, 2)
     rng = random.Random(f"{seed}/{level}/notices")
     free = [x for x in NOTICES if not taken & {x, x + 1}]
     for x in rng.sample(free, min(len(free), rng.choice((0, 1, 1, 2)))):
@@ -607,8 +605,8 @@ def crossing_name(put, at, name):
 def passage(p, R, side, kind, rng):
     p.fill(R, 0, 0, 3, FLAT_D)
     p.fill(side, 3, 0, 4, FLAT_D)
-    p.door(1, 0, "N", tile=kit.DOOR_SECTION, frame=kit.FRAME_DARK)         # out
-    p.door(1, 5, "S", tile=kit.DOOR_SECTION, frame=kit.FRAME_DARK)         # to the corridor
+    p.door(1, 0, "N", tile=kit.DOOR_YARD, frame=kit.FRAME_DARK)            # out
+    p.door(1, 5, "S", tile=kit.DOOR_YARD, frame=kit.FRAME_DARK)            # to the corridor
     p.door(3, 4, "W", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
     narrow_window(p, 5, 0, "N", rng.choice(["left", "right"]))
     boxes = rng.randrange(2)                                               # blue or green

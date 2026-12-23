@@ -243,6 +243,8 @@ DOOR_INNER = _e("doors", "white panels",
 DOOR_SERVICE = _steel_door("service door: steel with louvres", 5)
 # Between corridors and stair halls, and on the way in: a steel gate with a wheel (ours)
 DOOR_SECTION = _steel_door("section door: steel gate", 4)
+# From the corridors to the courtyards: steel with a window of wired glass, seen through (ours)
+DOOR_YARD = _steel_door("yard door: steel, wired glass", 6)
 FRAME = _e("door_frames", "white frame",
            West="fixtures_doors_frames_01_000",
            North="fixtures_doors_frames_01_001")

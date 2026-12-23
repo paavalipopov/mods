@@ -25,7 +25,7 @@ The drawing is in tile_walls.py, tile_windows.py and tile_props.py. Tilesets (8 
   khrusch_fixtures_01  red emergency lamps: on a W, N, E or S wall (0-3), on a steel column (4, 5).
                        Their light comes from ProjectKhrusch_EmergencyLights.lua, not from the tile,
                        so it shines with the power off
-  khrusch_doors_01     steel flat doors, 4 per style (kit.DOORS_FLAT): W, N, open W, open N
+  khrusch_doors_01     steel doors, 4 per style (tile_props.DOORS): W, N, open W, open N
   khrusch_floors_01    old concrete, 8 variants: tidy (0-7) and dirty (8-15)
   khrusch_props_01     foot grates (0, 1), rag mats (2, 3), mailboxes (8-23)
   khrusch_stairs_01    concrete steps in vanilla's layout: W 0-2, N 8-10
@@ -309,7 +309,7 @@ def props(S):
         for k in range(4):
             tileset, base = P.DOOR_SOURCE
             S.put(ts, 4 * d + k, P.steel_door(S.sprites, style, k),
-                  dict(S.props(f"{tileset}_{base + k}"), MaterialType="Metal_Solid"))
+                  P.door_props(S.props(f"{tileset}_{base + k}"), style))
 
     ts = S.tileset("khrusch_floors_01", 9, 2 * len(P.SLABS), lambda i: ("preset_depthmaps_01", 0))
     outline = frame(S.sprites, "floors_interior_tilesandwood_01_18")
