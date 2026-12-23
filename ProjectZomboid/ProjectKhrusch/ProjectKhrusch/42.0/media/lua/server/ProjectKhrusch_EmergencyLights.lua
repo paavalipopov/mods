@@ -6,11 +6,11 @@
 
 if isClient() then return end
 
-local R, G, B = 0.2, 0.015, 0.01     -- barely visible: enough to make out a corridor
-local RADIUS = 4
+local R, G, B = 0.25, 0.019, 0.012   -- dim: enough to make out a corridor
+local WALL_RADIUS, COLUMN_RADIUS = 5, 8     -- a factory hall has fewer lamps, farther apart
 local failed = false
 
-local function addLight(isoObject)
+local function addLight(isoObject, radius)
     local sq = isoObject:getSquare()
     if not sq or failed then
         return
@@ -22,11 +22,11 @@ local function addLight(isoObject)
     end
     -- Two ways to add the light, in case one of them isn't there in this build
     local ok, err = pcall(function()
-        cell:addLamppost(x, y, z, R, G, B, RADIUS)
+        cell:addLamppost(x, y, z, R, G, B, radius)
     end)
     if not ok then
         ok, err = pcall(function()
-            cell:addLamppost(IsoLightSource.new(x, y, z, R, G, B, RADIUS))
+            cell:addLamppost(IsoLightSource.new(x, y, z, R, G, B, radius))
         end)
     end
     if not ok then
@@ -36,5 +36,7 @@ local function addLight(isoObject)
 end
 
 for i = 0, 5 do
-    MapObjects.OnLoadWithSprite("khrusch_fixtures_01_" .. i, addLight, 5)
+    MapObjects.OnLoadWithSprite("khrusch_fixtures_01_" .. i, function(isoObject)
+        addLight(isoObject, i < 4 and WALL_RADIUS or COLUMN_RADIUS)
+    end, 5)
 end
