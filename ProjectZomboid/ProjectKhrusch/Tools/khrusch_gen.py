@@ -272,12 +272,13 @@ def flight_col(level):
     return 1 if level % 2 == 0 else 3
 
 
-def stair_core(f, level, top_level, x0, y0, R):
+def stair_core(f, level, top_level, x0, y0, R, rail=None):
     """Add the stairs, hole and railings of the hub whose north-west square is (x0, y0)."""
+    rail = rail or RAIL
     if level < top_level:
         f.stairs(x0 + flight_col(level), y0, "N")
     if level == 0:
-        f.wall(x0 + 2, y0 + 1, "N", 3, **RAIL)               # fence the first flight
+        f.wall(x0 + 2, y0 + 1, "N", 3, **rail)               # fence the first flight
         return
 
     # Cut the hole: the well plus the opening over the flight below
@@ -286,10 +287,10 @@ def stair_core(f, level, top_level, x0, y0, R):
     f.fill(R["well"], x0 + left, y0 + 1, right - left + 1, 3)
 
     # Fence it on every side but the step-off edge
-    f.wall(x0 + left, y0 + 1, "N", 3, **RAIL)                # west side
-    f.wall(x0 + right + 1, y0 + 1, "N", 3, **RAIL)           # east side
-    f.wall(x0 + left, y0 + 4, "W", right - left + 1, **RAIL)  # south side
-    f.wall(x0 + 2, y0 + 1, "W", 1, **RAIL)                   # north side, well only
+    f.wall(x0 + left, y0 + 1, "N", 3, **rail)                # west side
+    f.wall(x0 + right + 1, y0 + 1, "N", 3, **rail)           # east side
+    f.wall(x0 + left, y0 + 4, "W", right - left + 1, **rail)  # south side
+    f.wall(x0 + 2, y0 + 1, "W", 1, **rail)                   # north side, well only
 
 
 def roof_booth(f, level, x0, y0, R):

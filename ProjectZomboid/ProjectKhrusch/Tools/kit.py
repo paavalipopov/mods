@@ -478,6 +478,131 @@ EMERGENCY_LAMP = _f("emergency lamp", layer="WallFurniture",
                     S=[(0, 0, "khrusch_fixtures_01_003")])
 
 # ---------------------------------------------------------------------------------------
+# Factory (khrusch_factory.py). Room names are vanilla ones with fitting loot lists:
+# metalfabrication, metalshipping, factorystorage, weldingworkshop, controlroom, ...
+# ---------------------------------------------------------------------------------------
+W_FACTORY = CORRIDOR_PAINTS[1]
+F_FACTORY = _e("floors", "worn concrete slabs", Floor="industry_01_007")
+F_DECK = _e("floors", "rusty metal deck", Floor="industry_01_039")
+F_BRIDGE = _e("floors", "dark metal grating", Floor="industry_01_012")
+RAILING_STEEL = _e("exterior_walls", "railing: dark steel",
+                   West="fixtures_railings_01_036", North="fixtures_railings_01_037",
+                   NorthWest="fixtures_railings_01_038", SouthEast="fixtures_railings_01_039")
+RAILING_STEEL_INT = _e("interior_walls", "railing: dark steel", **RAILING_STEEL.tiles)
+
+
+def factory_rooms():
+    """Shared rooms of one factory; its smaller rooms come from factory_room()."""
+    grime = dict(grime_floor=GRIME_FLOOR_DARK)
+    return {
+        "hall": Room("Factory hall", "metalfabrication", (150, 160, 175), W_FACTORY, F_FACTORY,
+                     **grime),
+        # The open space above the hall. Vanilla names such rooms "empty" too.
+        "void": Room("Open to below", "empty", (40, 40, 60), None, None),
+        "deck": Room("Gallery", "metalfabrication", (200, 150, 110), W_FACTORY, F_DECK),
+        "bridge": Room("Bridge", "metalfabrication", (170, 120, 90), None, F_BRIDGE),
+        "corridor": Room("Factory corridor", "hall", (120, 190, 170), W_FACTORY, F_UTILITY,
+                         grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK),
+    }
+
+
+FACTORY_ROOMS = {       # kind: (label, internal name, colour, walls, floor)
+    "changing": ("Changing room", "changeroom", (120, 200, 200), W_LAUNDRY, F_LAUNDRY),
+    "showers": ("Showers", "bathroom", (120, 200, 230), W_LAUNDRY, F_BATH),
+    "canteen": ("Canteen", "cafeteria", (240, 220, 120), CORRIDOR_PAINTS[0], F_KITCHEN),
+    "kitchen": ("Canteen kitchen", "cafeteriakitchen", (250, 190, 110), W_KITCHEN, F_KITCHEN),
+    "break": ("Break room", "breakroom", (230, 210, 150), CORRIDOR_PAINTS[0], F_KITCHEN),
+    "firstaid": ("First aid", "medical", (240, 160, 160), W_BATH, F_BATH),
+    "store": ("Parts store", "factorystorage", (170, 150, 120), W_UTILITY, F_UTILITY),
+    "loading": ("Loading bay", "metalshipping", (160, 140, 90), W_UTILITY, F_FACTORY),
+    "tools": ("Tool store", "metalfabricationstorage", (190, 160, 80), W_UTILITY, F_UTILITY),
+    "welding": ("Welding shop", "weldingworkshop", (220, 140, 90), W_UTILITY, F_FACTORY),
+    "workshop": ("Workshop", "metalfabrication", (200, 150, 110), W_UTILITY, F_FACTORY),
+    "plant": ("Boiler room", "janitor", (200, 120, 100), W_UTILITY, F_FACTORY),
+    "control": ("Switch room", "controlroom", (200, 170, 80), W_UTILITY, F_UTILITY),
+    "lab": ("Test laboratory", "laboratory", (160, 220, 190), W_BATH, F_BATH),
+    "office": ("Office", "office", (210, 180, 140), PAINTS[1], F_LIVING),
+    "drawing": ("Drawing office", "office", (220, 190, 150), PAINTS[0], F_LIVING),
+    "archive": ("Archive", "officestorage", (170, 160, 130), PAINTS[2], F_LIVING),
+}
+
+
+def factory_room(kind, tag=""):
+    label, internal, colour, wall, floor = FACTORY_ROOMS[kind]
+    return Room(f"{label} {tag}".strip(), internal, colour, wall, floor,
+                grime_floor=GRIME_FLOOR_DARK, grime_wall=GRIME_WALL_DARK)
+
+
+def _run(ts, tiles, along):
+    """[(x, y, tile)] for numbered tiles of a tileset, laid along x or y."""
+    return [(i, 0, f"{ts}_{n:03d}") if along == "x" else (0, i, f"{ts}_{n:03d}")
+            for i, n in enumerate(tiles)]
+
+
+def _machine(label, ts, W, N, E, S):
+    """A machine up to several squares long; W and E pieces run along y, N and S along x."""
+    return _f(label, W=_run(ts, W, "y"), N=_run(ts, N, "x"), E=_run(ts, E, "y"),
+              S=_run(ts, S, "x"))
+
+
+LATHE = _machine("lathe", "industry_03", (0, 1, 2), (3, 4, 5), (8, 9, 10), (11, 12, 13))
+LATHE_BLUE = _machine("lathe", "industry_03", (32, 33, 34), (35, 36, 37), (40, 41, 42),
+                      (43, 44, 45))
+PRESS = _machine("press", "industry_03", (50,), (51,), (49,), (48,))
+PRESS_BLUE = _machine("press", "industry_03", (54,), (55,), (53,), (52,))
+VICE_BENCH = _machine("bench with vices", "industry_03", (85, 84), (82, 83), (81, 80), (86, 87))
+STEEL_BENCH = _machine("steel bench", "industry_03", (89, 88), (90, 91), (89, 88), (90, 91))
+OLD_BENCH = _machine("old bench", "industry_03", (93, 92), (94, 95), (93, 92), (94, 95))
+BELT = _machine("belt", "industry_02", (44,), (45,), (44,), (45,))
+BELT_PRESS = _machine("belt press", "industry_02", (46,), (47,), (46,), (47,))
+OVEN = _f("curing oven", N=_run("industry_02", (48, 49), "x"), S=_run("industry_02", (48, 49), "x"))
+ROBOT = _f("robot arm", N=_run("industry_02", (156, 157), "x"),
+           W=_run("industry_02", (158, 159), "y"))
+BANDSAW = _machine("band saw", "industry_02", (264,), (265,), (266,), (267,))
+DRILL = _machine("drill press", "industry_02", (268,), (271,), (270,), (269,))
+SWITCHGEAR = _machine("switch cabinets", "industry_02", (171, 172, 163), (168, 169, 170),
+                      (167, 167, 167), (161, 161, 161))
+TANK = _f("tank", N=_run("industry_02", (280, 281, 282, 283), "x"),
+          S=_run("industry_02", (64, 65, 66, 67), "x"),
+          W=_run("industry_02", (303, 302, 301, 300), "y"),
+          E=_run("industry_02", (295, 294, 293, 292), "y"))
+TUMBLER = _machine("mixing drum", "industry_04", (0,), (4,), (2,), (6,))
+COLUMN = _machine("steel column", "industry_01", (48,), (49,), (48,), (49,))
+BARREL = _machine("barrel", "industry_01", (22,), (22,), (23,), (23,))
+PALLET = _machine("empty pallet", "construction_01", (5,), (5,), (5,), (5,))
+PALLET_FULL = _machine("loaded pallet", "construction_01", (4,), (4,), (4,), (4,))
+WORKBENCH = _machine("workbench", "location_business_machinery_01", (19, 18), (16, 17),
+                     (23, 22), (20, 21))
+PEGBOARD = _f("pegboard", layer="WallFurniture",
+              W=_run("location_business_machinery_01", (27, 26), "y"),
+              N=_run("location_business_machinery_01", (24, 25), "x"),
+              E=_run("location_business_machinery_01", (31, 30), "y"),
+              S=_run("location_business_machinery_01", (28, 29), "x"))
+TOOL_CABINET = _machine("tool cabinet", "location_business_machinery_01", (33,), (32,), (35,),
+                        (34,))
+CRATE = _machine("crate", "carpentry_01", (16,), (16,), (19,), (19,))
+TALL_LOCKER = _machine("metal locker", "furniture_storage_02", (1,), (0,), (3,), (2,))
+BENCH_SEAT = _machine("wooden bench", "furniture_seating_indoor_02", (63, 62), (60, 61),
+                      (63, 62), (60, 61))
+SHOWER = _machine("shower", "fixtures_bathroom_01", (31,), (30,), (23,), (22,))
+LONG_TABLE = _machine("long table", "furniture_tables_high_01", (5,), (4,), (5,), (4,))
+FOLDING_CHAIR = _machine("folding chair", "furniture_seating_indoor_01", (61,), (60,), (63,),
+                         (62,))
+DESK = _machine("desk", "furniture_tables_high_01", (25, 24), (26, 27), (29, 28), (30, 31))
+CHALKBOARD = _f("chalkboard", layer="WallFurniture",
+                N=_run("location_community_school_01", (19, 20, 21), "x"),
+                S=_run("location_community_school_01", (27, 28, 29), "x"),
+                W=_run("location_community_school_01", (18, 17, 16), "y"),
+                E=_run("location_community_school_01", (26, 25, 24), "y"))
+SICK_BED = _f("hospital bed", N=_run("furniture_bedding_01", (65, 64), "y"),
+              S=_run("furniture_bedding_01", (65, 64), "y"),
+              W=_run("furniture_bedding_01", (66, 67), "x"),
+              E=_run("furniture_bedding_01", (66, 67), "x"))
+SINK_BIG = _machine("industrial sink", "fixtures_sinks_01", (32,), (33,), (34,), (35,))
+WINDOW_METAL = _e("windows", "steel frame", West="fixtures_windows_metal_008",
+                  North="fixtures_windows_metal_009")
+
+# ---------------------------------------------------------------------------------------
 # Map-only tiles: written into the game's map files, never into BuildingEd templates
 # (the B41 TileZed has no ceilings tileset). Game spelling, no zero padding.
 # ---------------------------------------------------------------------------------------
