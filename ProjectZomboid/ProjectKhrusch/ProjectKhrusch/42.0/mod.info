@@ -1,6 +1,6 @@
 name=ProjectKhrusch
 id=ProjectKhrusch
-description=A map set inside one endless Soviet apartment block, with small inner courtyards. Test build: one block of 3 x 3 courtyards, 6 floors. Work in progress.
+description=A map set inside one endless Soviet apartment block, with small inner courtyards and a factory. 9 x 9 courtyards, 6 floors. Work in progress.
 poster=poster.png
 modversion=0.1
 versionMin=42.0.0
