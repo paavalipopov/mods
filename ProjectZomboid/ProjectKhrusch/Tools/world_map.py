@@ -1,19 +1,25 @@
 """The block on the game's own map (the M key): worldmap.xml has the buildings, in the colours the game uses
 for their kind, and worldmap-annotations.lua the names of crossings and places.
 
-The format is vanilla's: polygons of whole squares, in cells of 300 x 300 squares whatever the lots' cells
-are, clockwise with y down, each with one property that decides its colour."""
+The format is vanilla's: polygons of whole squares, clockwise with y down, each with one property that
+decides its colour. The game reads worldmap.xml.bin, which has them in cells of 256 x 256 squares; it only
+looks whether worldmap.xml is there, and 42.23 fails on every polygon if it has to read that one. In the XML
+the cells are 300 x 300.
+
+Cyrillic letters in a Lua file get mangled, so the names are in a translation file, MapLabel.json."""
+import json
 import os
+import struct
 
 import khrusch_block as KB
 import khrusch_farm
 import khrusch_places as P
 import tile_signs as T
 
-CELL = 300
+CELL, XML_CELL = 256, 300
 KINDS = {"hospital": "Medical", "market": "RetailAndCommercial", "services": "RetailAndCommercial",
          "canteen": "RestaurantsAndEntertainment", "club": "RestaurantsAndEntertainment",
-         "dormitory": "Hospitality", "factory": "Industrial"}
+         "dormitory": "Hospitality", "rich": "Hospitality", "factory": "Industrial"}
 PUBLIC, FLATS = "CommunityServices", "Residential"      # every other place; flats and crossings
 LINE = 48                       # height of a line of text at scale 1, in squares of the map
 
@@ -41,82 +47,162 @@ def rectangles(plan):
     return out
 
 
-def cells(rects):
+def cells(rects, size=CELL):
     """The rectangles, cut at the borders of cells: (cx, cy) -> [(x1, y1, x2, y2, property, value)]"""
     out = {}
     for x, y, w, h, name, value in rects:
-        for cy in range(y // CELL, (y + h - 1) // CELL + 1):
-            for cx in range(x // CELL, (x + w - 1) // CELL + 1):
-                left, top = cx * CELL, cy * CELL
+        for cy in range(y // size, (y + h - 1) // size + 1):
+            for cx in range(x // size, (x + w - 1) // size + 1):
+                left, top = cx * size, cy * size
                 out.setdefault((cx, cy), []).append((
-                    max(x, left) - left, max(y, top) - top, min(x + w, left + CELL) - left,
-                    min(y + h, top + CELL) - top, name, value))
+                    max(x, left) - left, max(y, top) - top, min(x + w, left + size) - left,
+                    min(y + h, top + size) - top, name, value))
     return out
 
 
-def labels(plan):
-    """[(text, x, y, height of a line in squares, rotation, dark)]: the names of crossings and places."""
-    out = []
-    for i, j in plan.crossings:
-        x, y = plan.crossing_at(i, j)
-        out.append(("<br>".join(plan.name(i, j)), x + KB.CROSS / 2, y + KB.CROSS / 2, 6, 0, True))
+def corners(x1, y1, x2, y2):
+    return (x1, y1), (x2, y1), (x2, y2), (x1, y2)
+
+
+def binary(rects):
+    """worldmap.xml.bin, version 2: a table of texts, then the cells row by row, -1 for an empty one."""
+    texts = ["Polygon"]
+
+    def text(s):
+        if s not in texts:
+            texts.append(s)
+        return texts.index(s)
+    by_cell = cells(rects)
+    wide, high = (max(c[k] for c in by_cell) + 1 for k in (0, 1))
+    body = b""
+    for cy in range(high):
+        for cx in range(wide):
+            if (cx, cy) not in by_cell:
+                body += struct.pack("<i", -1)
+                continue
+            body += struct.pack("<iii", cx, cy, len(by_cell[cx, cy]))
+            for *box, name, value in by_cell[cx, cy]:           # one ring of 4 corners, one property
+                body += struct.pack("<hBh8h", text("Polygon"), 1, 4, *sum(corners(*box), ()))
+                body += struct.pack("<Bhh", 1, text(name), text(value))
+    head = b"IGMB" + struct.pack("<5i", 2, CELL, wide, high, len(texts))
+    for s in texts:
+        head += struct.pack("<h", len(s.encode())) + s.encode()
+    return head + body
+
+
+def places(plan):
+    """[(place, its floors, wing)]"""
     floors = {}
     for (w, lv), (place, _) in sorted(plan.places.items()):
         floors.setdefault((w, place), []).append(lv)
-    for (w, place), on in floors.items():
-        text = T.WAYS_TO[place]
-        if place not in P.WINGS:
-            text += " " + "-".join(dict.fromkeys((T.FLOORS[on[0]], T.FLOORS[on[-1]])))
+    return [(place, on, w) for (w, place), on in floors.items()]
+
+
+def title(place, on):
+    """What is written on maps: a place that has only some of a wing's floors with their letters"""
+    if place in P.WINGS:
+        return T.WAYS_TO[place]
+    return T.WAYS_TO[place] + " " + "-".join(dict.fromkeys((T.FLOORS[on[0]], T.FLOORS[on[-1]])))
+
+
+def labels(plan):
+    """[(place, its first and last floor or -1, x, y, height of a line in squares, rotation, dark)]"""
+    out = []
+    for place, on, w in places(plan):
+        first, last = (-1, -1) if place in P.WINGS else (on[0], on[-1])
         x, y = plan.wing_at(w)
         across, along = KB.CROSS / 2, KB.WING_L / 2
-        out.append((text, x + (across if w[2] else along), y + (along if w[2] else across),
-                    min(7, 80 / len(text)), 90 if w[2] else 0, True))
+        out.append((place, first, last, x + (across if w[2] else along), y + (along if w[2] else across),
+                    min(7, 80 / len(title(place, on))), 90 if w[2] else 0, True))
     for kind, courts in (("factory", plan.factories), ("farm", plan.farms)):
         for ij in courts:
             x, y = plan.crossing_at(*ij)
             middle = KB.CROSS + khrusch_farm.YARD / 2
-            out.append((T.WAYS_TO[kind], x + middle, y + middle, 9, 0, kind != "factory"))
+            out.append((kind, -1, -1, x + middle, y + middle, 9, 0, kind != "factory"))
     return out
 
 
-ANNOTATIONS = """-- The names of crossings and places on the in-game map, written by Tools/world_map.py
-local LABELS = {
+# Text layers of the game's map differ in their font and in the zooms where they show. "text-street" is
+# there at all the zooms where our letters are big enough to read
+ANNOTATIONS = """-- The names of crossings and places on the in-game map, written by Tools/world_map.py.
+-- The texts are in Translate/EN/MapLabel.json.
+local ORIGIN = { %g, %g }       -- the middle of the north-west crossing
+local PLACES = {                -- what, first floor, last floor, x, y, scale, rotation, dark letters
 %s
 }
+
 return function(mapUI)
 	local symbols = mapUI.javaObject:getAPIv3():getSymbolsAPIv2()
-	for _, l in ipairs(LABELS) do
-		local symbol = symbols:addTranslatedText(l[1], "text-building", l[2], l[3])
-		local shade = l[6] and 0.1 or 0.9
+	local function write(text, x, y, scale, rotation, shade, zoom)
+		local symbol = symbols:addTranslatedText(text, "text-street", x, y)
 		symbol:setRGBA(shade, shade, shade, 1.0)
-		symbol:setScale(l[4])
+		symbol:setScale(scale)
 		symbol:setAnchor(0.5, 0.5)
-		symbol:setRotation(l[5])
+		symbol:setRotation(rotation)
 		symbol:setMatchPerspective(true)
 		symbol:setApplyZoom(true)
-		symbol:setMinZoom(%.2f)
+		symbol:setMinZoom(zoom)
 		symbol:setMaxZoom(24.0)
 		symbol:setUserDefined(false)
 	end
+	local letters = getText("MapLabel_KhruschFloors")
+	for _, p in ipairs(PLACES) do
+		local text = getText("MapLabel_Khrusch_" .. p[1])
+		if p[2] >= 0 then
+			text = text .. " " .. letters:sub(p[2] + 1, p[2] + 1)
+			if p[3] > p[2] then text = text .. "-" .. letters:sub(p[3] + 1, p[3] + 1) end
+		end
+		write(text, p[4], p[5], p[6], p[7], p[8] and 0.1 or 0.9, %.2f)
+	end
+	local columns = luautils.split(getText("MapLabel_KhruschColumns"), " ")
+	for row, name in ipairs(luautils.split(getText("MapLabel_KhruschRows"), " ")) do
+		for column, number in ipairs(columns) do
+			local x, y = ORIGIN[1] + %d * (column - 1), ORIGIN[2] + %d * (row - 1)
+			write(name, x, y - 3.2, %.3f, 0, 0.1, %.2f)
+			write(number, x, y + 3.2, %.3f, 0, 0.1, %.2f)
+		end
+	end
 end
 """
-MIN_ZOOM = 16.0                 # from here on the letters are big enough to read
+PLACE_ZOOM, CROSSING_ZOOM = 15.75, 16.5             # from here on the letters are big enough to read
+NAME_H = 6                                          # squares: a line of a crossing's name
 
 
-def write(plan, folder):
+def annotations(plan):
+    rows = [f'\t{{ "{place}", {first}, {last}, {x:g}, {y:g}, {height / LINE:.3f}, {turn}, {str(dark).lower()} }},'
+            for place, first, last, x, y, height, turn, dark in labels(plan)]
+    x, y = plan.origin
+    name = NAME_H / LINE, CROSSING_ZOOM
+    return ANNOTATIONS % (x + KB.CROSS / 2, y + KB.CROSS / 2, "\n".join(rows),
+                          PLACE_ZOOM, KB.MODULE, KB.MODULE, *name, *name)
+
+
+def texts(plan):
+    """The translation file. The boards of ProjectKhrusch_Stairs.lua have the crossings' names from it too."""
+    n = range(plan.courts + 1)
+    out = {"MapLabel_KhruschRows": " ".join(plan.name(0, j)[0] for j in n),
+           "MapLabel_KhruschColumns": " ".join(plan.name(i, 0)[1] for i in n),
+           "MapLabel_KhruschFloors": T.FLOORS}
+    out.update((f"MapLabel_Khrusch_{place}", text) for place, text in T.WAYS_TO.items())
+    return json.dumps(out, ensure_ascii=False, indent=4) + "\n"
+
+
+def write(plan, folder, translations):
+    rects = rectangles(plan)
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<world version="1.0">']
-    for (cx, cy), rects in sorted(cells(rectangles(plan)).items()):
+    for (cx, cy), found in sorted(cells(rects, XML_CELL).items()):
         lines.append(f' <cell x="{cx}" y="{cy}">')
-        for x1, y1, x2, y2, name, value in rects:
+        for *box, name, value in found:
             lines += ["  <feature>", '   <geometry type="Polygon">', "    <coordinates>"]
-            lines += [f'     <point x="{x}" y="{y}"/>' for x, y in ((x1, y1), (x2, y1), (x2, y2), (x1, y2))]
+            lines += [f'     <point x="{x}" y="{y}"/>' for x, y in corners(*box)]
             lines += ["    </coordinates>", "   </geometry>", "   <properties>",
                       f'    <property name="{name}" value="{value}"/>', "   </properties>", "  </feature>"]
         lines.append(" </cell>")
     lines.append("</world>")
-    rows = [f'\t{{ "{text}", {x:g}, {y:g}, {height / LINE:.3f}, {turn}, {str(dark).lower()} }},'
-            for text, x, y, height, turn, dark in labels(plan)]
-    for name, text in (("worldmap.xml", "\n".join(lines) + "\n"),
-                       ("worldmap-annotations.lua", ANNOTATIONS % ("\n".join(rows), MIN_ZOOM))):
-        with open(os.path.join(folder, name), "w", encoding="utf-8", newline="\n") as fh:
+    for path, text in ((os.path.join(folder, "worldmap.xml"), "\n".join(lines) + "\n"),
+                       (os.path.join(folder, "worldmap-annotations.lua"), annotations(plan)),
+                       (os.path.join(translations, "MapLabel.json"), texts(plan))):
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
+    with open(os.path.join(folder, "worldmap.xml.bin"), "wb") as fh:
+        fh.write(binary(rects))

@@ -4,8 +4,10 @@
     python build_map.py --courts 3 --no-previews # one cell, for a quick look
 
 Writes ProjectKhrusch/common/media/maps/ProjectKhrusch/: every cell's .lotheader, .lotpack
-and chunkdata, map.info, spawnpoints*.lua, spawnregions.lua, objects.lua and worldmap*, plus
-build_info.json (what was generated, for the notes). Previews go to ../Previews/map_*.png.
+and chunkdata, map.info, spawnpoints*.lua, spawnregions.lua, objects.lua, worldmap* and the picture
+for the start screen, plus build_info.json (what was generated, for the notes). The names on the in-game
+map go to ../ProjectKhrusch/42.0/media/lua/shared/Translate/EN/MapLabel.json, previews to
+../Previews/map_*.png.
 
 The map is a world of its own (no lots= line in map.info), with its cells from 0, 0 on.
 """
@@ -21,6 +23,7 @@ from collections import Counter
 import khrusch_block as KB
 import kit
 import lotgen
+import start_map
 import world_map
 from pzdata import TileDefs
 
@@ -31,6 +34,7 @@ MAP_NAME = "ProjectKhrusch"
 # only in 42.0/media/maps when the mod also had a common/ folder, and missed it when it did not.
 MAP_DIR = os.path.join(ROOT, "ProjectKhrusch", "common", "media", "maps", MAP_NAME)
 OLD_MAP_DIR = os.path.join(ROOT, "ProjectKhrusch", "42.0", "media", "maps")   # before Dec 20
+TRANSLATIONS = os.path.join(ROOT, "ProjectKhrusch", "42.0", "media", "lua", "shared", "Translate", "EN")
 PREVIEWS = os.path.join(ROOT, "Previews")
 TITLE = "Khrusch"
 
@@ -120,14 +124,13 @@ def write_spawns(name, spawns):
 
 
 def write_map_files(plan, spawns):
-    cx, cy = (o + plan.extent // 2 for o in plan.origin)
     factory = " There is a factory in the middle." if plan.factories else ""
     write_text(os.path.join(MAP_DIR, "map.info"),
                f"title={TITLE}\n"
                "fixed2x=true\n"
                "description=The Khrusch megastructure: "
                f"{plan.courts} x {plan.courts} courtyards, {plan.floors} floors.{factory}\n"
-               f"zoomX={cx}\nzoomY={cy}\nzoomS=3.0\n")
+               "zoomX=0\nzoomY=0\nzoomS=0\n")       # the start screen shows the whole picture
     write_text(os.path.join(MAP_DIR, "objects.lua"), "\n".join(["objects = {"] + [
         f'  {{ name = "{name}", type = "{kind}", x = {x}, y = {y}, z = {z}, width = {w}, height = {h} }},'
         for name, kind, x, y, z, w, h in plan.zones()] + ["}", ""]))
@@ -136,7 +139,8 @@ def write_map_files(plan, spawns):
     if plan.factories:
         regions.append(("Beside the factory", "spawnpoints_factory.lua"))
         write_spawns("spawnpoints_factory.lua", plan.spawns(near=KB.CROSS))
-    world_map.write(plan, MAP_DIR)
+    world_map.write(plan, MAP_DIR, TRANSLATIONS)
+    start_map.write(plan, MAP_DIR)
     write_text(os.path.join(MAP_DIR, "spawnregions.lua"), "\n".join(
         ["function SpawnRegions()", "    return {"] +
         [f'        {{ name = "{name}", file = "media/maps/{MAP_NAME}/{f}" }},' for name, f in regions] +
@@ -217,10 +221,9 @@ def main():
     print(f"map written in {time.time() - t0:.1f}s")
 
     if not a.no_previews:
-        import block_map
         import render
         os.makedirs(PREVIEWS, exist_ok=True)
-        block_map.draw(plan, os.path.join(PREVIEWS, "map_places.png"))
+        start_map.draw(plan).save(os.path.join(PREVIEWS, "map_places.png"))
         x, y = hall[0] - shown[0] * KB.CELL, hall[1] - shown[1] * KB.CELL
         render.cell_plan(picture, os.path.join(PREVIEWS, "map_plan_ground.png"), level=0)
         render.cell_plan(picture, os.path.join(PREVIEWS, "map_plan_floor1.png"), level=1)
