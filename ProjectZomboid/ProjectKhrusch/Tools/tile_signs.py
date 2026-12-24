@@ -217,11 +217,11 @@ ALPHABET = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭ"
 REACH = range(-8, 10)            # crossings drawn on either side of it: enough for 17 courtyards
 FLOORS = "АБВГДЕЖЗ"              # from the ground up
 FLATS = range(1, 14, 2)          # numbers on the side of a corridor that we see
-NOTICES = {                      # name -> lines, two squares wide
+NOTICES = {                      # name -> lines, two squares wide. "smoking" has a picture (_no_smoking)
     "doors": ("ДВЕРЬ", "ДЕРЖАТЬ", "ЗАКРЫТОЙ"),
     "quiet": ("СОБЛЮДАЙТЕ", "ТИШИНУ"),
     "light": ("УХОДЯ,", "ГАСИТЕ СВЕТ"),
-    "smoking": ("КУРИТЬ", "ВОСПРЕЩАЕТСЯ"),
+    "smoking": None,
     "warmth": ("БЕРЕГИТЕ", "ТЕПЛО"),
     "siren": ("ПРИ ТРЕВОГЕ", "НЕ ВЫХОДИТЬ"),
     "laundry": ("ПРАЧЕЧНАЯ",),
@@ -348,6 +348,24 @@ def _notice(lines, squares=2, top=121, height=14.5, step=19, width=10.5, stroke=
     return squares, paint
 
 
+def _no_smoking():
+    """A crossed-out cigarette in a circle, and "НЕ КУРИТЬ" beside it."""
+    s0, t0, r = 24, 121.5, 18.5
+    circle = [(s0 + r * np.sin(k * np.pi / 14), t0 + r * np.cos(k * np.pi / 14)) for k in range(29)]
+    bar = [(s0 - r * 0.7, t0 + r * 0.7), (s0 + r * 0.7, t0 - r * 0.7)]
+
+    def paint(p):
+        p.shape([circle], 3.3, [[(s0, t0 + 10), (s0, t0 + 30)], [(s0, t0 - 30), (s0, t0 - 10)]], 1.7)
+        # The cigarette, its filter and the smoke, with room for the bar across them
+        p.shape([[(s0 - 4.6, t0 - 2), (s0 + 10.4, t0 - 2)], [(s0 - 10.4, t0 - 2), (s0 - 8.6, t0 - 2)]], 5, [bar], 6.6)
+        p.shape([[(s0 + 11, t0 + 3), (s0 + 9, t0 + 5.4), (s0 + 11, t0 + 7.8)],
+                 [(s0 + 6.4, t0 + 3), (s0 + 4.6, t0 + 5.4), (s0 + 6.6, t0 + 8.2), (s0 + 5.2, t0 + 10.8)]], 1.7)
+        p.shape([bar], 3.3)
+        p.text("НЕ", 50, 124.5, 14.5, 10.6, 2.4, 3, align="left")
+        p.text("КУРИТЬ", 50, 104.5, 14.5, 10.4, 2.3, 3, align="left")
+    return 2, paint
+
+
 def _arrow(side):
     """An arrow to a crossing, beside its name on the same two squares."""
     def paint(p):
@@ -416,7 +434,7 @@ def signs():
     for side in ("left", "right"):
         out[f"arrow {side}"] = _arrow(side)
     for name, lines in NOTICES.items():
-        out[name] = _notice(lines)
+        out[name] = _notice(lines) if lines else _no_smoking()
     out["mail"] = _notice((MAIL,), squares=4, top=150)
     return out
 
