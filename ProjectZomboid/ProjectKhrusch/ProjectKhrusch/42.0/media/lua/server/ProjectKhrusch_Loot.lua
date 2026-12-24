@@ -12,6 +12,7 @@
 
 require "Items/Distributions"
 require "Items/ProceduralDistributions"
+require "Items/WorldFiller"
 
 -- A list of our own: how often the game draws from it, and { item, chance in percent, ... }
 local function goods(name, rolls, items)
@@ -266,5 +267,21 @@ table.insert(Distributions, {
     greenhouse = {
         metal_shelves = lists("CrateGardening", 60, "CrateFertilizer", 30, "ToolStoreFarming", 30),
         toolcabinet = lists("ToolCabinetFarming", 100),
+    },
+})
+
+-- What hangs on a clothes rail that isn't empty: the picture for a full one and for one with little on it.
+-- In a store of protective suits they are suits, and everywhere else what vanilla has
+getContainerOverlays():addOverlays({
+    VERSION = 1,
+    location_shop_generic_01_50 = {
+        { name = "khruschsuits", tiles = { "khrusch_clothes_01_0", "khrusch_clothes_01_2" } },
+        { name = "other", tiles = { "clothing_01_26", "clothing_01_30" } },
+        { name = "other", tiles = { "clothing_02_26", "clothing_02_30" } },
+    },
+    location_shop_generic_01_51 = {
+        { name = "khruschsuits", tiles = { "khrusch_clothes_01_1", "khrusch_clothes_01_3" } },
+        { name = "other", tiles = { "clothing_01_27", "clothing_01_31" } },
+        { name = "other", tiles = { "clothing_02_27", "clothing_02_31" } },
     },
 })

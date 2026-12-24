@@ -547,3 +547,67 @@ def painted_railing(sprites, i, paint):
     chips = np.clip((noise(rng, 2, 1.5, shape) - 0.75) * 2, 0, 1) * 0.8 * ~wood
     a[..., :3] = np.where(vis[..., None], mix(colour, (58, 50, 44), chips), a[..., :3])
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+
+
+# ---------------------------------------------------------------------------------------
+# What hangs on vanilla's clothes rail (location_shop_generic_01_50 and 51) in a store of
+# protective suits. Vanilla shows dresses.
+# ---------------------------------------------------------------------------------------
+RAIL = (47.5, 120.5, 0.489)                     # the rail's west end in the frame of tile 50; its slope
+RUBBER = {"olive": (112, 116, 84), "grey": (122, 124, 116), "sand": (134, 126, 98)}
+SUITS = {"full": ((4, "grey"), (16, "olive"), (27, "olive"), (40, "sand"), (51, "olive"), (64, "olive"),
+                  (76, "grey"), (87, "olive")),
+         "half": ((9, "olive"), (22, "olive"), (62, "sand"), (84, "olive"))}
+
+
+def hanging_suits(fill, ss=6):
+    """Rubber overalls with hoods, gloves and boots, on hangers. -> the pictures over tiles 50 and 51"""
+    size = (T.FRAME_W + 64) * ss, (T.FRAME_H + 32) * ss
+    halves = [Image.new("RGBA", size, (0, 0, 0, 0)) for _ in range(2)]
+    x0, y0, slope = RAIL
+    for along, colour in SUITS[fill]:
+        rng = seeded(f"suit/{fill}/{along}")
+        base = np.array(RUBBER[colour], float) * rng.uniform(0.92, 1.05)
+        x, y = x0 + along, y0 + along * slope
+        tilt = rng.uniform(-0.5, 0.5)
+
+        def tone(f):
+            return (*(int(c) for c in np.clip(base * f, 0, 255)), 255)
+
+        layer = Image.new("RGBA", size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+
+        def shape(points, f, mirrored=False):
+            for side in (1, -1) if mirrored else (1,):
+                d.polygon([((x + side * u + tilt * v / 40) * ss, (y + v) * ss) for u, v in points],
+                          fill=tone(f * (1 if side > 0 or not mirrored else 1.1)))
+
+        def fold(u0, v0, u1, v1, f, width=1.0):
+            d.line([(x + u0 + tilt * v0 / 40) * ss, (y + v0) * ss, (x + u1 + tilt * v1 / 40) * ss,
+                    (y + v1) * ss], fill=tone(f), width=int(width * ss))
+
+        d.arc([(x - 1.8) * ss, (y - 2) * ss, (x + 1.8) * ss, (y + 3) * ss], 150, 60, fill=(38, 32, 34, 255),
+              width=ss)
+        d.line([x * ss, (y + 2.5) * ss, x * ss, (y + 8) * ss], fill=(38, 32, 34, 255), width=ss)
+        shape([(8, 13), (11, 16), (12.5, 30), (12, 46), (8.5, 46), (8, 30)], 0.8, mirrored=True)       # sleeves
+        shape([(8.8, 45), (12.2, 45), (12.4, 51), (11, 54.5), (9.2, 53)], 0.42, mirrored=True)          # gloves
+        shape([(0.6, 46), (8.6, 46), (8.2, 74), (1.4, 74)], 0.88, mirrored=True)                        # legs
+        shape([(1.2, 72.5), (8.6, 72.5), (9.4, 80), (0.8, 80)], 0.4, mirrored=True)                     # boots
+        shape([(-4, 9), (4, 9), (9.6, 13.5), (9, 30), (9, 49), (-9, 49), (-9, 30), (-9.6, 13.5)], 1.0)  # body
+        shape([(-5, 5), (-2.5, 3), (2.5, 3), (5, 5), (5.6, 11), (3.5, 14.5), (-3.5, 14.5), (-5.6, 11)], 1.12)
+        shape([(-2.8, 6.5), (0, 5.2), (2.8, 6.5), (3.2, 11), (0, 13), (-3.2, 11)], 0.36)                # hood
+        fold(0, 15, 0, 47, 0.62, 1.2)                                                                   # flap
+        fold(1.3, 15, 1.3, 47, 1.16, 0.8)
+        fold(-8.6, 31, 8.6, 31, 0.66, 1.3)                                                              # belt
+        for u in rng.uniform(-7.5, 7.5, 4):
+            v = rng.uniform(17, 34)
+            fold(u, v, u + rng.uniform(-1.2, 1.2), v + rng.uniform(8, 14), rng.choice([0.82, 0.86, 1.1]), 1.1)
+        for u in (-6.5, -3.6, 3.6, 6.5):
+            fold(u, 50, u + rng.uniform(-0.8, 0.8), 70, rng.choice([0.76, 0.98]), 1.0)
+        dark = Image.new("RGBA", size, (24, 24, 20, 255))       # a soft outline, as vanilla's clothes have
+        dark.putalpha(layer.getchannel("A").filter(ImageFilter.MaxFilter(ss + 1 - ss % 2)).point(lambda a: a * 0.75))
+        half = halves[along > 48]
+        half.alpha_composite(dark)
+        half.alpha_composite(layer)
+    small = [h.resize((T.FRAME_W + 64, T.FRAME_H + 32), Image.LANCZOS) for h in halves]
+    return small[0].crop((0, 0, T.FRAME_W, T.FRAME_H)), small[1].crop((64, 32, 64 + T.FRAME_W, 32 + T.FRAME_H))

@@ -31,6 +31,8 @@ The drawing is in tile_walls.py, tile_windows.py and tile_props.py. Tilesets (8 
   khrusch_props_01     foot grates (0, 1), rag mats (2, 3), a carpet runner (4, 5), mailboxes (8-23)
   khrusch_stairs_01    concrete steps in vanilla's layout: W 0-2, N 8-10
   khrusch_railings_01  painted railings, 8 per paint: level W, N, NW, SE, then for a north flight
+  khrusch_clothes_01   protective suits on vanilla's clothes rail: a full one (0, 1), a half-empty one
+                       (2, 3). ProjectKhrusch_Loot.lua hangs them there
 """
 import os
 import shutil
@@ -365,6 +367,11 @@ def props(S):
                     rail[key] = f"{ts.name}_{8 * r + int(rail[key].rsplit('_', 1)[1]) - 28}"
             S.put(ts, 8 * r + k, P.painted_railing(S.sprites, src, paint), rail)
 
+    ts = S.tileset("khrusch_clothes_01", 19, 2 * len(P.SUITS))
+    for f, fill in enumerate(P.SUITS):
+        for k, img in enumerate(P.hanging_suits(fill)):
+            S.put(ts, 2 * f + k, img, {})
+
 
 def on_walls(S):
     """Signs, posters and steelwork: pictures the game lays on the wall itself."""
@@ -471,6 +478,7 @@ def contact_sheet(S):
     cells += [("steps", [f"khrusch_stairs_01_{i}"]) for i in (0, 1, 2, 8, 9, 10)]
     for r, paint in enumerate(P.RAILS):
         cells += [(f"rail {paint}", [f"khrusch_railings_01_{8 * r + k}"]) for k in (0, 1, 4, 7)]
+    cells += [("suits", [f"location_shop_generic_01_{50 + k % 2}", f"khrusch_clothes_01_{k}"]) for k in range(4)]
     grid(cells, os.path.join(ROOT, "Previews", "custom_tiles.png"), cols=14, scale=0.6,
          title="Khrusch's own tiles", sprites=dict(S.images))
 

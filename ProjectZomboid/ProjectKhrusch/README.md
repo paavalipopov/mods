@@ -64,7 +64,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 | `khrusch_windows_01`, `_02`, `khrusch_curtains_01` | the wide window in two halves (A 0–7, B 8–15) and the narrow one (C 16–23), plain and with grilles; their curtains | `tile_windows.py` |
 | `khrusch_doors_01` | steel doors: four for flats, the gate, the service door, the courtyard door with a window | `tile_props.py` |
 | `khrusch_floors_01`, `khrusch_stairs_01`, `khrusch_railings_01` | concrete floors (tidy and dirty) and steps, painted railings (not in the map now) | `tile_props.py` |
-| `khrusch_fixtures_01`, `khrusch_props_01` | red lamps on walls and steel columns; foot grates, rag mats, a red runner, mailboxes | `tile_props.py` |
+| `khrusch_fixtures_01`, `khrusch_props_01`, `khrusch_clothes_01` | red lamps on walls and steel columns; foot grates, rag mats, a red runner, mailboxes; protective suits on a clothes rail | `tile_props.py` |
 | `khrusch_signs_01`, `_02`, `_03` | names, floor letters, flat numbers, arrows, notices; names of places, plates beside their doors, what is nearby | `tile_signs.py` |
 | `khrusch_posters_01` | civil defense posters, a plan of the block, the board of open staircases | `tile_posters.py` |
 | `khrusch_steel_01` | cabinets, pipes, vents, conduit, wall bars | `tile_steel.py` |
@@ -96,7 +96,7 @@ Lua in `ProjectKhrusch/42.0/media/lua/`, in `server/` unless it says otherwise:
   - In a `-debug` game, `ProjectKhruschHorde()` in the Lua console logs where they are, and `ProjectKhruschHorde(x, y, z, 15)` brings one to the corridor nearest to a square.
 - `ProjectKhrusch_Cells.lua`: unlocks two thirds of the prison's barred doors, and leaves some of them open.
 - `shared/ProjectKhrusch_Crowds.lua`: what the zombies of a place wore: the map's `objects.lua` lays a zone over every floor of it.
-- `ProjectKhrusch_Loot.lua`: what flats hold. Halls (`khruschhall`) have coats, shoes and small things by the door; rooms (`khruschroom`) have clothes, linen, books, tapes and dishes. Vanilla's own `hall` is a utility closet full of tools and scrap. Rooms of places have vanilla's names (`daycare`, `pharmacy`, `policelocker`), so vanilla fills them; this adds cloakrooms and greenhouses. Better flats and the stores of civil defense (gas masks, protective clothing, food, rescue tools, riot gear) have lists of their own.
+- `ProjectKhrusch_Loot.lua`: what flats hold. Halls (`khruschhall`) have coats, shoes and small things by the door; rooms (`khruschroom`) have clothes, linen, books, tapes and dishes. Vanilla's own `hall` is a utility closet full of tools and scrap. Rooms of places have vanilla's names (`daycare`, `pharmacy`, `policelocker`), so vanilla fills them; this adds cloakrooms and greenhouses. Better flats and the stores of civil defense (gas masks, protective clothing, food, rescue tools, riot gear) have lists of their own. It also hangs suits instead of vanilla's dresses on the clothes rails of civil defense.
 - `ProjectKhrusch_Weather.lua`: weather isn't stored in the map; the game simulates it while you play. In the Khrusch world only, this pins the fog (0.7 of the thickest) and the cloud cover, keeps rain and snow at zero and stops each weather period as it starts.
 
 Each cell's part of the block is one building on purpose: the game hides the upper floors of the building you are in, so many small buildings side by side would draw their upper floors over you. At a cell border that still happens: from about 24 squares away, the next cell's roof covers the far end of a corridor.
