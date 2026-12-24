@@ -1,5 +1,5 @@
 """Floors of a wing that are something other than flats, and wings that are one thing from the ground to
-the roof: a hospital, a school, the police.
+the roof: a hospital, a school, civil defense with the police.
 
 Like a floor of flats, such a floor is 49 x 15 with a 3-wide corridor in the middle, in line with the gates
 to the crossings, and rooms 6 deep on both sides. Rooms are as wide as one flat or several, so the outer
@@ -13,6 +13,7 @@ import random
 import kit
 import kit_places as K
 import khrusch_gen as G
+import khrusch_rich
 import khrusch_rooms as rooms
 import switches
 from khrusch_gen import CORRIDOR, FLAT_D, FLAT_W, Place, WING_D, WING_L
@@ -47,6 +48,7 @@ FLOORS = {
                          ("dorm", 1), ("wc", 1)],
                       S=[("dorm", 1), ("dorm", 1), ("showers", 1), ("dorm", 1), ("dorm", 1), ("dorm", 1),
                          ("staff", 1)]),
+    "rich": dict(own="rich", part=0),           # khrusch_rich.py
 }
 
 WINGS = {               # from the ground to the roof
@@ -80,26 +82,31 @@ WINGS = {               # from the ground to the roof
         dict(N=[("teachers", 1), ("class", 2), ("wc", 1)], S=[("musicroom", 2), ("class", 2)],
              end="assembly", part=0),
     ],
-    "police": [
-        dict(N=[("duty", 2), ("interrogation", 1), ("lobby", 1), ("policelockers", 2), ("wc", 1)],
-             S=[("policeoffice", 2), ("evidence", 1), ("lobby", 1), ("interrogation", 1), ("detective", 2)]),
-        dict(N=[("detective", 2), ("policeoffice", 1), ("detective", 1), ("policearchive", 2), ("wc", 1)],
-             S=[("armoury", 1), ("evidence", 1), ("policeoffice", 2), ("staff", 2), ("policelockers", 1)]),
-        dict(own="cells", part=0),
-        dict(own="cells", part=1),
-        dict(own="cells", part=2),
-        dict(N=[("prisonlaundry", 2), ("belongings", 1), ("workshop", 3), ("wc", 1)],
-             S=[("dining", 3), ("kitchen", 2), ("visiting", 1), ("guards", 1)]),
+    # Civil defense, with the police as its tenants: whoever comes in from outside is washed and gets a gas
+    # mask; then the headquarters, the shelter with its stores, and at the top the police and their cells
+    "defense": [
+        dict(N=[("duty", 2), ("medpost", 1), ("lobby", 1), ("gasmasks", 2), ("wc", 1)],
+             S=[("changing", 1), ("decon", 2), ("lobby", 1), ("suits", 2), ("store", 1)]),
+        dict(N=[("command", 3), ("sirens", 1), ("radioroom", 1), ("office", 1), ("wc", 1)],
+             S=[("cdclass", 3), ("dosimetry", 2), ("archive", 1), ("staff", 1)]),
+        dict(N=[("shelter", 2), ("filters", 1), ("shelter", 2), ("waterstore", 1), ("wc", 1)],
+             S=[("rations", 2), ("rescue", 2), ("generator", 1), ("shelter", 2)]),
+        dict(N=[("duty", 2), ("interrogation", 1), ("detective", 2), ("policearchive", 1), ("wc", 1)],
+             S=[("armoury", 1), ("riotgear", 1), ("evidence", 1), ("policeoffice", 2), ("belongings", 1),
+                ("policelockers", 1)], title="police"),
+        dict(own="cells", part=0, title="police"),
+        dict(own="cells", part=1, title="police"),
     ],
 }
+TIERS = sum(spec.get("own") == "cells" for spec in WINGS["defense"])
 MARKET = [dict(own="market", part=0), dict(own="market", part=1)]
 PAINT_OF = {"kindergarten": "ochre", "canteen": "ochre", "library": "brown", "baths": "sky",
             "housing": "slate", "club": "brown", "services": "ochre", "post": "sky", "dormitory": "brown",
-            "hospital": "mint", "school": "sky", "police": "slate", "market": "ochre"}
+            "hospital": "mint", "school": "sky", "defense": "slate", "market": "ochre", "rich": "brown"}
 # What is painted beside a room's door, where that isn't its kind; None: nothing
 PLATE_OF = {"library": None, "coldstore": "store", "drystore": "store", "schoolstore": "store",
-            "policearchive": "archive", "cloak": "cloakroom", "guards": "duty", "prisonlaundry": "laundry",
-            "sorting": "store", "gymstore": "store"}
+            "policearchive": "archive", "cloak": "cloakroom", "sorting": "store", "gymstore": "store",
+            "changing": "cloakroom"}
 
 
 def stories(place, floors):
@@ -112,11 +119,11 @@ def stories(place, floors):
 class Story:
     """One floor of a place being drawn: where it is, its paint, and what is written on its walls."""
 
-    def __init__(self, f, level, x0, y0, vertical, place, part, seed, name, ends):
+    def __init__(self, f, level, x0, y0, vertical, place, part, seed, name, ends, title):
         self.p = Place(f, x0, y0, WING_L, WING_D, swap=vertical)
         self.level, self.ends = level, ends
         self.name = f"{name} {level}"
-        self.title = f"title {place}"
+        self.title = f"title {title}"
         self.paint = kit.PLACE_PAINTS[PAINT_OF[place]]
         self.rng = random.Random(f"{seed}/{place}/{part}")
         # Ground-floor windows have grilles
@@ -426,7 +433,7 @@ def assembly(s, _, x0):
 
 
 # ---------------------------------------------------------------------------------------
-# Cells in three tiers: 14 of 3 x 5 on either side of a hall; above, walkways around a well
+# Cells in tiers: 14 of 3 x 5 on either side of a hall; above, walkways around a well
 # ---------------------------------------------------------------------------------------
 CELL_W, CELL_D, FIRST_CELL, CELLS = 3, 5, 3, 14
 BARS = dict(exterior=kit._walls("exterior_walls", "bars", "location_community_police_01", 0),
@@ -446,7 +453,7 @@ def cells(s, tier, _=0):
         p.fill(open_space(), WELL[0], FLAT_D, WELL[1] - WELL[0], CORRIDOR)
         x, y = TIER_FLIGHTS[tier - 1]
         fence(p, {(a, b) for a in range(*WELL) for b in range(FLAT_D, SOUTH)}, steps={(x + 1, y, "W")})
-    if tier in TIER_FLIGHTS:
+    if tier < TIERS - 1:
         flight(p, *TIER_FLIGHTS[tier])
     for side in "NS":
         y0, front, inner = (0, CELL_D - 1, "S") if side == "N" else (WING_D - CELL_D, WING_D - CELL_D, "N")
@@ -490,12 +497,13 @@ def cell(s, x, y0, front, side, tag):
         fit.put(kit.LITTER, "N", 1, 1)
 
 
-OWN = {"market": market, "gym": gym, "assembly": assembly, "cells": cells}
+OWN = {"market": market, "gym": gym, "assembly": assembly, "cells": cells,
+       "rich": lambda s, _: khrusch_rich.floor(s)}
 
 
 # ---------------------------------------------------------------------------------------
 # Who the zombies of a floor were: names of zones in ProjectKhrusch_Crowds.lua
-CROWDS = {"hospital": "Hospital", "school": "School", "police": "Police", "market": "Market",
+CROWDS = {"hospital": "Hospital", "school": "School", "defense": "Defense", "market": "Market", "rich": "Rich",
           "kindergarten": "Kindergarten", "canteen": "Canteen", "library": "Library", "baths": "Baths",
           "housing": "Housing", "club": "Club", "services": "Services", "post": "Post",
           "dormitory": "Dormitory"}
@@ -503,8 +511,8 @@ CROWDS = {"hospital": "Hospital", "school": "School", "police": "Police", "marke
 
 def crowd(place, part, floors):
     spec = stories(place, floors)[part]
-    prison = spec.get("own") == "cells" or "prisonlaundry" in dict(spec.get("N", ()))
-    return "Khrusch" + ("Prison" if prison else CROWDS[place])
+    police = spec.get("title") == "police"
+    return "Khrusch" + ("Prison" if spec.get("own") == "cells" else "Police" if police else CROWDS[place])
 
 
 def gates(place, part, floors):
@@ -512,13 +520,12 @@ def gates(place, part, floors):
     that hangs there"""
     spec = stories(place, floors)[part]
     east = not (spec.get("end") == "gym" and spec["part"])
-    return True, east, kit.DOOR_SECTION if place == "police" else kit.DOOR_YARD
+    return True, east, kit.DOOR_SECTION if place == "defense" else kit.DOOR_YARD
 
 
 def lay_out(f, level, x0, y0, vertical, place, part, seed, name, ends, floors):
     """Draw floor `part` of a place on floor `level` of a building, in the wing whose north-west square is
     (x0, y0). ends: the names of the crossings at both ends."""
-    s = Story(f, level, x0, y0, vertical, place, part, seed, name, ends)
     spec = stories(place, floors)[part]
     if "own" in spec:
         OWN[spec["own"]](s, spec["part"])
@@ -529,3 +536,4 @@ def lay_out(f, level, x0, y0, vertical, place, part, seed, name, ends, floors):
         if s.rng.random() < 0.5:
             spec = dict(spec, N=spec["S"], S=spec["N"])
     ordinary(s, spec)
+    s = Story(f, level, x0, y0, vertical, place, part, seed, name, ends, spec.get("title", place))

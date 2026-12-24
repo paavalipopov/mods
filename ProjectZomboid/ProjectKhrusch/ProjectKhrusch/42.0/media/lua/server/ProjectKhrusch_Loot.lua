@@ -1,4 +1,4 @@
--- ProjectKhrusch: what people keep in the flats.
+-- ProjectKhrusch: what is in the flats, and in the stores of civil defense.
 --
 -- The game picks loot by a room's internal name. Vanilla's "hall" is a utility closet, full of
 -- tools and scrap, and its living room has nowhere to sleep, so the flats use names of their own:
@@ -6,93 +6,178 @@
 --   khruschroom   the room where people live and sleep; also the caretaker's post
 -- Containers that aren't listed here fall back on vanilla's lists for any room.
 --
--- Shops, wards, classrooms and the like have vanilla's names, and with them vanilla's loot. The last
--- entries only add containers that vanilla doesn't have in such rooms.
+-- Better flats have a khruschsalon, a khruschbedroom and a khruschstudy, and the stores of civil defense
+-- have names of their own too. Shops, wards, classrooms and the like have vanilla's names, and with them
+-- vanilla's loot. The last entries only add containers that vanilla doesn't have in such rooms.
 
 require "Items/Distributions"
 require "Items/ProceduralDistributions"
 
-local list = ProceduralDistributions.list
+-- A list of our own: how often the game draws from it, and { item, chance in percent, ... }
+local function goods(name, rolls, items)
+    ProceduralDistributions.list[name] = { rolls = rolls, items = items, junk = { rolls = 1, items = {} } }
+end
 
-list.KhruschHallCoats = {
-    rolls = 4,
-    items = {
-        "JacketLong_Random", 10,
-        "Shoes_Random", 8,
-        "Shoes_Slippers", 8,
-        "Jacket_PaddedDOWN", 6,
-        "Hat_WoolyHat", 6,
-        "Hat_WinterHat", 6,
-        "ClosedUmbrellaBlack", 6,
-        "Scarf_White", 5,
-        "Jacket_Shellsuit_Blue", 4,
-        "Trousers_Shellsuit_Blue", 4,
-        "Jacket_WhiteTINT", 4,
-        "Jacket_Black", 4,
-        "Gloves_LeatherGloves", 4,
-        "Shoes_Wellies", 4,
-        "Broom", 4,
-        "Hat_Beret", 3,
-        "Scarf_StripeBlueWhite", 3,
-        "Gloves_WhiteTINT", 3,
-        "Handbag", 3,
-        "Briefcase", 3,
-        "Suitcase", 2,
-        "Bag_Satchel", 2,
-        "Jacket_Leather", 2,
-        "Bag_NormalHikingBag", 1,
-    },
-    junk = { rolls = 1, items = {} }
-}
+goods("KhruschHallCoats", 4, {
+    "JacketLong_Random", 10,
+    "Shoes_Random", 8,
+    "Shoes_Slippers", 8,
+    "Jacket_PaddedDOWN", 6,
+    "Hat_WoolyHat", 6,
+    "Hat_WinterHat", 6,
+    "ClosedUmbrellaBlack", 6,
+    "Scarf_White", 5,
+    "Jacket_Shellsuit_Blue", 4,
+    "Trousers_Shellsuit_Blue", 4,
+    "Jacket_WhiteTINT", 4,
+    "Jacket_Black", 4,
+    "Gloves_LeatherGloves", 4,
+    "Shoes_Wellies", 4,
+    "Broom", 4,
+    "Hat_Beret", 3,
+    "Scarf_StripeBlueWhite", 3,
+    "Gloves_WhiteTINT", 3,
+    "Handbag", 3,
+    "Briefcase", 3,
+    "Suitcase", 2,
+    "Bag_Satchel", 2,
+    "Jacket_Leather", 2,
+    "Bag_NormalHikingBag", 1,
+})
 
-list.KhruschHallDrawer = {
-    rolls = 4,
-    items = {
-        "GenericMail", 8,
-        "Newspaper", 8,
-        "Matches", 8,
-        "Tissue", 8,
-        "KeyRing", 6,
-        "Phonebook", 6,
-        "Candle", 5,
-        "Key1", 4,
-        "Battery", 4,
-        "CigarettePack", 4,
-        "Notepad", 4,
-        "Pencil", 4,
-        "Pen", 4,
-        "Postcard", 4,
-        "HandTorch", 3,
-        "Photo", 3,
-        "Thread", 3,
-        "Gloves_LeatherGloves", 3,
-        "Hat_WoolyHat", 3,
-        "LighterDisposable", 2,
-        "Needle", 2,
-        "Twine", 2,
-        "Scissors", 2,
-        "CarKey", 1,
-    },
-    junk = { rolls = 1, items = {} }
-}
+goods("KhruschHallDrawer", 4, {
+    "GenericMail", 8,
+    "Newspaper", 8,
+    "Matches", 8,
+    "Tissue", 8,
+    "KeyRing", 6,
+    "Phonebook", 6,
+    "Candle", 5,
+    "Key1", 4,
+    "Battery", 4,
+    "CigarettePack", 4,
+    "Notepad", 4,
+    "Pencil", 4,
+    "Pen", 4,
+    "Postcard", 4,
+    "HandTorch", 3,
+    "Photo", 3,
+    "Thread", 3,
+    "Gloves_LeatherGloves", 3,
+    "Hat_WoolyHat", 3,
+    "LighterDisposable", 2,
+    "Needle", 2,
+    "Twine", 2,
+    "Scissors", 2,
+    "CarKey", 1,
+})
 
-list.KhruschHallShoes = {
-    rolls = 3,
-    items = {
-        "Shoes_Random", 10,
-        "Shoes_Slippers", 10,
-        "Newspaper", 8,
-        "Shoes_Black", 6,
-        "Shoes_Brown", 6,
-        "Shoes_TrainerTINT", 4,
-        "Shoes_Wellies", 4,
-        "ClosedUmbrellaBlack", 4,
-        "Shoes_WorkBoots", 3,
-        "Shoes_BlackBoots", 3,
-        "Shoes_Sandals", 3,
-    },
-    junk = { rolls = 1, items = {} }
-}
+goods("KhruschHallShoes", 3, {
+    "Shoes_Random", 10,
+    "Shoes_Slippers", 10,
+    "Newspaper", 8,
+    "Shoes_Black", 6,
+    "Shoes_Brown", 6,
+    "Shoes_TrainerTINT", 4,
+    "Shoes_Wellies", 4,
+    "ClosedUmbrellaBlack", 4,
+    "Shoes_WorkBoots", 3,
+    "Shoes_BlackBoots", 3,
+    "Shoes_Sandals", 3,
+})
+
+-- ---------------------------------------------------------------------------------------
+-- Civil defense
+-- ---------------------------------------------------------------------------------------
+goods("KhruschGasMasks", 4, {
+    "Hat_GasMask", 12,
+    "GasmaskFilter", 20,
+    "GasmaskFilter", 10,
+    "Bag_Satchel_Military", 5,
+    "Hat_NBCmask", 2,
+})
+
+goods("KhruschGasMaskDesk", 3, {
+    "IndexCard", 20,
+    "Clipboard", 15,
+    "Pencil", 15,
+    "Pen", 10,
+    "Notepad", 10,
+    "GasmaskFilter", 6,
+    "Hat_GasMask", 3,
+    "KeyRing", 3,
+    "HandTorch", 3,
+})
+
+goods("KhruschProtectiveClothing", 4, {
+    "Shoes_Wellies", 15,
+    "PonchoGreenDOWN", 10,
+    "PonchoYellowDOWN", 10,
+    "Boilersuit_Yellow", 8,
+    "Gloves_Dish", 8,
+    "Hat_BuildersRespirator", 5,
+    "GasmaskFilter", 5,
+    "Hat_GasMask", 4,
+    "HazmatSuit", 2,
+})
+
+goods("KhruschFilters", 4, {
+    "GasmaskFilter", 20,
+    "RespiratorFilters", 20,
+    "Charcoal", 10,
+    "DuctTape", 5,
+    "Hat_BuildersRespirator", 4,
+    "RubberHose", 4,
+})
+
+goods("KhruschShelter", 4, {
+    "Candle", 15,
+    "ToiletPaper", 15,
+    "Matches", 10,
+    "Soap2", 10,
+    "Battery", 8,
+    "WaterRationCan", 8,
+    "HandTorch", 6,
+    "SleepingBag_Cheap_Green_Packed", 4,
+    "CardDeck", 4,
+    "Lantern_Hurricane", 2,
+    "FirstAidKit", 2,
+    "WaterPurificationTablets", 2,
+    "WaterRationCan_Box", 1,
+})
+
+goods("KhruschRations", 4, {        -- the state reserve: stewed beef, condensed milk, buckwheat, rusks
+    "CannedCornedBeef", 20,
+    "CannedMilk", 12,
+    "CannedSardines", 10,
+    "CannedPeas", 8,
+    "Crackers", 8,
+    "Rice", 8,
+    "OatsRaw", 8,
+    "Sugar", 6,
+    "Salt", 6,
+    "WaterRationCan", 6,
+    "TinOpener_Old", 4,
+    "CannedCornedBeef_Box", 1,
+    "CannedMilk_Box", 1,
+})
+
+goods("KhruschRescue", 4, {
+    "Rope", 12,
+    "Shovel", 8,
+    "Shovel2", 8,
+    "HandTorch", 8,
+    "Hat_HardHat", 8,
+    "Gloves_LeatherGloves", 8,
+    "Extinguisher", 8,
+    "Crowbar", 5,
+    "Battery", 5,
+    "Bullhorn", 3,
+    "PickAxe", 2,
+    "FirstAidKit", 2,
+    "Axe", 2,
+    "Sledgehammer", 0.3,
+})
 
 -- lists("Name", chance, ...): containers that take one of these lists each
 local function lists(...)
@@ -122,6 +207,59 @@ table.insert(Distributions, {
             "CrateBooks", 30, "CrateMagazines", 30, "CrateRandomJunk", 30, "CrateToys", 20,
             "CratePhotos", 10, "CrateVHSTapes", 10),
     },
+    -- Better flats
+    khruschsalon = {
+        dishescabinet = lists("DishCabinetLiquor", 60, "DishCabinetGeneric", 40),
+        shelves = lists("LivingRoomShelfClassy", 100),
+        sidetable = lists("LivingRoomSideTableClassy", 100),
+    },
+    khruschbedroom = {
+        wardrobe = lists("WardrobeClassy", 100),
+        dresser = lists("BedroomDresserClassy", 100),
+        sidetable = lists("BedroomSidetableClassy", 100),
+        clothingrack = lists("WardrobeClassy", 100),
+        shelves = lists("KhruschHallShoes", 100),
+    },
+    khruschstudy = {
+        shelves = lists("LivingRoomShelfClassy", 60, "LibraryBooks", 40),
+        desk = lists("OfficeDeskHomeClassy", 100),
+    },
+    -- Civil defense
+    khruschgasmasks = {
+        militarylocker = lists("KhruschGasMasks", 100),
+        militarycrate = lists("KhruschGasMasks", 60, "KhruschFilters", 40),
+        counter = lists("KhruschGasMaskDesk", 100),
+    },
+    khruschsuits = {
+        militarylocker = lists("KhruschProtectiveClothing", 70, "KhruschGasMasks", 30),
+        militarycrate = lists("KhruschProtectiveClothing", 100),
+        locker = lists("KhruschProtectiveClothing", 100),
+        clothingrack = lists("KhruschProtectiveClothing", 100),
+    },
+    khruschradio = {
+        desk = lists("ControlRoomCounter", 100),
+        metal_shelves = lists("ControlRoomCounter", 60, "RadioFactoryComponents", 40),
+    },
+    khruschshelter = {
+        militarylocker = lists("KhruschShelter", 100),
+        militarycrate = lists("KhruschShelter", 100),
+    },
+    khruschrations = {
+        metal_shelves = lists("KhruschRations", 60, "CrateCannedFood", 40),
+        militarycrate = lists("KhruschRations", 60, "CrateCannedFood", 40),
+    },
+    khruschfilters = {
+        militarycrate = lists("KhruschFilters", 100),
+    },
+    khruschrescue = {
+        metal_shelves = lists("KhruschRescue", 100),
+        militarycrate = lists("KhruschRescue", 100),
+    },
+    khruschriotgear = {
+        locker = lists("PrisonRiotStorage", 60, "PoliceStorageArmor", 40),
+        militarylocker = lists("PoliceStorageArmor", 100),
+    },
+    -- Containers that vanilla's rooms lack
     changeroom = {          -- cloakrooms
         clothingrack = lists("KhruschHallCoats", 70, "KhruschHallShoes", 30),
     },

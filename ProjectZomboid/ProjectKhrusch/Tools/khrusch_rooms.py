@@ -10,6 +10,7 @@ from functools import lru_cache
 import kit
 import kit_places as K
 from check import solid
+from khrusch_gen import OPPOSITE
 from tbx import Room
 
 W_TILES, W_GREY_TILES, W_KITCHEN, W_CONCRETE = kit.BATH_TILES[1], kit.W_LAUNDRY, kit.W_KITCHEN, kit.W_UTILITY
@@ -89,6 +90,10 @@ class Fit:
         self.taken |= set(squares)
         self.p.furniture(item, side, x, y)
         return True
+
+    def lay(self, item, x, y):
+        """A rug, for other things to stand on."""
+        self.p.furniture(item, "N", x, y)
 
     def on(self, item, side, x, y):
         """Put something on top of the piece at (x, y)."""
@@ -685,9 +690,149 @@ def armoury(r):
     r.line(K.STEEL_TRUNK, "E", n=2, cover=True)
 
 
-def visiting(r):
-    for x in range(1, r.w - 2, 3):
-        r.seat(kit.KITCHEN_TABLE, "N", x, 2, K.METAL_CHAIR, "NS")
+# ---------------------------------------------------------------------------------------
+# Civil defense
+# ---------------------------------------------------------------------------------------
+def _stacks(r, item, side, at=None, start=0, stop=None, gap=0, n=99):
+    """Army crates side by side, some with another one on top."""
+    for x, y in r.line(item, side, at=at, start=start, stop=stop, gap=gap, n=n):
+        if r.rng.random() < 0.45:
+            r.on(K.ARMY_CRATE_UP, side, x, y)
+
+
+def _poster(r, *names):
+    """Posters, on whichever of the two walls we see has room."""
+    for k, name in enumerate(names):
+        r.hang(kit.POSTERS[f"poster {name}"], "NW"[k % 2], start=1)
+
+
+def gasmasks(r):
+    """Where they hand out gas masks: a counter across the room, lockers and crates behind it."""
+    r.line(K.SHOP_COUNTER, "N", at=3 if r.door[1] else 2, start=0, stop=r.w - 1)
+    r.line(K.ARMY_LOCKER, "N", cover=True)
+    _stacks(r, K.ARMY_CRATE, "E", n=2)
+    _poster(r, "gas mask", "alarm")
+
+
+def suits(r):
+    r.line(K.ARMY_LOCKER, "N", cover=True, n=3 * r.m)
+    r.line(K.CLOTHES_LOCKER, "W", start=1, cover=True)
+    for y in (2, 4):
+        r.line(K.CLOTHES_RAIL, "N", at=y, start=2, gap=1)
+    _stacks(r, K.ARMY_CRATE, "E", n=3)
+
+
+def decon(r):
+    """Showers that everybody passes who comes from outside."""
+    showers(r)
+    _poster(r, "door")
+
+
+def command(r):
+    """A long table under the plan of the block, telephones, files."""
+    r.hang(kit.POSTERS["plan of the block"], "N", start=r.w // 2)
+    r.hang(kit.POSTERS["plan of the block"], "W")
+    for x in range(3, r.w - 4, 5):
+        if r.seat(K.RED_TABLE, "N", x, 2, K.CHAIR_PLAIN) and r.seat(K.RED_TABLE, "N", x + 2, 2, K.CHAIR_PLAIN):
+            r.on(K.PHONE_BLACK, "N", x + 3, 2)
+    for x, y in r.line(K.OFFICE_DESK, "W", start=1, n=1):
+        r.on(K.PHONE_RED, "W", x, y)
+        r.put(K.OFFICE_CHAIR, "E", x + 1, y)
+    r.line(K.FILES, "E")
+    r.line(K.FILES, "N", n=3)
+    r.hang(K.CLOCK, "W")
+    r.some([kit.PLANT], 1)
+
+
+def sirens(r):
+    """The desk that all the sirens of the district answer to."""
+    for x, y in r.line(K.TERMINAL, "N", start=1, n=4):
+        r.put(K.OFFICE_CHAIR, "S", x, y + 1)
+    r.line(K.MONITORS, "W", start=1, n=2, cover=True)
+    for x, y in r.line(K.OFFICE_DESK, "E", n=1):
+        r.on(K.PHONE_RED, "E", x, y)
+    r.line(K.FILES, "E", n=2)
+    r.hang(K.CLOCK, "N")
+    _poster(r, "alarm")
+
+
+def radioroom(r):
+    for x, y in r.line(K.OFFICE_DESK, "N", start=0, gap=1):
+        r.on(K.HAM_RADIO, "N", x, y)
+        r.put(K.OFFICE_CHAIR, "S", x, y + 1)
+    for x, y in r.line(K.OFFICE_DESK, "W", start=2, n=1):
+        r.on(K.PHONE_BLACK, "W", x, y)
+    r.line(kit.METAL_SHELF, "E", n=2, cover=True)
+    r.hang(K.CLOCK, "W")
+
+
+def cdclass(r):
+    classroom(r, K.SCHOOL_DESK_RED)
+    _poster(r, "gas mask", "alarm", "shelter", "door", "floor")
+
+
+def dosimetry(r):
+    laboratory(r)
+    r.line(K.ARMY_LOCKER, "E", n=1, cover=True)
+
+
+def shelter(r):
+    """Bunks for a whole corridor, and what it needs for a week."""
+    for side in "NS":
+        r.line(K.BUNK, side, start=0, gap=1)
+    r.line(K.ARMY_LOCKER, "E", start=2, n=2, cover=True)
+    r.put(K.WATER_COOLER, "W", 0, 2) or r.put(K.WATER_COOLER, "W", 0, 3)
+    _poster(r, "silence", "shelter")
+
+
+def waterstore(r):
+    for x in (0, 3, 6, 9, 12):
+        r.put(K.WATER_TANK, "N", x, 0, cover=True)
+    r.line(kit.BARREL, "E", start=2)
+    r.line(K.WATER_COOLER, "W", start=2, n=2)
+    _stacks(r, K.ARMY_CRATE, "S", start=3, n=2)
+
+
+def rations(r):
+    r.line(kit.METAL_SHELF, "N", cover=True)
+    for y in range(2, r.h - 1, 2):
+        _stacks(r, K.ARMY_CRATE, "N", at=y, start=1, gap=0 if y % 4 else 1, stop=r.w - 1)
+
+
+def filters(r):
+    """Clean air for the shelter: filter units, ducts, spare cartridges."""
+    r.line(K.FILTER_UNIT, "N", start=0, gap=1, cover=True)
+    r.hang(K.DUCT, "N", n=3, gap=1)
+    r.hang(K.DUCT, "W", n=2, start=1, gap=1)
+    r.line(kit.BARREL, "E", start=1, n=2)
+    _stacks(r, K.ARMY_CRATE, "S", start=1, n=2)
+    r.line(kit.TOOL_CABINET, "W", start=2, n=1)
+
+
+def generator(r):
+    r.line(kit.TALL_LOCKER, "N", n=3, cover=True)
+    r.line(K.GENERATOR, "N", at=2, start=1, gap=1, n=2)
+    r.line(kit.BARREL, "E", n=3)
+    r.line(K.FIRE_CART, "W", start=1, n=1)
+    r.line(kit.METAL_SHELF, "E", n=1, cover=True)
+
+
+def rescue(r):
+    """Shovels, ropes, axes, fire extinguishers: to dig people out."""
+    r.line(kit.METAL_SHELF, "N", cover=True)
+    r.line(kit.TOOL_CABINET, "W", start=1, gap=1, n=2)
+    r.line(K.FIRE_CART, "E", n=2, gap=1)
+    r.line(K.OXYGEN_CART, "E", n=1)
+    _stacks(r, K.ARMY_CRATE, "N", at=2, start=2, gap=1)
+    r.line(kit.OLD_BENCH, "N", at=4, start=2, gap=2)
+
+
+def riotgear(r):
+    r.line(K.CLOTHES_LOCKER, "N", cover=True)
+    r.line(K.CLOTHES_LOCKER, "W", start=1, cover=True)
+    r.line(kit.BENCH_SEAT, "N", at=2, start=2, n=1)
+    r.line(K.STEEL_TRUNK, "E", n=2, cover=True)
+    r.line(K.ARMY_LOCKER, "N", at=4 if r.door[1] == 0 else 3, start=4, n=2)
 
 
 # ---------------------------------------------------------------------------------------
@@ -778,6 +923,122 @@ def plumbers(r):
     r.line(kit.TOOL_CABINET, "W", start=1, n=2, gap=1)
     r.line(kit.OLD_BENCH, "N", at=3, start=2, gap=2)
     r.some([kit.BARREL, kit.CRATE, kit.BOXES], 2)
+
+
+# ---------------------------------------------------------------------------------------
+# Better flats, two of the ordinary ones in one (khrusch_rich.py), and what their floor shares
+# ---------------------------------------------------------------------------------------
+def _pictures(r, n=2):
+    for k, item in enumerate(r.rng.sample(K.PICTURES, n)):
+        r.hang(item, "NW"[k % 2], start=r.rng.randrange(2))
+
+
+def salon(r):
+    """A dining table for eight, a sofa before the television, a piano, cut glass in the cabinet."""
+    middle = r.w // 2 - 1
+    r.lay(r.rng.choice(K.PERSIAN_RUGS), middle, 1)
+    r.seat(K.RED_TABLE, "N", middle, 1 if r.door[1] else 2, K.FANCY_CHAIR, "WE")
+    r.line(K.PIANO, "W", n=1)
+    r.line(kit.SOFA, "E", start=0 if r.door[1] else 1, n=1)
+    r.line(kit.SIDEBOARD, "N", n=1)
+    r.line(kit.BOOKCASE, "N", n=2)
+    r.line(kit.TV, "W", n=1) or r.line(kit.TV, "N", n=1)
+    r.line(K.LEATHER_CHAIR, "S", n=1)
+    r.line(kit.LAMP, "E", n=1)
+    r.line(kit.PLANT, "N", n=1)
+    for side in "NS":
+        r.line(K.FANCY_CHAIR, side, at=(1 if r.door[1] else 2) + (1 if side == "S" else -1), start=middle, n=2)
+    _pictures(r)
+
+
+def rich_kitchen(r):
+    r.line(kit.FRIDGE, "N", n=1, cover=True)
+    long_ = "E" if r.door[0] == 0 else "W"
+    r.line(kit.STOVE, long_, start=1, n=1)
+    for x, y in r.line(kit.COUNTER, long_, start=1, n=3)[:1]:
+        r.on(kit.KITCHEN_SINK, long_, x, y)
+    r.line(kit.COUNTER, "N", n=2)
+    r.seat(kit.KITCHEN_TABLE, "W", 1 if long_ == "E" else r.w - 1, 2, K.FANCY_CHAIR, "NS")
+
+
+def rich_bedroom(r):
+    """A double bed between two bedside tables, a rug, a wardrobe for two, a dressing table."""
+    bed = next((x for x in (2, 1, 0) if r.put(kit.BED_DOUBLE, "N", x, 0, cover=True)), None)
+    if bed is not None:
+        r.lay(r.rng.choice(K.PERSIAN_RUGS), bed, 1)
+        for x in (bed - 1, bed + 2):
+            r.put(kit.COFFEE_TABLE, "N", x, 0)
+    r.line(kit.WARDROBE, "W", start=1, n=1, cover=True)
+    r.line(kit.WARDROBE, "E", n=1, cover=True)
+    r.line(kit.DRESSER, "E", n=1)
+    r.line(kit.DRESSER, "S", n=1)
+    r.hang(K.WALL_MIRROR, "W")
+    r.line(kit.ARMCHAIR, "S", n=1)
+    _pictures(r, 1)
+
+
+def rich_bath(r):
+    r.line(kit.BATHTUB, "W", n=1) or r.line(kit.BATHTUB, "N", n=1) or r.line(kit.SHOWER_TRAY, "N", n=1)
+    for side in "NESW":
+        if r.line(kit.TOILET, side, n=1):
+            break
+    for side in "NWES":
+        if r.line(kit.BATH_SINK, side, n=1):
+            break
+
+
+def rich_hall(r):
+    r.line(kit.WARDROBE, "N", n=1, cover=True)
+    r.hang(K.WALL_MIRROR, "N", start=1)
+    r.line(kit.DRESSER, "S", n=1)
+    r.line(kit.SHELF_LOW, "S", n=1)
+    r.hang(K.COAT_HOOKS, "N", n=2, gap=0)
+    r.line(kit.PLANT, "E", n=1)
+    _pictures(r, 1)
+
+
+def study(r):
+    for side in "WNE":
+        spots = r.line(kit.DESK, side, n=1)
+        if spots:
+            x, y = spots[0]
+            r.on(K.PHONE_BLACK, side, x, y)
+            r.put(K.LEATHER_CHAIR, OPPOSITE[side], x + (side == "W") - (side == "E"), y + (side == "N"))
+            break
+    r.line(kit.BOOKCASE, "N", cover=True)
+    r.line(kit.BOOKCASE, "S", n=2)
+    r.line(kit.BOOKCASE, "E", n=1)
+    _pictures(r, 1)
+
+
+def dressing(r):
+    r.line(kit.WARDROBE, "N", n=1, cover=True) or r.line(kit.WARDROBE, "W", n=1, cover=True)
+    r.line(K.CLOTHES_RAIL, "W", n=1) or r.line(K.CLOTHES_RAIL, "E", n=1)
+    r.line(K.SHOE_SHELF, "W", n=1) or r.line(K.SHOE_SHELF, "N", n=1)
+
+
+def homeclub(r):
+    """A billiard table, a bar and armchairs, for the residents only."""
+    r.put(K.BILLIARDS, "N", 2, 2)
+    r.line(K.BAR_SHELF, "N", n=1, cover=True)
+    r.line(K.LEATHER_CHAIR, "W", start=1, gap=1, n=2)
+    r.line(K.LEATHER_CHAIR, "E", start=1, gap=1, n=2)
+    r.line(kit.TV, "N", n=1)
+    r.line(kit.BOOKCASE, "S", n=2)
+    _pictures(r)
+
+
+def redcorner(r):
+    """The room that every Soviet house had for newspapers, meetings and chess."""
+    r.seat(K.RED_TABLE, "N", 3, 2, K.FANCY_CHAIR, "NSWE")
+    r.on(K.LIBRARY_LAMP, "W", 3, 2)
+    r.line(kit.BOOKCASE, "N", cover=True, n=3)
+    r.line(kit.BOOKCASE, "W", start=1, n=2)
+    r.line(K.PALE_BOOKCASE, "E", cover=True, n=2)
+    r.line(K.LEATHER_CHAIR, "E", n=2)
+    r.line(kit.TV, "N", n=1)
+    r.some([kit.PLANT], 2)
+    _pictures(r)
 
 
 def dorm(r):
@@ -885,12 +1146,25 @@ KINDS = {
     "evidence": ("Evidence room", "evidenceroom", (180, 160, 140), W_CONCRETE, kit.F_UTILITY, evidence),
     "armoury": ("Armoury", "policegunstorage", (200, 110, 100), W_CONCRETE, kit.F_UTILITY, armoury),
     "policearchive": ("Police archive", "policearchive", (170, 160, 130), PAINT, F_BROWN, archive),
-    "prisonlaundry": ("Prison laundry", "prisonlaundry", (110, 160, 230), W_GREY_TILES, kit.F_LAUNDRY,
-                      laundry_big),
     "belongings": ("Prisoners' belongings", "prisonerbelongings", (180, 160, 120), W_CONCRETE,
                    kit.F_UTILITY, storeroom),
-    "guards": ("Guard room", "security", (170, 180, 190), PAINT, F_DARK, duty),
-    "visiting": ("Visiting room", "interrogationroom", (180, 190, 200), PAINT, F_DARK, visiting),
+    # Civil defense. Rooms named "khrusch..." have loot of their own (ProjectKhrusch_Loot.lua)
+    "gasmasks": ("Gas mask issue", "khruschgasmasks", (190, 200, 140), PAINT, F_DARK, gasmasks),
+    "suits": ("Protective clothing", "khruschsuits", (210, 200, 120), PAINT, F_DARK, suits),
+    "decon": ("Decontamination", "bathroom", (120, 200, 230), W_TILES, kit.F_BATH, decon),
+    "medpost": ("Medical post", "medical", (230, 190, 190), W_TILES, F_CHECKS, treatment),
+    "command": ("Command room", "office", (200, 150, 140), PAINT, F_PARQUET, command),
+    "sirens": ("Siren control", "khruschsirens", (220, 130, 110), PAINT, F_DARK, sirens),
+    "radioroom": ("Radio room", "khruschradio", (170, 180, 150), PAINT, F_DARK, radioroom),
+    "cdclass": ("Civil defense class", "classroom", (230, 220, 150), PAINT, F_BOARDS, cdclass),
+    "dosimetry": ("Dosimetry post", "laboratory", (160, 220, 190), W_TILES, F_CHECKS, dosimetry),
+    "shelter": ("Shelter", "khruschshelter", (170, 170, 150), W_CONCRETE, kit.F_UTILITY, shelter),
+    "waterstore": ("Water reserve", "khruschshelter", (140, 180, 210), W_CONCRETE, kit.F_UTILITY, waterstore),
+    "rations": ("Food reserve", "khruschrations", (190, 160, 100), W_CONCRETE, kit.F_UTILITY, rations),
+    "filters": ("Filter ventilation", "khruschfilters", (200, 170, 110), W_CONCRETE, kit.F_UTILITY, filters),
+    "generator": ("Generator room", "technical", (180, 160, 90), W_CONCRETE, kit.F_UTILITY, generator),
+    "rescue": ("Rescue equipment", "khruschrescue", (210, 150, 90), W_CONCRETE, kit.F_UTILITY, rescue),
+    "riotgear": ("Riot gear", "khruschriotgear", (200, 110, 100), W_CONCRETE, kit.F_UTILITY, riotgear),
     # Baths
     "changing": ("Changing room", "changeroom", (120, 200, 200), W_GREY_TILES, kit.F_LAUNDRY, lockers),
     "showers": ("Wash room", "bathroom", (120, 200, 230), W_TILES, kit.F_BATH, showers),
@@ -907,6 +1181,16 @@ KINDS = {
     "plumbers": ("Plumbers", "toolstorestorage", (190, 160, 100), W_CONCRETE, kit.F_UTILITY, plumbers),
     "electricians": ("Electricians", "electronicsstorage", (200, 190, 100), W_CONCRETE, kit.F_UTILITY,
                      plumbers),
+    # Better flats, "paint" being their wallpaper, and the rooms their floor shares
+    "salon": ("salon", "khruschsalon", (230, 150, 110), PAINT, F_PARQUET, salon),
+    "richkitchen": ("kitchen", "kitchen", (240, 220, 120), W_KITCHEN, F_CHECKS, rich_kitchen),
+    "richbedroom": ("bedroom", "khruschbedroom", (220, 170, 190), PAINT, F_PARQUET, rich_bedroom),
+    "richbath": ("bathroom", "bathroom", (120, 200, 230), kit.BATH_TILES[0], kit.F_BATH, rich_bath),
+    "richhall": ("hall", "khruschhall", (210, 180, 140), kit.W_PANELS, F_PARQUET, rich_hall),
+    "study": ("study", "khruschstudy", (180, 150, 120), kit.W_PANELS, F_PARQUET, study),
+    "dressing": ("dressing room", "khruschbedroom", (200, 180, 200), PAINT, F_PARQUET, dressing),
+    "homeclub": ("Residents' club", "recreation", (120, 180, 130), kit.W_PANELS, F_PARQUET, homeclub),
+    "redcorner": ("Red corner", "library", (210, 120, 110), kit.RICH_WALLPAPERS[2], F_PARQUET, redcorner),
     "dorm": ("Dormitory room", "bedroom", (220, 190, 170), kit.PAINTS[1], F_BROWN, dorm),
     "dormkitchen": ("Shared kitchen", "kitchen", (240, 220, 120), W_KITCHEN, kit.F_KITCHEN, dorm_kitchen),
 }

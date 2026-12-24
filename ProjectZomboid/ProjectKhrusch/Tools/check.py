@@ -13,8 +13,10 @@ from layout import layout_floor
 from pzdata import TileDefs, norm
 
 # Labels of small pieces that may stand on a table or a counter, and of what carries them
-ON_TOP = {"sink", "table lamp", "TV", "cash register", "microscope"}
-CARRIES = {"counter", "steel counter", "glass counter", "bread case", "meat case", "table", "steel bench"}
+ON_TOP = {"sink", "table lamp", "TV", "cash register", "microscope", "army radio", "black telephone",
+          "red telephone", "army crate on another"}
+CARRIES = {"counter", "steel counter", "glass counter", "bread case", "meat case", "table", "steel bench",
+           "dark table", "desk", "office desk", "army crate"}
 OVER_HOLES = {"railing", "steel column"}     # may stand on a square without a floor
 _td = None
 

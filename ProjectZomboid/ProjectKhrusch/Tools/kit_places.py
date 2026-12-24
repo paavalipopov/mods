@@ -176,3 +176,34 @@ _POL = "location_community_police_01"
 CELL_BED = _item("cell bunk", _POL, W=(25, 24), N=(26, 27), E=(31, 30), S=(28, 29))
 CELL_SEAT = _item("cell bench", _POL, W=(33,), N=(34,), E=(35,), S=(32,))
 KID_DRAWINGS = _item("children's drawings", "location_community_school_01", N=(61, 62, 63), wall=True)
+
+# Civil defense
+_ARMY, _OFFICE2, _MACHINES = "location_military_generic_01", "location_business_office_generic_02", "industry_02"
+TERMINAL = _item("control desk", "security_01", W=(1,), N=(0,), E=(3,), S=(2,))
+ARMY_LOCKER = _item("army locker", _ARMY, W=(23,), N=(22,), E=(31,), S=(30,))
+ARMY_CRATE = _item("army crate", _ARMY, W=(1,), N=(0,), free=True)
+ARMY_CRATE_UP = _item("army crate on another", _ARMY, W=(3,), N=(2,), free=True)
+HAM_RADIO = _item("army radio", "appliances_com_01", W=(9,), N=(8,), E=(11,), S=(10,))
+PHONE_BLACK = _item("black telephone", _OFFICE2, W=(4,), N=(5,), E=(6,), S=(7,))
+PHONE_RED = _item("red telephone", _OFFICE2, W=(8,), N=(9,), E=(10,), S=(11,))
+GENERATOR = _item("old generator", "appliances_misc_01", W=(4,), N=(5,), E=(6,), S=(7,))
+WATER_COOLER = _item("water dispenser", "location_business_office_generic_01",
+                     W=(48,), N=(49,), E=(56,), S=(57,))
+FILTER_UNIT = _item("filter unit", _MACHINES, W=(55,), N=(54,), free=True)
+DUCT = _item("air duct", _MACHINES, W=(8,), N=(9,), wall=True)
+FIRE_CART = _item("extinguisher on a cart", "industry_03", W=(68,), N=(69,), E=(71,), S=(70,))
+OXYGEN_CART = _item("oxygen on a cart", "industry_03", W=(64,), N=(65,), E=(67,), S=(66,))
+_TANK = [(0, 0, f"{_MACHINES}_074"), (1, 0, f"{_MACHINES}_075"), (0, 1, f"{_MACHINES}_072"),
+         (1, 1, f"{_MACHINES}_073")]
+WATER_TANK = _f("water tank", W=_TANK, N=_TANK, E=_TANK, S=_TANK)
+
+# Better flats
+_SEATS3, _RUGS = "furniture_seating_indoor_03", "floors_rugs_01"
+LEATHER_CHAIR = _item("leather armchair", _SEATS3, W=(40,), N=(41,), E=(42,), S=(43,))
+FANCY_CHAIR = _item("carved chair", _SEATS3, W=(44,), N=(45,), E=(46,), S=(47,))
+PERSIAN_RUGS = [_f(f"{colour} rug", layer="FloorFurniture", **{side: [
+    (0, 0, f"{_RUGS}_{b + 3:03d}"), (1, 0, f"{_RUGS}_{b:03d}"), (0, 1, f"{_RUGS}_{b + 1:03d}"),
+    (1, 1, f"{_RUGS}_{b + 2:03d}")] for side in "WNES"})
+    for colour, b in (("mauve", 80), ("green", 88), ("red", 96), ("dark", 104))]
+PICTURES = [_item("picture", "walls_decoration_01", W=(w,), N=(n,), wall=True)
+            for w, n in ((32, 33), (34, 35), (49, 48), (51, 50))]
