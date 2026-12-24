@@ -228,6 +228,13 @@ NOTICES = {                      # name -> lines, two squares wide
     "rubbish": ("МУСОРО-", "ПРОВОД"),
     "electrical": ("ЭЛЕКТРО-", "ЩИТОВАЯ"),
     "storage": ("СКЛАДСКИЕ", "ПОМЕЩЕНИЯ"),
+    # The staircases loop (ProjectKhrusch_Stairs.lua)
+    "exits": ("ВЫХОД НА ЭТАЖ А", "ПО ГРАФИКУ", "ШТАБА ГО"),
+    "descent": ("ЕСЛИ ЭТАЖА А НЕТ,", "ПРОДОЛЖАЙТЕ", "СПУСК"),
+    "roof": ("ВЫХОД НА КРЫШУ", "ВОСПРЕЩЕН"),
+    "count": ("КОЛИЧЕСТВО", "ЭТАЖЕЙ", "НЕ ОБСУЖДАТЬ"),
+    "railing": ("ЧЕРЕЗ ПЕРИЛА", "НЕ ПЕРЕЛЕЗАТЬ"),
+    "flat 15": ("КВАРТИРЫ 15", "НЕ СУЩЕСТВУЕТ"),
 }
 MAIL = "ПОЧТОВЫЕ ЯЩИКИ"          # over the mailboxes, four squares wide
 # The second tileset, khrusch_signs_02. What places are called: name -> (squares, lines)
@@ -260,14 +267,27 @@ PLATES = {
     "kitchen": ("КУХНЯ",), "store": ("СКЛАД",), "staff": ("СЛУЖЕБНОЕ", "ПОМЕЩЕНИЕ"),
     "women": ("ЖЕНСКОЕ", "ОТДЕЛЕНИЕ"), "men": ("МУЖСКОЕ", "ОТДЕЛЕНИЕ"), "cash": ("КАССА",),
 }
+# The third one, khrusch_signs_03: a tileset holds no more than 512 tiles
+MORE_TITLES = {
+    "defense": (4, "ШТАБ ГРАЖДАНСКОЙ", "ОБОРОНЫ"), "rich": (4, "ВЕДОМСТВЕННЫЙ", "ЖИЛОЙ ФОНД"),
+}
+MORE_PLATES = {
+    "gasmasks": ("ВЫДАЧА", "ПРОТИВОГАЗОВ"), "suits": ("ЗАЩИТНАЯ", "ОДЕЖДА"),
+    "decon": ("САНИТАРНЫЙ", "ПРОПУСКНИК"), "medpost": ("МЕДПУНКТ",), "command": ("ШТАБ",),
+    "sirens": ("ПУЛЬТ", "ОПОВЕЩЕНИЯ"), "radioroom": ("УЗЕЛ СВЯЗИ",), "cdclass": ("УЧЕБНЫЙ", "КЛАСС"),
+    "dosimetry": ("ПОСТ", "ДОЗИМЕТРИИ"), "shelter": ("УБЕЖИЩЕ",), "waterstore": ("ЗАПАС", "ВОДЫ"),
+    "rations": ("СКЛАД ПРО-", "ДОВОЛЬСТВИЯ"), "filters": ("ФИЛЬТРО-", "ВЕНТИЛЯЦИЯ"),
+    "generator": ("ДИЗЕЛЬНАЯ",), "rescue": ("АВАРИЙНОЕ", "ИМУЩЕСТВО"), "riotgear": ("СПЕЦ-", "СРЕДСТВА"),
+    "homeclub": ("КЛУБ", "ЖИЛЬЦОВ"), "redcorner": ("КРАСНЫЙ", "УГОЛОК"), "attendant": ("ДЕЖУРНАЯ", "ПО ЭТАЖУ"),
+}
 
 
 # On the walls of corridors elsewhere: what there is, and at which crossing (_pointer)
 WAYS_TO = {
-    "hospital": "БОЛЬНИЦА", "police": "МИЛИЦИЯ", "school": "ШКОЛА", "market": "МАГАЗИНЫ",
+    "hospital": "БОЛЬНИЦА", "defense": "ШТАБ ГО", "school": "ШКОЛА", "market": "МАГАЗИНЫ",
     "kindergarten": "ДЕТСКИЙ САД", "canteen": "СТОЛОВАЯ", "library": "БИБЛИОТЕКА", "baths": "БАНЯ",
     "housing": "ЖЭК", "club": "ДОМ КУЛЬТУРЫ", "services": "ДОМ БЫТА", "post": "ПОЧТА",
-    "dormitory": "ОБЩЕЖИТИЕ", "farm": "ТЕПЛИЦЫ", "factory": "ЗАВОД",
+    "dormitory": "ОБЩЕЖИТИЕ", "farm": "ТЕПЛИЦЫ", "factory": "ЗАВОД", "rich": "СПЕЦЖИЛФОНД",
 }
 
 
@@ -344,12 +364,20 @@ def _title(squares, *lines):
     return _notice(lines, squares, top=108, height=30, width=22, stroke=5)
 
 
+def _plates(titles, plates):
+    out = {f"title {name}": _title(*spec) for name, spec in titles.items()}
+    out.update((name, _notice(lines, height=16.5, step=22, width=12.5)) for name, lines in plates.items())
+    return out
+
+
 def plates():
     """{name: (squares, painter)} of the second tileset, in tile order."""
-    out = {f"title {name}": _title(*spec) for name, spec in TITLES.items()}
-    out.update((name, _notice(lines, height=16.5, step=22, width=12.5)) for name, lines in PLATES.items())
-    out.update(_pointers())
-    return out
+    return {**_plates(TITLES, PLATES), **_pointers()}
+
+
+def more_plates():
+    """... of the third."""
+    return _plates(MORE_TITLES, MORE_PLATES)
 
 
 # A pointer is put together on two squares: what there is over the address, "ХРУС-380 В". The letters of
@@ -391,6 +419,9 @@ def signs():
         out[name] = _notice(lines)
     out["mail"] = _notice((MAIL,), squares=4, top=150)
     return out
+
+
+SHEETS = (("khrusch_signs_01", 14, signs), ("khrusch_signs_02", 16, plates), ("khrusch_signs_03", 19, more_plates))
 
 
 def sign_index(sheet=signs):

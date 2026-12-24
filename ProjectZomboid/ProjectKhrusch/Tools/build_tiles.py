@@ -28,7 +28,7 @@ The drawing is in tile_walls.py, tile_windows.py and tile_props.py. Tilesets (8 
                        so it shines with the power off
   khrusch_doors_01     steel doors, 4 per style (tile_props.DOORS): W, N, open W, open N
   khrusch_floors_01    old concrete, 8 variants: tidy (0-7) and dirty (8-15)
-  khrusch_props_01     foot grates (0, 1), rag mats (2, 3), mailboxes (8-23)
+  khrusch_props_01     foot grates (0, 1), rag mats (2, 3), a carpet runner (4, 5), mailboxes (8-23)
   khrusch_stairs_01    concrete steps in vanilla's layout: W 0-2, N 8-10
   khrusch_railings_01  painted railings, 8 per paint: level W, N, NW, SE, then for a north flight
 """
@@ -40,6 +40,7 @@ from PIL import Image
 
 import kit
 import paths
+import tile_posters as posters
 import tile_props as P
 import tile_signs as signs
 import tile_steel as steel
@@ -47,7 +48,7 @@ import tilepack as T
 from pzdata import norm
 from pzpack import Sprites
 from tile_base import DIRTY, TIDY, corner_geometry, frame, wall_columns
-from tile_walls import WEAR, aggregate, faded, painted, panel
+from tile_walls import WEAR, aggregate, covered, faded, painted, panel, veneer
 from tile_windows import (CURTAIN_SIDES, GRILLES, SHAPE, STATES, barred_props, barred_window,
                           curtain_props, front_wall, wide_curtain, wide_grime, wide_wall, wide_window,
                           window_props)
@@ -77,6 +78,7 @@ STYLES = [
     ("faded floral wallpaper", 48, "walls_interior_house_03", 52, "faded"),
     ("faded pink wallpaper", 52, "walls_interior_house_04", 52, "faded"),
     ("faded green damask", 64, "walls_interior_house_02", 84, "faded"),
+    ("veneer, olive paint", 128, "walls_interior_house_03", 20, "veneer"),
 ]
 
 # ---------------------------------------------------------------------------------------
@@ -225,6 +227,8 @@ def walls(S):
                     img = panel(img, name, corner_geometry(off, geo_w, geo_n))
             elif how == "faded":
                 img = faded(img, name)
+            elif how == "veneer":
+                img = covered(veneer())(img, corner_geometry(off, geo_w, geo_n), off)
             else:
                 img = painted(how[0], dirt=how[1])(img, corner_geometry(off, geo_w, geo_n), off)
             props = S.props(f"{src}_{sbase + off}")
@@ -340,6 +344,7 @@ def props(S):
         S.put(ts, 2 + k, P.rag_mat(along),
               {"CustomName": "Rag Mat", "IsMoveAble": "", "Material": "Fabric",
                "MoveType": "FloorRug", "PickUpWeight": "5", "attachedFloor": ""})
+        S.put(ts, 4 + k, P.runner(along, outline), {"CustomName": "Carpet Runner", "attachedFloor": ""})
     for m, (paint, broken) in enumerate(P.MAILBOXES):
         for k, facing in enumerate("WNES"):
             S.put(ts, 8 + 4 * m + k, P.mailboxes(facing, paint, broken), P.mail_props(facing, paint))
@@ -362,9 +367,8 @@ def props(S):
 
 
 def on_walls(S):
-    """Signs and steelwork: pictures the game lays on the wall itself."""
-    for tileset, ident, sheet in (("khrusch_signs_01", 14, signs.signs),
-                                  ("khrusch_signs_02", 16, signs.plates)):
+    """Signs, posters and steelwork: pictures the game lays on the wall itself."""
+    for tileset, ident, sheet in signs.SHEETS:
         index = signs.sign_index(sheet)
         ts = S.tileset(tileset, ident, max(at + 2 * n for at, n in index.values()))
         for name, (squares, paint) in sheet().items():
@@ -375,6 +379,13 @@ def on_walls(S):
                 for f, facing in enumerate("WN"):
                     S.put(ts, index[name][0] + 2 * q + f, signs.on_wall(mask, facing, q),
                           signs.sign_props(facing))
+    index = posters.index()
+    ts = S.tileset("khrusch_posters_01", 18, max(at + 2 * n for at, n in index.values()))
+    for name, (first, squares) in index.items():
+        flat = posters.SHEETS[name]().aged(name)
+        for q in range(squares):
+            for f, facing in enumerate("WN"):
+                S.put(ts, first + 2 * q + f, posters.on_wall(flat, facing, q), signs.sign_props(facing))
     ts = S.tileset("khrusch_steel_01", 15, 2 * len(steel.STEELWORK))
     for k, draw in enumerate(steel.STEELWORK.values()):
         for f, facing in enumerate("WN"):

@@ -11,6 +11,7 @@ west wall, facing east), as in BuildingEd.
 """
 import zlib
 
+import tile_posters
 import tile_signs
 import tile_steel
 from tbx import TileEntry, FurnitureTiles, Room
@@ -68,6 +69,11 @@ WALLPAPERS = [_walls("interior_walls", "cream floral wallpaper", "walls_interior
               _walls("interior_walls", "faded floral wallpaper", "khrusch_walls_01", 48),
               _walls("interior_walls", "faded pink wallpaper", "khrusch_walls_01", 52),
               _walls("interior_walls", "faded green damask", "khrusch_walls_01", 64)]
+# Better flats (khrusch_rich.py), and the corridor they share
+RICH_WALLPAPERS = [_walls("interior_walls", f"{what} damask", "walls_interior_house_02", base)
+                   for what, base in (("navy", 64), ("golden", 68), ("burgundy", 80), ("green", 84))]
+W_PANELS = _walls("interior_walls", "dark wooden panels", "walls_interior_house_02", 100)
+W_VENEER = _walls("interior_walls", "veneer, olive paint", "khrusch_walls_01", 128)             # ours
 PARAPET = _walls("exterior_walls", "concrete parapet with a rail", "khrusch_walls_01", 4)   # ours
 # Corridors and stair halls: oil paint below, whitewash above (ours, build_tiles.py)
 CORRIDOR_PAINTS = [_walls("interior_walls", "leaf paint, whitewash", "khrusch_walls_01", 16),
@@ -102,9 +108,10 @@ W_BATH = BATH_TILES[0]
 # order: for the wide window 4 each in khrusch_walls_02 (W and N for half A, W and N for half B), for the
 # narrow one 2 each in khrusch_walls_03 (W, N), for the shop window 2 each in khrusch_walls_05
 _PLACE_WALLS = [*PLACE_PAINTS.values(), W_LAUNDRY, BATH_TILES[1]]
-WIDE_WALLS = [EXT_WALL] + WALLPAPERS + _PLACE_WALLS + [W_KITCHEN, W_UTILITY] + PAINTS
+_RICH_WALLS = [*RICH_WALLPAPERS, W_PANELS]
+WIDE_WALLS = [EXT_WALL] + WALLPAPERS + _PLACE_WALLS + [W_KITCHEN, W_UTILITY] + PAINTS + _RICH_WALLS
 NARROW_WALLS = ([EXT_WALL, W_KITCHEN] + CORRIDOR_PAINTS + DIRTY_PAINTS + PAINTS[1:] + [W_UTILITY]
-                + _PLACE_WALLS + [PAINTS[0]] + WALLPAPERS)
+                + _PLACE_WALLS + [PAINTS[0]] + WALLPAPERS + _RICH_WALLS)
 FRONT_WALLS = [EXT_WALL, W_UTILITY, W_KITCHEN, W_LAUNDRY, CORRIDOR_PAINTS[0], DIRTY_PAINTS[1], *BATH_TILES,
                *PLACE_PAINTS.values(), *PAINTS]
 
@@ -255,6 +262,11 @@ DOOR_INNER = _e("doors", "white panels",
                 North="fixtures_doors_01_001",
                 WestOpen="fixtures_doors_01_002",
                 NorthOpen="fixtures_doors_01_003")
+DOOR_RICH = _e("doors", "dark red panels",
+               West="fixtures_doors_01_012",
+               North="fixtures_doors_01_013",
+               WestOpen="fixtures_doors_01_014",
+               NorthOpen="fixtures_doors_01_015")
 DOOR_SERVICE = _steel_door("service door: steel with louvres", 5)
 # Between corridors and stair halls, and on the way in: a steel gate with a wheel (ours)
 DOOR_SECTION = _steel_door("section door: steel gate", 4)
@@ -619,6 +631,7 @@ def _floor_piece(label, base):
 
 FOOT_GRATE = _floor_piece("foot grate", 0)
 RAG_MAT = _floor_piece("rag mat", 2)
+RUNNER = _floor_piece("carpet runner", 4)
 
 # Ours: words and steelwork on north and west walls. The game makes them part of the wall
 WALL_PAINT = "WallPaint"
@@ -635,12 +648,14 @@ def _on_wall(label, tileset, first, squares):
 
 
 FLOOR_LETTERS = tile_signs.FLOORS           # Cyrillic, from the ground up
-SIGN_TILES = "khrusch_signs"
+SIGN_TILES = "khrusch_signs", "khrusch_posters"
 SIGNS = {name: _on_wall(f"sign: {name}", tileset, first, squares)
-         for tileset, sheet in ((f"{SIGN_TILES}_01", tile_signs.signs), (f"{SIGN_TILES}_02", tile_signs.plates))
+         for tileset, _, sheet in tile_signs.SHEETS
          for name, (first, squares) in tile_signs.sign_index(sheet).items()}
 STEELWORK = {name: _on_wall(name, "khrusch_steel_01", 2 * k, 1)
              for k, name in enumerate(tile_steel.STEELWORK)}
+POSTERS = {name: _on_wall(name, "khrusch_posters_01", first, squares)
+           for name, (first, squares) in tile_posters.index().items()}
 
 # ---------------------------------------------------------------------------------------
 # Factory (khrusch_factory.py). Room names are vanilla ones with fitting loot lists:

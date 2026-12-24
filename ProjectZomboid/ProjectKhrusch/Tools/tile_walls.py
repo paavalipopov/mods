@@ -257,10 +257,42 @@ def _damage(a, name, what, variant, t, s, older):
     return a
 
 
+def veneer():
+    """One square of the corridor of a better floor, (TALL, SPAN, 3), t up from the floor: two veneered
+    panels with a rail over them, olive paint above."""
+    top, joint = PAINT_SPLIT + 8, 32
+    t, s = (g.astype(np.float32) for g in np.mgrid[0:TALL, 0:SPAN])
+
+    def n(name, scale_t, scale_s):
+        return noise(seeded(f"veneer/{name}"), scale_t, scale_s, (TALL, SPAN))
+    wood = np.full((TALL, SPAN, 3), (112, 72, 44), np.float32)
+    waves = np.sin((s % joint + 5 * n("figure", 45, 9)) * 0.62) + 0.7 * n("grain", 34, 0.9)
+    wood *= (1 + 0.075 * waves + 0.05 * n("tone", 60, 16))[..., None]
+    wood *= np.where(s < joint, 1.0, 0.94)[..., None]               # the next panel is from another tree
+    gap = np.minimum(s % joint, joint - s % joint)
+    wood = mix(wood, (40, 24, 16), np.clip(1.3 - gap, 0, 1) * 0.9)
+    wood = np.where(((gap > 1.3) & (gap < 2.4))[..., None], wood * 1.12, wood)
+    paint = np.full((TALL, SPAN, 3), (124, 118, 88), np.float32)     # dark enough for white letters
+    paint *= (1 + 0.03 * n("paint", 24, 18) + 0.015 * n("roller", 2, 2))[..., None]
+    paint *= (1 - 0.14 * smooth(t, 150, 200))[..., None]
+    a = np.where((t < top)[..., None], wood, paint)
+    for lo, hi, colour in ((0, 10, (74, 46, 30)), (top - 6, top, (92, 58, 36))):    # skirting, rail
+        band = (t >= lo) & (t < hi)
+        a = np.where(band[..., None], np.array(colour, np.float32) * (1 + 0.05 * waves)[..., None], a)
+        a = np.where((band & (t >= hi - 1.5))[..., None], a * 1.35, a)
+        a = np.where((band & (t < lo + 1.2) & (lo > 0))[..., None], a * 0.55, a)
+    a = np.where(((t >= top) & (t < top + 3))[..., None], a * 0.86, a)
+    a += seeded("veneer/speck").normal(0, 2.0, (TALL, SPAN, 1))
+    return np.clip(a, 0, 255)
+
+
 def painted(paint, variant=0, dirt=DIRTY):
     """Repaint a plain vanilla wall piece with worn_paint, keeping its outline and its shading."""
-    tex = worn_paint(paint, variant, dirt)
+    return covered(worn_paint(paint, variant, dirt))
 
+
+def covered(tex):
+    """Lay a texture (TALL, SPAN, 3) on a plain vanilla wall piece."""
     def paint_piece(img, geometry, off):
         top, bot = geometry
         a = np.asarray(img).astype(np.float32)

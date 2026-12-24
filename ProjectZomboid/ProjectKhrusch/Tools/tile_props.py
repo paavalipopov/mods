@@ -1,5 +1,5 @@
 """Fixtures of our own: emergency lamps, steel flat doors, mailboxes, concrete floors and steps,
-foot grates, rag mats, painted railings."""
+foot grates, rag mats, a carpet runner, painted railings."""
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -390,6 +390,28 @@ def rag_mat(along):
     a[..., 3] = np.where(f > 0, 255, np.where(f > -2, 70, 0))
     a[..., :3] = np.where((f <= 0)[..., None], 25, a[..., :3])
     return lay_flat(a if along == "x" else a.transpose(1, 0, 2))
+
+
+def runner(along, outline):
+    """One square of a red carpet runner along a corridor, with a border on both sides."""
+    size = (TEXELS, TEXELS)
+    rng = seeded("runner")
+    yy, xx = np.mgrid[0:TEXELS, 0:TEXELS].astype(np.float32)
+    off = np.abs(yy - (TEXELS - 1) / 2)                             # from the middle of the corridor
+    a = np.zeros(size + (4,), np.float32)
+    a[..., :3] = (122, 34, 32)
+    for lo, hi, colour in ((33, 35.5, (170, 132, 66)), (38, 41, (54, 60, 46)), (28.5, 29.5, (170, 132, 66))):
+        a[..., :3] = np.where(((off >= lo) & (off < hi))[..., None], np.array(colour, np.float32), a[..., :3])
+    weave = 1 + 0.07 * np.sin(xx * 2.3) * np.sin(yy * 2.3)
+    # Trodden thin where people walk. The noise repeats along the corridor, so the squares join
+    worn = np.clip(1 - off / 26, 0, 1) * (0.5 + 0.35 * noise(rng, 9, 9, size))
+    a[..., :3] = mix(a[..., :3] * weave[..., None], (112, 74, 62), np.clip(worn, 0, 0.6))
+    a[..., 3] = np.where(off < 42, 255, 0)
+    # The outline of a floor tile, a little wider than the square, so that no gap shows between two
+    whole = a if along == "x" else a.transpose(1, 0, 2)
+    img = np.asarray(lay_flat(whole[..., :3], outline)).copy()
+    img[np.asarray(lay_flat(np.repeat(whole[..., 3:], 3, 2), outline))[..., 0] < 128] = 0
+    return Image.fromarray(img, "RGBA")
 
 
 # ---------------------------------------------------------------------------------------
