@@ -1,5 +1,5 @@
 """Floors of a wing that are something other than flats, and wings that are one thing from the ground to
-the roof: a hospital, a school, civil defense with the police.
+the roof: a clinic, a school, the police with civil defense.
 
 Like a floor of flats, such a floor is 49 x 15 with a 3-wide corridor in the middle, in line with the gates
 to the crossings, and rooms 6 deep on both sides. Rooms are as wide as one flat or several, so the outer
@@ -82,27 +82,27 @@ WINGS = {               # from the ground to the roof
         dict(N=[("teachers", 1), ("class", 2), ("wc", 1)], S=[("musicroom", 2), ("class", 2)],
              end="assembly", part=0),
     ],
-    # Civil defense, with the police as its tenants: whoever comes in from outside is washed and gets a gas
-    # mask; then the headquarters, the shelter with its stores, and at the top the police and their cells
-    "defense": [
-        dict(N=[("duty", 2), ("medpost", 1), ("lobby", 1), ("gasmasks", 2), ("wc", 1)],
-             S=[("changing", 1), ("decon", 2), ("lobby", 1), ("suits", 2), ("store", 1)]),
-        dict(N=[("command", 3), ("sirens", 1), ("radioroom", 1), ("office", 1), ("wc", 1)],
-             S=[("cdclass", 3), ("dosimetry", 2), ("archive", 1), ("staff", 1)]),
-        dict(N=[("shelter", 2), ("filters", 1), ("shelter", 2), ("waterstore", 1), ("wc", 1)],
-             S=[("rations", 2), ("rescue", 2), ("generator", 1), ("shelter", 2)]),
-        dict(N=[("duty", 2), ("interrogation", 1), ("detective", 2), ("policearchive", 1), ("wc", 1)],
-             S=[("armoury", 1), ("riotgear", 1), ("evidence", 1), ("policeoffice", 2), ("belongings", 1),
-                ("policelockers", 1)], title="police"),
-        dict(own="cells", part=0, title="police"),
-        dict(own="cells", part=1, title="police"),
+    # The police: two floors of theirs, the district's civil defense post and its shelter, and the cells
+    "police": [
+        dict(N=[("duty", 2), ("interrogation", 1), ("lobby", 1), ("passports", 2), ("wc", 1)],
+             S=[("evidence", 1), ("policeoffice", 2), ("lobby", 1), ("briefing", 2), ("policelockers", 1)]),
+        dict(N=[("detective", 2), ("interrogation", 1), ("chief", 1), ("detective", 2), ("wc", 1)],
+             S=[("armoury", 1), ("riotgear", 1), ("policearchive", 1), ("policeoffice", 2), ("redcorner", 1),
+                ("belongings", 1)]),
+        dict(N=[("command", 3), ("sirens", 1), ("radioroom", 1), ("medpost", 1), ("wc", 1)],
+             S=[("cdclass", 3), ("dosimetry", 2), ("suits", 2)], title="defense"),
+        dict(N=[("decon", 2), ("filters", 1), ("shelter", 2), ("waterstore", 1), ("wc", 1)],
+             S=[("rations", 2), ("gasmasks", 2), ("generator", 1), ("rescue", 2)], title="defense"),
+        dict(own="cells", part=0),
+        dict(own="cells", part=1),
     ],
 }
-TIERS = sum(spec.get("own") == "cells" for spec in WINGS["defense"])
+TIERS = sum(spec.get("own") == "cells" for spec in WINGS["police"])
+DEFENSE = [spec.get("title") for spec in WINGS["police"]].index("defense")     # where the post is
 MARKET = [dict(own="market", part=0), dict(own="market", part=1)]
 PAINT_OF = {"kindergarten": "ochre", "canteen": "ochre", "library": "brown", "baths": "sky",
             "housing": "slate", "club": "brown", "services": "ochre", "post": "sky", "dormitory": "brown",
-            "hospital": "mint", "school": "sky", "defense": "slate", "market": "ochre", "rich": "brown"}
+            "hospital": "mint", "school": "sky", "police": "slate", "market": "ochre", "rich": "brown"}
 # What is painted beside a room's door, where that isn't its kind; None: nothing
 PLATE_OF = {"library": None, "coldstore": "store", "drystore": "store", "schoolstore": "store",
             "policearchive": "archive", "cloak": "cloakroom", "sorting": "store", "gymstore": "store",
@@ -230,10 +230,9 @@ def rows(s, spec, **kw):
             x += FLAT_W * modules
 
 
-POSTERS = [name for name in kit.POSTERS if name.startswith("poster ")]
-# Where the board hangs that says which staircases lead out today (ProjectKhrusch_Stairs.lua)
-BOARDS = ("title defense", "title housing")
-WAY_SIGNS = {0, 1, WING_L - 2, WING_L - 1}      # where a corridor's ends say what is behind their gates
+# Where the duty roster hangs. Who reads it learns something (ProjectKhrusch_Stairs.lua)
+ROSTERS = ("title police", "title housing")
+NAMES_AT = {0, 1, WING_L - 2, WING_L - 1}       # where a corridor's name is
 
 
 def title_squares(s, length):
@@ -270,11 +269,11 @@ def corridor_things(s, spec, y, length=WING_L):
         if at is not None:
             p.furniture(kit.POSTERS[name], "N", at, y)
             taken.update(range(at, at + wide))
-    if s.title in BOARDS:
-        hang("exits", 2, (10, 24, 31, 38))
+    if s.title in ROSTERS:
+        hang("roster", 2, (10, 24, 31, 38))
     if s.title == "title defense":
-        for spots in ((12, 26, 36), (30, 38, 45)):
-            hang(s.rng.choice(POSTERS), 1, spots)
+        hang("poster gas mask", 1, (12, 26, 36))
+        hang("poster shelter", 1, (30, 38, 45))
     lamps = set()
     for x in range(6, length, FLAT_W):
         at = next((a for a in (x, x + 1, x - 1, x + 2) if free(a)), None)
@@ -518,16 +517,15 @@ OWN = {"market": market, "gym": gym, "assembly": assembly, "cells": cells,
 
 # ---------------------------------------------------------------------------------------
 # Who the zombies of a floor were: names of zones in ProjectKhrusch_Crowds.lua
-CROWDS = {"hospital": "Hospital", "school": "School", "defense": "Defense", "market": "Market", "rich": "Rich",
-          "kindergarten": "Kindergarten", "canteen": "Canteen", "library": "Library", "baths": "Baths",
-          "housing": "Housing", "club": "Club", "services": "Services", "post": "Post",
-          "dormitory": "Dormitory"}
+CROWDS = {"hospital": "Hospital", "school": "School", "police": "Police", "defense": "Defense",
+          "market": "Market", "rich": "Rich", "kindergarten": "Kindergarten", "canteen": "Canteen",
+          "library": "Library", "baths": "Baths", "housing": "Housing", "club": "Club", "services": "Services",
+          "post": "Post", "dormitory": "Dormitory"}
 
 
 def crowd(place, part, floors):
     spec = stories(place, floors)[part]
-    police = spec.get("title") == "police"
-    return "Khrusch" + ("Prison" if spec.get("own") == "cells" else "Police" if police else CROWDS[place])
+    return "Khrusch" + ("Prison" if spec.get("own") == "cells" else CROWDS[spec.get("title", place)])
 
 
 def gates(place, part, floors):
@@ -535,7 +533,7 @@ def gates(place, part, floors):
     that hangs there"""
     spec = stories(place, floors)[part]
     east = not (spec.get("end") == "gym" and spec["part"])
-    return True, east, kit.DOOR_SECTION if place == "defense" else kit.DOOR_YARD
+    return True, east, kit.DOOR_SECTION if place == "police" else kit.DOOR_YARD
 
 
 def lay_out(f, level, x0, y0, vertical, place, part, seed, name, ends, floors):

@@ -27,9 +27,9 @@ COLOURS = {"Residential": (210, 158, 105), "yes": (210, 158, 105), "tertiary": (
            "RetailAndCommercial": (184, 205, 84), "RestaurantsAndEntertainment": (245, 225, 60),
            "Industrial": (56, 54, 53)}
 ROWS = [("Residential", "ЖИЛЫЕ КВАРТИРЫ", "flats"), ("Industrial", "ЗАВОД", "factory"),
-        ("Medical", "БОЛЬНИЦЫ", "hospitals"),
-        ("CommunityServices", "УЧРЕЖДЕНИЯ", "civil defense, schools, offices, baths"),
-        ("RetailAndCommercial", "МАГАЗИНЫ, ДОМ БЫТА", "markets, services"),
+        ("Medical", "ПОЛИКЛИНИКИ", "clinics"),
+        ("CommunityServices", "УЧРЕЖДЕНИЯ", "police, schools, offices, baths"),
+        ("RetailAndCommercial", "ТОРГОВЫЕ РЯДЫ, ДОМ БЫТА", "markets, services"),
         ("RestaurantsAndEntertainment", "СТОЛОВЫЕ, ДОМ КУЛЬТУРЫ", "canteens, clubs"),
         ("Hospitality", "ОБЩЕЖИТИЯ, СПЕЦЖИЛФОНД", "dormitories, better flats")]
 

@@ -15,8 +15,9 @@ around it, planned as a whole and built one 256 x 256 cell at a time.
     same block, whatever cells are built.
   - A courtyard can be a factory instead, with its four wings (khrusch_factory.py), or a farm
     (khrusch_farm.py).
-  - Whole wings are hospitals, schools and civil defense centers; some floors of others are markets,
-    kindergartens, canteens and so on (khrusch_places.py). Block.places says which.
+  - Whole wings are clinics, schools and police stations; some floors of others are markets, kindergartens,
+    canteens and so on (khrusch_places.py). Block.places says which.
+  - Every wing has a name, painted in its corridors and on the way to them (Block.name).
 """
 import random
 from collections import Counter
@@ -43,7 +44,7 @@ P_POINTER, POINT_TO = 0.55, 5    # corridors that say where something is: one of
 # How many of each place there are on 17 x 17 courtyards. A smaller block has its share of them, but at
 # least one of each
 FARMS = 8
-PLACES = {"hospital": 5, "defense": 5, "school": 8, "market": 16, "kindergarten": 16, "canteen": 14,
+PLACES = {"hospital": 5, "police": 5, "school": 8, "market": 16, "kindergarten": 16, "canteen": 14,
           "library": 8, "baths": 10, "housing": 14, "club": 8, "services": 12, "post": 10, "dormitory": 16,
           "rich": 12}
 # Places to start in, as the start screen lists them: (name, place, which of its floors). A whole wing on the
