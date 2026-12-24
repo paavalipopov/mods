@@ -1,4 +1,4 @@
-"""Check the block as it goes into the map, cell by cell: python check_map.py [--courts 17] [--cells 0,0 1,2]
+"""Check the block as it goes into the map, cell by cell: python check_map.py [--courts 33] [--cells 0,0 1,2]
 
 Builds every cell like build_map.py, but writes nothing. Every free square of every room and every
 courtyard must be reachable on foot from a stair hall of the same cell, and furniture must not overlap or
@@ -46,7 +46,7 @@ def one(job):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--courts", type=int, default=17)
+    ap.add_argument("--courts", type=int, default=KB.COURTS)
     ap.add_argument("--floors", type=int, default=6)
     ap.add_argument("--seed", default="khrusch")
     ap.add_argument("--cells", nargs="*", help="only these, as x,y")

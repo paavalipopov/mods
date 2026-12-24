@@ -4,7 +4,7 @@ Without it the game draws that screen from worldmap.xml, and in 42.23 this ends 
 Next button. The zip has the picture in squares of 256 pixels, once at full size (0/) and each time half as
 big (1/, 2/...), and pyramid.txt with the squares of the world that it covers.
 
-    python start_map.py [--courts 17] [--seed khrusch] [--out ../Previews/map_places.png]"""
+    python start_map.py [--courts 33] [--seed khrusch] [--out ../Previews/map_places.png]"""
 import argparse
 import io
 import os
@@ -158,7 +158,7 @@ def write(plan, folder):
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser()
-    ap.add_argument("--courts", type=int, default=17)
+    ap.add_argument("--courts", type=int, default=KB.COURTS)
     ap.add_argument("--seed", default="khrusch")
     ap.add_argument("--out", default=os.path.join(here, "..", "Previews", "map_places.png"))
     a = ap.parse_args()

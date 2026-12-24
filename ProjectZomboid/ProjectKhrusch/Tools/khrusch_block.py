@@ -41,7 +41,8 @@ MIX_POOR = {"poor": 80, "abandoned": 12, "empty": 8}
 SIDE_ROOMS = {"mailroom": 30, "watch": 35, "prams": 35}     # what stands beside a passage
 ALIKE = 5                        # floors where every flat is the same, but for one
 P_POINTER, POINT_TO = 0.55, 5    # corridors that say where something is: one of the nearest so many places
-# How many of each place there are on 17 x 17 courtyards. A smaller block has its share of them, but at
+COURTS = 33                     # courtyards from west to east and from north to south on the map
+# How many of each place there are on 17 x 17 courtyards. Another block has its share of them, but at
 # least one of each
 FARMS = 8
 PLACES = {"hospital": 5, "police": 5, "school": 8, "market": 16, "kindergarten": 16, "canteen": 14,
@@ -81,7 +82,7 @@ def court_wings(i, j):
 class Block:
     """The plan of the whole block: what every wing, floor and crossing is."""
 
-    def __init__(self, courts=17, floors=6, origin=(64, 64), seed="khrusch", factories=(), places=True):
+    def __init__(self, courts=COURTS, floors=6, origin=(64, 64), seed="khrusch", factories=(), places=True):
         """factories: courtyards (i, j) that become factories. places: with farms, hospitals, shops..."""
         self.courts, self.floors, self.origin, self.seed = courts, floors, origin, seed
         self.factories = list(factories)
@@ -345,7 +346,7 @@ class Block:
         return max(gap(wx, ex, x), gap(wy, ey, y)) <= near
 
 
-def standard(courts=17, floors=6, seed="khrusch", factory=True, places=True):
+def standard(courts=COURTS, floors=6, seed="khrusch", factory=True, places=True):
     """The block as the map has it, with a factory in the middle. A small one fits in one cell; a big one
     starts on a multiple of 64, so nothing lies across a cell border."""
     middle = courts // 2

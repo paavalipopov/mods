@@ -1,6 +1,6 @@
 """Build the playable map into the mod folder.
 
-    python build_map.py                          # 17 x 17 courtyards, 6 floors, a factory in the middle
+    python build_map.py                          # 33 x 33 courtyards, 6 floors, a factory in the middle
     python build_map.py --courts 3 --no-previews # one cell, for a quick look
 
 Writes ProjectKhrusch/common/media/maps/ProjectKhrusch/: every cell's .lotheader, .lotpack
@@ -177,7 +177,7 @@ def build_one(job):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--courts", type=int, default=17)
+    ap.add_argument("--courts", type=int, default=KB.COURTS)
     ap.add_argument("--floors", type=int, default=6)
     ap.add_argument("--seed", default="khrusch")
     ap.add_argument("--no-factory", action="store_true", help="leave the middle courtyard empty")
