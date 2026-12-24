@@ -6,11 +6,18 @@
 
 require "NPCs/ZombiesZoneDefinition"
 
+-- Outfits that vanilla has only for men or only for women. A zombie of the other sex would get any outfit
+-- at all, down to costumes
+local ONLY = { OfficeWorker = "male", InmateKhaki = "male", Inmate = "male", PrisonGuard = "male",
+    Security = "male", MetalWorker = "male", Mechanic = "male", OfficeWorkerSkirt = "female",
+    DressNormal = "female" }
+
 -- crowd("Name", outfit, chance, rooms or nil, ...)
 local function crowd(name, ...)
     local args, list = { ... }, {}
     for i = 1, #args, 3 do
-        list["Outfit" .. (i + 2) / 3] = { name = args[i], chance = args[i + 1], room = args[i + 2] or nil }
+        list["Outfit" .. (i + 2) / 3] = { name = args[i], chance = args[i + 1], room = args[i + 2] or nil,
+            gender = ONLY[args[i]] }
     end
     ZombiesZoneDefinition["Khrusch" .. name] = list
 end
