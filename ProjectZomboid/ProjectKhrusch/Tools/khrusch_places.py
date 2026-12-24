@@ -488,8 +488,9 @@ def cells(s, tier, _=0):
     p.furniture(kit.LIGHT_SWITCH, "W", 0, SOUTH)
     p.furniture(kit.SIGNS["cells"], "W", 0, CELL_D)
     G.way_signs(p, CELL_D, s.ends)
-    for x in range(8, WING_L, 11):              # on the pillars between the cells across
-        p.furniture(kit.EMERGENCY_LAMP, "S", x, WING_D - CELL_D - 1)
+    for k in range(CELLS):                      # where two cells meet, on one side and then on the other
+        side, y = ("N", CELL_D) if k % 2 else ("S", WING_D - CELL_D - 1)
+        p.furniture(kit.EMERGENCY_LAMP, side, FIRST_CELL + CELL_W * k, y)
 
 
 def cell(s, x, y0, front, side, tag):
