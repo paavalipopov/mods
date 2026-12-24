@@ -75,7 +75,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    library, guns only behind the armoury's door, tinned beef and condensed milk in the shelter's
    food reserve.
 16. The in-game map (M): the block in the game's colours, with the names of crossings and places in
-   Cyrillic letters once zoomed in. The presets Rising and Outbreak also allow the mini-map.
+   Cyrillic letters once zoomed in. In the dark it doesn't open (the game's sandbox option "Map needs
+   light"): go to a lit room or switch on a torch. The presets Rising and Outbreak also allow the mini-map.
 17. Hordes: the sandbox page "Khrusch" has three options for them. In a `-debug` game,
    `ProjectKhruschHorde(x, y, z, 15)` in the Lua console brings one to the corridor nearest to a
    square; `console.txt` says what it does ("ProjectKhrusch: horde ..."). Do its zombies walk
