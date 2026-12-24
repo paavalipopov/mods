@@ -1,0 +1,852 @@
+-- ProjectKhrusch: hordes that walk the block.
+--
+-- A horde follows a leader nobody sees: a point that goes along the corridors from crossing to
+-- crossing and makes a noise only zombies hear. This script moves the leader.
+--
+--   - Near a player its followers are real zombies. The leader waits until about 20 of them have
+--     caught up, so a small horde stays together and a big one loses its slow ones.
+--     Behind a shut gate it calls them until they have broken it; if they don't manage, it goes another way.
+--   - When it or a follower notices a player, it goes after him. When he is out of sight, it searches
+--     where he was last seen or heard, and then walks on.
+--   - Far from every player the horde is only a number. It takes along some of the zombies that wait
+--     to be placed in the corridors it passes (ProjectKhrusch_IndoorZombies.lua) and leaves others
+--     behind there, more as it grows: at about 30 it loses as many as it finds, and stays that big. So
+--     hordes need no fixed limit, and the block never has more zombies than before.
+
+if isClient() then return end
+
+-- Settings: the first three are sandbox options too
+local HORDES = 5                    -- how many walk the block at a time
+local SIZE = 30                     -- how big they get, roughly
+local FIRST = 24                    -- hours into a world before the first one sets out
+local AFTER = 48                    -- hours until the next one, once a horde is gone
+local START_SIZE = 8                -- zombies it sets out with
+local TAKEN = 0.7                   -- share of a corridor's zombies that go with it
+local LEFT = 3.6                    -- followers that a horde of that SIZE leaves behind in each of them;
+                                    -- one twice as big leaves four times as many
+local WAITS_FOR = 0.67              -- followers the leader waits for, out of any number: a share of SIZE
+local TO_PLAYERS = 0.5              -- share of its walks that lead to a player's part of the block
+-- Leader: squares a second, squares, seconds
+local PACE, PACE_FAR = 1.2, 0.6
+local GATE_FAR = 60                 -- how long a shut gate stops a horde that is only a number
+local NOISE = 20                    -- how far followers hear it
+local SIGHT, SIGHT_SNEAKING = 25, 9 -- how far the horde sees a player, if nothing is in the way
+local MEMORY = 45                   -- how long it searches for a player it has lost
+local GIVE_UP = 45                  -- how long it calls at a gate nobody works on
+local JOIN, LOSE = 6, 25            -- zombies this close follow; this far away they have lost it
+
+local DATA = "ProjectKhrusch_Hordes"
+
+local function log(text, ...)
+    print("ProjectKhrusch: horde " .. string.format(text, ...))
+end
+
+local function option(name, default)
+    local page = SandboxVars and SandboxVars.ProjectKhrusch
+    return page and tonumber(page[name]) or default
+end
+
+local function usualSize()
+    return math.max(5, option("HordeSize", SIZE))
+end
+
+-- Seconds of play at normal speed: they stop in a pause and run when the game does
+local function clock()
+    local time = getGameTime()
+    return time:getWorldAgeHours() * time:getMinutesPerDay() * 60 / 24
+end
+
+local function players()
+    local list = {}
+    local online = isServer() and getOnlinePlayers()
+    for i = 0, (online and online:size() or getNumActivePlayers()) - 1 do
+        local p = online and online:get(i) or getSpecificPlayer(i)
+        if p and not p:isDead() then
+            list[#list + 1] = p
+        end
+    end
+    return list
+end
+
+-- ---------------------------------------------------------------------------------------
+-- The block: crossings every 64 squares, corridors between them, stairs in every crossing
+-- ---------------------------------------------------------------------------------------
+local START, MODULE, CROSS = 64, 64, 15
+local STEP = { E = { 1, 0 }, S = { 0, 1 }, W = { -1, 0 }, N = { 0, -1 } }
+local GATE = { E = { 14, 7 }, S = { 7, 14 }, W = { 0, 7 }, N = { 7, 0 } }   -- a crossing's squares before them
+local WAYS = { "E", "S", "W", "N", "U", "D" }                                -- U and D: the stairs
+local BACK = { E = "W", W = "E", S = "N", N = "S", U = "D", D = "U" }
+
+local block                         -- { size, floors, corridors }: crossings in a row, floors, what exists
+
+local function corner(i)
+    return START + MODULE * i
+end
+
+-- Which crossing a square belongs to, and where in its 64 x 64 squares
+local function locate(x, y)
+    local i, j = math.floor((x - START) / MODULE), math.floor((y - START) / MODULE)
+    return i, j, x - corner(i), y - corner(j)
+end
+
+local function roomAt(x, y, z)
+    local room = getWorld():getMetaGrid():getRoomAt(x, y, z)
+    return room and room:getName()
+end
+
+local function readBlock()
+    local size, floors, corridors, count = 0, 0, {}, 0
+    local started = getTimestampMs()
+    while roomAt(corner(size) + 5, START + 5, 0) == "stairwell" do
+        size = size + 1
+    end
+    while size > 1 and roomAt(START + 7, START, floors) == "stairwell" do    -- the roof has no arms
+        floors = floors + 1
+    end
+    for z = 0, floors - 1 do
+        for j = 0, size - 1 do
+            for i = 0, size - 1 do
+                for way, at in pairs({ E = { 40, 7 }, S = { 7, 40 } }) do
+                    if roomAt(corner(i) + at[1], corner(j) + at[2], z) == "hall" then
+                        corridors[i .. "/" .. j .. "/" .. z .. way] = true
+                        count = count + 1
+                    end
+                end
+            end
+        end
+    end
+    log("map: %d x %d crossings, %d floors, %d corridors, read in %d ms", size, size, floors, count,
+        getTimestampMs() - started)
+    return { size = size, floors = floors, corridors = corridors }
+end
+
+-- The key of the corridor or stairs that lead this way from a crossing, the same from both ends
+local function link(i, j, z, way)
+    if way == "W" then return i - 1 .. "/" .. j .. "/" .. z .. "E" end
+    if way == "N" then return i .. "/" .. j - 1 .. "/" .. z .. "S" end
+    if way == "D" then return i .. "/" .. j .. "/" .. z - 1 .. "U" end
+    return i .. "/" .. j .. "/" .. z .. way
+end
+
+local function leads(i, j, z, way)
+    if way == "U" then return z + 1 < block.floors end
+    if way == "D" then return z > 0 end
+    return block.corridors[link(i, j, z, way)] == true
+end
+
+local function beyond(i, j, z, way)
+    local d = STEP[way]
+    if d then return i + d[1], j + d[2], z end
+    return i, j, z + (way == "U" and 1 or -1)
+end
+
+local function inHall(x, y)         -- the four arms and the ring around the stairs, in local squares
+    return x >= 0 and y >= 0 and x < CROSS and y < CROSS and (x >= 5 and x <= 9 or y >= 5 and y <= 9)
+        and not (x >= 6 and x <= 8 and y >= 6 and y <= 8)
+end
+
+-- The squares from one place in a crossing's hall to another, around the stairs
+local function acrossHall(x, y, tx, ty)
+    local dist, queue, k = { [ty * CROSS + tx] = 0 }, { { tx, ty } }, 1
+    while queue[k] do
+        local cx, cy = queue[k][1], queue[k][2]
+        k = k + 1
+        for _, d in pairs(STEP) do
+            local nx, ny = cx + d[1], cy + d[2]
+            if inHall(nx, ny) and not dist[ny * CROSS + nx] then
+                dist[ny * CROSS + nx] = dist[cy * CROSS + cx] + 1
+                queue[#queue + 1] = { nx, ny }
+            end
+        end
+    end
+    local out, last = {}, nil
+    while dist[y * CROSS + x] and dist[y * CROSS + x] > 0 do
+        local go
+        for _, way in ipairs({ last or "E", "E", "S", "W", "N" }) do      -- straight on if it can
+            local d = STEP[way]
+            local there = inHall(x + d[1], y + d[2]) and dist[(y + d[2]) * CROSS + x + d[1]]
+            if there and there < dist[y * CROSS + x] then
+                go = way
+                break
+            end
+        end
+        last = go
+        x, y = x + STEP[go][1], y + STEP[go][2]
+        out[#out + 1] = { x, y }
+    end
+    return out
+end
+
+-- The leader's way from a square to the next crossing in a direction, one square after the other
+local function route(x, y, z, way)
+    local i, j, lx, ly = locate(x, y)
+    local list = {}
+    local function add(px, py, pz)
+        x, y = px, py
+        list[#list + 1] = { px, py, pz }
+    end
+    if lx < CROSS and ly < CROSS then
+        local stairs = 6 + 2 * ((way == "D" and z - 1 or z) % 2)      -- flights change sides with each floor
+        local to = GATE[way] or { stairs, way == "U" and 9 or 5 }
+        for _, s in ipairs(acrossHall(lx, ly, to[1], to[2])) do
+            add(corner(i) + s[1], corner(j) + s[2], z)
+        end
+        if way == "U" or way == "D" then
+            add(corner(i) + stairs, corner(j) + (way == "U" and 5 or 9), z + (way == "U" and 1 or -1))
+            return list
+        end
+    end
+    local d = STEP[way]
+    repeat
+        add(x + d[1], y + d[2], z)
+        i, j, lx, ly = locate(x, y)
+    until lx < CROSS and ly < CROSS
+    return list
+end
+
+-- The nearest square to walk on: the middle of a corridor, or a crossing's hall
+local function nearest(x, y, z)
+    z = math.max(0, math.min(block.floors - 1, math.floor(z)))
+    local best, bestDistance
+    local function try(px, py)
+        local d = (px - x) ^ 2 + (py - y) ^ 2
+        if not best or d < bestDistance then
+            best, bestDistance = { px, py, z }, d
+        end
+    end
+    local ci, cj = locate(x, y)
+    for j = math.max(0, cj), math.min(block.size - 1, cj + 1) do
+        for i = math.max(0, ci), math.min(block.size - 1, ci + 1) do
+            for _, g in pairs(GATE) do
+                try(corner(i) + g[1], corner(j) + g[2])
+            end
+            for _, c in ipairs({ { 5, 5 }, { 9, 5 }, { 5, 9 }, { 9, 9 } }) do
+                try(corner(i) + c[1], corner(j) + c[2])
+            end
+        end
+    end
+    local function along(i, j, way)
+        if block.corridors[i .. "/" .. j .. "/" .. z .. way] then
+            local ax, ay = corner(i), corner(j)
+            if way == "E" then
+                try(math.max(ax + CROSS, math.min(ax + MODULE - 1, x)), ay + 7)
+            else
+                try(ax + 7, math.max(ay + CROSS, math.min(ay + MODULE - 1, y)))
+            end
+        end
+    end
+    along(ci, cj, "E") along(ci, cj + 1, "E") along(ci, cj, "S") along(ci + 1, cj, "S")
+    return best or { corner(0) + 5, corner(0) + 5, z }
+end
+
+-- Which way to go from a crossing to get to the goal, by the fewest corridors and stairs. r.shut: links to
+-- leave out. r.dist: how far crossings are from the goal, kept until the goal or a shut link changes
+local function wayTo(i, j, z, goal, r)
+    local size, shut = block.size, r.shut
+    local function id(a, b, c) return (c * size + b) * size + a end
+    if r.distTo ~= goal or not r.dist[id(i, j, z)] then
+        local dist, queue, k = { [id(goal.i, goal.j, goal.z)] = 0 }, { { goal.i, goal.j, goal.z } }, 1
+        while queue[k] and not dist[id(i, j, z)] do
+            local a, b, c = queue[k][1], queue[k][2], queue[k][3]
+            k = k + 1
+            for _, way in ipairs(WAYS) do
+                if leads(a, b, c, way) and not shut[link(a, b, c, way)] then
+                    local na, nb, nc = beyond(a, b, c, way)
+                    if not dist[id(na, nb, nc)] then
+                        dist[id(na, nb, nc)] = dist[id(a, b, c)] + 1
+                        queue[#queue + 1] = { na, nb, nc }
+                    end
+                end
+            end
+        end
+        r.dist, r.distTo = dist, goal
+    end
+    local best, dist = {}, r.dist
+    for _, way in ipairs(WAYS) do
+        if leads(i, j, z, way) and not shut[link(i, j, z, way)] then
+            local d = dist[id(beyond(i, j, z, way))]
+            if d and dist[id(i, j, z)] and d < dist[id(i, j, z)] then
+                best[#best + 1] = way
+            end
+        end
+    end
+    return best[1] and best[ZombRand(#best) + 1]
+end
+
+-- ---------------------------------------------------------------------------------------
+-- A horde. What is saved: where its leader is (x, y, z), which way it walks, its followers that are
+-- only a number (n), and its goal. The rest is in `now`, kept only while the game runs.
+-- ---------------------------------------------------------------------------------------
+local state = {}                    -- horde -> { path, member, hunt, ... }
+
+local function runtime(h)
+    state[h] = state[h] or { member = {}, order = {}, shut = {}, seen = {}, count = 0, budget = 0 }
+    return state[h]
+end
+
+local function newGoal(h, people)
+    local last = block.size - 1
+    if people[1] and ZombRandFloat(0, 1) < TO_PLAYERS then
+        local p = people[ZombRand(#people) + 1]
+        local i, j = locate(p:getX(), p:getY())
+        h.goal = { i = i + ZombRand(-1, 3), j = j + ZombRand(-1, 3), z = math.floor(p:getZ()) + ZombRand(-1, 2) }
+    else
+        h.goal = { i = ZombRand(block.size), j = ZombRand(block.size), z = ZombRand(block.floors) }
+    end
+    h.goal.i = math.max(0, math.min(last, h.goal.i))
+    h.goal.j = math.max(0, math.min(last, h.goal.j))
+    h.goal.z = math.max(0, math.min(block.floors - 1, h.goal.z))
+end
+
+-- Go on towards the goal. In a crossing it chooses the way; in a corridor it keeps to it
+local function choose(h, now, people)
+    local r = runtime(h)
+    local i, j, lx, ly = locate(h.x, h.y)
+    if lx < CROSS and ly < CROSS then
+        for key, till in pairs(r.shut) do
+            if now > till then r.shut[key], r.distTo = nil, nil end
+        end
+        local goal = h.goal
+        if not goal or goal.i == i and goal.j == j and goal.z == h.z then
+            if goal and goal.x and r.near then                  -- it heard something near this crossing
+                r.hunt = { x = goal.x, y = goal.y, z = goal.level, seen = now }
+                h.goal = nil
+                return
+            end
+            newGoal(h, people)
+        end
+        local way = wayTo(i, j, h.z, h.goal, r)
+        if not way then                                         -- it is there already, or can't get there
+            h.goal = nil
+            r.restTill = now + ZombRand(10, 40)
+            return
+        end
+        h.way = way
+    elseif not STEP[h.way] or (h.way == "E" or h.way == "W") ~= (ly < CROSS) then
+        h.way = ly < CROSS and (ZombRand(2) == 0 and "E" or "W") or (ZombRand(2) == 0 and "S" or "N")
+    end
+    r.path, r.k = route(h.x, h.y, h.z, h.way), 1
+end
+
+local function moveTo(h, s)
+    h.x, h.y, h.z = s[1], s[2], s[3]
+end
+
+-- After a hunt or a trial: the leader goes back to the corridors
+local function settle(h, x, y, z)
+    local r = runtime(h)
+    moveTo(h, nearest(x, y, z))
+    h.goal, h.way, r.path, r.bar = nil, nil, nil, nil
+end
+
+-- ---------------------------------------------------------------------------------------
+-- Far from every player
+-- ---------------------------------------------------------------------------------------
+-- The gate between two squares of the way, by the square it stands on and its side; nil if none
+local function gateBetween(a, b)
+    if a[3] ~= b[3] then return nil end
+    local west = a[2] == b[2]
+    local x, y = math.max(a[1], b[1]), math.max(a[2], b[2])
+    local _, _, lx, ly = locate(x, y)
+    local l = west and lx or ly
+    if l == 0 or l == CROSS then
+        return { x = x, y = y, z = a[3], west = west }, x .. "/" .. y .. "/" .. a[3] .. (west and "W" or "N")
+    end
+end
+
+-- In the corridor or hall it is in: takes along a share of the zombies that wait to be placed there,
+-- up to a limit, and leaves the followers behind that lose it
+local function trade(h, share, limit)
+    local room = getWorld():getMetaGrid():getRoomAt(h.x, h.y, h.z)
+    if not room then return end
+    local x, y, entry, at = room:getX(), room:getY(), nil, nil
+    local waiting = ProjectKhruschWaiting(x, y)
+    for k = 1, #waiting do
+        local e = waiting[k]
+        if e.x1 == x and e.y1 == y and e.z == h.z then
+            entry, at = e, k
+            break
+        end
+    end
+    local lost = math.min(h.n, math.floor(LEFT * (h.n / usualSize()) ^ 2 + ZombRandFloat(0, 1)))
+    local taken = entry and math.min(math.ceil(entry.count * share), limit) or 0
+    h.n = h.n + taken - lost
+    if entry then
+        entry.count = entry.count - taken + lost
+        if entry.count <= 0 then
+            waiting[at] = waiting[#waiting]
+            waiting[#waiting] = nil
+        end
+    elseif lost > 0 then
+        waiting[#waiting + 1] = { x1 = x, y1 = y, x2 = room:getX2(), y2 = room:getY2(), z = h.z,
+            name = room:getName(), count = lost }
+    end
+end
+
+local function walkFar(h, dt, now, people, data)
+    local r = runtime(h)
+    r.budget = math.min(r.budget + dt * PACE_FAR, 400)
+    while r.budget >= 1 do
+        if r.restTill and now < r.restTill then
+            r.budget = 0
+            return
+        end
+        r.restTill = nil
+        local s = r.path and r.path[r.k]
+        if not s then
+            choose(h, now, people)
+            if not r.path or not r.path[r.k] then
+                r.budget = r.budget - 1
+            end
+        else
+            local gate, key = gateBetween({ h.x, h.y, h.z }, s)
+            if gate and not data.gates[key] then                -- they break it, and it stays broken
+                data.gates[key] = true
+                data.broken[#data.broken + 1] = gate
+                r.budget = r.budget - GATE_FAR * PACE_FAR
+            end
+            moveTo(h, s)
+            r.k, r.budget = r.k + 1, r.budget - 1
+            if gate or s[3] ~= r.floor then
+                r.floor = s[3]
+                trade(h, TAKEN, 999)
+            end
+        end
+    end
+end
+
+-- Gates that a horde broke while nobody was near: once they load, they are gone
+local function breakGates(data)
+    for k = #data.broken, 1, -1 do
+        local g = data.broken[k]
+        local sq = getCell():getGridSquare(g.x, g.y, g.z)
+        if sq then
+            local door = sq:getDoor(not g.west)
+            if door and not door:IsOpen() then
+                door:destroy()
+            end
+            table.remove(data.broken, k)
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------------------
+-- Near a player
+-- ---------------------------------------------------------------------------------------
+local mine = false                  -- true while this script makes a noise
+
+local function noise(x, y, z, radius, source)
+    mine = true
+    addSound(source, math.floor(x), math.floor(y), math.floor(z), radius, radius)
+    mine = false
+end
+
+local function loadedAround(x, y, d)
+    local cell = getCell()
+    return cell:getGridSquare(x - d, y - d, 0) and cell:getGridSquare(x + d, y - d, 0)
+        and cell:getGridSquare(x - d, y + d, 0) and cell:getGridSquare(x + d, y + d, 0) and true or false
+end
+
+local function closestPlayer(people, x, y)
+    local best, bestDistance
+    for _, p in ipairs(people) do
+        local d = math.sqrt((p:getX() - x) ^ 2 + (p:getY() - y) ^ 2)
+        if not best or d < bestDistance then
+            best, bestDistance = p, d
+        end
+    end
+    return best, bestDistance or 9999
+end
+
+local function followsAnother(o, r)
+    for _, other in pairs(state) do
+        if other ~= r and other.member[o] then return true end
+    end
+    return false
+end
+
+-- Finds the followers around a point: who is still there, who joins, how many are close
+local function gather(r, x, y, z)
+    local list, member = getCell():getZombieList(), {}
+    local count, close, working, target = 0, 0, 0, nil
+    for k = 0, list:size() - 1 do
+        local o = list:get(k)
+        local dz = math.abs(o:getZ() - z)
+        if dz < 1.6 then
+            local d = math.sqrt((o:getX() - x - 0.5) ^ 2 + (o:getY() - y - 0.5) ^ 2)
+            if d < LOSE and not o:isDead()
+                    and (r.member[o] or d < JOIN and dz < 0.6 and not followsAnother(o, r)) then
+                member[o] = r.member[o] or 0
+                count = count + 1
+                if d < 9 then close = close + 1 end
+                if o:getThumpTarget() then working = working + 1 end
+                local t = o:getTarget()
+                if t and instanceof(t, "IsoPlayer") and not t:isDead() and o:isTargetVisible() then target = t end
+            end
+        end
+    end
+    r.member, r.count = member, count
+    return count, close, working, target
+end
+
+-- Sends the followers that have nothing better to do to a point
+local function call(r, now, x, y, z, spread, every)
+    for o, last in pairs(r.member) do
+        if now - last > every and not o:getTarget() and not o:getThumpTarget() then
+            r.member[o] = now
+            o:pathToLocationF(x + 0.5 + ZombRandFloat(-spread, spread), y + 0.5 + ZombRandFloat(-spread, spread), z)
+        end
+    end
+end
+
+-- What shuts the way between two squares: a door, true for anything else, nil if it is open
+local function barrier(a, b)
+    if a[3] ~= b[3] then return nil end
+    local from, to = getCell():getGridSquare(a[1], a[2], a[3]), getCell():getGridSquare(b[1], b[2], b[3])
+    if not from or not to then return nil end
+    local door = from:getDoorTo(to)
+    if door then
+        return not door:IsOpen() and door or nil
+    end
+    return from:isBlockedTo(to) or nil
+end
+
+-- Does the horde see this player? The follower closest to him looks, farther than zombies do
+local function sees(r, p)
+    local x, y, z = p:getX(), p:getY(), p:getZ()
+    local eye, distance = nil, p:isSneaking() and SIGHT_SNEAKING or SIGHT
+    for o in pairs(r.member) do
+        local d = math.sqrt((o:getX() - x) ^ 2 + (o:getY() - y) ^ 2)
+        if d < distance and math.abs(o:getZ() - z) < 1 then
+            eye, distance = o, d
+        end
+    end
+    if not eye or p:isInvisible() then return false end
+    local line = LosUtil.lineClear(getCell(), math.floor(eye:getX()), math.floor(eye:getY()), math.floor(eye:getZ()),
+        math.floor(x), math.floor(y), math.floor(z), false)
+    return tostring(line) ~= "Blocked"
+end
+
+-- Turns followers that are only a number into zombies, a few at a time and out of sight
+local function place(h, r, people)
+    local _, _, lx, ly = locate(h.x, h.y)
+    local across = ly < CROSS and 1 or 0
+    for _ = 1, math.min(h.n, 4) do
+        local a, b = ZombRand(-8, 9), ZombRand(-1, 2)
+        local x, y = h.x + (across == 1 and a or b), h.y + (across == 1 and b or a)
+        local sq = getCell():getGridSquare(x, y, h.z)
+        local room = sq and sq:getRoom()
+        local name = room and room:getRoomDef():getName()
+        local _, distance = closestPlayer(people, x, y)
+        if (name == "hall" or name == "stairwell") and sq:isFree(false) and distance > 20 then
+            local made = addZombiesInOutfit(x, y, h.z, 1, nil, 50)
+            if made and made:size() > 0 then r.member[made:get(0)] = 0 end
+            h.n = h.n - 1
+        end
+    end
+end
+
+-- The player goes away: followers become a number again. Not on a server, where players' games
+-- move the zombies
+local function pack(h, r, people)
+    if isServer() then return end
+    for o in pairs(r.member) do
+        local _, distance = closestPlayer(people, o:getX(), o:getY())
+        if distance > 25 and not o:isDead() and not o:getTarget() then
+            o:removeFromWorld()
+            o:removeFromSquare()
+            h.n = h.n + 1
+        end
+    end
+    r.member, r.count = {}, 0
+end
+
+-- At a shut gate: calls from the other side while somebody works on it
+local function atBarrier(h, r, now, bar, working, people)
+    local s = r.path[r.k]
+    local dx, dy = s[1] - h.x, s[2] - h.y
+    local b = r.bar
+    if not b then
+        b = { since = now, work = now }
+        r.bar = b
+        log("waits at a gate at %d, %d, %d with %d", h.x, h.y, h.z, r.count)
+    end
+    local health = bar ~= true and bar:getHealth() or 0
+    if working > 0 or health ~= b.health then
+        b.work, b.health = now, health
+    end
+    if r.beat then
+        noise(s[1] + dx, s[2] + dy, h.z, NOISE, closestPlayer(people, h.x, h.y))
+    end
+    call(r, now, s[1] + dx, s[2] + dy, h.z, 0.4, 6)
+    if now - b.work > GIVE_UP or now - b.since > 300 then
+        log("gives up on the gate at %d, %d, %d", h.x, h.y, h.z)
+        r.bar = nil
+        local i, j, lx, ly = locate(h.x, h.y)
+        if lx < CROSS and ly < CROSS then
+            r.shut[link(i, j, h.z, h.way)] = now + 1800
+            r.path, r.distTo = nil, nil
+        else
+            h.way = BACK[h.way]
+            r.path, r.k = route(h.x, h.y, h.z, h.way), 1
+        end
+        h.goal = nil
+    end
+end
+
+local function walkNear(h, r, now, dt, people, data)
+    local count, close, working, target = gather(r, h.x, h.y, h.z)
+    if h.n > 0 then place(h, r, people) end
+    for _, p in ipairs(people) do
+        if p == target or sees(r, p) then
+            log("notices a player at %d, %d, %d", p:getX(), p:getY(), p:getZ())
+            r.hunt = { x = math.floor(p:getX()), y = math.floor(p:getY()), z = math.floor(p:getZ()), seen = now }
+            return
+        end
+    end
+    if r.restTill and now < r.restTill then return end
+    r.restTill = nil
+    if not r.path or not r.path[r.k] then
+        choose(h, now, people)
+        if not r.path or not r.path[r.k] then return end
+    end
+    local s = r.path[r.k]
+    local bar = barrier({ h.x, h.y, h.z }, s)
+    if bar and count + h.n > 0 then
+        atBarrier(h, r, now, bar, working, people)
+        return
+    end
+    if r.bar then
+        log("is through the gate at %d, %d, %d after %d s", h.x, h.y, h.z, now - r.bar.since)
+        local _, key = gateBetween({ h.x, h.y, h.z }, s)
+        if key then data.gates[key] = true end
+        r.bar = nil
+    end
+    -- On when enough of them are close, or when the others don't come
+    r.last = r.last or now
+    local pace = count < 5 and PACE * 0.6 or PACE
+    local enough = math.min(0.7 * count, WAITS_FOR * usualSize())
+    if now - r.last >= 1 / pace and (close >= enough or now - r.last > 4) then
+        moveTo(h, s)
+        r.k, r.last = r.k + 1, now
+    end
+    if r.beat then noise(h.x, h.y, h.z, NOISE) end
+    local ahead = r.path[r.k + 2]
+    if not ahead or ahead[3] ~= h.z or barrier({ h.x, h.y, h.z }, r.path[r.k]) then
+        ahead = r.path[r.k] or { h.x, h.y, h.z }
+    end
+    call(r, now, ahead[1], ahead[2], ahead[3], 1, 2)
+end
+
+local function hunt(h, r, now, people)
+    local t = r.hunt
+    local count, _, _, target = gather(r, t.x, t.y, t.z)
+    if h.n > 0 then place(h, r, people) end
+    for _, p in ipairs(people) do
+        if p == target or sees(r, p) then
+            t.x, t.y, t.z, t.seen = math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ()), now
+        end
+    end
+    if now - t.seen > MEMORY then
+        log("has lost the player; %d walk on", count)
+        r.hunt = nil
+        settle(h, t.x, t.y, t.z)
+        return
+    end
+    if r.beat then noise(t.x, t.y, t.z, NOISE + 10, closestPlayer(people, t.x, t.y)) end
+    call(r, now, t.x, t.y, t.z, now - t.seen > 10 and 4 or 0, 4)
+end
+
+-- Sounds the leader hears: it goes to them
+local function heard(x, y, z, radius, _, source)
+    if mine or not block or source and instanceof(source, "IsoZombie") then return end
+    for h, r in pairs(state) do
+        local fx, fy = h.x, h.y
+        if r.hunt then fx, fy = r.hunt.x, r.hunt.y end
+        local d = math.sqrt((x - fx) ^ 2 + (y - fy) ^ 2) + 8 * math.abs(z - h.z)
+        if d <= radius then
+            r.sound = { x = x, y = y, z = z, distance = d }
+        end
+    end
+end
+
+local function listen(h, r, now)
+    local s = r.sound
+    r.sound = nil
+    if not s then return end
+    for k = #r.seen, 1, -1 do                       -- places it has just searched
+        local old = r.seen[k]
+        if now > old.till then
+            table.remove(r.seen, k)
+        elseif not r.hunt and (old.x - s.x) ^ 2 + (old.y - s.y) ^ 2 < 144 then
+            return
+        end
+    end
+    if r.hunt then
+        r.hunt.x, r.hunt.y, r.hunt.z, r.hunt.seen = s.x, s.y, s.z, now
+    elseif r.near and s.distance < 40 then
+        log("hears something at %d, %d, %d", s.x, s.y, s.z)
+        r.hunt = { x = s.x, y = s.y, z = s.z, seen = now }
+        r.seen[#r.seen + 1] = { x = s.x, y = s.y, till = now + 600 }
+    elseif not (h.goal and h.goal.x) then
+        local n = nearest(s.x, s.y, s.z)
+        local i, j, lx, ly = locate(n[1], n[2])
+        if lx > 39 then i = i + 1 elseif ly > 39 then j = j + 1 end
+        h.goal = { i = math.min(i, block.size - 1), j = math.min(j, block.size - 1), z = n[3],
+            x = s.x, y = s.y, level = s.z }
+        r.seen[#r.seen + 1] = { x = s.x, y = s.y, till = now + 600 }
+        log("hears something far away, at %d, %d, %d", s.x, s.y, s.z)
+    end
+end
+
+-- ---------------------------------------------------------------------------------------
+-- All hordes
+-- ---------------------------------------------------------------------------------------
+local function saved()
+    local data = ModData.getOrCreate(DATA)
+    data.list = data.list or {}
+    data.gates = data.gates or {}               -- gates that hordes have broken
+    data.broken = data.broken or {}             -- those still to break in the world
+    return data
+end
+
+local function describe(h)
+    local r = runtime(h)
+    return string.format("at %d, %d, %d: %d zombies and %d not placed, %s", h.x, h.y, h.z, r.count, h.n,
+        r.hunt and "hunting" or r.bar and "at a gate" or r.near and "near" or "far")
+end
+
+-- A new horde, far from players, with zombies that haven't been placed yet
+local function setOut(data, people)
+    local h, distance
+    for _ = 1, 20 do
+        local i, j, z = ZombRand(block.size), ZombRand(block.size), ZombRand(block.floors)
+        local x, y = corner(i) + 5, corner(j) + 5
+        local _, d = closestPlayer(people, x, y)
+        if not h or d > distance then
+            h, distance = { x = x, y = y, z = z, n = 0 }, d
+        end
+        if d > 250 then break end
+    end
+    local place = { h.x, h.y }
+    for _, at in ipairs({ { 0, 0 }, { 15, 2 }, { 2, 15 }, { -49, 2 }, { 2, -49 } }) do
+        h.x, h.y = place[1] + at[1], place[2] + at[2]
+        trade(h, 1, math.min(START_SIZE, usualSize()) - h.n)
+    end
+    h.x, h.y = place[1], place[2]
+    data.list[#data.list + 1] = h
+    log("of %d sets out %s", h.n, describe(h))
+end
+
+local function update(h, now, dt, people, data)
+    local r = runtime(h)
+    if r.near and not r.hunt and not loadedAround(h.x, h.y, 10) then
+        pack(h, r, people)
+        r.near, r.path, r.bar = false, nil, nil
+        log("is far away again, %d go on", h.n)
+    elseif not r.near and loadedAround(h.x, h.y, 16) then
+        r.near, r.path, r.alone = true, nil, nil
+        log("comes near, %d", h.n)
+    end
+    listen(h, r, now)
+    if not r.near then
+        walkFar(h, dt, now, people, data)
+        return
+    end
+    r.beat = not r.beatAt or now >= r.beatAt
+    if r.beat then r.beatAt = now + 1 end
+    if r.hunt then
+        hunt(h, r, now, people)
+    else
+        walkNear(h, r, now, dt, people, data)
+    end
+    -- Killed or scattered
+    r.most = math.max(r.most or 0, r.count + h.n)
+    if r.count + h.n > 0 or r.most < 5 then
+        r.alone = nil
+    else
+        r.alone = r.alone or now
+        if now - r.alone > 30 then
+            log("is gone")
+            h.gone = true
+        end
+    end
+end
+
+local lastRun, lastClock = 0, nil
+
+local function run()
+    local ms = getTimestampMs()
+    if ms - lastRun < 500 then return end
+    lastRun = ms
+    if not block then
+        block = readBlock()
+    end
+    if block.size < 2 or block.floors < 1 then return end
+    local data, people = saved(), players()
+    if #people == 0 then return end
+    local now = clock()
+    local dt = math.max(0, math.min(600, now - (lastClock or now)))
+    lastClock = now
+    local hours = getGameTime():getWorldAgeHours()
+    data.next = data.next or hours + option("HordeStart", FIRST)
+    if #data.list < option("Hordes", HORDES) and hours >= data.next then
+        setOut(data, people)
+        data.next = hours + 1
+    end
+    for k = #data.list, 1, -1 do
+        local h = data.list[k]
+        update(h, now, dt, people, data)
+        if h.gone then
+            table.remove(data.list, k)
+            state[h] = nil
+            data.next = hours + AFTER
+        end
+    end
+end
+
+local function tick()
+    local ok, err = pcall(run)
+    if not ok then
+        Events.OnTick.Remove(tick)
+        print("ProjectKhrusch: hordes stopped: " .. tostring(err))
+    end
+end
+
+local function start()
+    if string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) then
+        Events.OnTick.Remove(tick)
+        Events.OnTick.Add(tick)
+    end
+end
+
+Events.OnWorldSound.Add(heard)
+Events.EveryOneMinute.Add(function()
+    if block and block.size > 1 then
+        local ok, err = pcall(breakGates, saved())
+        if not ok then print("ProjectKhrusch: breaking gates failed: " .. tostring(err)) end
+    end
+end)
+if isServer() then Events.OnServerStarted.Add(start) else Events.OnGameStart.Add(start) end
+
+-- To try it: brings the first horde to the corridor nearest to a square, with at least so many
+-- followers, or sends one out there. Without a square it only says where the hordes are
+function ProjectKhruschHorde(x, y, z, size)
+    block = block or readBlock()
+    local data = saved()
+    if x then
+        local h = data.list[1]
+        if not h then
+            h = { x = x, y = y, z = z, n = 0 }
+            data.list[1] = h
+        end
+        local r = runtime(h)
+        r.member, r.count, r.hunt, r.near, r.alone, r.restTill, r.most = {}, 0, nil, nil, nil, nil, nil
+        settle(h, x, y, z or 0)
+        h.n = math.max(h.n, size or 15)
+    end
+    for _, h in ipairs(data.list) do
+        log("%s", describe(h))
+    end
+    return #data.list
+end
