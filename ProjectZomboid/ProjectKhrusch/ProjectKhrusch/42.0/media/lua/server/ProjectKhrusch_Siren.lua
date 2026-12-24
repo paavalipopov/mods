@@ -28,7 +28,7 @@ local FRESH = 0.1                           -- hours: a new character doesn't st
 local LASTS = 45                            -- seconds of howling
 local RADIUS = 100                          -- squares from which zombies come
 local ROOMS = { khruschhall = true, khruschroom = true, kitchen = true, stairwell = true,
-    hall = true, lobby = true, metalfabrication = true }
+    hall = true, hallway = true, lobby = true, metalfabrication = true }
 local DATA = "ProjectKhrusch_Siren"
 
 local ringing                               -- { x, y, z, ends } while a siren sounds

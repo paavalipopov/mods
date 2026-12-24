@@ -15,13 +15,17 @@ if isClient() then return end
 
 local KEEP_RADIUS = 6       -- rooms this close to the start stay empty: your flat
 local SAFE_RADIUS = 12      -- no zombie is placed closer than this to a player
+local LOADED = 110          -- rooms farther than this from every player can't be loaded
+local GRID = 64             -- rooms still to fill are kept by the 64 x 64 squares they begin in
+local LONGEST = 70          -- squares: no room is longer
 local BLOCK_ROOMS = 1000    -- a building with more rooms than this is ours
 -- Expected zombies per square of floor, before the sandbox population multiplier
 local PER_SQUARE = {
     stairwell = 1 / 20,     -- stair halls
-    corridor = 1 / 15,      -- wing corridors (internal name "hall", but long)
+    corridor = 1 / 15,      -- wing corridors (internal names "hall" and "hallway", but long)
     factory = 1 / 60,       -- factory halls and galleries, thousands of squares each
-    workroom = 1 / 25,      -- any other room larger than a room in a flat (stores, offices)
+    workroom = 1 / 25,      -- any other room larger than a room in a flat (shops, wards, offices)
+    cell = 1 / 20,          -- prison cells
     flat = 1 / 70,          -- rooms in flats
     service = 1 / 50,       -- laundries, rubbish rooms, storage, electrical rooms
 }
@@ -48,9 +52,10 @@ local function kind(room)
     local name = room:getName()
     if name == "stairwell" then return "stairwell" end
     if SERVICE[name] then return "service" end
-    if name == "empty" then return nil end      -- open space above a factory hall: no floor
+    if name == "empty" then return nil end      -- open space above a hall: no floor
+    if name == "prisoncells" then return "cell" end
     local squares = area(room)
-    if name == "hall" and squares > 40 then return "corridor" end
+    if (name == "hall" or name == "hallway") and squares > 40 then return "corridor" end
     if name == "metalfabrication" and squares > 300 then return "factory" end
     if squares > 30 then return "workroom" end
     return "flat"
@@ -143,29 +148,48 @@ local function fill(entry, people)
     return placed
 end
 
+-- The rooms still to fill that begin in the same 64 x 64 squares as x, y (the hordes take from them too)
+function ProjectKhruschWaiting(x, y)
+    local data = ModData.getOrCreate(DATA)
+    data.rooms = data.rooms or {}
+    local key = math.floor(x / GRID) .. "/" .. math.floor(y / GRID)
+    data.rooms[key] = data.rooms[key] or {}
+    return data.rooms[key]
+end
+
 -- Fills the corridors and halls that have loaded since the last call
 local function fillWaiting()
-    local waiting = ModData.getOrCreate(DATA).rooms
-    local people = players()
-    if not waiting or #people == 0 then
-        return 0
+    local rooms, people = ModData.getOrCreate(DATA).rooms, players()
+    local total, done = 0, {}
+    if not rooms then
+        return total
     end
-    local total = 0
-    for i = #waiting, 1, -1 do
-        local placed = fill(waiting[i], people)
-        if placed then
-            total = total + placed
-            table.remove(waiting, i)
+    for _, p in ipairs(people) do
+        local px, py = p:getX(), p:getY()
+        for gy = math.floor((py - LOADED - LONGEST) / GRID), math.floor((py + LOADED) / GRID) do
+            for gx = math.floor((px - LOADED - LONGEST) / GRID), math.floor((px + LOADED) / GRID) do
+                local key = gx .. "/" .. gy
+                local list = not done[key] and rooms[key] or {}
+                done[key] = true
+                for i = #list, 1, -1 do
+                    local placed = fill(list[i], people)
+                    if placed then
+                        total = total + placed
+                        list[i] = list[#list]      -- their order doesn't matter
+                        list[#list] = nil
+                    end
+                end
+            end
         end
     end
     return total
 end
 
--- Goes over one building of the block. Large rooms go to `waiting`; the other rooms are kept for
--- the game or marked as visited.
-local function prepareBuilding(def, waiting, mult)
+-- Goes over one building of the block. Large rooms are kept to fill later; the other rooms are left to
+-- the game or marked as visited. Returns how many of each
+local function prepareBuilding(def, mult)
     def:setAlarmed(false)
-    local rooms, kept = def:getRooms(), 0
+    local rooms, kept, waiting = def:getRooms(), 0, 0
     for i = 0, rooms:size() - 1 do
         local room = rooms:get(i)
         local what = kind(room)
@@ -175,32 +199,32 @@ local function prepareBuilding(def, waiting, mult)
             room:setExplored(true)
             local count = what and not SHARE[what] and countFor(room, what, mult) or 0
             if count > 0 then
-                waiting[#waiting + 1] = entryFor(room, count)
+                local list = ProjectKhruschWaiting(room:getX(), room:getY())
+                list[#list + 1] = entryFor(room, count)
+                waiting = waiting + 1
             end
         end
     end
-    return kept
+    return kept, waiting
 end
 
 -- A new world: goes over the whole block before its chunks load
 local function prepare()
     local started = getTimestampMs()
     local buildings = getWorld():getMetaGrid():getBuildings()
-    local waiting, mult = {}, populationMultiplier()
-    local found, kept = 0, 0
+    local mult = populationMultiplier()
+    local found, kept, waiting = 0, 0, 0
     for i = 0, buildings:size() - 1 do
         local def = buildings:get(i)
         if def:getRooms():size() > BLOCK_ROOMS then
-            found = found + 1
-            kept = kept + prepareBuilding(def, waiting, mult)
+            local k, w = prepareBuilding(def, mult)
+            found, kept, waiting = found + 1, kept + k, waiting + w
         end
     end
-    if found == 0 then
-        return
+    if found > 0 then
+        print(string.format("ProjectKhrusch: prepared %d buildings in %d ms: %d rooms left to the game, "
+            .. "%d corridors and halls to fill", found, getTimestampMs() - started, kept, waiting))
     end
-    ModData.getOrCreate(DATA).rooms = waiting
-    print(string.format("ProjectKhrusch: prepared %d buildings in %d ms: %d rooms left to the game, "
-        .. "%d corridors and halls to fill", found, getTimestampMs() - started, kept, #waiting))
 end
 
 -- A new character: gives the picked rooms of the start building back to the game
