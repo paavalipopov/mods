@@ -846,16 +846,16 @@
  </furniture>
  <furniture>
   <entry orient="W">
-   <tile x="0" y="0" name="lighting_indoor_01_008"/>
+   <tile x="0" y="0" name="lighting_indoor_01_058"/>
   </entry>
   <entry orient="N">
-   <tile x="0" y="0" name="lighting_indoor_01_008"/>
+   <tile x="0" y="0" name="lighting_indoor_01_058"/>
   </entry>
   <entry orient="E">
-   <tile x="0" y="0" name="lighting_indoor_01_008"/>
+   <tile x="0" y="0" name="lighting_indoor_01_058"/>
   </entry>
   <entry orient="S">
-   <tile x="0" y="0" name="lighting_indoor_01_008"/>
+   <tile x="0" y="0" name="lighting_indoor_01_058"/>
   </entry>
  </furniture>
  <furniture>

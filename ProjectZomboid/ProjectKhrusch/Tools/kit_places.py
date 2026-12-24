@@ -206,4 +206,4 @@ PERSIAN_RUGS = [_f(f"{colour} rug", layer="FloorFurniture", **{side: [
     (1, 1, f"{_RUGS}_{b + 2:03d}")] for side in "WNES"})
     for colour, b in (("mauve", 80), ("green", 88), ("red", 96), ("dark", 104))]
 PICTURES = [_item("picture", "walls_decoration_01", W=(w,), N=(n,), wall=True)
-            for w, n in ((32, 33), (34, 35), (49, 48), (51, 50))]
+            for w, n in ((34, 35), (43, 42), (47, 46), (56, 57))]
