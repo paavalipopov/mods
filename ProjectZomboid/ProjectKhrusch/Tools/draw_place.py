@@ -1,0 +1,94 @@
+"""Check a place of the block and draw it, without building the map:
+
+    python draw_place.py market market.png                  # its wing between two crossings
+    python draw_place.py hospital ward.png --vertical --levels 2
+    python draw_place.py farm farm.png                      # the courtyard of a 3 x 3 block that has one
+
+Prints what check.py finds. Walls are drawn at full height: rooms on the near side hide behind theirs."""
+import argparse
+
+from PIL import Image
+
+import khrusch_gen as G
+import khrusch_places as P
+import kit
+import render
+import tile_signs
+from check import check
+from khrusch_gen import CROSS, FLAT_D, FLATS_PER_SIDE, WING_D, WING_L
+
+
+def wing(place, vertical, floors, first, seed):
+    """-> (a building with the place between two crossings, its floors). first: the lowest one of a place
+    that isn't a whole wing."""
+    long = WING_L + 2 * CROSS
+    b = G.new_building(*((WING_D + 2, long + 2) if vertical else (long + 2, WING_D + 2)), floors)
+    names = [(tile_signs.row_name(k if vertical else 0), tile_signs.column_name(0 if vertical else k))
+             for k in (0, 1)]
+    own = range(floors) if place in P.WINGS else range(first, first + len(P.stories(place, floors)))
+    shared, x0, y0 = kit.rooms(), *((1, 1 + CROSS) if vertical else (1 + CROSS, 1))
+    for lv, f in enumerate(b.floors):
+        far = (1, 1 + CROSS + WING_L) if vertical else (1 + CROSS + WING_L, 1)
+        for at, name in zip(((1, 1), far), names):
+            G.crossing(f, lv, floors - 1, *at, shared, name=name)
+        gates, door = (True, True), kit.DOOR_SECTION
+        if lv in own:
+            P.lay_out(f, lv, x0, y0, vertical, place, lv - own[0], seed, place, names, floors)
+            *gates, door = P.gates(place, lv - own[0], floors)
+        else:
+            flats = {(s, k): kit.flat_rooms(f"{lv}{s}{k}") for s in "NS" for k in range(FLATS_PER_SIDE)}
+            G.wing(f, lv, x0, y0, shared, flats, vertical=vertical, ends=names)
+        for has, k in zip(gates, (0, WING_L)):
+            if has:
+                f.door(*((x0 + FLAT_D + 1, y0 + k, "N") if vertical else (x0 + k, y0 + FLAT_D + 1, "W")),
+                       tile=door, frame=kit.FRAME_DARK)
+    return b, own
+
+
+def farm(path, scale, seed):
+    import build_map
+    import khrusch_block as KB
+    import lotgen
+    plan = KB.standard(3, seed=seed, factory=False)
+    b, problems = KB.build_cell(plan, 0, 0), []
+    cm = lotgen.from_building(b, ground=build_map.make_ground(plan, 0, 0), problems=problems)
+    found = next(iter(plan.farms.values()))
+    render.cell_iso(cm, found.x0 - 1, found.y0 - 1, WING_L + 2, WING_L + 2, [0], path, cut=False, scale=scale)
+    save(Image.open(path), path)
+    return problems + check(b, ground=True)[0]
+
+
+def save(img, path):
+    """With 256 colours, a third of the size and no visible difference."""
+    img.convert("RGB").quantize(256).save(path)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("place", choices=[*P.WINGS, "market", *P.FLOORS, "farm"])
+    ap.add_argument("out", help="the picture to write")
+    ap.add_argument("--vertical", action="store_true", help="a wing that runs north to south")
+    ap.add_argument("--floors", type=int, default=6)
+    ap.add_argument("--first", type=int, default=1, help="where a place of one or two floors begins")
+    ap.add_argument("--levels", help="floors to draw, such as 0,1; all of the place's own by default")
+    ap.add_argument("--scale", type=float, default=0.5)
+    ap.add_argument("--seed", default="khrusch")
+    a = ap.parse_args()
+    if a.place == "farm":
+        problems = farm(a.out, a.scale, a.seed)
+    else:
+        b, own = wing(a.place, a.vertical, a.floors, a.first, a.seed)
+        problems = check(b)[0]
+        pictures = [render.iso(b, [lv], None, cut=False, scale=a.scale)
+                    for lv in (map(int, a.levels.split(",")) if a.levels else own)]
+        img = Image.new("RGB", (max(p.width for p in pictures), sum(p.height for p in pictures)), (30, 32, 36))
+        y = 0
+        for p in pictures:
+            img.paste(p, (0, y))
+            y += p.height
+        save(img, a.out)
+    print(f"{a.place}: {len(problems)} problems", *problems[:20], sep="\n  ")
+
+
+if __name__ == "__main__":
+    main()

@@ -217,8 +217,10 @@ def main():
     print(f"map written in {time.time() - t0:.1f}s")
 
     if not a.no_previews:
+        import block_map
         import render
         os.makedirs(PREVIEWS, exist_ok=True)
+        block_map.draw(plan, os.path.join(PREVIEWS, "map_places.png"))
         x, y = hall[0] - shown[0] * KB.CELL, hall[1] - shown[1] * KB.CELL
         render.cell_plan(picture, os.path.join(PREVIEWS, "map_plan_ground.png"), level=0)
         render.cell_plan(picture, os.path.join(PREVIEWS, "map_plan_floor1.png"), level=1)
