@@ -1,17 +1,18 @@
 -- ProjectKhrusch: how many zombies stand in the block, and where.
 --
--- The block is one building in each 256 x 256 cell, with thousands of rooms. When a player first sees into a
--- room that isn't explored yet, the game fills the whole building on his floor and the next one: up to 40
--- zombies in every corridor, hundreds at once, some of them right in front of him. And it empties the building
--- a new character starts in. So in the block every room counts as explored, and this script fills them:
+-- For the game a crossing of the block and two of its wings are a building with hundreds of rooms. When a player
+-- first sees into a room that isn't explored yet, the game fills the whole building on his floor and the next
+-- one: up to 40 zombies in every corridor, some of them right in front of him. And it empties the building a
+-- new character starts in. So in the block every room counts as explored, and this script fills them:
 --
 --   - It fills each chunk of the map when it loads, some 70 squares away from the player. Where he could see
 --     zombies appear, it waits until he can't.
 --   - Flats and service rooms: some of them, picked by chance. The chunk remembers which rooms are done, in
 --     the game's own list of rooms that have had their zombies.
 --   - Corridors, stair halls and other large rooms: all of them. How many zombies wait for each is decided
---     when the world begins and kept in its mod data, because hordes (ProjectKhrusch_Hordes.lua) take some
---     along and leave others there while nobody is near.
+--     when somebody comes near for the first time, a player or a horde, and kept in the world's mod data:
+--     hordes (ProjectKhrusch_Hordes.lua) take some along and leave others there. So the mod data grows with
+--     what people have seen, not with the map.
 --   - Around a new character it fills everything at once, except his own flat.
 
 if isClient() then return end
@@ -20,12 +21,13 @@ local KEEP_RADIUS = 6       -- rooms this close to a new character stay empty: h
 local SAFE_RADIUS = 12      -- no zombie is placed closer than this to a player
 local IN_VIEW = 45          -- nor closer than this where he could see it appear
 local EVERY = 400           -- milliseconds between two looks at what has loaded
-local AT_ONCE = 12          -- zombies, and chunks, that one look is content with: so nothing stutters
+local BUDGET = 3            -- milliseconds that a look may take in one frame; the rest waits for the next
 local CHUNK = 8             -- squares: the game loads the map in pieces this big
 local REACH = 10            -- chunks: nothing is loaded farther than this from every player
 local GRID = 64             -- rooms still to fill are kept by the 64 x 64 squares they begin in
 local LONGEST = 70          -- squares: no room is longer
-local BLOCK_ROOMS = 1000    -- a building with more rooms than this is ours
+local START, MODULE, CROSSING = 64, 64, 15  -- squares: where the block begins, from crossing to crossing, and
+                            -- how wide a crossing is
 -- Expected zombies per square of floor, before the sandbox population multiplier
 local PER_SQUARE = {
     stairwell = 1 / 20,     -- stair halls
@@ -108,6 +110,14 @@ local function players()
     return list
 end
 
+-- Is a building part of the block? What stands in its courtyards isn't: it neither begins in a crossing or a
+-- wing nor is it bigger than a courtyard. (The factory is one building with the wings around it.)
+local function isOurs(building)
+    local x, y, yard = building:getX() - START, building:getY() - START, MODULE - CROSSING
+    return x >= 0 and y >= 0 and (x % MODULE < CROSSING or y % MODULE < CROSSING
+        or building:getX2() - building:getX() > yard or building:getY2() - building:getY() > yard)
+end
+
 -- ---------------------------------------------------------------------------------------
 -- Placing zombies
 -- ---------------------------------------------------------------------------------------
@@ -184,18 +194,42 @@ end
 -- ---------------------------------------------------------------------------------------
 -- Large rooms
 -- ---------------------------------------------------------------------------------------
--- Those still to fill that begin in the same 64 x 64 squares as x, y (hordes take from them and add to them)
-function ProjectKhruschWaiting(x, y)
-    local data = ModData.getOrCreate(DATA)
-    data.rooms = data.rooms or {}
-    local key = math.floor(x / GRID) .. "/" .. math.floor(y / GRID)
-    data.rooms[key] = data.rooms[key] or {}
-    return data.rooms[key]
+local around = ArrayList.new()      -- rooms
+
+-- Those that begin in these 64 x 64 squares, and how many zombies wait for each
+local function countWaiting(gx, gy)
+    local list, mult = {}, populationMultiplier()
+    around:clear()
+    getWorld():getMetaGrid():getRoomsIntersecting(gx * GRID, gy * GRID, GRID, GRID, around)
+    for i = 0, around:size() - 1 do
+        local room = around:get(i)
+        local x, y = room:getX(), room:getY()
+        local what = math.floor(x / GRID) == gx and math.floor(y / GRID) == gy and kind(room)
+        if what and not SHARE[what] then
+            local waiting = isOurs(room:getBuilding()) and roll(area(room) * PER_SQUARE[what] * mult
+                * ZombRandFloat(1 - SPREAD, 1 + SPREAD)) or 0
+            if waiting > 0 then
+                list[#list + 1] = { x1 = x, y1 = y, x2 = room:getX2(), y2 = room:getY2(), z = room:getZ(),
+                    name = room:getName(), count = waiting }
+            end
+        end
+    end
+    return list
 end
 
--- Fills the parts of a room that have loaded since the last look. Each zombie that waits for the room goes to
--- any of the parts left, the bigger ones more often. Returns how many it placed, and true once all is done
-local function fillLarge(entry, people, start)
+-- Those still to fill that begin in the same 64 x 64 squares as x, y (hordes take from them and add to them)
+function ProjectKhruschWaiting(x, y)
+    local rooms = ModData.getOrCreate(DATA).rooms
+    local gx, gy = math.floor(x / GRID), math.floor(y / GRID)
+    local key = gx .. "/" .. gy
+    rooms[key] = rooms[key] or countWaiting(gx, gy)
+    return rooms[key]
+end
+
+-- Fills the parts of a room that have loaded since the last look, as long as there is time. Each zombie that
+-- waits for the room goes to any of the parts left, the bigger ones more often. Returns how many it placed,
+-- and true once all is done
+local function fillLarge(entry, people, start, till)
     local done, ready, left, missing = entry.done or {}, {}, 0, false
     for cy = math.floor(entry.y1 / CHUNK), math.floor((entry.y2 - 1) / CHUNK) do
         for cx = math.floor(entry.x1 / CHUNK), math.floor((entry.x2 - 1) / CHUNK) do
@@ -214,6 +248,7 @@ local function fillLarge(entry, people, start)
     end
     local placed = 0
     for _, p in ipairs(ready) do
+        if getTimestampMs() > till then return placed, false end
         local count = 0
         for _ = 1, entry.count do
             if ZombRandFloat(0, 1) <= p.size / left then count = count + 1 end
@@ -225,29 +260,38 @@ local function fillLarge(entry, people, start)
     return placed, not missing or entry.count <= 0
 end
 
-local function lookAtLargeRooms(rooms, people, start)
-    local placed, seen = 0, {}
-    local reach = REACH * CHUNK
+-- Adds the rooms to look at to a list of things to do: those that begin near a player
+local function listLargeRooms(todo, rooms, people)
+    local seen, reach = {}, REACH * CHUNK
     for _, who in ipairs(people) do
         local x, y = who:getX(), who:getY()
         for gy = math.floor((y - reach - LONGEST) / GRID), math.floor((y + reach) / GRID) do
             for gx = math.floor((x - reach - LONGEST) / GRID), math.floor((x + reach) / GRID) do
                 local key = gx .. "/" .. gy
-                local list = not seen[key] and rooms[key] or {}
-                seen[key] = true
-                for i = #list, 1, -1 do
-                    local n, done = fillLarge(list[i], people, start)
-                    placed = placed + n
-                    if done then
-                        list[i] = list[#list]      -- their order doesn't matter
-                        list[#list] = nil
+                if not rooms[key] then
+                    todo[#todo + 1] = { count = true, x = gx * GRID, y = gy * GRID }
+                elseif not seen[key] then
+                    for _, entry in ipairs(rooms[key]) do
+                        if distance(entry, x, y) < reach then
+                            todo[#todo + 1] = { room = entry, among = rooms[key] }
+                        end
                     end
-                    if placed >= AT_ONCE and not start then return placed end
                 end
+                seen[key] = true
             end
         end
     end
-    return placed
+end
+
+-- Their order in the list doesn't matter
+local function forget(list, entry)
+    for i = 1, #list do
+        if list[i] == entry then
+            list[i] = list[#list]
+            list[#list] = nil
+            return
+        end
+    end
 end
 
 -- ---------------------------------------------------------------------------------------
@@ -258,9 +302,9 @@ local LATER = 2000                  -- milliseconds, if a player could see zombi
 local here = ArrayList.new()        -- the rooms of a chunk
 
 -- Returns how many zombies it placed, and whether the chunk is finished
-local function fillSmall(cx, cy, people, mult, start)
+local function fillSmall(cx, cy, people, start)
     local chunk = getCell():getGridSquare(cx * CHUNK, cy * CHUNK, 0):getChunk()
-    local placed, done = 0, true
+    local placed, done, mult = 0, true, populationMultiplier()
     here:clear()
     getWorld():getMetaGrid():getRoomsIntersecting(cx * CHUNK, cy * CHUNK, CHUNK, CHUNK, here)
     for i = 0, here:size() - 1 do
@@ -284,72 +328,78 @@ local function fillSmall(cx, cy, people, mult, start)
     return placed, done
 end
 
-local function lookAtSmallRooms(people, start)
-    local placed, chunks, mult, now = 0, 0, populationMultiplier(), getTimestampMs()
+local function listSmallRooms(todo, people)
+    local now = getTimestampMs()
     for _, who in ipairs(people) do
         local x, y = math.floor(who:getX() / CHUNK), math.floor(who:getY() / CHUNK)
         for cy = y - REACH, y + REACH do
             for cx = x - REACH, x + REACH do
-                local key = cx * 100000 + cy
-                if (nextTry[key] or 0) <= now and isLoaded(cx, cy) then
-                    local n, done = fillSmall(cx, cy, people, mult, start)
-                    placed, chunks = placed + n, chunks + 1
-                    nextTry[key] = done and math.huge or now + LATER
-                    if (placed >= AT_ONCE or chunks >= AT_ONCE) and not start then return placed end
+                if (nextTry[cx * 100000 + cy] or 0) <= now and isLoaded(cx, cy) then
+                    todo[#todo + 1] = { cx = cx, cy = cy }
                 end
             end
         end
     end
-    return placed
 end
 
 -- ---------------------------------------------------------------------------------------
 -- When
 -- ---------------------------------------------------------------------------------------
--- Fills what has loaded. start: a new character, who gets everything around him at once
-local function look(start)
-    local data, people = ModData.getOrCreate(DATA), players()
-    if not data.rooms then return 0 end                         -- another world
-    local placed = lookAtLargeRooms(data.rooms, people, start)
-    if data.flats then                                          -- not in worlds from before this version
-        placed = placed + lookAtSmallRooms(people, start)
+local todo, at                      -- what a look has found to do, and how far it has come
+
+local function list(people)
+    local data = ModData.getOrCreate(DATA)
+    todo, at = {}, 1
+    if not data.rooms then return end                           -- another world
+    listLargeRooms(todo, data.rooms, people)
+    if data.flats then listSmallRooms(todo, people) end         -- not in worlds from before this version
+end
+
+-- Lists what there is to fill, or goes on with it, until it is out of time. Returns how many zombies it placed.
+-- start: a new character, who gets everything around him at once
+local function look(till, start)
+    local people, placed = players(), 0
+    if not todo then list(people) end
+    while todo[at] do
+        if getTimestampMs() > till then return placed end
+        local job, n, done = todo[at], 0, nil
+        at = at + 1
+        if job.count then
+            ProjectKhruschWaiting(job.x, job.y)
+        elseif job.room then
+            n, done = fillLarge(job.room, people, start, till)
+            if done then forget(job.among, job.room) end
+        elseif isLoaded(job.cx, job.cy) then
+            n, done = fillSmall(job.cx, job.cy, people, start)
+            nextTry[job.cx * 100000 + job.cy] = done and math.huge or getTimestampMs() + LATER
+        end
+        placed = placed + n
     end
+    todo = nil
     return placed
 end
 
--- Goes over the whole block before its chunks load. In a new world it decides how many zombies wait for each
--- of the large rooms
+-- Goes over the whole block before its chunks load
 local function prepare(new)
+    if not string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) then return end
     local started, buildings = getTimestampMs(), getWorld():getMetaGrid():getBuildings()
-    local mult, blocks, waiting = populationMultiplier(), 0, 0
+    local blocks, count = 0, 0
     for b = 0, buildings:size() - 1 do
         local def = buildings:get(b)
         local rooms = def:getRooms()
-        if rooms:size() > BLOCK_ROOMS then
-            blocks = blocks + 1
+        if isOurs(def) then
+            blocks, count = blocks + 1, count + rooms:size()
             def:setAlarmed(false)
             for i = 0, rooms:size() - 1 do
-                local room = rooms:get(i)
-                room:setExplored(true)
-                local what = new and kind(room)
-                if what and not SHARE[what] then
-                    local count = roll(area(room) * PER_SQUARE[what] * mult
-                        * ZombRandFloat(1 - SPREAD, 1 + SPREAD))
-                    if count > 0 then
-                        local list = ProjectKhruschWaiting(room:getX(), room:getY())
-                        list[#list + 1] = { x1 = room:getX(), y1 = room:getY(), x2 = room:getX2(),
-                            y2 = room:getY2(), z = room:getZ(), name = room:getName(), count = count }
-                        waiting = waiting + 1
-                    end
-                end
+                rooms:get(i):setExplored(true)
             end
         end
     end
-    if blocks > 0 then
-        if new then ModData.getOrCreate(DATA).flats = true end
-        print(string.format("ProjectKhrusch: went over %d buildings in %d ms%s", blocks, getTimestampMs() - started,
-            new and "; zombies wait for " .. waiting .. " corridors, halls and other large rooms" or ""))
-    end
+    local data = ModData.getOrCreate(DATA)
+    data.rooms = data.rooms or {}
+    if new then data.flats = true end
+    print(string.format("ProjectKhrusch: went over %d buildings with %d rooms in %d ms", blocks, count,
+        getTimestampMs() - started))
 end
 
 local function guarded(what, f, ...)
@@ -367,14 +417,15 @@ local function onTick()
         starting = false
         local player = getSpecificPlayer(0)
         if player and not player:isDead() then
-            local placed = guarded("filling the start", look, player)
-            if placed and placed > 0 then
+            local placed = guarded("counting around the start", look, math.huge, player) or 0
+            placed = placed + (guarded("filling the start", look, math.huge, player) or 0)
+            if placed > 0 then
                 print("ProjectKhrusch: " .. placed .. " zombies placed around a new character")
             end
         end
-    elseif getTimestampMs() >= nextLook then
+    elseif todo or getTimestampMs() >= nextLook then
+        guarded("filling rooms", look, getTimestampMs() + BUDGET)
         nextLook = getTimestampMs() + EVERY
-        guarded("filling rooms", look)
     end
 end
 
