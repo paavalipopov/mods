@@ -9,18 +9,22 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 - A world of its own on 5 × 5 cells of 256 × 256 squares: 17 × 17 courtyards, 6 floors and a flat roof, with grass and a road around it. A factory takes the courtyard in the middle. `Previews/map_places.png` shows the whole block and what is where; more pictures: `Previews/map_*.png` and `place_*.png`.
 - About 46,000 flats with stories: most are lived in, some poor (mattresses, boxes), empty (only the fittings) or abandoned (what was left behind, junk, darker grime). Some wings are poor on every floor, and some single floors are poor.
 - About one wing floor in fifteen is something other than flats, spread over the whole block (`PLACES` in `Tools/khrusch_block.py` says how many of each there are):
-  - Whole wings: hospitals, schools (with a gym two floors high and an assembly hall) and police stations (with a prison block of three tiers of cells).
+  - Whole wings: hospitals, schools (with a gym two floors high and an assembly hall) and civil defense centers. A center has showers, gas masks and protective clothing on the ground floor, the headquarters with the siren desk and the radio room above it, and then a shelter with bunks, filters, food and water. The upper three floors are the police's, two of them tiers of cells.
   - Markets on two floors: an aisle open to the floor above, with kiosks in it, shops on both sides, and more shops along galleries.
   - Single floors: kindergartens, canteens, libraries, public baths with a laundry, housing offices, clubs, household services, post offices, dormitories.
+  - Better flats: a floor where each flat is two ordinary ones in one, with a salon, a study and a panelled hall. The two flats left over are for everybody: a laundry, a club or a reading room.
   - In eight courtyards, farms: soil beds, greenhouses where crops grow all year, a barn with cows, pigs or sheep, a hen house.
-- Places have walls of their own colour, their name on the corridor wall near both ends, and glazed gates (the police has steel ones). In the corridors around, painted notices say what there is nearby and the crossing it is at ("БОЛЬНИЦА / ХРУХ-380").
+- On five floors all flats are the same, down to the chairs, with the same number on every door. One of them has nothing in it but a chair.
+- The stairs go in circles: down from Б one comes out on Д, up from Е on В. Every day one staircase in five leads to the ground floor instead, and one in five to the roof. The board "ГРАФИК ВЫХОДОВ" in civil defense centers and housing offices says which ones nearby (right-click it). From the ground floor and from the roof all stairs work as usual, and one can still climb out of a window on a rope or drop down the well.
+- Places have walls of their own colour, their name on the corridor wall near both ends, and glazed gates (civil defense has steel ones). In the corridors around, painted notices say what there is nearby and the crossing it is at ("БОЛЬНИЦА / ХРУХ-380").
 - People there wore their work clothes: patients and nurses, pupils, prisoners.
-- The in-game map (M) shows the block with the names of its crossings, and every place in the colour the game uses for its kind (`Tools/world_map.py`).
+- Civil defense posters hang in a third of the corridors and half of the stair halls, and notices are painted on the walls. A few of them are about the stairs.
+- The in-game map (M) shows the block with the names of its crossings and places, and every place in the colour the game uses for its kind (`Tools/world_map.py`). The screen where one chooses where to start shows the same map with a legend (`Tools/start_map.py`).
 - Halls are steel and concrete: leaf-green paint with a hint of blue, brushed over streaked whitewash; concrete floors, steel gates between corridors and crossings, dark steel railings, pipes, switch cabinets, painted notices.
 - Poor wings and floors, crossings where two poor wings meet, and the factory are run down: darker streaks and stains, more damage, grime along the walls. The rest carries much less dirt.
 - Every crossing has a name of letters and numbers, painted on its walls and beside the doors at the corridor ends. Names count from ХРУШ-374, the north-west corner of the factory: numbers go up to the east, letters to the south (ХРУЧ, ХРУШ, ХРУЩ, ХРУЭ, ХРФА; Ё, Й, Ъ, Ы, Ь, Ю and Я are left out). The block runs from ХРУР-366 to ХРФЖ-383. They are painted through a stencil, with the floor's letter as tall as both lines. Floors have Cyrillic letters from the ground up: А, Б, В, Г, Д, Е. North and west flats have their number by the door (05Б).
 - On the ground floor, the flat in the middle of each side of a wing is a passage out to the courtyard, through steel doors with a window of wired glass, with mailboxes and a side room: a mailroom, a caretaker's post or a pram store. Ground-floor windows have sunburst grilles: a big sun in a lower corner and a few thick rays. The outer crossings have entrances.
-- You start in a flat's hall, anywhere or beside the factory.
+- You start in a flat's hall on any floor but the ground floor, anywhere or beside the factory.
 - Build: `python Tools/build_map.py` (`--courts`, `--floors`, `--seed`, `--no-factory`, `--no-places`, `--no-previews`, `--jobs`). It writes the map into `ProjectKhrusch/common/media/maps/ProjectKhrusch/`, which git ignores. `--courts 3` builds a block that fits in one cell, for quick tests. The map must stay in `common/`: in 42.23 the game missed a map kept in the `42.0/` version folder when the mod had no `common/` folder.
 - Play: `Tools\Stage-Release.ps1` copies the mod to `Zomboid\mods\ProjectKhrusch`. Enable it in Mods and restart the game; Solo then shows Select World, with "Khrusch". `TESTING.md` lists what to look at. A saved world keeps the map it was made with, so start a new one after a rebuild.
 
@@ -55,13 +59,14 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 
 | Tileset | What | Drawn in |
 | --- | --- | --- |
-| `khrusch_walls_01`, `_04` | outer concrete panels, roof parapet, corridor walls in three close shades of green, tidy and dirty, with worn variants, three faded wallpapers, the five colours of places | `tile_walls.py` |
+| `khrusch_walls_01`, `_04` | outer concrete panels, roof parapet, corridor walls in three close shades of green, tidy and dirty, with worn variants, three faded wallpapers, the five colours of places, veneer for better flats | `tile_walls.py` |
 | `khrusch_walls_02`, `_03`, `_05` | wall pieces around our windows and around shop windows, in the order of `WIDE_WALLS`, `NARROW_WALLS` and `FRONT_WALLS` in `kit.py`; a new wall style with such a window needs a place in those lists | `tile_windows.py` |
 | `khrusch_windows_01`, `_02`, `khrusch_curtains_01` | the wide window in two halves (A 0–7, B 8–15) and the narrow one (C 16–23), plain and with grilles; their curtains | `tile_windows.py` |
 | `khrusch_doors_01` | steel doors: four for flats, the gate, the service door, the courtyard door with a window | `tile_props.py` |
 | `khrusch_floors_01`, `khrusch_stairs_01`, `khrusch_railings_01` | concrete floors (tidy and dirty) and steps, painted railings (not in the map now) | `tile_props.py` |
-| `khrusch_fixtures_01`, `khrusch_props_01` | red lamps on walls and steel columns; foot grates, rag mats, mailboxes | `tile_props.py` |
-| `khrusch_signs_01`, `khrusch_signs_02` | names, floor letters, flat numbers, arrows, notices; names of places, plates beside their doors, what is nearby | `tile_signs.py` |
+| `khrusch_fixtures_01`, `khrusch_props_01` | red lamps on walls and steel columns; foot grates, rag mats, a red runner, mailboxes | `tile_props.py` |
+| `khrusch_signs_01`, `_02`, `_03` | names, floor letters, flat numbers, arrows, notices; names of places, plates beside their doors, what is nearby | `tile_signs.py` |
+| `khrusch_posters_01` | civil defense posters, a plan of the block, the board of open staircases | `tile_posters.py` |
 | `khrusch_steel_01` | cabinets, pipes, vents, conduit, wall bars | `tile_steel.py` |
 
 - Outer walls: seams along every floor and between panels, one panel per room (`layout.py` places the vertical seams; rooms over 5 squares get several panels).
@@ -79,15 +84,19 @@ Lua in `ProjectKhrusch/42.0/media/lua/`, in `server/` unless it says otherwise:
 - `ProjectKhrusch_IndoorZombies.lua`: how many zombies stand in the block. Left alone, the game puts up to 40 in every corridor and empties the whole building a new character starts in. So in a new world, before anything loads, this leaves a quarter of the flats and half of the service rooms for the game to fill and marks the rest as visited. Corridors, stair halls and other rooms over 30 squares it fills itself as they load; the ones still to fill are kept in the world's mod data, by the 64 × 64 squares they begin in. After a start it gives the picked rooms of the start building back, except the start flat, and keeps 12 squares around you clear. Densities are at the top of the file. It logs two lines to `console.txt`.
 - `ProjectKhrusch_EmergencyLights.lua`: puts a weak red light at each emergency lamp when its square loads, a wider one on the factory's columns. The light isn't on the grid, so it stays on after the power goes out.
 - `ProjectKhrusch_Siren.lua`: the block's alarm. The game gives alarms to whole buildings, and ours are too big for that, so those are off. Instead, some sections (a courtyard with the wings north and west of it) have an air-raid siren: the first time somebody walks into one, it howls on the roof for 45 seconds and draws zombies from 100 squares around. The sandbox setting for house alarms decides how many sections have one, 1 in 10 by default. The sound is ours (`scripts/ProjectKhrusch_sounds.txt`, `sound/khrusch_siren.ogg`, made by `Tools/make_siren.py`); vanilla's house alarm stays as it is in other worlds.
-- `ProjectKhrusch_Hordes.lua`: hordes that walk the block. Nothing about them is seen in the game yet; they were tried on the test server and in a model.
+- `client/ProjectKhrusch_Stairs.lua` and `shared/ProjectKhrusch_OpenStairs.lua`: the stairs that go in circles.
+  - Flights lie above each other on every second floor. So halfway along the last flight down or up, the script moves the player by four floors onto one that looks the same, and he walks on.
+  - Which staircases lead out is picked by chance, once a day and for everybody, so there is no use in trying one again. Sandbox option: how many do (20 percent; 100 gives ordinary stairs).
+  - It also opens the board, and lets a character wonder aloud the first time. Zombies aren't moved. Not tried in multiplayer yet.
+- `ProjectKhrusch_Hordes.lua`: hordes that walk the block.
   - A horde follows a leader nobody sees: a point that goes along the corridors, up and down the stairs, and makes a noise that only zombies hear. At a shut gate it calls them from the other side until they have broken it; if they don't manage, it goes another way.
   - When the leader or a follower notices a player, the horde goes after him. When it has lost him, it searches the place for a while and then walks on. It also goes to loud sounds, such as shots.
-  - Near a player the followers are real zombies. The leader waits only until about 20 of them are close, so a big horde loses its slow ones. Far from players the horde is only a number that takes zombies from the corridors it passes and leaves some there. At about 30 it loses as many as it finds, so it needs no fixed limit, and the block never gets more zombies.
+  - Near a player the followers are real zombies. The leader waits only until about 20 of them are close, or on a new floor until nobody comes up the stairs any more, so a big horde loses its slow ones. Far from players the horde is only a number that takes zombies from the corridors it passes and leaves some there. At about 30 it loses as many as it finds, so it needs no fixed limit, and the block never gets more zombies.
   - Sandbox options, page Khrusch: how many hordes walk at a time (5), about how big they get (30), and when the first one sets out (after 24 hours).
   - In a `-debug` game, `ProjectKhruschHorde()` in the Lua console logs where they are, and `ProjectKhruschHorde(x, y, z, 15)` brings one to the corridor nearest to a square.
 - `ProjectKhrusch_Cells.lua`: unlocks two thirds of the prison's barred doors, and leaves some of them open.
 - `shared/ProjectKhrusch_Crowds.lua`: what the zombies of a place wore: the map's `objects.lua` lays a zone over every floor of it.
-- `ProjectKhrusch_Loot.lua`: what flats hold. Halls (`khruschhall`) have coats, shoes and small things by the door; rooms (`khruschroom`) have clothes, linen, books, tapes and dishes. Vanilla's own `hall` is a utility closet full of tools and scrap. Rooms of places have vanilla's names (`daycare`, `pharmacy`, `policelocker`), so vanilla fills them; this adds cloakrooms and greenhouses.
+- `ProjectKhrusch_Loot.lua`: what flats hold. Halls (`khruschhall`) have coats, shoes and small things by the door; rooms (`khruschroom`) have clothes, linen, books, tapes and dishes. Vanilla's own `hall` is a utility closet full of tools and scrap. Rooms of places have vanilla's names (`daycare`, `pharmacy`, `policelocker`), so vanilla fills them; this adds cloakrooms and greenhouses. Better flats and the stores of civil defense (gas masks, protective clothing, food, rescue tools, riot gear) have lists of their own.
 - `ProjectKhrusch_Weather.lua`: weather isn't stored in the map; the game simulates it while you play. In the Khrusch world only, this pins the fog (0.7 of the thickest) and the cloud cover, keeps rain and snow at zero and stops each weather period as it starts.
 
 Each cell's part of the block is one building on purpose: the game hides the upper floors of the building you are in, so many small buildings side by side would draw their upper floors over you. At a cell border that still happens: from about 24 squares away, the next cell's roof covers the far end of a corridor.
@@ -103,10 +112,11 @@ Each cell's part of the block is one building on purpose: the game hides the upp
 - `khrusch_gen.py`: the templates, flat stories, and `Place`, which moves, mirrors and turns a template.
 - `khrusch_factory.py`: the factory module (draft): a courtyard as a hall open to the roof, its four wings with rooms, galleries and offices. Run it to check the module and draw `Previews/factory_*.png`.
 - `khrusch_block.py`: the block: `Block` plans crossings and their names, wings, services, stories, places and spawn points for the whole map; `build_cell` builds what stands in one cell.
-- `khrusch_places.py`: floors and wings that are not flats: which rooms they have, and the ones laid out in their own way (market, gym, assembly hall, cells). `khrusch_rooms.py` furnishes about 80 kinds of room, with the furniture of `kit_places.py`.
+- `khrusch_places.py`: floors and wings that are not flats: which rooms they have, and the ones laid out in their own way (market, gym, assembly hall, cells). `khrusch_rooms.py` furnishes about 115 kinds of room, with the furniture of `kit_places.py`.
+- `khrusch_rich.py`: the floor of better flats.
 - `khrusch_farm.py`: a farm in a courtyard. The game turns its tiles into real crops, troughs and hutches when they first load; the animals come from `Ranch` zones in `objects.lua`.
 - `draw_place.py`: checks and draws one place without building the map (`python Tools/draw_place.py market market.png`).
-- `block_map.py`: draws `Previews/map_places.png`. `world_map.py` writes the in-game map.
+- `world_map.py`: writes the in-game map and the file with the names on it, `MapLabel.json`. `start_map.py`: the picture for the start screen, and `Previews/map_places.png`.
 - `switches.py`: puts a room's light switch on a wall we see, near the door and not behind furniture (tested with the real sprites).
 - `lotgen.py`: turns a building that covers a cell into the game's map files, as the TIS tools would (tile order, B42 ceilings, rooms, buildings, room objects, chunkdata).
 - `build_tiles.py` and `tile_*.py`: our own tiles (see above); `tilepack.py` reads and writes `.tiles` files and builds `.pack` files.
@@ -152,11 +162,12 @@ Each cell's part of the block is one building on purpose: the game hides the upp
 - Zombies are set per 8 × 8 chunk. Vanilla B42 cells use 0 to 10, mostly 0; the block uses 3 inside, 1 in crossings and 1 outside.
 - The block starts at (64, 64), a multiple of the 64-square module, so no wing or crossing lies across a cell border. A door, wall or parapet on the border belongs to the square east or south of it, and so to that cell.
 - The part of the block in one cell is one building, as the TIS tools would make it, because its rooms touch. `lotgen` could split it (per flat or per section) by changing the building list only.
+- The in-game map is `worldmap.xml.bin`. The game only looks whether `worldmap.xml` is there; 42.23 can't read that one. Without `spawnSelectImagePyramid.zip`, the start screen draws this map itself and ends in an error box.
 - One building over all cells is possible too: one header lists all rooms, with rects that run on into the other cells, as vanilla does for buildings that cross a border. It cured the roofs at the borders, but a new area took 11 seconds to load instead of 2, and running through new corridors stuttered (Dec 23, 42.23). So loading time grows with the number of rooms in a building.
 
 ## Next
 
-- Play the map (`TESTING.md`) and decide what to change. The places, the farms and the hordes haven't been seen in the game yet.
+- Play the map (`TESTING.md`) and decide what to change.
 - Factory: where people get in.
 - Crossings: the checkerboard of common rooms and one random room per crossing.
 - More floors.
