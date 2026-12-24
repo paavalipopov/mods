@@ -9,6 +9,9 @@
 --     Behind a shut gate it calls them until they have broken it; if they don't manage, it goes another way.
 --   - When it or a follower notices a player, it goes after him. When he is out of sight, it searches
 --     where he was last seen or heard, and then walks on.
+--   - The bigger a horde, the cleverer: it sees and hears farther, remembers a player longer, searches
+--     wider, has more patience with a gate, and more often finds its way to people. Thinned out, it
+--     loses all that again.
 --   - Far from every player the horde is only a number. It takes along some of the zombies that wait
 --     to be placed in the corridors it passes (ProjectKhrusch_IndoorZombies.lua) and leaves others
 --     behind there, more as it grows: at about 30 it loses as many as it finds, and stays that big. So
@@ -27,16 +30,23 @@ local LEFT = 3.6                    -- followers that a horde of that SIZE leave
                                     -- one twice as big leaves four times as many
 local WAITS_FOR = 0.67              -- followers the leader waits for, out of any number: a share of SIZE
 local TO_PLAYERS = 0.5              -- share of its walks that lead to a player's part of the block
+local CLEVER = 30                   -- followers a horde needs for the senses, the patience and the share
+                                    -- TO_PLAYERS given here. With fewer they get worse, with more better:
+local DULLEST, SHARPEST = 0.4, 2    -- at 12 and fewer 0.4 times as good, at 60 and more twice as good
 -- Leader: squares a second, squares, seconds
 local PACE, PACE_FAR = 1.2, 0.6
 local GATE_FAR = 60                 -- how long a shut gate stops a horde that is only a number
 local NOISE = 20                    -- how far followers hear it
 local SIGHT, SIGHT_SNEAKING = 25, 9 -- how far the horde sees a player, if nothing is in the way
+local HEARING = 40                  -- a sound this near makes it search the place at once
 local MEMORY = 45                   -- how long it searches for a player it has lost
+local SEARCH = 4                    -- how far around the place it searches
 local GIVE_UP = 45                  -- how long it calls at a gate nobody works on
+local AT_GATE = 300                 -- how long it stays at a gate at all
 local STAIRS = 12                   -- how long it waits after the last one that came up the stairs
 local LOUD = 30                     -- sounds that carry this far interest it whoever made them
 local JOIN, LOSE = 6, 25            -- zombies this close follow; this far away they have lost it
+local LOSE_HUNTING = 60             -- the same while they go after a player
 
 local DATA = "ProjectKhrusch_Hordes"
 
@@ -287,9 +297,15 @@ local function runtime(h)
     return state[h]
 end
 
+-- How clever a horde is: 1 with CLEVER followers
+local function wits(h)
+    local r = runtime(h)
+    return math.max(DULLEST, math.min(SHARPEST, ((r.near and r.count or 0) + h.n) / CLEVER))
+end
+
 local function newGoal(h, people)
     local last = block.size - 1
-    if people[1] and ZombRandFloat(0, 1) < TO_PLAYERS then
+    if people[1] and ZombRandFloat(0, 1) < math.min(0.9, TO_PLAYERS * wits(h)) then
         local p = people[ZombRand(#people) + 1]
         local i, j = locate(p:getX(), p:getY())
         h.goal = { i = i + ZombRand(-1, 3), j = j + ZombRand(-1, 3), z = math.floor(p:getZ()) + ZombRand(-1, 2) }
@@ -470,7 +486,7 @@ local function followsAnother(o, r)
 end
 
 -- Finds the followers around a point: who is still there, who joins, how many are close and on its floor
-local function gather(r, x, y, z)
+local function gather(r, x, y, z, lose)
     local list, member = getCell():getZombieList(), {}
     local count, close, working, target = 0, 0, 0, nil
     for k = 0, list:size() - 1 do
@@ -478,7 +494,7 @@ local function gather(r, x, y, z)
         local dz = math.abs(o:getZ() - z)
         if dz < 2.6 then
             local d = math.sqrt((o:getX() - x - 0.5) ^ 2 + (o:getY() - y - 0.5) ^ 2)
-            if d < LOSE and not o:isDead()
+            if d < lose and not o:isDead()
                     and (r.member[o] or d < JOIN and dz < 0.6 and not followsAnother(o, r)) then
                 member[o] = r.member[o] or 0
                 count = count + 1
@@ -516,9 +532,9 @@ local function barrier(a, b)
 end
 
 -- Does the horde see this player? The follower closest to him looks, farther than zombies do
-local function sees(r, p)
+local function sees(h, r, p)
     local x, y, z = p:getX(), p:getY(), p:getZ()
-    local eye, distance = nil, p:isSneaking() and SIGHT_SNEAKING or SIGHT
+    local eye, distance = nil, (p:isSneaking() and SIGHT_SNEAKING or SIGHT) * (1 + wits(h)) / 2
     for o in pairs(r.member) do
         local d = math.sqrt((o:getX() - x) ^ 2 + (o:getY() - y) ^ 2)
         if d < distance and math.abs(o:getZ() - z) < 1 then
@@ -583,7 +599,7 @@ local function atBarrier(h, r, now, bar, working, people)
         noise(s[1] + dx, s[2] + dy, h.z, NOISE, closestPlayer(people, h.x, h.y))
     end
     call(r, now, s[1] + dx, s[2] + dy, h.z, 0.4, 6)
-    if now - b.work > GIVE_UP or now - b.since > 300 then
+    if now - b.work > GIVE_UP * (1 + wits(h)) / 2 or now - b.since > AT_GATE * wits(h) then
         log("gives up on the gate at %d, %d, %d", h.x, h.y, h.z)
         r.bar = nil
         local i, j, lx, ly = locate(h.x, h.y)
@@ -599,11 +615,11 @@ local function atBarrier(h, r, now, bar, working, people)
 end
 
 local function walkNear(h, r, now, dt, people, data)
-    local count, close, working, target = gather(r, h.x, h.y, h.z)
+    local count, close, working, target = gather(r, h.x, h.y, h.z, LOSE)
     if h.n > 0 then place(h, r, people) end
     for _, p in ipairs(people) do
-        if p == target or sees(r, p) then
-            log("notices a player at %d, %d, %d", p:getX(), p:getY(), p:getZ())
+        if p == target or sees(h, r, p) then
+            log("of %d notices a player at %d, %d, %d", count + h.n, p:getX(), p:getY(), p:getZ())
             r.hunt = { x = math.floor(p:getX()), y = math.floor(p:getY()), z = math.floor(p:getZ()), seen = now }
             return
         end
@@ -650,21 +666,21 @@ end
 
 local function hunt(h, r, now, people)
     local t = r.hunt
-    local count, _, _, target = gather(r, t.x, t.y, t.z)
+    local count, _, _, target = gather(r, t.x, t.y, t.z, LOSE_HUNTING)
     if h.n > 0 then place(h, r, people) end
-    for _, p in ipairs(people) do
-        if p == target or sees(r, p) then
+    for _, p in ipairs(people) do                   -- they can't follow him when the stairs take him far away
+        if (p == target or sees(h, r, p)) and math.abs(p:getZ() - t.z) < 2 then
             t.x, t.y, t.z, t.seen = math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ()), now
         end
     end
-    if now - t.seen > MEMORY then
-        log("has lost the player; %d walk on", count)
+    if now - t.seen > MEMORY * wits(h) then
+        log("has lost the player after %d s; %d walk on", now - t.seen, count)
         r.hunt = nil
         settle(h, t.x, t.y, t.z)
         return
     end
     if r.beat then noise(t.x, t.y, t.z, NOISE + 10, closestPlayer(people, t.x, t.y)) end
-    call(r, now, t.x, t.y, t.z, now - t.seen > 10 and 4 or 0, 4)
+    call(r, now, t.x, t.y, t.z, now - t.seen > 10 and SEARCH * wits(h) or 0, 4)
 end
 
 -- Is it worth a look? What people do is, and whatever is loud. Not a door that breaks, a zombie that
@@ -681,7 +697,7 @@ local function heard(x, y, z, radius, _, source)
         local fx, fy = h.x, h.y
         if r.hunt then fx, fy = r.hunt.x, r.hunt.y end
         local d = math.sqrt((x - fx) ^ 2 + (y - fy) ^ 2) + 8 * math.abs(z - h.z)
-        if d <= radius then
+        if d <= radius * (1 + wits(h)) / 2 then
             r.sound = { x = x, y = y, z = z, distance = d }
         end
     end
@@ -701,7 +717,7 @@ local function listen(h, r, now)
     end
     if r.hunt then
         r.hunt.x, r.hunt.y, r.hunt.z, r.hunt.seen = s.x, s.y, s.z, now
-    elseif r.near and s.distance < 40 then
+    elseif r.near and s.distance < HEARING * wits(h) then
         log("hears something at %d, %d, %d", s.x, s.y, s.z)
         r.hunt = { x = s.x, y = s.y, z = s.z, seen = now }
         r.seen[#r.seen + 1] = { x = s.x, y = s.y, till = now + 600 }

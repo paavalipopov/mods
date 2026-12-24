@@ -82,4 +82,4 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    `ProjectKhruschHorde(x, y, z, 15)` in the Lua console brings one to the corridor nearest to a
    square; `console.txt` says what it does ("ProjectKhrusch: horde ..."). Do its zombies walk
    together, break down a shut gate, take the stairs, come after you, lose you and walk on? Does a
-   big one lose its slow ones?
+   big one lose its slow ones? One of 10 should forget you after 18 seconds, one of 60 after 90.
