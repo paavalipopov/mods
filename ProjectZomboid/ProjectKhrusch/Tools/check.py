@@ -12,7 +12,9 @@ from collections import deque
 from layout import layout_floor
 from pzdata import TileDefs, norm
 
-STACKS = {"counter", "sink"}     # labels allowed to share a square
+# Labels of small pieces that may stand on a table or a counter, and of what carries them
+ON_TOP = {"sink", "table lamp", "TV", "cash register", "microscope"}
+CARRIES = {"counter", "steel counter", "glass counter", "bread case", "meat case", "table", "steel bench"}
 OVER_HOLES = {"railing", "steel column"}     # may stand on a square without a floor
 _td = None
 
@@ -25,9 +27,19 @@ def solid(tile):
     return "solid" in p or "solidtrans" in p
 
 
-def check(b, start_room="Stair hall"):
+def edge_open(square, side):
+    """Can one walk (through a door if need be) between a laid out square and its neighbour on `side`, N or W?"""
+    if square.wallN_furn if side == "N" else square.wallW_furn:       # a fence
+        return False
+    shut = ("North", "NorthWindow", "NorthWest") if side == "N" else ("West", "WestWindow", "NorthWest")
+    return not any(enum in shut for _, enum in square.walls)
+
+
+def check(b, start_room="Stair hall", ground=False, lays=None):
+    """-> (problems, squares reached). ground: what is not a room on floor 0 is open ground, where one can
+    walk and where things stand (whole cells of the map: check_map.py). lays: gets the floors, laid out."""
     problems = []
-    lays = []
+    lays, f0 = [] if lays is None else lays, b.floors[0]
     for lv in range(len(b.floors)):
         lays.append(layout_floor(b, lv, problems))
     W, H = b.w, b.h
@@ -41,6 +53,8 @@ def check(b, start_room="Stair hall"):
             for (tx, ty) in o.ftiles.entries[o.orient]:
                 x, y = o.x + tx, o.y + ty
                 if not (0 <= x < W and 0 <= y < H) or f.grid[y][x] is None:
+                    if ground and lv == 0:
+                        continue
                     problems.append(f"floor {lv}: {o.ftiles.label} at {x},{y} is outside any room")
                     continue
                 if lays[lv][x, y].floor is None and o.ftiles.label not in OVER_HOLES:
@@ -49,7 +63,7 @@ def check(b, start_room="Stair hall"):
                     continue                    # on an edge, it takes no room
                 if (x, y) in used:
                     a, bb = used[x, y], o.ftiles.label
-                    if not ({a, bb} <= STACKS):
+                    if not (bb in ON_TOP and a in CARRIES):
                         problems.append(f"floor {lv}: {a} and {bb} overlap at {x},{y}")
                 used[x, y] = o.ftiles.label
 
@@ -62,17 +76,10 @@ def check(b, start_room="Stair hall"):
 
     def floor_ok(lv, x, y):
         s = lays[lv].get((x, y))
-        return s is not None and (s.floor is not None or s.stairs is not None) and x < W and y < H
-
-    def edge_open(lv, x, y, side):
-        """Edge between (x, y) and its neighbour on `side` (N or W)."""
-        s = lays[lv][x, y]
-        for e, en in s.walls:
-            if side == "N" and (en in ("North", "NorthWindow", "NorthWest")):
-                return False
-            if side == "W" and (en in ("West", "WestWindow", "NorthWest")):
-                return False
-        return True
+        if s is None or x >= W or y >= H:
+            return False
+        return s.floor is not None or s.stairs is not None or (
+            ground and lv == 0 and f0.grid[y][x] is None)
 
     def neighbours(lv, x, y):
         s = lays[lv][x, y]
@@ -94,14 +101,10 @@ def check(b, start_room="Stair hall"):
                 if nst is not None and ((nst.dir == "N" and ny == nst.y + 1 and dy == 1) or
                                         (nst.dir == "W" and nx == nst.x + 1 and dx == 1)):
                     continue
-            if dx == 1:
-                ok = edge_open(lv, nx, ny, "W")
-            elif dx == -1:
-                ok = edge_open(lv, x, y, "W")
-            elif dy == 1:
-                ok = edge_open(lv, nx, ny, "N")
+            if dx > 0 or dy > 0:
+                ok = edge_open(lays[lv][nx, ny], "W" if dx else "N")
             else:
-                ok = edge_open(lv, x, y, "N")
+                ok = edge_open(lays[lv][x, y], "W" if dx else "N")
             if ok and not blocked(lv, nx, ny):
                 yield lv, nx, ny
         # Step off the top of a flight onto the floor above
@@ -131,7 +134,6 @@ def check(b, start_room="Stair hall"):
                     problems.append(f"floor {lv}: furniture blocks the door at {o.x},{o.y} {o.dir}")
 
     start = None
-    f0 = b.floors[0]
     for y in range(H):
         for x in range(W):
             r = f0.grid[y][x]

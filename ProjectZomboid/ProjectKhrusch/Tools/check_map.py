@@ -1,0 +1,65 @@
+"""Check the block as it goes into the map, cell by cell: python check_map.py [--courts 17] [--cells 0,0 1,2]
+
+Builds every cell like build_map.py, but writes nothing. Every free square of every room and every
+courtyard must be reachable on foot from a stair hall of the same cell, and furniture must not overlap or
+block a door (check.py). The middle of every corridor that hordes take must lead from crossing to crossing."""
+import argparse
+import multiprocessing
+import os
+import time
+
+import khrusch_block as KB
+from check import check, edge_open
+
+
+def ways(b, lays):
+    """Where the leader of a horde can't walk. ProjectKhrusch_Hordes.lua takes every wing with a room called
+    "hall" at its 40th square for a corridor, and goes along its middle."""
+    out, M, C = [], KB.MODULE, KB.CROSS
+    for lv in range(len(b.floors)):
+        for y0 in range(0, b.h, M):
+            for x0 in range(0, b.w, M):
+                for dx, dy in ((1, 0), (0, 1)):
+                    line = [(x0 + (k if dx else 7), y0 + (k if dy else 7)) for k in range(C - 1, M)]
+                    room = b.floors[lv].room_at(*line[41 - C])
+                    if room is None or room.internal != "hall":
+                        continue
+                    for x, y in line[1:]:
+                        s = lays[lv][x, y]
+                        if s.floor is None or not edge_open(s, "W" if dx else "N"):
+                            out.append(f"floor {lv}: a horde can't pass {x},{y} in {room.name}")
+    return out
+
+
+def one(job):
+    plan, cx, cy = job
+    t0 = time.time()
+    b, lays = KB.build_cell(plan, cx, cy), []
+    if not any(f.objects for f in b.floors):
+        return cx, cy, [], 0, 0
+    problems, reached = check(b, ground=True, lays=lays)
+    return cx, cy, problems + ways(b, lays), reached, time.time() - t0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--courts", type=int, default=17)
+    ap.add_argument("--floors", type=int, default=6)
+    ap.add_argument("--seed", default="khrusch")
+    ap.add_argument("--cells", nargs="*", help="only these, as x,y")
+    a = ap.parse_args()
+    plan = KB.standard(a.courts, a.floors, a.seed)
+    cells = [tuple(map(int, c.split(","))) for c in a.cells] if a.cells else plan.cells()
+    total = bad = 0
+    with multiprocessing.Pool(min(os.cpu_count(), len(cells))) as pool:
+        for cx, cy, problems, reached, seconds in pool.imap(one, [(plan, *c) for c in cells]):
+            print(f"cell {cx},{cy}: {reached} squares reached, {len(problems)} problems ({seconds:.0f}s)",
+                  flush=True)
+            for p in problems[:12]:
+                print("   ", p)
+            total, bad = total + reached, bad + len(problems)
+    print(f"{total} squares reached, {bad} problems")
+
+
+if __name__ == "__main__":
+    main()
