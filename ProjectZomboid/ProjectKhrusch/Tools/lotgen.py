@@ -150,8 +150,11 @@ def from_building(b, ground=None, roof=True, problems=None, roof_extra=None, bey
 
 
 def _roof_floor(room, x, y):
-    """The ceiling of the room below, and the concrete roof floor on top of it."""
+    """The ceiling of the room below, and the concrete roof floor on top of it. A room can have a roof of
+    its own (a list of tiles in room.roof)."""
     import kit
+    if getattr(room, "roof", None):
+        return list(room.roof)
     tiles = [getattr(room, "ceiling", None) or kit.CEILING]
     h = zlib.crc32(f"roof,{x},{y}".encode())
     tiles.append(kit.ROOF_FLOOR[h % len(kit.ROOF_FLOOR)])
@@ -172,7 +175,8 @@ def _parapets(cm, b, z, beyond=None):
 
     n = cm.size
     roof = {(x, y) for x in range(n) for y in range(n)
-            if room(below, x, y) and not room(here, x, y)}
+            if room(below, x, y) and not room(here, x, y)
+            and not getattr(below.room_at(x, y), "roof", None)}
     if beyond:
         rim = [(x, y) for k in range(n) for x, y in ((-1, k), (n, k), (k, -1), (k, n))]
         roof |= {(x, y) for x, y in rim if beyond(x, y)}

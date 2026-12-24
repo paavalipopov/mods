@@ -209,7 +209,7 @@ def layout_floor(b, level, problems=None, worn=True):
     for (x, y), i in I.items():
         if i >= 0:
             fl = rooms[i].tiles["Floor"]
-            sq[x, y].floor = fl.tile("Floor") if fl else None
+            sq[x, y].floor = f.paving.get((x, y)) or (fl.tile("Floor") if fl else None)
 
     # Place doors, windows, stairs and furniture
     for o in f.objects:
@@ -218,7 +218,7 @@ def layout_floor(b, level, problems=None, worn=True):
             if s is None:
                 problems.append(f"floor {level}: door outside building at {o.x},{o.y}")
                 continue
-            if not _edge_has_wall(s, o.dir):
+            if not _edge_has_wall(s, o.dir) and not getattr(o, "in_fence", False):
                 problems.append(f"floor {level}: door at {o.x},{o.y} {o.dir} is not on a wall")
             _cut(s, o.dir, "Door")
             s.door = (o.tile.tile("West" if o.dir == "W" else "North"), o.dir)

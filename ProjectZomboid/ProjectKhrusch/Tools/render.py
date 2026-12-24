@@ -264,7 +264,7 @@ def iso(b, levels=None, path=None, cut=True, scale=0.5, bg=(30, 32, 36), level_g
                 rail = _is_rail(e)
                 _draw(img, e.tile(en) or e.tile(en.replace("Door", "").replace("Window", "")),
                       X, Y, None if rail else wall_crop)
-            for t in s.wall_grime + s.wall_furn:
+            for t in s.wall_grime + s.wall_paint + s.wall_furn:
                 _draw(img, t, X, Y, wall_crop)
             _draw(img, s.frame, X, Y, wall_crop)
             if s.door:

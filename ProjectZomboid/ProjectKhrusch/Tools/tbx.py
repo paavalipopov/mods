@@ -122,6 +122,7 @@ class Floor:
         self.objects = []
         self.openings = set()       # (x, y, dir) of doors and windows
         self.pieces = {}            # (x, y) -> [(furniture object, tile)]
+        self.paving = {}            # (x, y) -> tile laid instead of the room's floor (maps only)
 
     def fill(self, room, x, y, w, h):
         for yy in range(y, y + h):
