@@ -1,4 +1,5 @@
--- ProjectKhrusch: stairs that go in circles, and the board that says which ones lead out.
+-- ProjectKhrusch: stairs that go in circles, a stairwell without a bottom, and the board that says which
+-- stairs lead out.
 --
 -- All stair halls look alike. So when a player sets foot on the flight from Б down to the ground floor, this
 -- moves him to the flight down to В, Г or Д, and he walks on. When he comes up on the roof, it moves him to
@@ -9,8 +10,13 @@
 -- game needs 0.2 seconds to light a floor nobody has looked at; going down, that is so on ordinary stairs
 -- too.
 --
--- Staircases that lead out today (shared/ProjectKhrusch_OpenStairs.lua) are ordinary stairs. To somebody who
--- comes from the ground floor or from the roof, all stairs are ordinary ones. Zombies aren't moved.
+-- Whoever climbs over the railing falls past more floors than there are. Each time he comes to the ground
+-- floor, this moves him up to another one, a few times over. Then he hits the ground as hard as somebody who
+-- fell there straight from where he jumped.
+--
+-- Staircases that lead out today (shared/ProjectKhrusch_OpenStairs.lua) are ordinary stairs with an ordinary
+-- stairwell. To somebody who comes from the ground floor or from the roof, all stairs are ordinary ones.
+-- Zombies aren't moved.
 --
 -- The player's own computer moves him. Nobody has tried this in multiplayer yet.
 
@@ -19,6 +25,7 @@ require "TimedActions/WalkToTimedAction"
 
 local START, MODULE = 64, 64            -- squares: where the block begins, from crossing to crossing
 local COLUMN = { [0] = 6, [1] = 8 }     -- where flights are in a crossing, up from even and odd floors
+local WELL = 7                          -- the open well between them
 local FIRST_ROW, LAST_ROW = 6, 8
 local LAST = 5                          -- the last floor under the roof; the ground floor is 0
 local OUT = { 2, 3, 4 }                 -- floors where stairs that go in circles let people out
@@ -109,9 +116,52 @@ local function onStairs(player, n, sq)
     from[n], under[n] = floor, nil
 end
 
+-- ---------------------------------------------------------------------------------------
+-- The stairwell
+-- ---------------------------------------------------------------------------------------
+local UP = { 2, 5 }                     -- floors he is moved up to: from В to Е
+local PASSED = { 8, 12 }                -- how many floors he falls past, at least
+local FASTEST = 3.5                     -- floors a second. Faster, and none of them is lit in time to be seen
+local GRAVITY = 5                       -- floors a second, each second: the game's own
+local falls = {}                        -- player number -> { left, height } while he falls
+
+-- Is the player falling down a stairwell? Then this does it, and the game does the rest: how badly somebody
+-- is hurt depends on how fast he hits the ground
+local function onFall(player, n)
+    local i, j, x, y = locate(player:getX(), player:getY())
+    local z, speed = player:getZ(), player:getLastFallSpeed()
+    if speed <= 0 or x ~= WELL or y < FIRST_ROW or y > LAST_ROW then
+        falls[n] = nil
+        return false
+    end
+    local fall = falls[n]
+    if not fall then
+        local ends = ProjectKhruschStairs.open(i, j, "down")
+        fall = { left = not ends and ZombRand(PASSED[1], PASSED[2] + 1), height = math.ceil(z) }
+        falls[n] = fall
+    end
+    if not fall.left then
+        return true
+    end
+    if z < 1 and fall.left > 0 then
+        local up = ZombRand(UP[1], UP[2] + 1)
+        fall.left = fall.left - up
+        move(player, 0, up)
+        wonder(player, "IGUI_KhruschStairs_Fall")
+    elseif z < 0.3 and fall.left <= 0 then      -- the ground: as fast as straight from where he jumped
+        speed = math.sqrt(2 * GRAVITY * math.max(0, fall.height - z))
+        player:setLastFallSpeed(speed)
+        return true
+    end
+    if speed > FASTEST then
+        player:setLastFallSpeed(FASTEST)
+    end
+    return true
+end
+
 local function update(player, n)
     local sq = player:getCurrentSquare()
-    if not sq then
+    if onFall(player, n) or not sq then
         return
     end
     if remarks[n] and not sq:HasStairs() then

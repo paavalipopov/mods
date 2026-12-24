@@ -34,7 +34,9 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    The stairs go in circles. Walk down from Б or up from Е: usually you come out on В, Г or Д, and the
    only sign of it is the letter on the wall. Does anything flicker on the first step down or on the
    last step up?
-   You can climb over the well's railings (hold E) and drop down; a sheet rope can be tied to them.
+   The stairwell: face the railing and hold E to climb over it. You fall past eight floors or more and
+   land on А. From Б that hurts a little, from Г more, from Д or Е it kills. A sheet rope can be tied
+   to the railing.
    One staircase in five leads to the ground floor, and one in five to the roof; which ones changes
    at midnight. The board "ГРАФИК ВЫХОДОВ" on the wall of a housing office (ЖЭК) or a civil defense
    center (ШТАБ ГО) lists the ones nearby: right-click it and read. Is what it says true? From the
