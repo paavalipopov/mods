@@ -527,7 +527,7 @@ SAYINGS = ("doors", "quiet", "light", "smoking", "warmth", "siren")
 
 
 def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=None, bars=False,
-         passages=None, ends=None):
+         passages=None, ends=None, pointer=None):
     """Add a wing. flat_rooms maps ("N" | "S", i) to that flat's rooms.
 
     - Local x runs along the wing; vertical wings run south, with the local north row of
@@ -537,6 +537,7 @@ def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=N
     - passages maps "N" | "S" to (passage room, side room, its kind), on the ground floor: the flat
       in the middle of that side is a way out to the courtyard.
     - ends: the names (row, column) of the crossings at local x = 0 and at the other end.
+    - pointer: (place, crossing, floor or None), written on the wall: where something else is.
     """
     w = Place(f, x0, y0, WING_L, WING_D, swap=vertical)
     w.fill(R["corridor"], 0, FLAT_D, WING_L, CORRIDOR)
@@ -547,7 +548,7 @@ def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=N
         w.furniture(kit.EMERGENCY_LAMP, "S", 7 * k + 6, FLAT_D + CORRIDOR - 1)
     for x in SWITCHES:
         w.furniture(kit.LIGHT_SWITCH, "N", x, FLAT_D)
-    corridor_wall(w, level, seed, bool(passages))
+    corridor_wall(w, level, seed, bool(passages), pointer)
     if ends:
         way_signs(w, FLAT_D, ends)
     for i in range(FLATS_PER_SIDE):
@@ -565,9 +566,9 @@ def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=N
                             FLAT_D if side == "N" else FLAT_D + CORRIDOR - 1)
 
 
-def corridor_wall(w, level, seed, has_passage):
+def corridor_wall(w, level, seed, has_passage, pointer=None):
     """What is on the corridor wall that we see: the line that feeds the lamps, pipes, cabinets,
-    flat numbers and notices."""
+    flat numbers, notices and where to find something else."""
     def put(item, x, squares=1):
         w.furniture(item, "N", x, FLAT_D)
         return set(range(x, x + squares))
@@ -586,6 +587,16 @@ def corridor_wall(w, level, seed, has_passage):
             put(kit.SIGNS[f"flat on {letter}"], 7 * k + 3)
     rng = random.Random(f"{seed}/{level}/notices")
     free = [x for x in NOTICES if not taken & {x, x + 1}]
+    if pointer and free:
+        x = free.pop(rng.randrange(len(free)))
+        place, (row, column), floor = pointer
+        # Square 0 of a sign is the first one along the wall as we look at it (kit._on_wall)
+        first, second = (x, x + 1) if w.side("N") == "N" else (x + 1, x)
+        put(kit.SIGNS[f"to {place}"], x, 2)
+        put(kit.SIGNS[f"to row {row}"], first)
+        put(kit.SIGNS[f"to column {column}"], second)
+        if floor is not None:
+            put(kit.SIGNS[f"to floor {floor_letter(floor)}"], second)
     for x in rng.sample(free, min(len(free), rng.choice((0, 1, 1, 2)))):
         put(kit.SIGNS[rng.choice(SAYINGS)], x, 2)
 
@@ -593,15 +604,20 @@ def corridor_wall(w, level, seed, has_passage):
 def way_signs(p, y, ends, against="N", inset=0):
     """Paint at both ends of a corridor's wall, on local row y, which crossing is behind the door
     there. ends: the names of the crossings at its west or north end and at the other end."""
+    for x in (inset, p.w - 2 - inset):
+        way_sign(p, y, ends, x, against)
+
+
+def way_sign(p, y, ends, x, against="N"):
+    """One of them, on the two squares from local (x, y) on: for the end it is nearer to."""
     (x0, y0), (x1, y1) = p.sq(0, y), p.sq(p.w - 1, y)
     forward = x0 + y0 < x1 + y1                         # does local x run east or south?
-    for x in (inset, p.w - 2 - inset):
-        far = (x > p.w / 2) == forward                  # at the east or south end
-        # The west end of a north wall is on the left as you look at it, and so is the south end of
-        # a west wall
-        side = "left" if far == (p.side(against) == "W") else "right"
-        crossing_name(lambda item, at: p.furniture(item, against, at, y), x, ends[far], side)
-        p.furniture(kit.SIGNS[f"arrow {side}"], against, x, y)
+    far = (x > p.w / 2) == forward                      # at the east or south end
+    # The west end of a north wall is on the left as you look at it, and so is the south end of a west
+    # wall
+    side = "left" if far == (p.side(against) == "W") else "right"
+    crossing_name(lambda item, at: p.furniture(item, against, at, y), x, ends[far], side)
+    p.furniture(kit.SIGNS[f"arrow {side}"], against, x, y)
 
 
 def floor_letter(level):

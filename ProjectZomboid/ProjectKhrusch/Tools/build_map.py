@@ -1,6 +1,6 @@
 """Build the playable map into the mod folder.
 
-    python build_map.py                          # 9 x 9 courtyards, 6 floors, a factory in the middle
+    python build_map.py                          # 17 x 17 courtyards, 6 floors, a factory in the middle
     python build_map.py --courts 3 --no-previews # one cell, for a quick look
 
 Writes ProjectKhrusch/common/media/maps/ProjectKhrusch/: every cell's .lotheader, .lotpack
@@ -50,13 +50,16 @@ def _pick(options, x, y, salt=0):
 
 def make_ground(plan, cx, cy):
     """Grass, with paving along the walls, paths across the courtyards and a road around the block.
-    The paths lead to the passages in the middle of each side."""
+    The paths lead to the passages in the middle of each side. Farms have fields."""
     ox, oy = plan.origin
     ext = plan.extent
 
+    soil = plan.soil()
     def ground(x, y):
         x, y = x + cx * KB.CELL, y + cy * KB.CELL
         d = max(ox - x, x - (ox + ext - 1), oy - y, y - (oy + ext - 1))
+        if (x, y) in soil:
+            return [_pick(kit.GROUND_SOIL, x, y)]
         if d <= 0:
             # Courtyard squares run from CROSS to MODULE - 1 in both directions
             lx, ly = (x - ox) % KB.MODULE - KB.CROSS, (y - oy) % KB.MODULE - KB.CROSS
@@ -124,7 +127,9 @@ def write_map_files(plan, spawns):
                "description=The Khrusch megastructure: "
                f"{plan.courts} x {plan.courts} courtyards, {plan.floors} floors.{factory}\n"
                f"zoomX={cx}\nzoomY={cy}\nzoomS=3.0\n")
-    write_text(os.path.join(MAP_DIR, "objects.lua"), "objects = {\n}\n")
+    write_text(os.path.join(MAP_DIR, "objects.lua"), "\n".join(["objects = {"] + [
+        f'  {{ name = "{name}", type = "{kind}", x = {x}, y = {y}, z = {z}, width = {w}, height = {h} }},'
+        for name, kind, x, y, z, w, h in plan.zones()] + ["}", ""]))
     regions = [(MAP_NAME, "spawnpoints.lua")]        # listed under the map's title
     write_spawns("spawnpoints.lua", spawns)
     if plan.factories:
@@ -157,12 +162,13 @@ def build_one(job):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--courts", type=int, default=9)
+    ap.add_argument("--courts", type=int, default=17)
     ap.add_argument("--floors", type=int, default=6)
     ap.add_argument("--seed", default="khrusch")
     ap.add_argument("--no-factory", action="store_true", help="leave the middle courtyard empty")
     ap.add_argument("--no-previews", action="store_true")
     ap.add_argument("--jobs", type=int, default=os.cpu_count(), help="cells built at once")
+    ap.add_argument("--no-places", action="store_true", help="flats everywhere")
     a = ap.parse_args()
 
     t0 = time.time()
@@ -170,9 +176,7 @@ def main():
     build_tiles.build(preview=not a.no_previews)
     TileDefs()           # fill the cache once, before the cells need it
     middle = a.courts // 2
-    # A small block fits in one cell; a big one starts on a multiple of 64 (see khrusch_block)
-    origin = (64, 64) if a.courts > 3 else (24, 24) if a.courts == 3 else (40, 40)
-    plan = KB.Block(a.courts, a.floors, origin, a.seed, [] if a.no_factory else [(middle, middle)])
+    plan = KB.standard(a.courts, a.floors, a.seed, not a.no_factory, not a.no_places)
     cells = plan.cells()
     print(f"block: {a.courts} x {a.courts} courtyards, {a.floors} floors, {len(cells)} cells "
           f"({time.time() - t0:.1f}s)")
@@ -204,6 +208,7 @@ def main():
         "wing_floor_themes": dict(Counter(plan.themes.values())),
         "spawn_points": len(spawns), "cells": infos,
         "bytes": sum(os.path.getsize(os.path.join(MAP_DIR, f)) for f in os.listdir(MAP_DIR)),
+        "places": dict(Counter(kind for kind, *_ in plan.listing)),
     }
     write_text(os.path.join(MAP_DIR, "build_info.json"), json.dumps(summary, indent=1) + "\n")
     print(json.dumps({k: v for k, v in summary.items() if k not in ("room_names", "cells")}, indent=1))

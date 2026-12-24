@@ -12,13 +12,18 @@ around it, planned as a whole and built one 256 x 256 cell at a time.
   - Flats get stories (normal, poor, empty, abandoned); some wings are poor throughout
     and some floors of a wing are poor. Everything is seeded by name, so rebuilding gives the
     same block, whatever cells are built.
-  - A courtyard can be a factory instead, with its four wings (khrusch_factory.py).
+  - A courtyard can be a factory instead, with its four wings (khrusch_factory.py), or a farm
+    (khrusch_farm.py).
+  - Whole wings are hospitals, schools and police stations; some floors of others are markets,
+    kindergartens, canteens and so on (khrusch_places.py). Block.places says which.
 """
 import random
 from collections import Counter
 
 import kit
 import khrusch_factory as F
+import khrusch_farm
+import khrusch_places as P
 import tile_signs
 import khrusch_gen as G
 from khrusch_gen import CROSS, WING_L, FLAT_D, FLATS_PER_SIDE, PASSAGE
@@ -32,6 +37,12 @@ P_POOR_FLOOR = 0.12              # one floor of a wing poor
 MIX_NORMAL = {"normal": 78, "poor": 8, "empty": 7, "abandoned": 7}
 MIX_POOR = {"poor": 80, "abandoned": 12, "empty": 8}
 SIDE_ROOMS = {"mailroom": 30, "watch": 35, "prams": 35}     # what stands beside a passage
+P_POINTER, POINT_TO = 0.55, 5    # corridors that say where something is: one of the nearest so many places
+# How many of each place there are on 17 x 17 courtyards. A smaller block has its share of them, but at
+# least one of each
+FARMS = 8
+PLACES = {"hospital": 5, "police": 5, "school": 8, "market": 16, "kindergarten": 16, "canteen": 14,
+          "library": 8, "baths": 10, "housing": 14, "club": 8, "services": 12, "post": 10, "dormitory": 16}
 
 
 def block_size(courts):
@@ -58,8 +69,8 @@ def court_wings(i, j):
 class Block:
     """The plan of the whole block: what every wing, floor and crossing is."""
 
-    def __init__(self, courts=9, floors=6, origin=(64, 64), seed="khrusch", factories=()):
-        """factories: courtyards (i, j) that become factories."""
+    def __init__(self, courts=17, floors=6, origin=(64, 64), seed="khrusch", factories=(), places=True):
+        """factories: courtyards (i, j) that become factories. places: with farms, hospitals, shops..."""
         self.courts, self.floors, self.origin, self.seed = courts, floors, origin, seed
         self.factories = list(factories)
         self.extent = block_size(courts)
@@ -73,6 +84,11 @@ class Block:
                 self.crossings[i, j] = (tuple(kinds), rng.randrange(len(kit.CORRIDOR_PAINTS)))
         taken = {w for ij in self.factories for w in court_wings(*ij)}
         self.wings = [w for w in wing_list(courts) if w not in taken]
+        self.farms = {}                 # courtyard (i, j) -> khrusch_farm.Farm
+        self.places = {}                # (wing, floor) -> (place, which of its floors)
+        self.listing = []               # (place, wing or courtyard, lowest floor), in the order chosen
+        if places:
+            self._plan_places()
         # Each wing and each crossing keeps one corridor paint on every floor
         self.paints = {w: self.rng(f"{wing_name(w)}/paint").randrange(len(kit.CORRIDOR_PAINTS))
                        for w in self.wings}
@@ -93,11 +109,66 @@ class Block:
             poor_floor = self.rng(f"{wing_name(w)}/{lv}/theme").random() < P_POOR_FLOOR
             theme = "poor wing" if poor_wing else "poor floor" if poor_floor else "mixed"
             mix = MIX_NORMAL if theme == "mixed" else MIX_POOR
+            if (w, lv) in self.places:
+                self.themes[w, lv] = "place"
+                continue
             self.themes[w, lv] = theme
             self.stories[w, lv] = {
                 (side, k): self.rng(f"{wing_name(w)}/{lv}/{side}{k}/story").choices(
                     list(mix), list(mix.values()))[0]
                 for side in "NS" for k in range(FLATS_PER_SIDE) if lv > 0 or k != PASSAGE}
+
+    def _plan_places(self):
+        """Spread farms and places over the block: each is the most remote of some random spots from the
+        others of its kind, and keeps away from places of other kinds."""
+        share = self.courts ** 2 / 17 ** 2
+        spots = []                                  # (x, y) of every place so far, in courtyards
+
+        def choose(kind, count, options, where):
+            rng, mine, out = self.rng(f"places/{kind}"), [], []
+            for _ in range(max(1, round(count * share))):
+                def remote(option):
+                    x, y = where(option)
+                    far = min((abs(x - a) + abs(y - b) for a, b in mine), default=self.courts)
+                    near = min((abs(x - a) + abs(y - b) for a, b in spots), default=2)
+                    return far + 1.5 * min(near, 2)
+                left = [o for o in options if o not in out]
+                if not left:
+                    raise ValueError(f"no room for another {kind}")
+                best = max(rng.sample(left, min(24, len(left))), key=remote)
+                out.append(best)
+                mine.append(where(best))
+                spots.append(where(best))
+            return out
+
+        def middle(w):
+            i, j, vertical = w
+            return (i, j + 0.5) if vertical else (i + 0.5, j)
+
+        factory = {(i + di, j + dj) for i, j in self.factories for di in (-1, 0, 1) for dj in (-1, 0, 1)}
+        courts = [(i, j) for j in range(self.courts) for i in range(self.courts) if (i, j) not in factory]
+        for i, j in choose("farm", FARMS, courts or [(0, 0)], lambda c: (c[0] + 0.5, c[1] + 0.5)):
+            x, y = self.crossing_at(i, j)
+            self.farms[i, j] = khrusch_farm.Farm(x + CROSS, y + CROSS, f"{self.seed}/farm{i}.{j}")
+            self.listing.append(("farm", (i, j), 0))
+        by_farm = {w for ij in self.farms for w in court_wings(*ij)}
+        used = set()
+        for kind, count in PLACES.items():
+            whole = kind in P.WINGS
+            options = [w for w in self.wings if w not in used and not (w in by_farm and whole)]
+            for w in choose(kind, count, options, middle):
+                used.add(w)
+                high = len(P.stories(kind, self.floors))
+                rng = self.rng(f"{wing_name(w)}/{kind}")
+                if whole:
+                    first = 0
+                elif high > 1:                      # a market: often on the ground floor
+                    first = 0 if w not in by_farm and rng.random() < 0.4 else rng.randrange(1, self.floors - 1)
+                else:                               # ground floors have the ways out
+                    first = rng.randrange(1, self.floors)
+                self.listing.append((kind, w, first))
+                for part in range(high):
+                    self.places[w, first + part] = kind, part
 
     def name(self, i, j):
         """The name of crossing (i, j): letters by row and numbers by column, ХРУШ-374 at the
@@ -113,6 +184,40 @@ class Block:
         i, j, vertical = w
         x, y = self.crossing_at(i, j)
         return (x, y + CROSS) if vertical else (x + CROSS, y)
+
+    def pointer(self, w, level):
+        """What the wall of a corridor says about places nearby: (place, crossing, floor or None)."""
+        rng = self.rng(f"{wing_name(w)}/{level}/pointer")
+        if rng.random() > P_POINTER:
+            return None
+        i, j = w[0] + (0 if w[2] else 0.5), w[1] + (0.5 if w[2] else 0)
+        places = [("factory", ij, 0) for ij in self.factories] + self.listing
+        places = [p for p in places if p[1] != w]
+        near = sorted(places, key=lambda p: abs(p[1][0] - i) + abs(p[1][1] - j))[:POINT_TO]
+        if not near:
+            return None
+        place, at, first = rng.choice(near)
+        whole = place in P.WINGS or place in ("farm", "factory")
+        return place, self.name(*at[:2]), None if whole else first
+
+    def soil(self):
+        """Squares of the world that are bare earth."""
+        return set().union(*(farm.soil() for farm in self.farms.values()))
+
+    def zones(self):
+        """[(name, type, x, y, z, width, height)] for objects.lua: who the zombies of each place were, and
+        the farms' animals."""
+        out = []
+        for (w, lv), (place, part) in sorted(self.places.items()):
+            size = (G.WING_D, WING_L) if w[2] else (WING_L, G.WING_D)
+            out.append((P.crowd(place, part, self.floors), "ZombiesType", *self.wing_at(w), lv, *size))
+        for i, j in self.factories:
+            x, y = self.crossing_at(i, j)
+            out += [("Factory", "ZombiesType", x, y, lv, MODULE + CROSS, MODULE + CROSS)
+                    for lv in range(self.floors)]
+        for farm in self.farms.values():
+            out += [(name, kind, x, y, 0, w, h) for name, kind, x, y, w, h in farm.zones()]
+        return out
 
     def under_roof(self, x, y):
         """Is this square of the world part of the building? (Everything but the courtyards.)"""
@@ -137,7 +242,7 @@ class Block:
                 continue
             x0, y0 = self.wing_at(w)
             for lv in range(self.floors):
-                normal = [k for k, st in sorted(self.stories[w, lv].items()) if st == "normal"]
+                normal = [k for k, st in sorted(self.stories.get((w, lv), {}).items()) if st == "normal"]
                 rng = self.rng(f"{wing_name(w)}/{lv}/spawn")
                 for side, k in rng.sample(normal, min(2, len(normal))):
                     x, y = G.flat_place(None, x0, y0, side, k, w[2]).sq(2, 4)
@@ -154,6 +259,14 @@ class Block:
         def gap(a, b, lo):
             return max(lo - max(a, b), min(a, b) - (lo + WING_L), 0)
         return max(gap(wx, ex, x), gap(wy, ey, y)) <= near
+
+
+def standard(courts=17, floors=6, seed="khrusch", factory=True, places=True):
+    """The block as the map has it, with a factory in the middle. A small one fits in one cell; a big one
+    starts on a multiple of 64, so nothing lies across a cell border."""
+    middle = courts // 2
+    origin = (64, 64) if courts > 3 else (24, 24) if courts == 3 else (40, 40)
+    return Block(courts, floors, origin, seed, [(middle, middle)] if factory else [], places)
 
 
 def build_cell(plan, cx, cy, size=CELL):
@@ -211,7 +324,14 @@ def build_cell(plan, cx, cy, size=CELL):
         i, j = w[:2]
         names = plan.name(i, j), plan.name(i, j + 1) if vertical else plan.name(i + 1, j)
         for lv, f in enumerate(b.floors[:plan.floors]):
-            if at:
+            gates, door_tile = (True, True), kit.DOOR_SECTION
+            if (w, lv) in plan.places:
+                place, part = plan.places[w, lv]
+                *gates, door_tile = P.gates(place, part, plan.floors)
+                if at:
+                    P.lay_out(f, lv, *at, vertical, place, part, f"{plan.seed}/{name}", name, names,
+                              plan.floors)
+            elif at:
                 dirty = plan.themes[w, lv] != "mixed"
                 stories = plan.stories[w, lv]
                 rooms = {key: kit.flat_rooms(
@@ -229,15 +349,28 @@ def build_cell(plan, cx, cy, size=CELL):
                                           kit.side_room(kind, tag, dirty), kind)
                 G.wing(f, lv, *at, dict(shared[dirty], corridor=corridors[dirty]), rooms,
                        seed=f"{plan.seed}/{name}", vertical=vertical, stories=stories, bars=lv == 0,
-                       passages=passages, ends=names)
+                       passages=passages, ends=names, pointer=plan.pointer(w, lv))
             # Doors between the corridor and the crossing arms at both ends
             ends = (((x0 + FLAT_D + 1, y0, "N"), (x0 + FLAT_D + 1, y0 + WING_L, "N")) if vertical else
                     ((x0, y0 + FLAT_D + 1, "W"), (x0 + WING_L, y0 + FLAT_D + 1, "W")))
-            for x, y, d in ends:
+            for (x, y, d), gate in zip(ends, gates):
                 door = here(x, y)
-                if door:
-                    G.section_door(f, *door, d)
+                if door and gate:
+                    f.door(*door, d, tile=door_tile, frame=kit.FRAME_DARK)
+
+    for (i, j), farm in plan.farms.items():
+        if here(farm.x0, farm.y0, WING_L, WING_L):
+            farm.draw(b.floors[0], dx, dy, f"{i}.{j}")
+            farm_signs(b.floors[0], farm.x0 - dx, farm.y0 - dy)
     return b
+
+
+def farm_signs(f, x0, y0):
+    """The farm's name on the two walls of its courtyard that we see, beside the ways in."""
+    for d in "NW":
+        at = next(k for k in range(PASSAGE * 7, PASSAGE * 7 + 3)
+                  if ((x0 + k, y0, "N") if d == "N" else (x0, y0 + k, "W")) in f.openings) + 1
+        f.furniture(kit.SIGNS["title farm"], d, *((x0 + at, y0) if d == "N" else (x0, y0 + at)))
 
 
 def entrance(b, x, y, d, inner, name):
