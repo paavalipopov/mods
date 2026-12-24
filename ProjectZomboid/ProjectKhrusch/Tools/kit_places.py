@@ -1,0 +1,178 @@
+"""Furniture and rooms for the places that aren't flats (khrusch_places.py): shops, wards, classrooms,
+cells... Tiles are named like in kit.py; most groupings follow TileZed's BuildingFurniture.txt.
+
+Pieces that vanilla draws only for west and north walls stand against a wall we see; `free` ones look the
+same from behind, so they may turn any way."""
+from kit import _f
+
+
+def _item(label, ts, W=None, N=None, E=None, S=None, deep=False, wall=False, free=False):
+    """A piece of numbered tiles of one tileset. Each side: its tiles, west to east or north to south.
+    deep: the piece runs away from its wall, like a bed. wall: it hangs on it. free: E is W, S is N."""
+    if free:
+        W, N = W or N, N or W
+        E, S = E or W, S or N
+    sides = {}
+    for side, tiles in zip("WNES", (W, N, E, S)):
+        if tiles:
+            down = (side in "WE") != deep             # along a west wall, or away from a north one
+            sides[side] = [((0, k) if down else (k, 0)) + (f"{ts}_{n:03d}",) for k, n in enumerate(tiles)]
+    return _f(label, layer="WallFurniture" if wall else "Furniture", **sides)
+
+
+# Shops
+SHOP_COUNTER = _item("counter", "fixtures_counters_01", W=(43,), N=(45,), E=(47,), S=(41,))
+SHOP_SHELF = _item("shop shelves", "location_shop_generic_01",
+                   W=(75, 74), N=(72, 73), E=(79, 78), S=(76, 77))
+GONDOLA = _item("free-standing shop shelves", "location_shop_generic_01",
+                W=(15, 14, 13, 12), N=(8, 9, 10, 11), free=True)
+WALL_SHELF = _item("shelves on the wall", "location_shop_generic_01",
+                   W=(31,), N=(30,), E=(28,), S=(29,), wall=True)
+FRIDGE_OPEN = _item("open shop fridge", "location_shop_generic_01", W=(69, 68, 67), N=(64, 65, 66))
+FRIDGE_GLASS = _item("fridge with a glass door", "appliances_refrigeration_01",
+                     W=(41,), N=(40,), E=(43,), S=(42,))
+MEAT_CASE = _item("meat case", "location_shop_generic_01", W=(85, 84, 83), N=(80, 81, 82))
+BREAD_CASE = _item("bread case", "location_shop_generic_01", W=(33, 32), N=(34, 35))
+DISPLAY = _item("glass counter", "location_shop_generic_01", W=(99,), N=(101,), E=(103,), S=(97,))
+PRODUCE_BIN = _item("vegetable bin", "location_shop_generic_01", W=(89,), N=(88,), E=(90,), S=(91,))
+PRODUCE_STAND = _item("vegetable stand", "location_shop_generic_01",
+                      W=(93,), N=(92,), E=(94,), S=(95,))
+MAGAZINES = _item("newspaper stand", "location_shop_generic_01", W=(27, 26), N=(25, 24))
+CLOTHES_RAIL = _item("clothes rail", "location_shop_generic_01", W=(49, 48), N=(50, 51), free=True)
+CLOTHES_RAILS = _item("double clothes rail", "location_shop_generic_01",
+                      W=(37, 36), N=(38, 39), free=True)
+CLOTHES_STAND = _item("round clothes stand", "location_shop_generic_01", W=(52,), free=True)
+CLOTHES_CLOSET = _item("open wardrobe", "location_shop_generic_01", W=(58, 57, 56), N=(59, 60, 61))
+CLOTHES_SHELF = _item("shelf for clothes", "location_shop_generic_01", W=(63,), N=(62,))
+SHOE_SHELF = _item("shoe shelf", "location_shop_generic_01", W=(87,), N=(86,))
+REGISTER = _item("cash register", "location_shop_accessories_01", W=(0,), N=(1,), E=(3,), S=(2,))
+SODA_MACHINE = _item("soda machine", "location_shop_accessories_01", W=(18,), N=(19,))
+SNACK_MACHINE = _item("snack machine", "location_shop_accessories_01", W=(16,), N=(17,))
+PUBLIC_BENCH = _item("public bench", "location_shop_mall_01",
+                     W=(33, 32), N=(34, 35), E=(37, 36), S=(38, 39))
+ROUND_TABLE = _item("round table", "furniture_tables_high_01", W=(7,), free=True)
+CAFE_CHAIR = _item("cafe chair", "furniture_seating_indoor_02", W=(4,), N=(5,), E=(6,), S=(7,))
+BAR = _item("bar counter", "location_restaurant_bar_01", W=(7,), N=(5,), E=(3,), S=(1,))
+BAR_SHELF = _item("shelves behind a bar", "location_restaurant_bar_01",
+                  W=(39, 38, 37), N=(29, 30, 31))
+BAR_STOOL = _item("bar stool", "location_restaurant_bar_01", W=(26,), free=True)
+SERVING_LINE = _item("serving line", "location_restaurant_generic_01",
+                     W=(29, 28, 27), N=(24, 25, 26), E=(37, 36, 35), S=(32, 33, 34))
+RANGE = _item("range", "appliances_cooking_01", W=(41, 40), N=(42, 43), E=(49, 48), S=(50, 51))
+FRIDGE_STEEL = _item("steel fridge", "appliances_refrigeration_01",
+                     W=(9,), N=(8,), E=(11,), S=(10,))
+STEEL_COUNTER = _item("steel counter", "fixtures_counters_01", W=(35,), N=(37,), E=(39,), S=(33,))
+BIG_TABLE = _item("table", "furniture_tables_high_01", W=(11, 10), N=(8, 9), free=True)
+RED_TABLE = _item("dark table", "furniture_tables_high_01", W=(33, 32), N=(34, 35), free=True)
+WHITE_TABLE = _item("white table", "furniture_tables_high_01", W=(39, 38), N=(36, 37), free=True)
+OFFICE_CHAIR = _item("office chair", "furniture_seating_indoor_01",
+                     W=(49,), N=(50,), E=(48,), S=(51,))
+RED_CHAIR = _item("red chair", "furniture_seating_indoor_01", W=(40,), N=(41,), E=(42,), S=(43,))
+KID_CHAIR = _item("child's chair", "furniture_seating_indoor_02",
+                  W=(12,), N=(13,), E=(14,), S=(15,))
+KID_TABLE = _item("child's table", "furniture_tables_low_01", W=(21,), N=(20,), free=True)
+METAL_CHAIR = _item("metal chair", "furniture_seating_indoor_01",
+                    W=(53,), N=(54,), E=(52,), S=(55,))
+OFFICE_DESK = _item("office desk", "location_business_office_generic_01",
+                    W=(41, 40), N=(42, 43), E=(47, 46), S=(44, 45))
+FILES = _item("filing cabinet", "location_business_office_generic_01",
+              W=(17,), N=(16,), E=(25,), S=(24,))
+FILES_CREAM = _item("cream filing cabinet", "location_business_office_generic_01",
+                    W=(33,), N=(32,), E=(35,), S=(34,))
+SCHOOL_DESK = _item("school desk", "location_community_school_01",
+                    W=(12,), N=(13,), E=(15,), S=(14,))
+SCHOOL_DESK_RED = _item("dark school desk", "location_community_school_01",
+                        W=(4,), N=(5,), E=(7,), S=(6,))
+COAT_HOOKS = _item("coat hooks", "location_community_school_01",
+                   W=(37,), N=(36,), E=(39,), S=(38,), wall=True)
+CLOCK = _item("clock", "location_community_school_01",
+              W=(33,), N=(32,), E=(35,), S=(34,), wall=True)
+COUCH = _item("examination couch", "location_community_medical_01",
+              W=(2, 3), N=(1, 0), E=(6, 7), S=(5, 4), deep=True)
+SURGERY_TABLE = _item("operating table", "location_community_medical_01",
+                      W=(34, 35), N=(33, 32), deep=True, free=True)
+DRIP = _item("drip stand", "location_community_medical_01", W=(24,), N=(25,), E=(26,), S=(27,))
+SCALE = _item("scales", "location_community_medical_01", W=(8,), N=(9,), E=(10,))
+WARD_BED = _item("hospital bed", "location_community_medical_01",
+                 W=(22, 23), N=(17, 16), E=(20, 21), S=(19, 18), deep=True)
+WHITE_CABINET = _item("metal cabinet", "furniture_storage_02", W=(1,), N=(0,), E=(3,), S=(2,))
+CLOTHES_LOCKER = _item("mesh locker", "furniture_storage_02", W=(9,), N=(8,), E=(10,), S=(11,))
+YELLOW_LOCKER = _item("yellow locker", "furniture_storage_02", W=(12,), N=(13,), E=(14,), S=(15,))
+STEEL_TRUNK = _item("trunk", "furniture_storage_02", W=(29,), N=(28,), E=(31,), S=(30,), free=True)
+PALE_BOOKCASE = _item("pale bookcase", "furniture_shelving_01", W=(45,), N=(44,), E=(46,), S=(47,))
+WIDE_SHELF = _item("low wide shelf", "furniture_shelving_01", W=(22, 20), N=(16, 18))
+PLAIN_BED = _item("plain bed", "furniture_bedding_01", W=(32, 33), N=(35, 34), deep=True, free=True)
+BUNK = _item("steel bunk", "furniture_bedding_01", W=(86, 87), N=(85, 84), deep=True, free=True)
+CAMP_BED = _item("iron bed", "furniture_bedding_01", W=(66, 67), N=(65, 64), deep=True, free=True)
+THEATRE_SEATS = _item("theatre seats", "location_entertainment_theatre_01",
+                      W=(0,), N=(1,), E=(2,), S=(3,))
+PIANO = _item("piano", "recreational_01", W=(13, 12), N=(8, 9))
+PIANO_BENCH = _item("piano bench", "recreational_01", W=(15, 14), N=(10, 11), free=True)
+BILLIARDS = _item("billiard table", "recreational_01", W=(7, 6), N=(2, 3), free=True)
+WALL_MIRROR = _item("mirror", "walls_decoration_01",
+                    W=(3, 2), N=(0, 1), E=(23, 22), S=(20, 21), wall=True)
+BARBER_CHAIR = _item("barber's chair", "location_services_beauty_01",
+                     W=(1,), N=(2,), E=(0,), S=(3,))
+MEDICINE_CABINET = _item("medicine cabinet", "fixtures_bathroom_01",
+                         W=(29,), N=(28,), E=(38,), S=(37,), wall=True)
+URINAL = _item("urinal", "fixtures_bathroom_01", W=(9,), N=(8,), E=(11,), S=(10,), wall=True)
+PEDESTAL_BASIN = _item("pedestal basin", "fixtures_sinks_01", W=(13,), N=(12,), E=(29,), S=(28,))
+HOOP = _item("basketball hoop", "recreational_sports_01",
+             W=(25,), N=(24,), E=(27,), S=(26,), wall=True)
+WEIGHT_BENCH = _item("weight bench", "recreational_sports_01",
+                     W=(42, 43), N=(41, 40), E=(46, 47), S=(45, 44), deep=True)
+# A volleyball net along a west or a north edge: its first square, those between, its last
+NET_FIRST, NET, NET_LAST = (_item("net", "recreational_sports_01", W=(_w,), N=(_n,))
+                            for _w, _n in ((93, 88), (92, 89), (91, 90)))
+BALE = _item("straw bale", "vegetation_farm_01", W=(8,), N=(9,), free=True)
+BALES = _item("straw bales", "vegetation_farm_01", W=(10,), N=(11,), free=True)
+TROUGH = _item("trough", "location_farm_accesories_01", W=(5, 4), N=(6, 7), free=True)
+KENNEL = _item("kennel", "location_farm_accesories_01", W=(8,), N=(9,), E=(10,), S=(11,))
+PARK_BENCH = _item("bench", "furniture_seating_outdoor_01", W=(3, 2), N=(0, 1), E=(7, 6), S=(4, 5))
+TELEVISION = _item("television", "appliances_television_01", W=(0,), N=(1,), E=(2,), S=(3,))
+MONITORS = _item("screens", "security_01", W=(5,), N=(4,))
+SCREEN_WALL = _item("folding screen", "location_business_office_generic_01",
+                    W=(26, 18), N=(27, 19), free=True)
+PINBOARD = _item("pinboard", "location_business_office_generic_01",
+                 W=(37, 36), N=(38, 39), wall=True)
+SOFA_RED = _item("sofa", "furniture_seating_indoor_02",
+                 W=(51, 50), N=(48, 49), E=(53, 52), S=(54, 55))
+ARMCHAIR_RED = _item("armchair", "furniture_seating_indoor_02", W=(45,), N=(44,), E=(46,), S=(47,))
+STALL = _item("toilet stall", "fixtures_bathroom_01", W=(45, 46), N=(41, 42), deep=True)
+SOAP = _item("towel box", "fixtures_bathroom_01", W=(17,), N=(16,), E=(15,), S=(14,), wall=True)
+RADIO = _item("radio set", "appliances_com_01", W=(57,), N=(56,), E=(59,), S=(58,))
+BANK_COUNTER = _item("bank counter", "location_business_bank_01",
+                     W=(49, 48), N=(50, 51), E=(53, 52), S=(54, 55))
+BANK_WINDOW = _item("bank counter with windows", "location_business_bank_01",
+                    W=(25, 24), N=(26, 27), E=(29, 28), S=(30, 31))
+DEPOSIT_BOXES = _item("deposit boxes", "location_business_bank_01", W=(40,), N=(41,), wall=True)
+LIBRARY_LAMP = _item("table lamp", "lighting_indoor_01", W=(13,), N=(37,), E=(45,), S=(53,))
+CHAIR_PLAIN = _item("plain chair", "furniture_seating_indoor_02", W=(1,), N=(0,), E=(3,), S=(2,))
+KITCHEN_CABINET = _item("white counter", "location_hospitality_sunstarmotel_02",
+                        W=(13,), N=(14,), E=(15,), S=(12,))
+
+# Hospital: by hand, BuildingFurniture.txt doesn't have them
+_MED = "location_community_medical_01"
+BEDSIDE = _item("bedside cabinet", _MED, W=(36,), N=(37,), E=(38,), S=(39,))
+INSTRUMENTS = _item("instrument cabinet", _MED, W=(153, 152), N=(154, 155), E=(246, 247), S=(239, 238))
+MORGUE_DRAWERS = _item("morgue drawers", _MED, W=(66,), N=(67,), wall=True)
+AUTOPSY_TABLE = _item("autopsy table", _MED, W=(76, 77), N=(79, 78), deep=True, free=True)
+DENTIST_CHAIR = _item("dentist's chair", _MED, W=(114, 115), N=(113, 112), deep=True, free=True)
+DENTIST_UNIT = _item("dentist's unit", _MED, W=(116,), N=(119,), free=True)
+WAITING_SEATS = _item("row of seats", _MED, W=(57, 56), N=(58, 59), E=(61, 60), S=(62, 63))
+TROLLEY = _item("instrument trolley", _MED, W=(50,), N=(49,), E=(48,), S=(51,))
+STRETCHER = _item("stretcher", _MED, W=(74, 75), N=(73, 72), deep=True, free=True)
+MICROSCOPE = _item("microscope", _MED, W=(137,), N=(136,), E=(138,), S=(139,))
+LIGHT_BOX = _item("light box", _MED, W=(54,), N=(55,), wall=True)
+XRAYS = [_item("x-ray picture", _MED, W=(w,), N=(n,), wall=True)
+         for w, n in ((165, 156), (162, 159), (161, 166), (164, 157))]
+ANATOMY = _item("anatomy poster", _MED, W=(12,), N=(11,), wall=True)
+EYE_CHART = _item("eye chart", _MED, W=(28,), N=(29,), wall=True)
+FIRST_AID = _item("first-aid box", _MED, W=(89,), N=(88,), E=(91,), S=(90,), wall=True)
+BED_CURTAIN = _item("bed curtain", _MED, W=(144,), N=(147,), free=True)
+RECEPTION = _item("reception desk", _MED, W=(106, 105, 104), N=(107, 108, 109))
+# Cells
+_POL = "location_community_police_01"
+CELL_BED = _item("cell bunk", _POL, W=(25, 24), N=(26, 27), E=(31, 30), S=(28, 29))
+CELL_SEAT = _item("cell bench", _POL, W=(33,), N=(34,), E=(35,), S=(32,))
+KID_DRAWINGS = _item("children's drawings", "location_community_school_01", N=(61, 62, 63), wall=True)

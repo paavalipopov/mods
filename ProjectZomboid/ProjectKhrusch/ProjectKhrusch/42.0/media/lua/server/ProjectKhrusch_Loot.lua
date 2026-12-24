@@ -5,6 +5,9 @@
 --   khruschhall   coats, shoes and small things by the door
 --   khruschroom   the room where people live and sleep; also the caretaker's post
 -- Containers that aren't listed here fall back on vanilla's lists for any room.
+--
+-- Shops, wards, classrooms and the like have vanilla's names, and with them vanilla's loot. The last
+-- entries only add containers that vanilla doesn't have in such rooms.
 
 require "Items/Distributions"
 require "Items/ProceduralDistributions"
@@ -118,5 +121,12 @@ table.insert(Distributions, {
         cardboardbox = lists("CrateClothesRandom", 50, "CrateNewspapers", 50, "CrateLinens", 40,
             "CrateBooks", 30, "CrateMagazines", 30, "CrateRandomJunk", 30, "CrateToys", 20,
             "CratePhotos", 10, "CrateVHSTapes", 10),
+    },
+    changeroom = {          -- cloakrooms
+        clothingrack = lists("KhruschHallCoats", 70, "KhruschHallShoes", 30),
+    },
+    greenhouse = {
+        metal_shelves = lists("CrateGardening", 60, "CrateFertilizer", 30, "ToolStoreFarming", 30),
+        toolcabinet = lists("ToolCabinetFarming", 100),
     },
 })

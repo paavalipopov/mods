@@ -1,0 +1,84 @@
+-- ProjectKhrusch: who the zombies of a hospital, a school or a market were.
+--
+-- The map's objects.lua lays a zone over every floor that isn't flats, with one of these names. The game
+-- dresses a zombie there from the list: each outfit has a chance in percent, sometimes only in some rooms.
+-- The rest wear everyday clothes.
+
+require "NPCs/ZombiesZoneDefinition"
+
+-- crowd("Name", outfit, chance, rooms or nil, ...)
+local function crowd(name, ...)
+    local args, list = { ... }, {}
+    for i = 1, #args, 3 do
+        list["Outfit" .. (i + 2) / 3] = { name = args[i], chance = args[i + 1], room = args[i + 2] or nil }
+    end
+    ZombiesZoneDefinition["Khrusch" .. name] = list
+end
+
+local COOKS = "cafeteriakitchen;kitchen"
+
+crowd("Hospital",
+    "HospitalPatient", 30, "hospitalroom;hall;bathroom;cafeteria;waitingroom",
+    "HospitalPatientBathrobe", 15, "hospitalroom;hall;bathroom;cafeteria",
+    "Nurse", 18, false,
+    "Doctor", 10, false,
+    "Pharmacist", 40, "pharmacy",
+    "Cook_Generic", 50, COOKS)
+crowd("School",
+    "Student", 30, false,
+    "Young", 12, false,
+    "Teacher", 12, false,
+    "HonorStudent", 8, false,
+    "ShellSuit_Blue", 15, "gym;schoolgymstorage",
+    "Cook_Generic", 50, COOKS)
+crowd("Police",
+    "Police", 40, false,
+    "Detective", 12, false,
+    "OfficeWorker", 8, false,
+    "InmateKhaki", 15, "interrogationroom;hall")
+crowd("Prison",
+    "InmateKhaki", 45, "prisoncells;hall;hallway;bathroom;cafeteria;prisonlaundry;carpentryworkshop",
+    "Inmate", 30, "prisoncells;hall;hallway;bathroom;cafeteria;prisonlaundry;carpentryworkshop",
+    "PrisonGuard", 20, "hall;hallway;security;cafeteria;interrogationroom;prisonerbelongings",
+    "Cook_Generic", 50, COOKS)
+crowd("Market",
+    "Waiter_Market", 20, false,
+    "Pharmacist", 40, "pharmacy",
+    "Security", 4, "hall;hallway")
+crowd("Kindergarten",
+    "Teacher", 35, "daycare;hall",
+    "Nurse", 50, "medicaloffice",
+    "Cook_Generic", 50, COOKS)
+crowd("Canteen",
+    "Cook_Generic", 60, COOKS,
+    "Waiter_Diner", 15, "cafeteria;hall")
+crowd("Library",
+    "Student", 20, false,
+    "Teacher", 15, false,
+    "Retiree", 20, false)
+crowd("Baths",
+    "Bathrobe", 30, "bathroom;changeroom;hall",
+    "Naked", 35, "bathroom;changeroom",
+    "Swimmer", 8, "bathroom;changeroom")
+crowd("Housing",
+    "OfficeWorker", 25, "office;officestorage;hall",
+    "OfficeWorkerSkirt", 25, "office;officestorage;hall",
+    "MetalWorker", 40, "toolstorestorage;electronicsstorage;carpentryworkshop",
+    "Mechanic", 20, "toolstorestorage;electronicsstorage",
+    "Sanitation", 5, false)
+crowd("Club",
+    "Classy", 12, false,
+    "DressNormal", 10, false,
+    "Retiree", 20, "recreation",
+    "Waiter_Classy", 40, "bar")
+crowd("Services",
+    "OfficeWorkerSkirt", 10, false)
+crowd("Post",
+    "Postal", 45, "post;poststorage",
+    "OfficeWorkerSkirt", 35, "office",
+    "OfficeWorker", 15, "office;officestorage")
+crowd("Dormitory",
+    "Student", 20, false,
+    "Young", 15, false,
+    "ShellSuit_Blue", 8, false,
+    "Bedroom", 25, "bedroom")
