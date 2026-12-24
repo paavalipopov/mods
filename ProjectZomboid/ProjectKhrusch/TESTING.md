@@ -51,9 +51,10 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    On five floors all flats are the same, with the same number on every door, and one of them has
    only a chair in it.
 9. Zombies: up to about 10 per corridor, a few per stair hall, some flats empty; densities are at
-   the top of `ProjectKhrusch_IndoorZombies.lua`. `console.txt` has a line "ProjectKhrusch:
-   prepared 25 buildings ..." for a new world and "ProjectKhrusch: start building has ..." for a
-   new character.
+   the top of `ProjectKhrusch_IndoorZombies.lua`. `console.txt` has a line "ProjectKhrusch: went over
+   25 buildings ..." for a world and "... zombies placed around a new character". None should appear
+   in front of you. Walk from one cell into the next (every fourth crossing), along a corridor on the
+   ground floor and past the doors to the courtyards: there the game used to add hundreds at once.
 10. Loot: coats and shoes in halls, clothes, books and dishes in rooms, mail in the mailboxes; no
    scrap metal or tools in flats, except by chance.
 11. Siren: walking into a new part of the block sometimes sets off an air-raid siren on the roof,
