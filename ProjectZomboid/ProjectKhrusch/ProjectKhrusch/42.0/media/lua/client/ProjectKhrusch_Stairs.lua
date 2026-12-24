@@ -190,14 +190,14 @@ Events.OnGameStart.Add(function()
 end)
 
 -- ---------------------------------------------------------------------------------------
--- The board on the walls of civil defense centers and housing offices: a schedule that nobody can keep
+-- The duty roster on the walls of police stations and housing offices, and what somebody added to it later
 -- ---------------------------------------------------------------------------------------
-local BOARD, FIRST_TILE, LAST_TILE = "khrusch_posters_01_", 16, 19
+local BOARD, FIRST_TILE, LAST_TILE = "khrusch_posters_01_", 8, 11       -- Tools/tile_posters.py
 
 local function read(player)
-    local text = " <CENTRE> <SIZE:large> " .. getText("IGUI_KhruschExits_Title") ..
-        " <LINE> <LINE> <SIZE:medium> " .. getText("IGUI_KhruschExits_Text") ..
-        " <LINE> <LINE> <RGB:0.6,0.8,0.6> " .. getText("IGUI_KhruschExits_Pencil")
+    local text = " <CENTRE> <SIZE:large> " .. getText("IGUI_KhruschRoster_Title") ..
+        " <LINE> <LINE> <SIZE:medium> " .. getText("IGUI_KhruschRoster_Text") ..
+        " <LINE> <LINE> <RGB:0.6,0.8,0.6> " .. getText("IGUI_KhruschRoster_Pencil")
     local w, h, n = 420, 200, player:getPlayerNum()
     local window = ISModalRichText:new(getPlayerScreenLeft(n) + (getPlayerScreenWidth(n) - w) / 2,
         getPlayerScreenTop(n) + (getPlayerScreenHeight(n) - h) / 2, w, h, text, false, nil, nil, n)
@@ -240,7 +240,7 @@ Events.OnFillWorldObjectContextMenu.Add(function(n, context, objects, test)
                     if test then
                         return ISWorldObjectContextMenu.setTest()
                     end
-                    context:addOption(getText("ContextMenu_KhruschExits"), getSpecificPlayer(n), onRead, sq)
+                    context:addOption(getText("ContextMenu_KhruschRoster"), getSpecificPlayer(n), onRead, sq)
                     return
                 end
             end

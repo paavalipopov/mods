@@ -489,8 +489,10 @@ def crossing(f, level, top_level, x0, y0, R,
             (5, k, "W") for k in (*range(5), *range(10, 15))]:
         f.furniture(kit.STEELWORK["conduit to a lamp" if (lx, ly) in lamps else "conduit"], d,
                     x0 + lx, y0 + ly)
-    if rng and rng.random() < P_HALL_POSTER:
-        f.furniture(kit.POSTERS[poster(rng)], "N", x0 + 13, y0 + 5)
+    if rng and level == 1 and rng.random() < P_HALL_SCRAWL:
+        f.furniture(kit.SIGNS["scrawl"], "N", x0 + 12, y0 + 5)
+    elif rng and rng.random() < P_HALL_POSTER:
+        f.furniture(kit.POSTERS["poster shelter"], "N", x0 + 13, y0 + 5)
     for corner, lx, ly in HALL_LABELS:
         f.furniture(kit.SIGNS[corners[corner]], "W", x0 + lx, y0 + ly)
     if name:
@@ -529,18 +531,15 @@ SWITCHES = (1, 15, 33, 46)       # light switches along a corridor, on the wall 
 # same place on every floor; notices, two squares wide, change from floor to floor
 PIPES, CABINETS, VENTS = (5, 19, 34, 42), (13, 28, 40), (9, 21, 37)
 NOTICES, POSTERS = (7, 26, 35), (6, 14, 20, 29, 41, 43)
-SAYINGS = ("doors", "quiet", "light", "smoking", "warmth", "siren")
-# Now and then something less ordinary: about the staircases that loop, and what else there is
-ODD_SAYINGS, P_ODD = ("count", "railing", "flat 15", "descent"), 0.08
-P_EXITS, P_ROOF = 0.6, 0.35         # what floor Б says about the way down, and the top floor about the roof
-# Civil defense posters: how often in a corridor and in a stair hall, and which
-P_POSTER, P_HALL_POSTER = 0.35, 0.5
-POSTER_ODDS = {"poster gas mask": 24, "poster alarm": 20, "poster shelter": 20, "poster door": 16,
-               "poster floor": 14, "poster silence": 6}
+SAYINGS = ("doors", "quiet", "smoking", "litter", "clean")
+P_FEET = 0.5                     # how often the ground floor asks to wipe one's feet
+# On floor Б, where the stairs no longer lead down, somebody has left a word here and there
+P_SCRAWL, P_HALL_SCRAWL = 0.05, 0.12
+P_POSTER, P_HALL_POSTER = 0.08, 0.15        # the poster about the shelter, in a corridor and in a stair hall
 
 
 def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=None, bars=False,
-         passages=None, ends=None, pointer=None, alike=None, top=False):
+         passages=None, name=None, pointer=None, alike=None):
     """Add a wing. flat_rooms maps ("N" | "S", i) to that flat's rooms.
 
     - Local x runs along the wing; vertical wings run south, with the local north row of
@@ -553,7 +552,6 @@ def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=N
     - pointer: (place, crossing, floor or None), written on the wall: where something else is.
     - alike: the number on every door of a floor where all flats are the same, down to the chairs. They
       aren't mirrored then either.
-    - top: the last floor, under the roof.
     """
     w = Place(f, x0, y0, WING_L, WING_D, swap=vertical)
     w.fill(R["corridor"], 0, FLAT_D, WING_L, CORRIDOR)
@@ -582,7 +580,7 @@ def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=N
                             FLAT_D if side == "N" else FLAT_D + CORRIDOR - 1)
 
 
-def corridor_wall(w, level, seed, has_passage, pointer=None, alike=None, top=False):
+def corridor_wall(w, level, seed, has_passage, pointer=None, alike=None):
     """What is on the corridor wall that we see: the line that feeds the lamps, pipes, cabinets,
     flat numbers, notices and where to find something else."""
     def put(item, x, squares=1):
@@ -615,19 +613,16 @@ def corridor_wall(w, level, seed, has_passage, pointer=None, alike=None, top=Fal
         put(kit.SIGNS[f"to column {column}"], second)
         if floor is not None:
             put(kit.SIGNS[f"to floor {floor_letter(floor)}"], second)
-    says = [rng.choice(ODD_SAYINGS if rng.random() < P_ODD else SAYINGS) for _ in range(rng.choice((0, 1, 1, 2)))]
-    if level == 1 and rng.random() < P_EXITS:
-        says.insert(0, rng.choice(("exits", "exits", "descent")))
-    elif top and rng.random() < P_ROOF:
-        says.insert(0, "roof")
+    says = rng.sample(SAYINGS, rng.choice((0, 1, 1, 2)))
+    if level == 0 and rng.random() < P_FEET:
+        says.insert(0, "feet")
+    elif level == 1 and rng.random() < P_SCRAWL:
+        says.insert(0, "scrawl")
     for x, saying in zip(rng.sample(free, len(free)), says):
         put(kit.SIGNS[saying], x, 2)
     if rng.random() < P_POSTER:
-        put(kit.POSTERS[poster(rng)], rng.choice([x for x in POSTERS if x not in taken]))
+        put(kit.POSTERS["poster shelter"], rng.choice([x for x in POSTERS if x not in taken]))
 
-
-def poster(rng):
-    return rng.choices(list(POSTER_ODDS), list(POSTER_ODDS.values()))[0]
 
 
 def way_signs(p, y, ends, against="N", inset=0):

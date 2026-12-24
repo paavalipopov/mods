@@ -711,7 +711,7 @@ def gasmasks(r):
     r.line(K.SHOP_COUNTER, "N", at=3 if r.door[1] else 2, start=0, stop=r.w - 1)
     r.line(K.ARMY_LOCKER, "N", cover=True)
     _stacks(r, K.ARMY_CRATE, "E", n=2)
-    _poster(r, "gas mask", "alarm")
+    _poster(r, "gas mask")
 
 
 def suits(r):
@@ -723,9 +723,8 @@ def suits(r):
 
 
 def decon(r):
-    """Showers that everybody passes who comes from outside."""
+    """Showers that everybody passes who comes to the shelter from outside."""
     showers(r)
-    _poster(r, "door")
 
 
 def command(r):
@@ -753,7 +752,6 @@ def sirens(r):
         r.on(K.PHONE_RED, "E", x, y)
     r.line(K.FILES, "E", n=2)
     r.hang(K.CLOCK, "N")
-    _poster(r, "alarm")
 
 
 def radioroom(r):
@@ -768,7 +766,7 @@ def radioroom(r):
 
 def cdclass(r):
     classroom(r, K.SCHOOL_DESK_RED)
-    _poster(r, "gas mask", "alarm", "shelter", "door", "floor")
+    _poster(r, "gas mask", "shelter")
 
 
 def dosimetry(r):
@@ -782,7 +780,7 @@ def shelter(r):
         r.line(K.BUNK, side, start=0, gap=1)
     r.line(K.ARMY_LOCKER, "E", start=2, n=2, cover=True)
     r.put(K.WATER_COOLER, "W", 0, 2) or r.put(K.WATER_COOLER, "W", 0, 3)
-    _poster(r, "silence", "shelter")
+    _poster(r, "shelter")
 
 
 def waterstore(r):
@@ -1161,7 +1159,7 @@ KINDS = {
     "shelter": ("Shelter", "khruschshelter", (170, 170, 150), W_CONCRETE, kit.F_UTILITY, shelter),
     "waterstore": ("Water reserve", "khruschshelter", (140, 180, 210), W_CONCRETE, kit.F_UTILITY, waterstore),
     "rations": ("Food reserve", "khruschrations", (190, 160, 100), W_CONCRETE, kit.F_UTILITY, rations),
-    "filters": ("Filter ventilation", "khruschfilters", (200, 170, 110), W_CONCRETE, kit.F_UTILITY, filters),
+    "filters": ("Air filters", "khruschfilters", (200, 170, 110), W_CONCRETE, kit.F_UTILITY, filters),
     "generator": ("Generator room", "technical", (180, 160, 90), W_CONCRETE, kit.F_UTILITY, generator),
     "rescue": ("Rescue equipment", "khruschrescue", (210, 150, 90), W_CONCRETE, kit.F_UTILITY, rescue),
     "riotgear": ("Riot gear", "khruschriotgear", (200, 110, 100), W_CONCRETE, kit.F_UTILITY, riotgear),

@@ -644,7 +644,7 @@ def _on_wall(label, tileset, first, squares):
 
 
 FLOOR_LETTERS = tile_signs.FLOORS           # Cyrillic, from the ground up
-SIGN_TILES = "khrusch_signs", "khrusch_posters"
+SIGN_TILES = "khrusch_signs", "khrusch_names", "khrusch_posters"
 SIGNS = {name: _on_wall(f"sign: {name}", tileset, first, squares)
          for tileset, _, sheet in tile_signs.SHEETS
          for name, (first, squares) in tile_signs.sign_index(sheet).items()}

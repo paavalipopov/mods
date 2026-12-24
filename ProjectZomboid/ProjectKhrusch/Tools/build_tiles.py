@@ -188,6 +188,9 @@ class Sheets:
         self.shapes = {}                 # tileset name -> function: tile -> (boxes, property)
 
     def tileset(self, name, ident, count, depth=None, shape=None):
+        # Saves know a tile by its tileset's number and its place there
+        if count > 512 or any(ts.id == ident for ts in self.sets):
+            raise ValueError(f"{name}: more than 512 tiles, or number {ident} is taken")
         ts = T.Tileset(name, COLUMNS, -(-count // COLUMNS), ident=ident)
         self.sets.append(ts)
         if depth:
@@ -369,7 +372,7 @@ def props(S):
                     rail[key] = f"{ts.name}_{8 * r + int(rail[key].rsplit('_', 1)[1]) - 28}"
             S.put(ts, 8 * r + k, P.painted_railing(S.sprites, src, paint), rail)
 
-    ts = S.tileset("khrusch_clothes_01", 19, 2 * len(P.SUITS))
+    ts = S.tileset("khrusch_clothes_01", 20, 2 * len(P.SUITS))
     for f, fill in enumerate(P.SUITS):
         for k, img in enumerate(P.hanging_suits(fill)):
             S.put(ts, 2 * f + k, img, {})
@@ -383,10 +386,10 @@ def on_walls(S):
         for name, (squares, paint) in sheet().items():
             strip = signs.Strip(squares)
             paint(strip)
-            mask = signs.brushed(strip, name)
+            mask, colour = signs.brushed(strip, name), signs.COLOURS.get(name, signs.PAINT)
             for q in range(squares):
                 for f, facing in enumerate("WN"):
-                    S.put(ts, index[name][0] + 2 * q + f, signs.on_wall(mask, facing, q),
+                    S.put(ts, index[name][0] + 2 * q + f, signs.on_wall(mask, facing, q, colour),
                           signs.sign_props(facing))
     index = posters.index()
     ts = S.tileset("khrusch_posters_01", 18, max(at + 2 * n for at, n in index.values()))

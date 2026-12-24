@@ -1,4 +1,4 @@
-"""Civil defense posters, a plan of the block and the board with the day's open staircases.
+"""Civil defense posters, a plan of the block and a duty roster.
 
 Paper on walls, drawn flat like the signs (tile_signs.py: s along the wall, t up from the floor), but in
 colour, and laid on a W or N wall."""
@@ -122,91 +122,29 @@ def gas_mask():
     return p
 
 
-def alarm():
-    p = Sheet(1, 46, 64, paper=OCHRE)
-    p.poly([(9, 24), (19, 29), (19, 41), (9, 46)], INK)             # a loudspeaker
-    p.poly([(19, 31), (25, 31), (25, 39), (19, 39)], INK)
-    p.poly([(9, 24), (9, 46), (6.5, 46), (6.5, 24)], RED)
-    for r in (9, 14, 19):
-        p.arc(24, 35, r, -42, 42, RED, 2.1)
-    p.box(0, 53, 46, 11, INK)
-    p.text("ТРЕВОГА", 23, 55.4, 6.6, WHITE)
-    p.text("ОСТАНЬТЕСЬ", 23, 10.5, 5.2)
-    p.text("В КВАРТИРЕ", 23, 3.4, 5.2)
-    return p
-
-
 def shelter():
     p = Sheet(1, 46, 64, paper=BLUE)
     p.text("УБЕЖИЩЕ", 23, 54, 6.8, WHITE)
     for k in range(5):                                              # steps down to a door
-        p.box(6 + 5.4 * k, 14, 5.5, 26 - 4.6 * k, WHITE)
-    p.box(33, 14, 9, 17, (24, 42, 62))
-    p.line([(33, 14), (33, 31), (42, 31), (42, 14)], WHITE, 1.4)
-    for x, y in ((9, 41), (20, 32)):                                # people on them
+        p.box(6 + 5.4 * k, 6, 5.5, 26 - 4.6 * k, WHITE)
+    p.box(33, 6, 9, 17, (24, 42, 62))
+    p.line([(33, 6), (33, 23), (42, 23), (42, 6)], WHITE, 1.4)
+    for x, y in ((9, 33), (20, 24)):                                # people on them
         p.disc(x, y + 9.6, 2.2, OCHRE)
         p.line([(x, y + 7), (x + 0.6, y + 3)], OCHRE, 2.8)
         p.line([(x + 0.6, y + 3), (x - 1.6, y)], OCHRE, 1.5)
         p.line([(x + 0.6, y + 3), (x + 2.8, y - 1)], OCHRE, 1.5)
-    p.text("ШТАБ ГО", 23, 4, 5.4, WHITE)
     return p
 
 
-def shut_door():
-    p = Sheet(1, 46, 64, paper=RED)
-    p.box(13, 17, 20, 34, INK)
-    p.box(15, 17, 16, 32, (120, 116, 104))
-    for y in (24, 41):
-        p.box(15, y, 16, 2, (92, 88, 78))
-    p.arc(23, 34, 4.4, 0, 360, INK, 1.5)
-    p.line([(18.6, 34), (27.4, 34)], INK, 1.2)
-    p.line([(23, 29.6), (23, 38.4)], INK, 1.2)
-    p.text("ЗАКРОЙ", 23, 55, 6.4, WHITE)
-    p.text("ДВЕРЬ", 23, 5, 8, WHITE)
-    return p
-
-
-def check_floor():
-    """The letter on the wall is the only thing one can go by on the stairs."""
-    p = Sheet(1, 46, 64)
-    for k in range(6):
-        p.box(4 + 4.6 * k, 15, 4.7, 5 + 4.3 * k, BLUE)
-    p.box(27, 31, 14, 17, BLUE)
-    p.text("Б", 34, 34, 11, WHITE)
-    p.arc(12, 40, 6.5, 35, 145, INK, 1.4)                           # an eye that looks at it
-    p.arc(12, 47.6, 6.5, 215, 325, INK, 1.4)
-    p.disc(13.4, 43.6, 2.2, INK)
-    p.box(0, 53, 46, 11, BLUE)
-    p.text("СВЕРЬ ЭТАЖ", 23, 55.6, 6.2, WHITE)
-    p.text("ПО БУКВЕ НА СТЕНЕ", 23, 4, 4.6)
-    return p
-
-
-def silence():
-    p = Sheet(1, 46, 64, paper=(188, 186, 170))
-    p.disc(23, 35, 13, (206, 176, 146), 1.15)
-    p.poly([(9, 44), (37, 44), (35, 51), (23, 53), (11, 51)], RED)  # a kerchief
-    for x in (17.5, 28.5):
-        p.disc(x, 38, 2.5, WHITE)
-        p.disc(x + 0.4, 38, 1.3, INK)
-        p.line([(x - 3, 41.6), (x + 3, 42.4)], INK, 1.1)
-    p.line([(19, 28), (27, 28)], (128, 44, 40), 1.8)
-    p.line([(23.4, 20), (23, 33)], (182, 146, 116), 3.6)            # a finger on the lips
-    p.poly([(17, 12), (31, 12), (29, 21), (19, 21)], (182, 146, 116))
-    p.text("НЕ ОТЗЫВАЙСЯ", 23, 56, 5.4, INK)
-    p.text("ЭТО НЕ СОСЕДИ", 23, 4, 5, RED)
-    return p
-
-
-POSTERS = {"poster gas mask": gas_mask, "poster alarm": alarm, "poster shelter": shelter,
-           "poster door": shut_door, "poster floor": check_floor, "poster silence": silence}
+POSTERS = {"poster gas mask": gas_mask, "poster shelter": shelter}
 
 
 # ---------------------------------------------------------------------------------------
-# Two squares wide: the plan of the block, and the board with the staircases that are open today
+# Two squares wide: the plan of the block, and whose turn it is to wash the stairs
 # ---------------------------------------------------------------------------------------
 def block_plan():
-    """The real one: where the headquarters are, the factory and the farms."""
+    """The real one: where the police are, the factory and the farms."""
     p = Sheet(2, 112, 84, t=80)
     p.line([(1, 1), (111, 1), (111, 83), (1, 83), (1, 1)], INK, 1)
     p.text("СХЕМА", 93, 71, 7, most=30)
@@ -215,17 +153,17 @@ def block_plan():
     plan = khrusch_block.standard()
     x0, y0, last = 5, 7, plan.courts
     step = 70 / last
+    thin = min(1.2, 0.3 * step)
     for k in range(last + 1):
-        p.line([(x0 + step * k, y0), (x0 + step * k, y0 + step * last)], BLUE, 1.2)
-        p.line([(x0, y0 + step * k), (x0 + step * last, y0 + step * k)], BLUE, 1.2)
+        p.line([(x0 + step * k, y0), (x0 + step * k, y0 + step * last)], BLUE, thin)
+        p.line([(x0, y0 + step * k), (x0 + step * last, y0 + step * k)], BLUE, thin)
     for courts, colour in ((plan.factories, INK), (plan.farms, GREEN)):
         for i, j in courts:
             p.box(x0 + step * i, y0 + step * (last - 1 - j), step, step, colour)
     for place, (i, j, *vertical), _ in plan.listing:
-        if place == "defense":                                      # the headquarters
+        if place == "police":
             i, j = (i, j + 0.5) if vertical[0] else (i + 0.5, j)
-            p.disc(x0 + step * i, y0 + step * (last - j), 3.4, RED)
-            p.disc(x0 + step * i, y0 + step * (last - j), 1.5, WHITE)
+            p.disc(x0 + step * i, y0 + step * (last - j), 2.3, RED)
     for k in range(4):
         p.box(80, 46 - 9 * k, 5, 5, (RED, INK, GREEN, BLUE)[k])
         p.line([(88, 48.5 - 9 * k), (107 - 4 * (k % 2), 48.5 - 9 * k)], INK, 1.1)
@@ -234,26 +172,29 @@ def block_plan():
     return p
 
 
-def exits():
-    p = Sheet(2, 112, 84, t=80, paper=(48, 60, 56))
-    p.line([(1.5, 1.5), (110.5, 1.5), (110.5, 82.5), (1.5, 82.5), (1.5, 1.5)], (122, 100, 70), 3)
-    p.text("ГРАФИК ВЫХОДОВ", 56, 70, 8, WHITE)
-    rng = seeded("exits")
-    for j in range(5):
-        y = 56 - 11 * j
-        p.line([(6, y + 9), (106, y + 9)], (120, 132, 124), 0.6)
-        for i in range(3):
-            x = 9 + 33 * i
-            p.disc(x + 1.5, y + 3.4, 2, (108, 178, 104) if rng.random() < 0.25 else (150, 60, 50))
-            p.text("ХРУЦШЩ"[int(rng.integers(6))] + f"-{int(rng.integers(366, 384))}", x + 6, y, 5.6, WHITE,
-                   align="left", most=22)
-    p.line([(6, 12), (106, 12)], (120, 132, 124), 0.6)
-    p.text("ЭТАЖ А", 9, 4, 5, WHITE, align="left")
-    p.text("КРЫША", 103, 4, 5, WHITE, align="right")
+def roster():
+    """Flats down the side, weeks along the top, a tick for every time somebody did it. The last weeks are
+    empty."""
+    p = Sheet(2, 112, 84, t=80)
+    p.box(0, 68, 112, 16, GREEN)
+    p.text("ГРАФИК ДЕЖУРСТВ", 56, 71.5, 8.4, WHITE)
+    rng, weeks = seeded("roster"), 11
+    for y in range(8):
+        p.line([(6, 5 + 8 * y), (106, 5 + 8 * y)], INK, 0.7)
+    for x in range(weeks + 1):
+        p.line([(24 + 82 / weeks * x, 5), (24 + 82 / weeks * x, 61)], INK, 0.7)
+    p.line([(6, 5), (6, 61)], INK, 0.7)
+    for k in range(7):
+        y = 53 - 8 * k
+        p.text(f"{2 * k + 1:02d}", 15, y + 1.7, 5, INK)
+        for x in range(weeks - 3):
+            if (x + k) % 7 in (0, 3) or rng.random() < 0.12:
+                a, b = 24 + 82 / weeks * x + 1.4, y + 2.4 + rng.random()
+                p.line([(a, b + 1.2), (a + 1.6, b - 0.8), (a + 4.6, b + 3.2)], BLUE, 1.1)
     return p
 
 
-BOARDS = {"plan of the block": block_plan, "exits": exits}
+BOARDS = {"plan of the block": block_plan, "roster": roster}
 SHEETS = {**POSTERS, **BOARDS}
 
 

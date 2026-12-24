@@ -1,5 +1,5 @@
-"""Words painted on the walls through a stencil: names of crossings, floor letters, flat numbers,
-notices.
+"""Words painted on the walls through a stencil: names of wings, floor letters, flat numbers, notices. And
+what somebody wrote there by hand.
 
 The letters are strokes of our own, so the build needs no font. A stencil's letters have small breaks
 where its bridges were: CUTS. Everything here is drawn flat, on a strip of wall seen straight on (s
@@ -207,44 +207,45 @@ def on_wall(mask, facing, square=0, colour=PAINT):
 
 
 # ---------------------------------------------------------------------------------------
-# The signs, in the order of khrusch_signs_01. Each takes 2 tiles (W, N) for every square it is
+# The signs, in the order of khrusch_signs_01. The flat numbers come first: ProjectKhrusch_Locks.lua
+# reads them off the wall by their tiles. Each sign takes 2 tiles (W, N) for every square it is
 # long, square 0 on the left as you look at the wall.
 # ---------------------------------------------------------------------------------------
-MIDDLE = "ХРУШ", 374             # the crossing in the middle of the map
+# The name of a wing says where it is: letters count from north to south and numbers from west to east, one
+# for every half courtyard. So wings that run west to east have odd numbers, the others have even ones, and
+# no two are the same. This is where the middle of the map would be; there is a crossing, which has no name
+MIDDLE = "ХРУШ", 374
 # The letters that names count in. Without Ё, Й, Ъ, Ы and Ь, which are left out of such codes, and
 # without Ю and Я: two rows would be a letter away from swear words
 ALPHABET = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭ"
-REACH = range(-8, 10)            # crossings drawn on either side of it: enough for 17 courtyards
+REACH = range(-48, 51)           # names drawn on either side of it: enough for 49 courtyards
 FLOORS = "АБВГДЕЖЗ"              # from the ground up
 FLATS = range(1, 14, 2)          # numbers on the side of a corridor that we see
+# Pavel reviewed the words (Dec 24): simple, and from an ordinary society. What is strange about the block
+# began with the apocalypse, so no official text knows of it, only people who wrote on the walls later
 NOTICES = {                      # name -> lines, two squares wide. "smoking" has a picture (_no_smoking)
-    "doors": ("ДВЕРЬ", "ДЕРЖАТЬ", "ЗАКРЫТОЙ"),
+    "doors": ("ЗАКРЫВАЙТЕ", "ДВЕРИ"),
     "quiet": ("СОБЛЮДАЙТЕ", "ТИШИНУ"),
-    "light": ("УХОДЯ,", "ГАСИТЕ СВЕТ"),
     "smoking": None,
-    "warmth": ("БЕРЕГИТЕ", "ТЕПЛО"),
-    "siren": ("ПРИ ТРЕВОГЕ", "НЕ ВЫХОДИТЬ"),
+    "litter": ("НЕ МУСОРИТЬ",),
+    "clean": ("СОБЛЮДАЙТЕ", "ЧИСТОТУ"),
+    "feet": ("ВЫТИРАЙТЕ", "НОГИ"),
+    "no entry": ("НЕ ВХОДИТЬ",),
     "laundry": ("ПРАЧЕЧНАЯ",),
     "rubbish": ("МУСОРО-", "ПРОВОД"),
     "electrical": ("ЭЛЕКТРО-", "ЩИТОВАЯ"),
     "storage": ("СКЛАДСКИЕ", "ПОМЕЩЕНИЯ"),
-    # The staircases loop (ProjectKhrusch_Stairs.lua)
-    "exits": ("ВЫХОД НА ЭТАЖ А", "ПО ГРАФИКУ", "ШТАБА ГО"),
-    "descent": ("ЕСЛИ ЭТАЖА А НЕТ,", "ПРОДОЛЖАЙТЕ", "СПУСК"),
-    "roof": ("ВЫХОД НА КРЫШУ", "ВОСПРЕЩЕН"),
-    "count": ("КОЛИЧЕСТВО", "ЭТАЖЕЙ", "НЕ ОБСУЖДАТЬ"),
-    "railing": ("ЧЕРЕЗ ПЕРИЛА", "НЕ ПЕРЕЛЕЗАТЬ"),
-    "flat 15": ("КВАРТИРЫ 15", "НЕ СУЩЕСТВУЕТ"),
 }
 MAIL = "ПОЧТОВЫЕ ЯЩИКИ"          # over the mailboxes, four squares wide
+# By hand, with a piece of coal: about the staircases that loop (ProjectKhrusch_Stairs.lua)
+SCRAWL, COAL = ("ЭТАЖА А НЕТ", "ИДИ ДАЛЬШЕ", "ВНИЗ"), (34, 31, 30)
 # The second tileset, khrusch_signs_02. What places are called: name -> (squares, lines)
 TITLES = {
-    "market": (4, "ТОРГОВЫЕ РЯДЫ"), "kindergarten": (3, "ДЕТСКИЙ САД"), "canteen": (3, "СТОЛОВАЯ"),
-    "library": (3, "БИБЛИОТЕКА"), "baths": (4, "БАННО-ПРАЧЕЧНЫЙ", "КОМБИНАТ"),
-    "housing": (4, "ЖИЛИЩНАЯ КОНТОРА", "ЖЭК"), "club": (4, "ДОМ КУЛЬТУРЫ"), "services": (3, "ДОМ БЫТА"),
-    "post": (4, "ОТДЕЛЕНИЕ СВЯЗИ"), "dormitory": (3, "ОБЩЕЖИТИЕ"),
-    "hospital": (3, "ГОРОДСКАЯ", "БОЛЬНИЦА"), "school": (4, "СРЕДНЯЯ ШКОЛА"),
-    "police": (3, "ОТДЕЛЕНИЕ", "МИЛИЦИИ"), "farm": (3, "ПОДСОБНОЕ", "ХОЗЯЙСТВО"),
+    "market": (4, "ТОРГОВЫЙ РЯД"), "kindergarten": (3, "ДЕТСКИЙ САД"), "canteen": (3, "СТОЛОВАЯ"),
+    "library": (3, "БИБЛИОТЕКА"), "baths": (2, "БАНЯ"), "housing": (2, "ЖЭК"), "club": (4, "ДОМ КУЛЬТУРЫ"),
+    "services": (3, "ДОМ БЫТА"), "post": (2, "ПОЧТА"), "dormitory": (3, "ОБЩЕЖИТИЕ"),
+    "hospital": (4, "ПОЛИКЛИНИКА"), "school": (2, "ШКОЛА"), "police": (3, "ОТДЕЛЕНИЕ", "МИЛИЦИИ"),
+    "farm": (4, "АГРОКОМПЛЕКС"),
 }
 # Beside doors, two squares wide: name -> lines
 PLATES = {
@@ -252,10 +253,10 @@ PLATES = {
     "clothes": ("ОДЕЖДА",), "shoes": ("ОБУВЬ",), "household": ("ХОЗЯЙСТВЕН-", "НЫЕ ТОВАРЫ"),
     "tools": ("ИНСТРУМЕНТЫ",), "pharmacy": ("АПТЕКА",), "books": ("КНИГИ",), "toys": ("ИГРУШКИ",),
     "electronics": ("ЭЛЕКТРО-", "ТОВАРЫ"), "fabrics": ("ТКАНИ",), "sport": ("СПОРТИВНЫЕ", "ТОВАРЫ"),
-    "cafe": ("БУФЕТ",), "commission": ("СКУПКА",), "florist": ("ЦВЕТЫ",),
+    "cafe": ("БУФЕТ",), "commission": ("КОМИССИОН-", "НЫЙ МАГАЗИН"), "florist": ("ЦВЕТЫ",),
     "music": ("КУЛЬТТОВАРЫ",), "tobacco": ("ТАБАК",),
     "tailor": ("АТЕЛЬЕ",), "barber": ("ПАРИК-", "МАХЕРСКАЯ"), "cobbler": ("РЕМОНТ", "ОБУВИ"),
-    "watches": ("РЕМОНТ", "ЧАСОВ"), "tvrepair": ("РЕМОНТ", "ТЕЛЕВИЗОРОВ"), "photo": ("ФОТОГРАФИЯ",),
+    "watches": ("РЕМОНТ", "ЧАСОВ"), "tvrepair": ("РЕМОНТ", "ТЕЛЕВИЗОРОВ"), "photo": ("ФОТОАТЕЛЬЕ",),
     "bank": ("СБЕРЕГАТЕЛЬ-", "НАЯ КАССА"), "postoffice": ("ПОЧТА,", "ТЕЛЕГРАФ"),
     "reception": ("РЕГИСТРАТУРА",), "emergency": ("ПРИЕМНЫЙ", "ПОКОЙ"), "xray": ("РЕНТГЕН",),
     "laboratory": ("ЛАБОРАТОРИЯ",), "dentist": ("СТОМАТОЛОГ",), "surgery": ("ОПЕРАЦИОН-", "НАЯ"),
@@ -263,36 +264,37 @@ PLATES = {
     "principal": ("ДИРЕКТОР",), "teachers": ("УЧИТЕЛЬСКАЯ",), "gym": ("СПОРТИВНЫЙ", "ЗАЛ"),
     "assembly": ("АКТОВЫЙ", "ЗАЛ"), "chemistry": ("КАБИНЕТ", "ХИМИИ"), "workshop": ("МАСТЕРСКАЯ",),
     "cloakroom": ("ГАРДЕРОБ",), "duty": ("ДЕЖУРНАЯ", "ЧАСТЬ"), "detective": ("УГОЛОВНЫЙ", "РОЗЫСК"),
-    "armoury": ("ОРУЖЕЙНАЯ",), "cells": ("КАМЕРЫ",), "archive": ("АРХИВ",), "wc": ("САНУЗЕЛ",),
+    "armoury": ("ОРУЖЕЙНАЯ",), "cells": ("КАМЕРЫ",), "archive": ("АРХИВ",), "wc": ("ТУАЛЕТ",),
     "kitchen": ("КУХНЯ",), "store": ("СКЛАД",), "staff": ("СЛУЖЕБНОЕ", "ПОМЕЩЕНИЕ"),
-    "women": ("ЖЕНСКОЕ", "ОТДЕЛЕНИЕ"), "men": ("МУЖСКОЕ", "ОТДЕЛЕНИЕ"), "cash": ("КАССА",),
+    "passports": ("ПАСПОРТНЫЙ", "СТОЛ"), "chief": ("НАЧАЛЬНИК",), "briefing": ("КОМНАТА", "ИНСТРУКТАЖА"),
 }
-# The third one, khrusch_signs_03: a tileset holds no more than 512 tiles
+# The third one, khrusch_signs_03: a tileset holds no more than 512 tiles. The names of wings have tilesets of
+# their own
 MORE_TITLES = {
-    "defense": (4, "ШТАБ ГРАЖДАНСКОЙ", "ОБОРОНЫ"), "rich": (4, "ВЕДОМСТВЕННЫЙ", "ЖИЛОЙ ФОНД"),
+    "defense": (4, "ПУНКТ ГРАЖДАНСКОЙ", "ОБОРОНЫ"), "rich": (4, "СПЕЦЖИЛФОНД"),
 }
 MORE_PLATES = {
     "gasmasks": ("ВЫДАЧА", "ПРОТИВОГАЗОВ"), "suits": ("ЗАЩИТНАЯ", "ОДЕЖДА"),
     "decon": ("САНИТАРНЫЙ", "ПРОПУСКНИК"), "medpost": ("МЕДПУНКТ",), "command": ("ШТАБ",),
     "sirens": ("ПУЛЬТ", "ОПОВЕЩЕНИЯ"), "radioroom": ("УЗЕЛ СВЯЗИ",), "cdclass": ("УЧЕБНЫЙ", "КЛАСС"),
     "dosimetry": ("ПОСТ", "ДОЗИМЕТРИИ"), "shelter": ("УБЕЖИЩЕ",), "waterstore": ("ЗАПАС", "ВОДЫ"),
-    "rations": ("СКЛАД ПРО-", "ДОВОЛЬСТВИЯ"), "filters": ("ФИЛЬТРО-", "ВЕНТИЛЯЦИЯ"),
+    "rations": ("СКЛАД ПРО-", "ДОВОЛЬСТВИЯ"), "filters": ("ВЕНТИЛЯ-", "ЦИОННАЯ"),
     "generator": ("ДИЗЕЛЬНАЯ",), "rescue": ("АВАРИЙНОЕ", "ИМУЩЕСТВО"), "riotgear": ("СПЕЦ-", "СРЕДСТВА"),
     "homeclub": ("КЛУБ", "ЖИЛЬЦОВ"), "redcorner": ("КРАСНЫЙ", "УГОЛОК"), "attendant": ("ДЕЖУРНАЯ", "ПО ЭТАЖУ"),
 }
 
 
-# On the walls of corridors elsewhere: what there is, and at which crossing (_pointer)
+# On maps and on the walls of corridors elsewhere: what there is, and in which wing (_pointers)
 WAYS_TO = {
-    "hospital": "БОЛЬНИЦА", "defense": "ШТАБ ГО", "school": "ШКОЛА", "market": "МАГАЗИНЫ",
-    "kindergarten": "ДЕТСКИЙ САД", "canteen": "СТОЛОВАЯ", "library": "БИБЛИОТЕКА", "baths": "БАНЯ",
-    "housing": "ЖЭК", "club": "ДОМ КУЛЬТУРЫ", "services": "ДОМ БЫТА", "post": "ПОЧТА",
-    "dormitory": "ОБЩЕЖИТИЕ", "farm": "ТЕПЛИЦЫ", "factory": "ЗАВОД", "rich": "СПЕЦЖИЛФОНД",
+    "hospital": "ПОЛИКЛИНИКА", "police": "МИЛИЦИЯ", "defense": "ПУНКТ ГО", "school": "ШКОЛА",
+    "market": "ТОРГОВЫЙ РЯД", "kindergarten": "ДЕТСКИЙ САД", "canteen": "СТОЛОВАЯ", "library": "БИБЛИОТЕКА",
+    "baths": "БАНЯ", "housing": "ЖЭК", "club": "ДОМ КУЛЬТУРЫ", "services": "ДОМ БЫТА", "post": "ПОЧТА",
+    "dormitory": "ОБЩЕЖИТИЕ", "farm": "АГРОКОМПЛЕКС", "factory": "ЗАВОД", "rich": "СПЕЦЖИЛФОНД",
 }
 
 
 def row_name(k):
-    """The letters of the k-th row of crossings south of the middle one: ХРУЧ, ХРУШ, ХРУЩ..."""
+    """The letters k half courtyards south of the middle: ХРУЧ, ХРУШ, ХРУЩ..."""
     size = len(ALPHABET)
     n = 0
     for ch in MIDDLE[0]:
@@ -306,12 +308,12 @@ def row_name(k):
 
 
 def column_name(k):
-    """The number of the k-th column of crossings east of the middle one."""
+    """The number k half courtyards east of it."""
     return f"{MIDDLE[1] + k:03d}"
 
 
-# A crossing's name takes two squares: letters over numbers at one end of them, and room for the
-# floor's letter or an arrow at the other
+# A wing's name takes two squares: letters over numbers at one end of them, and room for the floor's letter
+# or an arrow at the other
 CODE_T, CODE_H, CODE_GAP = 90, 28, 6
 MARGIN, LETTER_W, LETTER_GAP = 4, 16.2, 3
 CODE_W = text_width(MIDDLE[0], LETTER_W, LETTER_GAP)
@@ -366,8 +368,30 @@ def _no_smoking():
     return 2, paint
 
 
+def _scrawl():
+    """Words written by hand: every letter a little off, the lines not straight, strokes gone over twice."""
+    def paint(p):
+        rng = seeded("scrawl")
+        for text, t0, height in zip(SCRAWL, (144, 126, 109), (16, 14, 13)):
+            width = min(9, (2 * SPAN - 30) / text_width(text, 1.28, 0))
+            s, lean = 7 + 12 * rng.random(), 0.12 * (rng.random() - 0.3)
+            for ch in text:
+                w, high = width * WIDTHS.get(ch, 1), height * (0.88 + 0.24 * rng.random())
+                x0, y0 = s, t0 + lean * (s - SPAN) + 2.4 * (rng.random() - 0.5)
+                slant = 0.06 + 0.16 * rng.random()
+                for again in range(2):
+                    strokes = []
+                    for points in GLYPHS[ch]:
+                        pts = [(x0 + (q[0] / 4 * w) + slant * q[1] / 6 * high + 1.1 * (rng.random() - 0.5),
+                                y0 + q[1] / 6 * high + 1.1 * (rng.random() - 0.5)) for q in points]
+                        strokes.append(pts)
+                    p.shape(strokes, 1.9 - 0.5 * again)
+                s += w * 1.28
+    return 2, paint
+
+
 def _arrow(side):
-    """An arrow to a crossing, beside its name on the same two squares."""
+    """An arrow to a wing, beside its name on the same two squares."""
     def paint(p):
         a, b, k = (92, 124, 9) if side == "left" else (36, 4, -9)
         p.shape([[(b, 138), (a + 1.5 * k, 138)]], 4.6)
@@ -376,7 +400,7 @@ def _arrow(side):
 
 
 def _title(squares, *lines):
-    """What a place is called, as tall as a crossing's name."""
+    """What a place is called, as tall as a wing's name."""
     if len(lines) > 1:
         return _notice(lines, squares, top=126, height=22, step=30, width=17, stroke=4)
     return _notice(lines, squares, top=108, height=30, width=22, stroke=5)
@@ -403,43 +427,66 @@ def more_plates():
 POINTER_T, ADDRESS_T, POINTER_AT = 127, 104, 6
 
 
-def _pointers():
+def _pointer_painters():
     def words(text):
         size = min(12.5, (2 * SPAN - 12 - 2.6 * (len(text) - 1)) / text_width(text, 1, 0))
         return lambda p: p.text(text, POINTER_AT, POINTER_T, 16.5, size, 2.6, 3.1, align="left")
 
     def address(text, at):
         return lambda p: p.text(text, at, ADDRESS_T, 15.5, 9.4, 2.4, 2.8, align="left")
+    return words, address
+
+
+def _pointers():
+    words, address = _pointer_painters()
     out = {f"to {name}": (2, words(text)) for name, text in WAYS_TO.items()}
+    for ch in FLOORS:
+        out[f"to floor {ch}"] = 1, address(ch, 45)
+    return out
+
+
+def rows(side):
+    """The letters in the names of wings."""
+    return lambda: {f"row {row_name(k)} {side}": _row(row_name(k), side) for k in REACH}
+
+
+def columns(side):
+    """Their numbers."""
+    return lambda: {f"column {column_name(k)} {side}": _column(column_name(k), side) for k in REACH}
+
+
+def addresses():
+    """Both, small, for the pointers."""
+    _, address = _pointer_painters()
+    out = {}
     for k in REACH:
         out[f"to row {row_name(k)}"] = 1, address(row_name(k) + "-", POINTER_AT - 1)
         out[f"to column {column_name(k)}"] = 1, address(column_name(k), 2)
-    for ch in FLOORS:
-        out[f"to floor {ch}"] = 1, address(ch, 45)
     return out
 
 
 def signs():
     """{name: (squares, painter)} in tile order."""
     out = {}
-    for k in REACH:
-        for side in ("left", "right"):
-            out[f"row {row_name(k)} {side}"] = _row(row_name(k), side)
-            out[f"column {column_name(k)} {side}"] = _column(column_name(k), side)
+    for n in FLATS:
+        out[f"flat {n}"] = 1, lambda p, n=n: p.text(f"{n:02d}", 25.5, 118, 19, 12, 2.8, 3.4)
     for ch in FLOORS:
         out[f"floor {ch}"] = _floor(ch)
         out[f"flat on {ch}"] = 1, lambda p, ch=ch: p.text(ch, 51, 118, 19, 12, 0, 3.4)
-    for n in FLATS:
-        out[f"flat {n}"] = 1, lambda p, n=n: p.text(f"{n:02d}", 25.5, 118, 19, 12, 2.8, 3.4)
     for side in ("left", "right"):
         out[f"arrow {side}"] = _arrow(side)
     for name, lines in NOTICES.items():
         out[name] = _notice(lines) if lines else _no_smoking()
     out["mail"] = _notice((MAIL,), squares=4, top=150)
+    out["scrawl"] = _scrawl()
     return out
 
 
-SHEETS = (("khrusch_signs_01", 14, signs), ("khrusch_signs_02", 16, plates), ("khrusch_signs_03", 19, more_plates))
+SHEETS = (("khrusch_signs_01", 14, signs), ("khrusch_signs_02", 16, plates), ("khrusch_signs_03", 19, more_plates),
+          ("khrusch_names_01", 21, rows("left")), ("khrusch_names_02", 22, rows("right")),
+          ("khrusch_names_03", 23, columns("left")), ("khrusch_names_04", 24, columns("right")),
+          ("khrusch_names_05", 25, addresses))
+COLOURS = {"scrawl": COAL}       # everything else is in PAINT
 
 
 def sign_index(sheet=signs):
