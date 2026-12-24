@@ -16,6 +16,8 @@
 --     to be placed in the corridors it passes (ProjectKhrusch_IndoorZombies.lua) and leaves others
 --     behind there, more as it grows: at about 30 it loses as many as it finds, and stays that big. So
 --     hordes need no fixed limit, and the block never has more zombies than before.
+--   - The block is far bigger than what a player ever sees of it, so hordes walk the part around him, and
+--     move on with him. One that he has left far behind breaks up, and another sets out nearer.
 
 if isClient() then return end
 
@@ -29,7 +31,8 @@ local TAKEN = 0.7                   -- share of a corridor's zombies that go wit
 local LEFT = 3.6                    -- followers that a horde of that SIZE leaves behind in each of them;
                                     -- one twice as big leaves four times as many
 local WAITS_FOR = 0.67              -- followers the leader waits for, out of any number: a share of SIZE
-local TO_PLAYERS = 0.5              -- share of its walks that lead to a player's part of the block
+local TO_PLAYERS = 0.5              -- share of its walks that lead to where a player is
+local RANGE = 8                     -- how far around a player it walks otherwise, in crossings
 local CLEVER = 30                   -- followers a horde needs for the senses, the memory, the patience and
                                     -- the TO_PLAYERS given here; fewer make them worse, more make them better
 local DULLEST, SHARPEST = 0.4, 2    -- how much at most: with 12 followers and fewer, with 60 and more
@@ -43,10 +46,14 @@ local MEMORY = 45                   -- how long it searches for a player it has 
 local SEARCH = 4                    -- how far around the place it searches
 local GIVE_UP = 45                  -- how long it calls at a gate nobody works on
 local AT_GATE = 300                 -- how long it stays at a gate at all
+local FORCE = 1.5                   -- health a gate loses each second for every follower at it, besides what
+                                    -- the game takes, about 0.7: so 10 of them need a minute and a half
+                                    -- for one of our gates, not almost five
 local STAIRS = 12                   -- how long it waits after the last one that came up the stairs
 local LOUD = 30                     -- sounds that carry this far interest it whoever made them
 local JOIN, LOSE = 6, 25            -- zombies this close follow; this far away they have lost it
 local LOSE_HUNTING = 60             -- the same while they go after a player
+local TURN = 8                      -- somebody who works on a door this far from him lets go of it
 
 local DATA = "ProjectKhrusch_Hordes"
 
@@ -79,6 +86,17 @@ local function players()
         end
     end
     return list
+end
+
+local function closestPlayer(people, x, y)
+    local best, bestDistance
+    for _, p in ipairs(people) do
+        local d = math.sqrt((p:getX() - x) ^ 2 + (p:getY() - y) ^ 2)
+        if not best or d < bestDistance then
+            best, bestDistance = p, d
+        end
+    end
+    return best, bestDistance or 9999
 end
 
 -- ---------------------------------------------------------------------------------------
@@ -308,14 +326,24 @@ local function keen(h)
     return (1 + wits(h)) / 2
 end
 
+-- Any crossing around this player, on any floor. At the edge of the block as many as in the middle
+local function crossingAround(p)
+    local i, j = locate(p:getX(), p:getY())
+    local function any(k)
+        local first = math.max(0, math.min(block.size - 1 - 2 * RANGE, k - RANGE))
+        return ZombRand(first, math.min(block.size, first + 2 * RANGE + 1))
+    end
+    return any(i), any(j), ZombRand(block.floors)
+end
+
 local function newGoal(h, people)
-    local last = block.size - 1
-    if people[1] and ZombRandFloat(0, 1) < TO_PLAYERS * keen(h) then
-        local p = people[ZombRand(#people) + 1]
+    local last, p = block.size - 1, closestPlayer(people, h.x, h.y)
+    if ZombRandFloat(0, 1) < TO_PLAYERS * keen(h) then
         local i, j = locate(p:getX(), p:getY())
         h.goal = { i = i + ZombRand(-1, 3), j = j + ZombRand(-1, 3), z = math.floor(p:getZ()) + ZombRand(-1, 2) }
     else
-        h.goal = { i = ZombRand(block.size), j = ZombRand(block.size), z = ZombRand(block.floors) }
+        h.goal = {}
+        h.goal.i, h.goal.j, h.goal.z = crossingAround(p)
     end
     h.goal.i = math.max(0, math.min(last, h.goal.i))
     h.goal.j = math.max(0, math.min(last, h.goal.j))
@@ -472,17 +500,6 @@ local function loadedAround(x, y, d)
         and cell:getGridSquare(x - d, y + d, 0) and cell:getGridSquare(x + d, y + d, 0) and true or false
 end
 
-local function closestPlayer(people, x, y)
-    local best, bestDistance
-    for _, p in ipairs(people) do
-        local d = math.sqrt((p:getX() - x) ^ 2 + (p:getY() - y) ^ 2)
-        if not best or d < bestDistance then
-            best, bestDistance = p, d
-        end
-    end
-    return best, bestDistance or 9999
-end
-
 local function followsAnother(o, r)
     for _, other in pairs(state) do
         if other ~= r and other.member[o] then return true end
@@ -596,6 +613,15 @@ local function atBarrier(h, r, now, bar, working, people)
         r.bar = b
         log("waits at a gate at %d, %d, %d with %d", h.x, h.y, h.z, r.count)
     end
+    if r.beat and bar ~= true then
+        local pushing = 0
+        for o in pairs(r.member) do
+            if o:getThumpTarget() == bar then pushing = pushing + 1 end
+        end
+        if pushing > 0 then                         -- the last blow is the game's, with its noise
+            bar:setHealth(math.max(1, bar:getHealth() - math.ceil(FORCE * pushing)))
+        end
+    end
     local health = bar ~= true and bar:getHealth() or 0
     if working > 0 or health ~= b.health then
         b.work, b.health = now, health
@@ -669,6 +695,15 @@ local function walkNear(h, r, now, dt, people, data)
     call(r, now, ahead[1], ahead[2], ahead[3], 1, 2)
 end
 
+-- Those who still work on a door somewhere else let go of it
+local function turn(r, x, y)
+    for o in pairs(r.member) do
+        if o:getThumpTarget() and (o:getX() - x) ^ 2 + (o:getY() - y) ^ 2 > TURN ^ 2 then
+            o:setThumpTarget(nil)
+        end
+    end
+end
+
 local function hunt(h, r, now, people)
     local t = r.hunt
     local count, _, _, target = gather(r, t.x, t.y, t.z, LOSE_HUNTING)
@@ -677,6 +712,10 @@ local function hunt(h, r, now, people)
         if (p == target or sees(h, r, p)) and math.abs(p:getZ() - t.z) < 2 then
             t.x, t.y, t.z, t.seen = math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ()), now
         end
+    end
+    if not t.turned or t.seen > t.turned + 10 then
+        t.turned = now
+        turn(r, t.x, t.y)
     end
     if now - t.seen > MEMORY * wits(h) then
         log("has lost the player after %d s; %d walk on", now - t.seen, count)
@@ -754,11 +793,12 @@ local function describe(h)
         r.hunt and "hunting" or r.bar and "at a gate" or r.near and "near" or "far")
 end
 
--- A new horde, far from players, with zombies that haven't been placed yet
+-- A new horde, away from players but in their part of the block, with zombies that haven't been placed yet
 local function setOut(data, people)
     local h, distance
+    local p = people[ZombRand(#people) + 1]
     for _ = 1, 20 do
-        local i, j, z = ZombRand(block.size), ZombRand(block.size), ZombRand(block.floors)
+        local i, j, z = crossingAround(p)
         local x, y = corner(i) + 5, corner(j) + 5
         local _, d = closestPlayer(people, x, y)
         if not h or d > distance then
@@ -776,8 +816,25 @@ local function setOut(data, people)
     log("of %d sets out %s", h.n, describe(h))
 end
 
+-- A horde that is far from everybody: its zombies stay in the corridor or hall where it is
+local function breakUp(h)
+    local room = getWorld():getMetaGrid():getRoomAt(h.x, h.y, h.z)
+    if room and h.n > 0 then
+        local waiting = ProjectKhruschWaiting(room:getX(), room:getY())
+        waiting[#waiting + 1] = { x1 = room:getX(), y1 = room:getY(), x2 = room:getX2(), y2 = room:getY2(),
+            z = h.z, name = room:getName(), count = h.n }
+    end
+    log("of %d is too far from everybody and breaks up", h.n)
+    h.left = true
+end
+
 local function update(h, now, dt, people, data)
     local r = runtime(h)
+    local _, distance = closestPlayer(people, h.x, h.y)
+    if not r.near and distance > 3 * RANGE * MODULE then    -- at the edge its goals can be 2 * RANGE away
+        breakUp(h)
+        return
+    end
     if r.near and not r.hunt and not loadedAround(h.x, h.y, 10) then
         pack(h, r, people)
         r.near, r.path, r.bar = false, nil, nil
@@ -835,10 +892,10 @@ local function run()
     for k = #data.list, 1, -1 do
         local h = data.list[k]
         update(h, now, dt, people, data)
-        if h.gone then
+        if h.gone or h.left then
             table.remove(data.list, k)
             state[h] = nil
-            data.next = hours + AFTER
+            data.next = h.gone and hours + AFTER or math.min(data.next, hours + 1)
         end
     end
 end
