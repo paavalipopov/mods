@@ -13,6 +13,7 @@ The map is a world of its own (no lots= line in map.info), with its cells from 0
 """
 import argparse
 import json
+import math
 import multiprocessing
 import os
 import shutil
@@ -116,7 +117,11 @@ def write_text(path, text):
         f.write(text)
 
 
-def write_spawns(name, spawns):
+def write_spawns(name, spawns, middle):
+    """The one nearest to the middle of the start screen's picture comes first: the game centres that screen
+    on the first one."""
+    first = min(spawns, key=lambda s: math.dist(s[:2], middle))
+    spawns = [first] + [s for s in spawns if s != first]
     lines = [f"        {{ posX = {x}, posY = {y}, posZ = {z} }}," for x, y, z in spawns]
     body = ["function SpawnPoints()", "    local flats = {"] + lines + ["    }", "    return {"]
     body += [f"        {p} = flats," for p in PROFESSIONS]
@@ -134,13 +139,13 @@ def write_map_files(plan, spawns):
     write_text(os.path.join(MAP_DIR, "objects.lua"), "\n".join(["objects = {"] + [
         f'  {{ name = "{name}", type = "{kind}", x = {x}, y = {y}, z = {z}, width = {w}, height = {h} }},'
         for name, kind, x, y, z, w, h in plan.zones()] + ["}", ""]))
+    world_map.write(plan, MAP_DIR, TRANSLATIONS)
+    w, h = start_map.write(plan, MAP_DIR)
     regions = [(MAP_NAME, "spawnpoints.lua")]        # listed under the map's title
-    write_spawns("spawnpoints.lua", spawns)
+    write_spawns("spawnpoints.lua", spawns, (w / 2, h / 2))
     if plan.factories:
         regions.append(("Beside the factory", "spawnpoints_factory.lua"))
-        write_spawns("spawnpoints_factory.lua", plan.spawns(near=KB.CROSS))
-    world_map.write(plan, MAP_DIR, TRANSLATIONS)
-    start_map.write(plan, MAP_DIR)
+        write_spawns("spawnpoints_factory.lua", plan.spawns(near=KB.CROSS), (w / 2, h / 2))
     write_text(os.path.join(MAP_DIR, "spawnregions.lua"), "\n".join(
         ["function SpawnRegions()", "    return {"] +
         [f'        {{ name = "{name}", file = "media/maps/{MAP_NAME}/{f}" }},' for name, f in regions] +

@@ -148,9 +148,11 @@ def pyramid(picture, squares, path):
 
 
 def write(plan, folder):
+    """-> width and height of the world that the picture covers, in squares"""
     picture = draw(plan)
-    pyramid(picture, (picture.width // SCALE, picture.height // SCALE),
-            os.path.join(folder, "spawnSelectImagePyramid.zip"))
+    size = picture.width // SCALE, picture.height // SCALE
+    pyramid(picture, size, os.path.join(folder, "spawnSelectImagePyramid.zip"))
+    return size
 
 
 def main():
