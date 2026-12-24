@@ -195,11 +195,20 @@ class Block:
                 for part in range(high):
                     self.places[w, first + part] = kind, part
 
-    def name(self, i, j):
-        """The name of crossing (i, j): letters by row and numbers by column, ХРУШ-374 at the
-        north-west corner of the middle courtyard."""
+    def name(self, w):
+        """The name of a wing: letters for how far south it is, a number for how far east, in half courtyards
+        from the crossing at the north-west corner of the middle courtyard."""
+        i, j, vertical = w
         middle = self.courts // 2
-        return tile_signs.row_name(j - middle), tile_signs.column_name(i - middle)
+        return (tile_signs.row_name(2 * (j - middle) + vertical),
+                tile_signs.column_name(2 * (i - middle) + (not vertical)))
+
+    def around(self, i, j):
+        """{side: name} of the wings that meet at crossing (i, j)."""
+        last = self.courts
+        wings = {"N": (i, j - 1, True), "W": (i - 1, j, False), "E": (i, j, False), "S": (i, j, True)}
+        there = {"N": j > 0, "W": i > 0, "E": i < last, "S": j < last}
+        return {side: self.name(w) for side, w in wings.items() if there[side]}
 
     def crossing_at(self, i, j):
         ox, oy = self.origin
@@ -211,19 +220,21 @@ class Block:
         return (x, y + CROSS) if vertical else (x + CROSS, y)
 
     def pointer(self, w, level):
-        """What the wall of a corridor says about places nearby: (place, crossing, floor or None)."""
+        """What the wall of a corridor says about places nearby: (place, its wing's name, floor or None). To a
+        farm or a factory it is the wing north of the courtyard."""
         rng = self.rng(f"{wing_name(w)}/{level}/pointer")
         if rng.random() > P_POINTER:
             return None
         i, j = w[0] + (0 if w[2] else 0.5), w[1] + (0.5 if w[2] else 0)
         places = [("factory", ij, 0) for ij in self.factories] + self.listing
+        places += [("defense", at, P.DEFENSE) for place, at, _ in self.listing if place == "police"]
         places = [p for p in places if p[1] != w]
         near = sorted(places, key=lambda p: abs(p[1][0] - i) + abs(p[1][1] - j))[:POINT_TO]
         if not near:
             return None
         place, at, first = rng.choice(near)
         whole = place in P.WINGS or place in ("farm", "factory")
-        return place, self.name(*at[:2]), None if whole else first
+        return place, self.name(at if len(at) == 3 else (*at, False)), None if whole else first
 
     def soil(self):
         """Squares of the world that are bare earth."""
@@ -374,7 +385,7 @@ def build_cell(plan, cx, cy, size=CELL):
         at = here(x, y, MODULE + CROSS, MODULE + CROSS)
         if at:
             F.factory(b, at[0] + CROSS, at[1] + CROSS, plan.floors, seed=f"{plan.seed}/factory{i}.{j}",
-                      names=[plan.name(i + di, j + dj) for dj in (0, 1) for di in (0, 1)])
+                      names={side: plan.name(w) for side, w in zip("NSWE", court_wings(i, j))})
 
     for (i, j), (kinds, paint) in plan.crossings.items():
         at = here(*plan.crossing_at(i, j), CROSS, CROSS)
@@ -382,9 +393,9 @@ def build_cell(plan, cx, cy, size=CELL):
             continue
         dirty = (i, j) in plan.run_down
         rooms = dict(shared[dirty], stairhall=kit.stairhall_room(paint, dirty))
-        G.roof_booth(b.floors[plan.floors], plan.floors, *at, rooms, name=plan.name(i, j))
+        G.roof_booth(b.floors[plan.floors], plan.floors, *at, rooms, plan.around(i, j))
         for lv, f in enumerate(b.floors[:plan.floors]):
-            G.crossing(f, lv, plan.floors, *at, rooms, corners=kinds, name=plan.name(i, j),
+            G.crossing(f, lv, plan.floors, *at, rooms, corners=kinds, wings=plan.around(i, j),
                        rng=plan.rng(f"C{i}.{j}/{lv}/poster"))
 
     # Entrances where an arm of an outer crossing reaches the outside, windows above. An edge can
@@ -398,7 +409,7 @@ def build_cell(plan, cx, cy, size=CELL):
                                         (j == last, x + 7, y + CROSS, "N", (0, -1))):
             at = here(ex, ey) if outer else None
             if at:
-                entrance(b, *at, d, inner, plan.name(i, j))
+                entrance(b, *at, d, inner, plan.around(i, j))
 
     for w in plan.wings:
         vertical = w[2]
@@ -407,15 +418,13 @@ def build_cell(plan, cx, cy, size=CELL):
         name = wing_name(w)
         paint = plan.paints[w]
         corridors = {dirty: kit.corridor_room(paint, dirty) for dirty in (False, True)}
-        i, j = w[:2]
-        names = plan.name(i, j), plan.name(i, j + 1) if vertical else plan.name(i + 1, j)
         for lv, f in enumerate(b.floors[:plan.floors]):
             gates, door_tile = (True, True), kit.DOOR_SECTION
             if (w, lv) in plan.places:
                 place, part = plan.places[w, lv]
                 *gates, door_tile = P.gates(place, part, plan.floors)
                 if at:
-                    P.lay_out(f, lv, *at, vertical, place, part, f"{plan.seed}/{name}", name, names,
+                    P.lay_out(f, lv, *at, vertical, place, part, f"{plan.seed}/{name}", name, plan.name(w),
                               plan.floors)
             elif at:
                 dirty = plan.themes[w, lv] != "mixed"
@@ -435,8 +444,8 @@ def build_cell(plan, cx, cy, size=CELL):
                                           kit.side_room(kind, tag, dirty), kind)
                 G.wing(f, lv, *at, dict(shared[dirty], corridor=corridors[dirty]), rooms,
                        seed=f"{plan.seed}/{name}", vertical=vertical, stories=stories, bars=lv == 0,
-                       passages=passages, ends=names, pointer=plan.pointer(w, lv),
-                       alike=plan.alike.get((w, lv)), top=lv == plan.floors - 1)
+                       passages=passages, name=plan.name(w), pointer=plan.pointer(w, lv),
+                       alike=plan.alike.get((w, lv)))
             # Doors between the corridor and the crossing arms at both ends
             ends = (((x0 + FLAT_D + 1, y0, "N"), (x0 + FLAT_D + 1, y0 + WING_L, "N")) if vertical else
                     ((x0, y0 + FLAT_D + 1, "W"), (x0 + WING_L, y0 + FLAT_D + 1, "W")))
@@ -460,10 +469,10 @@ def farm_signs(f, x0, y0):
         f.furniture(kit.SIGNS["title farm"], d, *((x0 + at, y0) if d == "N" else (x0, y0 + at)))
 
 
-def entrance(b, x, y, d, inner, name):
-    """The way in at the end of an outer crossing's arm: a door with a grate before it, the crossing's
-    name beside it where the wall faces us, and a window on every floor above. inner: where the
-    square inside is, from the edge's own square."""
+def entrance(b, x, y, d, inner, wings):
+    """The way in at the end of an outer crossing's arm: a door with a grate before it, where the wall faces us
+    the name of the wing to its right, or else to its left, and a window on every floor above. inner: where the
+    square inside is, from the edge's own square. wings: the names of those around the crossing by side."""
     b.floors[0].door(x, y, d, tile=kit.DOOR_SECTION, frame=kit.FRAME_DARK)
     ix, iy = x + inner[0], y + inner[1]
     ox, oy = (x, y) if inner != (0, 0) else (x - (d == "W"), y - (d == "N"))
@@ -473,8 +482,11 @@ def entrance(b, x, y, d, inner, name):
     if 0 <= ix < b.w and 0 <= iy < b.h:
         b.floors[0].furniture(kit.RAG_MAT, side, ix, iy)
     if inner != (0, 0):
-        beside = (x + 2, y) if d == "N" else (x, y - 3)      # clear of the door, to its right
-        G.crossing_name(lambda item, sq: b.floors[0].furniture(item, d, *sq), beside, name)
+        right, left = ("E", "W") if d == "N" else ("N", "S")
+        side = "right" if right in wings else "left"
+        at = 2 if (side == "right") == (d == "N") else -3    # clear of the door
+        G.way_sign(lambda item, sq: b.floors[0].furniture(item, d, *sq),
+                   (x + at, y) if d == "N" else (x, y + at), wings[right if side == "right" else left], side)
     for f in b.floors[1:-1]:
         f.window(x, y, d, curtains=None)
 

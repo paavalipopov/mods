@@ -193,8 +193,8 @@ def split(rng, kinds, total):
     return [(k, 7 * w) for k, w in zip(kinds, widths)]
 
 
-def factory_wing(f, level, side, hx, hy, R, seed, ends=None):
-    """ends: the names of the crossings at the wing's west or north end and at the other end."""
+def factory_wing(f, level, side, hx, hy, R, seed, name=None):
+    """name: the wing's, painted at both ends."""
     p = wing_place(f, side, hx, hy)
     rng = random.Random(f"{seed}/{side}/{level}")
     offices = level in OFFICE_FLOORS
@@ -257,11 +257,11 @@ def factory_wing(f, level, side, hx, hy, R, seed, ends=None):
     if level in ENTRANCE_FLOORS:
         for lx, s in ((0, "W"), (WING_L - 1, "E")):
             p.door(lx, FLAT_D + 1, s, tile=kit.DOOR_SECTION, frame=kit.FRAME_DARK)
-        if ends:
+        if name:
             if p.side("N") in "NW":                 # the corridor wall that we see
-                G.way_signs(p, FLAT_D, ends, inset=1)
+                G.corridor_names(p, FLAT_D, name, level, inset=1)
             else:
-                G.way_signs(p, FLAT_D + CORRIDOR - 1, ends, against="S", inset=1)
+                G.corridor_names(p, FLAT_D + CORRIDOR - 1, name, level, against="S", inset=1)
 
 
 def wall_switch(p, y, depth, x):
@@ -421,15 +421,13 @@ def fence(f, level, hx, hy, R):
 
 def factory(b, hx, hy, floors, seed="factory", names=None):
     """Fill the module whose hall has its north-west square at (hx, hy), on `floors` floors.
-    names: of its crossings, north-west, north-east, south-west and south-east."""
-    nw, ne, sw, se = names or [None] * 4
-    ends = dict(N=(nw, ne), S=(sw, se), W=(nw, sw), E=(ne, se))
+    names: of its wings, by side."""
     R = kit.factory_rooms()
     top = floors - 1
     well = kit.rooms()["well"]
     for level, f in enumerate(b.floors[:floors]):
         for side in "NSWE":
-            factory_wing(f, level, side, hx, hy, R, seed, ends[side] if names else None)
+            factory_wing(f, level, side, hx, hy, R, seed, names and names[side])
         hall(f, level, hx, hy, R, seed)
         for side in "NS":
             G.stair_core(f, level, top, *core_at(side, hx, hy), {"well": well}, rail=RAIL)

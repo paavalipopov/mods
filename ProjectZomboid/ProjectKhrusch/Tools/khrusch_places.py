@@ -119,9 +119,9 @@ def stories(place, floors):
 class Story:
     """One floor of a place being drawn: where it is, its paint, and what is written on its walls."""
 
-    def __init__(self, f, level, x0, y0, vertical, place, part, seed, name, ends, title):
+    def __init__(self, f, level, x0, y0, vertical, place, part, seed, name, code, title):
         self.p = Place(f, x0, y0, WING_L, WING_D, swap=vertical)
-        self.level, self.ends = level, ends
+        self.level, self.code = level, code             # the wing's name on its walls, or None
         self.name = f"{name} {level}"
         self.title = f"title {title}"
         self.paint = kit.PLACE_PAINTS[PAINT_OF[place]]
@@ -245,7 +245,7 @@ def corridor_things(s, spec, y, length=WING_L):
     """What is on the wall of a corridor or an aisle that we see, its north one, on row y: the place's
     name, plates beside doors, lamps and the line that feeds them, light switches, the way to the
     crossings."""
-    p, taken = s.p, set(WAY_SIGNS)
+    p, taken = s.p, set(NAMES_AT)
     for squares in title_squares(s, length):
         p.furniture(kit.SIGNS[s.title], "N", squares[0], y)
         taken |= set(squares)
@@ -282,16 +282,16 @@ def corridor_things(s, spec, y, length=WING_L):
             p.furniture(kit.EMERGENCY_LAMP, "N", at, y)
     for x in range(length):
         p.furniture(kit.STEELWORK["conduit to a lamp" if x in lamps else "conduit"], "N", x, y)
-    for x in (1, 15, 33, 46):                   # switches: on a bare square, or by an arrow at the ends
+    for x in (1, 15, 33, 46):                   # switches: on a bare square, or beside the name at the end
         near = [a for a in (x, x + 1, x - 1, x + 2, x - 2, x + 3, x - 3, x + 4, x - 4)
                 if free(a) and a not in lamps]
-        if near or (x in WAY_SIGNS and p.edge(x, y, "N") not in p.f.openings):
-            p.furniture(kit.LIGHT_SWITCH, "N", near[0] if near and x not in WAY_SIGNS else x, y)
-    if s.ends:
+        if near or (x in NAMES_AT and p.edge(x, y, "N") not in p.f.openings):
+            p.furniture(kit.LIGHT_SWITCH, "N", near[0] if near and x not in NAMES_AT else x, y)
+    if s.code:
         if length == WING_L:
-            G.way_signs(p, y, s.ends)
-        else:                                   # only the crossing at the near end
-            G.way_sign(p, y, s.ends, 0)
+            G.corridor_names(p, y, s.code, s.level)
+        else:                                   # the corridor has one end
+            G.corridor_name(p, y, s.code, s.level, 0)
 
 
 def ordinary(s, spec):
@@ -351,7 +351,7 @@ def market(s, part, _=0):
             kiosk(s, x, f"{s.name}/{k}")
         p.furniture(K.SODA_MACHINE, "W", 0, 9)
     # The bridge ends at x 26 and nobody walks along the middle of the upper floor
-    windowless = WAY_SIGNS | {x for squares in title_squares(s, WING_L) for x in squares}
+    windowless = NAMES_AT | {x for squares in title_squares(s, WING_L) for x in squares}
     rows(s, spec, depth=depth, shop=windowless)
     last = WING_D - depth - 1
     for x in (5, 19, 33) if part else (4, 21, 35, 46):
@@ -486,7 +486,8 @@ def cells(s, tier, _=0):
     p.furniture(kit.EMERGENCY_LAMP, "W", 0, SOUTH - 1)
     p.furniture(kit.LIGHT_SWITCH, "W", 0, SOUTH)
     p.furniture(kit.SIGNS["cells"], "W", 0, CELL_D)
-    G.way_signs(p, CELL_D, s.ends)
+    if s.code:
+        G.corridor_names(p, CELL_D, s.code, s.level)
     for k in range(CELLS):                      # where two cells meet, on one side and then on the other
         side, y = ("N", CELL_D) if k % 2 else ("S", WING_D - CELL_D - 1)
         p.furniture(kit.EMERGENCY_LAMP, side, FIRST_CELL + CELL_W * k, y)
@@ -536,11 +537,11 @@ def gates(place, part, floors):
     return True, east, kit.DOOR_SECTION if place == "police" else kit.DOOR_YARD
 
 
-def lay_out(f, level, x0, y0, vertical, place, part, seed, name, ends, floors):
+def lay_out(f, level, x0, y0, vertical, place, part, seed, name, code, floors):
     """Draw floor `part` of a place on floor `level` of a building, in the wing whose north-west square is
-    (x0, y0). ends: the names of the crossings at both ends."""
+    (x0, y0). name: tells it from other places; code: what is painted on the walls, (row, column)."""
     spec = stories(place, floors)[part]
-    s = Story(f, level, x0, y0, vertical, place, part, seed, name, ends, spec.get("title", place))
+    s = Story(f, level, x0, y0, vertical, place, part, seed, name, code, spec.get("title", place))
     if "own" in spec:
         OWN[spec["own"]](s, spec["part"])
         return

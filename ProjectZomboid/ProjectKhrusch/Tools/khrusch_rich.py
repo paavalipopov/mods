@@ -131,8 +131,8 @@ def corridor(s, shared):
         p.furniture(kit.EMERGENCY_LAMP, "N", x, y)
     for x in (1, 15, 32, 46):
         p.furniture(kit.LIGHT_SWITCH, "N", x, y)
-    if s.ends:
-        G.way_signs(p, y, s.ends)
+    if s.code:
+        G.corridor_names(p, y, s.code, s.level)
     # Across from it. Doors at 6, 20 and 41, and at 30 for the shared room
     p.furniture(kit.CHAIR, "W", 1, low)
     p.furniture(kit.KITCHEN_TABLE, "W", 2, low)

@@ -86,8 +86,15 @@ def draw(plan):
     for i, j in plan.crossings:
         x, y = plan.crossing_at(i, j)
         s.box(x, y, KB.CROSS, KB.CROSS, tuple(round(0.86 * c) for c in COLOURS["Residential"]))
-        for k, line in enumerate(plan.name(i, j)):
-            s.text(line, x + KB.CROSS / 2, y + 4.4 + 6.2 * k, 4.4, most=KB.CROSS - 2)
+    dark = {w for ij in plan.factories for w in KB.court_wings(*ij)}
+    for w in KB.wing_list(plan.courts):
+        x, y = plan.wing_at(w)
+        ink = PALE if w in dark else INK
+        if w[2]:
+            for k, line in enumerate(plan.name(w)):
+                s.text(line, x + KB.CROSS / 2, y + KB.WING_L / 2 - 3.2 + 6.4 * k, 4.4, ink, most=KB.CROSS - 2)
+        else:
+            s.text("-".join(plan.name(w)), x + KB.WING_L / 2, y + KB.CROSS / 2, 5.4, ink)
     for place, on, w in W.places(plan):
         x, y = plan.wing_at(w)                          # beside the wing, in the courtyard next to it
         text = W.title(place, on)
@@ -106,7 +113,7 @@ def draw(plan):
 
 
 def legend(s, x, y, plan):
-    from_, to = ("-".join(plan.name(k, k)) for k in (0, plan.courts))
+    from_, to = ("-".join(plan.name(w)) for w in ((0, 0, False), (plan.courts - 1, plan.courts, False)))
     s.text("ЖИЛОЙ МАССИВ", x, y + 14, 28, align="left")
     s.text("ХРУЩ", x, y + 72, 58, RED, align="left", width=0.8)
     font = _font(21 * s.k)
@@ -114,7 +121,7 @@ def legend(s, x, y, plan):
     def small(text, y):
         s.d.text((x * s.k, y * s.k), text, fill=INK, font=font, anchor="ls")
     small(f"{plan.courts} x {plan.courts} courtyards, {plan.floors} floors", y + 142)
-    small("crossings named from", y + 178)
+    small("wings named from", y + 178)
     s.text(from_, x + 205, y + 171, 17, align="left")
     small("to", y + 206)
     s.text(to, x + 205, y + 199, 17, align="left")

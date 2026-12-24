@@ -1,5 +1,5 @@
 """The block on the game's own map (the M key): worldmap.xml has the buildings, in the colours the game uses
-for their kind, and worldmap-annotations.lua the names of crossings and places.
+for their kind, and worldmap-annotations.lua the names of wings and places.
 
 The format is vanilla's: polygons of whole squares, clockwise with y down, each with one property that
 decides its colour. The game reads worldmap.xml.bin, which has them in cells of 256 x 256 squares; it only
@@ -21,6 +21,8 @@ KINDS = {"hospital": "Medical", "market": "RetailAndCommercial", "services": "Re
          "canteen": "RestaurantsAndEntertainment", "club": "RestaurantsAndEntertainment",
          "dormitory": "Hospitality", "rich": "Hospitality", "factory": "Industrial"}
 PUBLIC, FLATS = "CommunityServices", "Residential"      # every other place; flats and crossings
+# In a wing with a place the line of its title and that of its name, in squares from the middle of the wing
+TITLE_AT, NAME_AT = -2.6, 4.4
 LINE = 48                       # height of a line of text at scale 1, in squares of the map
 
 
@@ -111,7 +113,7 @@ def labels(plan):
     for place, on, w in places(plan):
         first, last = (-1, -1) if place in P.WINGS else (on[0], on[-1])
         x, y = plan.wing_at(w)
-        across, along = KB.CROSS / 2, KB.WING_L / 2
+        across, along = KB.CROSS / 2 + (-TITLE_AT if w[2] else TITLE_AT), KB.WING_L / 2
         out.append((place, first, last, x + (across if w[2] else along), y + (along if w[2] else across),
                     min(7, 80 / len(title(place, on))), 90 if w[2] else 0, True))
     for kind, courts in (("factory", plan.factories), ("farm", plan.farms)):
@@ -124,9 +126,10 @@ def labels(plan):
 
 # Text layers of the game's map differ in their font and in the zooms where they show. "text-street" is
 # there at all the zooms where our letters are big enough to read
-ANNOTATIONS = """-- The names of crossings and places on the in-game map, written by Tools/world_map.py.
+ANNOTATIONS = """-- The names of wings and places on the in-game map, written by Tools/world_map.py.
 -- The texts are in Translate/EN/MapLabel.json.
 local ORIGIN = { %g, %g }       -- the middle of the north-west crossing
+local HALF = %g                 -- squares from there to the middle of a wing
 local PLACES = {                -- what, first floor, last floor, x, y, scale, rotation, dark letters
 %s
 }
@@ -146,7 +149,9 @@ return function(mapUI)
 		symbol:setUserDefined(false)
 	end
 	local letters = getText("MapLabel_KhruschFloors")
+	local titled = {}                   -- wings with a title: their name stands beside it
 	for _, p in ipairs(PLACES) do
+		titled[math.floor((p[4] - ORIGIN[1]) / HALF + 1.5) .. "/" .. math.floor((p[5] - ORIGIN[2]) / HALF + 1.5)] = true
 		local text = getText("MapLabel_Khrusch_" .. p[1])
 		if p[2] >= 0 then
 			text = text .. " " .. letters:sub(p[2] + 1, p[2] + 1)
@@ -157,31 +162,41 @@ return function(mapUI)
 	local columns = luautils.split(getText("MapLabel_KhruschColumns"), " ")
 	for row, name in ipairs(luautils.split(getText("MapLabel_KhruschRows"), " ")) do
 		for column, number in ipairs(columns) do
-			local x, y = ORIGIN[1] + %d * (column - 1), ORIGIN[2] + %d * (row - 1)
-			write(name, x, y - 3.2, %.3f, 0, 0.1, %.2f)
-			write(number, x, y + 3.2, %.3f, 0, 0.1, %.2f)
+			local x, y = ORIGIN[1] + HALF * (column - 1), ORIGIN[2] + HALF * (row - 1)
+			if (row + column) %% 2 == 1 then     -- a wing. Its number is odd if it runs west to east
+				local scale, zoom, across = %.3f, %.2f, column %% 2 == 0
+				if titled[column .. "/" .. row] then
+					write(name .. "-" .. number, across and x or x - %g, across and y + %g or y,
+						scale * 0.8, across and 0 or 90, 0.1, zoom)
+				elseif across then
+					write(name .. "-" .. number, x, y, scale, 0, 0.1, zoom)
+				else
+					write(name, x, y - 3.2, scale, 0, 0.1, zoom)
+					write(number, x, y + 3.2, scale, 0, 0.1, zoom)
+				end
+			end
 		end
 	end
 end
 """
-PLACE_ZOOM, CROSSING_ZOOM = 15.75, 16.5             # from here on the letters are big enough to read
-NAME_H = 6                                          # squares: a line of a crossing's name
+PLACE_ZOOM, WING_ZOOM = 15.75, 16.5                 # from here on the letters are big enough to read
+NAME_H = 6                                          # squares: a line of a wing's name
 
 
 def annotations(plan):
     rows = [f'\t{{ "{place}", {first}, {last}, {x:g}, {y:g}, {height / LINE:.3f}, {turn}, {str(dark).lower()} }},'
             for place, first, last, x, y, height, turn, dark in labels(plan)]
     x, y = plan.origin
-    name = NAME_H / LINE, CROSSING_ZOOM
-    return ANNOTATIONS % (x + KB.CROSS / 2, y + KB.CROSS / 2, "\n".join(rows),
-                          PLACE_ZOOM, KB.MODULE, KB.MODULE, *name, *name)
+    return ANNOTATIONS % (x + KB.CROSS / 2, y + KB.CROSS / 2, KB.MODULE / 2, "\n".join(rows),
+                          PLACE_ZOOM, NAME_H / LINE, WING_ZOOM, NAME_AT, NAME_AT)
 
 
 def texts(plan):
-    """The translation file. The boards of ProjectKhrusch_Stairs.lua have the crossings' names from it too."""
-    n = range(plan.courts + 1)
-    out = {"MapLabel_KhruschRows": " ".join(plan.name(0, j)[0] for j in n),
-           "MapLabel_KhruschColumns": " ".join(plan.name(i, 0)[1] for i in n),
+    """The translation file. The names of wings are in two lists, from north to south and from west to east,
+    one for every half courtyard. ProjectKhrusch_Locks.lua has them from here too."""
+    n = range(2 * plan.courts + 1)
+    out = {"MapLabel_KhruschRows": " ".join(plan.name((0, k // 2, bool(k % 2)))[0] for k in n),
+           "MapLabel_KhruschColumns": " ".join(plan.name((k // 2, 0, not k % 2))[1] for k in n),
            "MapLabel_KhruschFloors": T.FLOORS}
     out.update((f"MapLabel_Khrusch_{place}", text) for place, text in T.WAYS_TO.items())
     return json.dumps(out, ensure_ascii=False, indent=4) + "\n"

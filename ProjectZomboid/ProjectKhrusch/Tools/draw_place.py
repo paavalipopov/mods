@@ -23,21 +23,20 @@ def wing(place, vertical, floors, first, seed):
     that isn't a whole wing."""
     long = WING_L + 2 * CROSS
     b = G.new_building(*((WING_D + 2, long + 2) if vertical else (long + 2, WING_D + 2)), floors)
-    names = [(tile_signs.row_name(k if vertical else 0), tile_signs.column_name(0 if vertical else k))
-             for k in (0, 1)]
+    name = tile_signs.row_name(vertical), tile_signs.column_name(not vertical)
     own = range(floors) if place in P.WINGS else range(first, first + len(P.stories(place, floors)))
     shared, x0, y0 = kit.rooms(), *((1, 1 + CROSS) if vertical else (1 + CROSS, 1))
     for lv, f in enumerate(b.floors):
         far = (1, 1 + CROSS + WING_L) if vertical else (1 + CROSS + WING_L, 1)
-        for at, name in zip(((1, 1), far), names):
-            G.crossing(f, lv, floors - 1, *at, shared, name=name)
+        for at, side in zip(((1, 1), far), "SN" if vertical else "EW"):
+            G.crossing(f, lv, floors - 1, *at, shared, wings={side: name})
         gates, door = (True, True), kit.DOOR_SECTION
         if lv in own:
-            P.lay_out(f, lv, x0, y0, vertical, place, lv - own[0], seed, place, names, floors)
+            P.lay_out(f, lv, x0, y0, vertical, place, lv - own[0], seed, place, name, floors)
             *gates, door = P.gates(place, lv - own[0], floors)
         else:
             flats = {(s, k): kit.flat_rooms(f"{lv}{s}{k}") for s in "NS" for k in range(FLATS_PER_SIDE)}
-            G.wing(f, lv, x0, y0, shared, flats, vertical=vertical, ends=names)
+            G.wing(f, lv, x0, y0, shared, flats, vertical=vertical, name=name)
         for has, k in zip(gates, (0, WING_L)):
             if has:
                 f.door(*((x0 + FLAT_D + 1, y0 + k, "N") if vertical else (x0 + k, y0 + FLAT_D + 1, "W")),

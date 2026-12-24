@@ -3,14 +3,14 @@
 -- About half of the flats are locked. Now and then a whole floor of a wing is: the gates at both ends of its
 -- corridor. Without the key, people get in the way zombies do, by breaking the door.
 --
--- The game never keeps anybody out of a room from inside the same building, and all of the block is one
--- building. These doors do, because their tiles say so ("forceLocked", tile_props.py).
+-- The game never keeps anybody out of a room from inside the same building, and wings are big buildings. These
+-- doors do, because their tiles say so ("forceLocked", tile_props.py).
 --
 --   - A key opens one flat, or both gates of one floor of a wing. Its label says which.
 --   - Zombies carry them. Whoever dies in a corridor or a stair hall may have the key to a door nearby. The
 --     fewer zombies there are in the world, the more of them have one.
---   - Others lie in drawers and on key rings. The game cuts the keys it puts there for the building, and all of
---     the block is one building, so they would open nothing. Here they become keys to flats nearby.
+--   - Others lie in drawers and on key rings. The game cuts the keys it puts there for the whole building, so
+--     they would open nothing. Here they become keys to flats nearby.
 --   - In a prison they have the key to its cells (ProjectKhrusch_Cells.lua), the guards always.
 --   - A new character lives where he starts: his flat and the gates of his corridor are open, and he has the
 --     key to the flat.
@@ -38,7 +38,7 @@ for _, tile in ipairs({ 0, 4, 8, 12, 16, 28 }) do       -- four for flats, the g
     DOORS[#DOORS + 1] = "khrusch_doors_01_" .. tile
     DOORS[#DOORS + 1] = "khrusch_doors_01_" .. tile + 1
 end
-local NUMBERS, FIRST_NUMBER = "khrusch_signs_01_", 320      -- flat numbers on a wall: 1, 1, 3, 3 ... 13, 13
+local NUMBERS = "khrusch_signs_01_"             -- its first tiles are flat numbers on a wall: 1, 1, 3, 3 ... 13, 13
 
 local DATA = "ProjectKhrusch_Locks"
 
@@ -87,7 +87,7 @@ end
 
 -- Every floor of a wing has a number, and so has each flat on it
 local function number(wing, n)
-    return (((wing.i * 20 + wing.j) * 2 + (wing.way == "S" and 1 or 0)) * 8 + wing.z) * 16 + (n or WING)
+    return (((wing.i * 64 + wing.j) * 2 + (wing.way == "S" and 1 or 0)) * 8 + wing.z) * 16 + (n or WING)
 end
 
 local function exists(wing)
@@ -228,8 +228,8 @@ local function paintedNumber(wing)
                 local sprite = signs:get(s):getParentSprite()
                 local name = sprite and sprite:getName() or ""
                 local tile = string.sub(name, 1, #NUMBERS) == NUMBERS and tonumber(string.sub(name, #NUMBERS + 1))
-                local painted = tile and tile - FIRST_NUMBER - tile % 2 + 1
-                if painted and painted >= 1 and painted <= 2 * PER_SIDE and painted ~= 2 * k + 1 then
+                local painted = tile and tile - tile % 2 + 1
+                if painted and painted <= 2 * PER_SIDE and painted ~= 2 * k + 1 then
                     return painted
                 end
             end
@@ -246,14 +246,12 @@ local function text(name, ...)
     return getText(name, ...)
 end
 
--- "ХРУЧ 378/379": the wing between crossings ХРУЧ-378 and ХРУЧ-379
+-- What is painted on a wing's walls, "ХРУЧ-379". Letters and numbers count half courtyards (Tools/world_map.py)
 local function nameOf(wing)
     local rows = luautils.split(text("MapLabel_KhruschRows"), " ")
     local columns = luautils.split(text("MapLabel_KhruschColumns"), " ")
-    if wing.way == "E" then
-        return tostring(rows[wing.j + 1]) .. " " .. tostring(columns[wing.i + 1]) .. "/" .. tostring(columns[wing.i + 2])
-    end
-    return tostring(rows[wing.j + 1]) .. "/" .. tostring(rows[wing.j + 2]) .. " " .. tostring(columns[wing.i + 1])
+    local east = wing.way == "E"
+    return tostring(rows[2 * wing.j + (east and 1 or 2)]) .. "-" .. tostring(columns[2 * wing.i + (east and 2 or 1)])
 end
 
 local function floorOf(wing)

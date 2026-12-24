@@ -1,11 +1,12 @@
 {
-    "MapLabel_KhruschRows": "ХРУР ХРУС ХРУТ ХРУУ ХРУФ ХРУХ ХРУЦ ХРУЧ ХРУШ ХРУЩ ХРУЭ ХРФА ХРФБ ХРФВ ХРФГ ХРФД ХРФЕ ХРФЖ",
-    "MapLabel_KhruschColumns": "366 367 368 369 370 371 372 373 374 375 376 377 378 379 380 381 382 383",
+    "MapLabel_KhruschRows": "ХРТТ ХРТУ ХРТФ ХРТХ ХРТЦ ХРТЧ ХРТШ ХРТЩ ХРТЭ ХРУА ХРУБ ХРУВ ХРУГ ХРУД ХРУЕ ХРУЖ ХРУЗ ХРУИ ХРУК ХРУЛ ХРУМ ХРУН ХРУО ХРУП ХРУР ХРУС ХРУТ ХРУУ ХРУФ ХРУХ ХРУЦ ХРУЧ ХРУШ ХРУЩ ХРУЭ ХРФА ХРФБ ХРФВ ХРФГ ХРФД ХРФЕ ХРФЖ ХРФЗ ХРФИ ХРФК ХРФЛ ХРФМ ХРФН ХРФО ХРФП ХРФР ХРФС ХРФТ ХРФУ ХРФФ ХРФХ ХРФЦ ХРФЧ ХРФШ ХРФЩ ХРФЭ ХРХА ХРХБ ХРХВ ХРХГ ХРХД ХРХЕ",
+    "MapLabel_KhruschColumns": "342 343 344 345 346 347 348 349 350 351 352 353 354 355 356 357 358 359 360 361 362 363 364 365 366 367 368 369 370 371 372 373 374 375 376 377 378 379 380 381 382 383 384 385 386 387 388 389 390 391 392 393 394 395 396 397 398 399 400 401 402 403 404 405 406 407 408",
     "MapLabel_KhruschFloors": "АБВГДЕЖЗ",
-    "MapLabel_Khrusch_hospital": "БОЛЬНИЦА",
-    "MapLabel_Khrusch_defense": "ШТАБ ГО",
+    "MapLabel_Khrusch_hospital": "ПОЛИКЛИНИКА",
+    "MapLabel_Khrusch_police": "МИЛИЦИЯ",
+    "MapLabel_Khrusch_defense": "ПУНКТ ГО",
     "MapLabel_Khrusch_school": "ШКОЛА",
-    "MapLabel_Khrusch_market": "МАГАЗИНЫ",
+    "MapLabel_Khrusch_market": "ТОРГОВЫЙ РЯД",
     "MapLabel_Khrusch_kindergarten": "ДЕТСКИЙ САД",
     "MapLabel_Khrusch_canteen": "СТОЛОВАЯ",
     "MapLabel_Khrusch_library": "БИБЛИОТЕКА",
@@ -15,7 +16,7 @@
     "MapLabel_Khrusch_services": "ДОМ БЫТА",
     "MapLabel_Khrusch_post": "ПОЧТА",
     "MapLabel_Khrusch_dormitory": "ОБЩЕЖИТИЕ",
-    "MapLabel_Khrusch_farm": "ТЕПЛИЦЫ",
+    "MapLabel_Khrusch_farm": "АГРОКОМПЛЕКС",
     "MapLabel_Khrusch_factory": "ЗАВОД",
     "MapLabel_Khrusch_rich": "СПЕЦЖИЛФОНД"
 }
