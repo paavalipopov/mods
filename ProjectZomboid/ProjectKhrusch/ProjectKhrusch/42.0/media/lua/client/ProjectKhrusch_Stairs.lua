@@ -24,6 +24,7 @@ local LOOP = 4                          -- floors: flights this far apart lie ab
 -- Stairs
 -- ---------------------------------------------------------------------------------------
 local from = {}                         -- player number -> the last floor he stood on
+local moving = {}                       -- player number -> the floor of the flight he is being moved to
 local remarks = {}                      -- player number -> what he will say when he steps off
 
 -- The crossing a square's stairs belong to, or nil: markets and prisons have stairs of their own
@@ -40,9 +41,11 @@ local function move(player, floors)
     if action and action.Type == "ISWalkToTimedAction" then
         ISTimedActionQueue.clear(player)        -- the way he was going isn't there any more
     end
-    local z = player:getZ() + floors
+    local x, y, z = player:getX(), player:getY(), player:getZ() + floors
     player:setZ(z)
     player:setLastZ(z)
+    player:setCurrent(getCell():getGridSquare(math.floor(x), math.floor(y), math.floor(z)))
+    moving[player:getPlayerNum()] = math.floor(z)
 end
 
 Events.OnPlayerUpdate.Add(function(player)
@@ -51,6 +54,14 @@ Events.OnPlayerUpdate.Add(function(player)
         return
     end
     local n, z, floor = player:getPlayerNum(), player:getZ(), sq:getZ()
+    if moving[n] then                           -- did it work?
+        if floor ~= moving[n] or math.floor(z) ~= floor then
+            print("ProjectKhrusch: the stairs didn't take a player from " .. z .. " to " .. moving[n])
+            player:teleportTo(player:getX(), player:getY(), moving[n])
+        end
+        moving[n] = nil
+        return
+    end
     if not sq:HasStairs() then
         from[n] = floor
         if remarks[n] then
