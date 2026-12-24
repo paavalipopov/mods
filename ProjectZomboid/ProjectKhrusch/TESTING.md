@@ -67,7 +67,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
      floors work, shop windows are clear glass;
    - the school's gym: two floors high, with a balcony over it;
    - civil defense: gas masks and protective clothing on the ground floor, the shelter on В, the
-     police on Г, and the cells above it in two tiers, most barred doors unlocked, some open;
+     police on Г, and the cells above it in two tiers, dimly lit by red lamps, most barred doors
+     unlocked, some open;
    - a floor of better flats (СПЕЦЖИЛФОНД): two flats in one, a red runner in the corridor.
 14. Farms: crops grow and can be picked, in the fields and (at any time of the year) in the
    greenhouses; the greenhouse roof is glass, seen from above too; troughs can be filled, hens live
@@ -83,3 +84,9 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    square; `console.txt` says what it does ("ProjectKhrusch: horde ..."). Do its zombies walk
    together, break down a shut gate, take the stairs, come after you, lose you and walk on? Does a
    big one lose its slow ones? One of 10 should forget you after 18 seconds, one of 60 after 90.
+18. Locks: about half of the flats are locked, and now and then the gates at both ends of a corridor.
+   Without the key, "Open Door" is grey in the door's menu, and E only rattles it. Zombies, drawers and
+   key rings have keys: "Key 05Б, ХРУЧ 378/379" opens flat 05Б between ХРУЧ-378 and ХРУЧ-379 (even
+   numbers are across from the painted ones), "Gate key Б, ..." the gates of that corridor, "Cell
+   key, ..." the cells of the prison there. Your own flat is open, and your "Home key" says where it is.
+   The sandbox page "Khrusch" sets how many are locked.
