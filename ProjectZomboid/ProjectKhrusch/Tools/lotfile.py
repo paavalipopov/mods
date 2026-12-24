@@ -37,6 +37,10 @@ class Room:
         self.rects = rects or []          # [(x, y, w, h)] in cell coordinates
         self.objects = objects or []      # [(meta enum, x, y)]
 
+    def moved(self, dx, dy):
+        return Room(self.name, self.level, [(x + dx, y + dy, w, h) for x, y, w, h in self.rects],
+                    [(kind, x + dx, y + dy) for kind, x, y in self.objects])
+
 
 class LotHeader:
     def __init__(self):

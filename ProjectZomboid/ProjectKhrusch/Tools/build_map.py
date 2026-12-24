@@ -19,7 +19,7 @@ import os
 import shutil
 import time
 import zlib
-from collections import Counter
+from collections import Counter, defaultdict
 
 import khrusch_block as KB
 import kit
@@ -161,14 +161,16 @@ def build_one(job):
     b = KB.build_cell(plan, cx, cy)
     cm = lotgen.from_building(b, ground=make_ground(plan, cx, cy), problems=problems,
                               roof_extra=make_vents(plan, cx, cy),
-                              beyond=lambda x, y: plan.under_roof(x + dx, y + dy))
-    problems += lotgen.write(cm, cx, cy, MAP_DIR, tiledefs=TileDefs(),
-                             zombies=make_zombies(plan, cx, cy))
+                              beyond=lambda x, y: plan.under_roof(x + dx, y + dy),
+                              part=lambda x, y: plan.part(x + dx, y + dy))
+    warnings, away = lotgen.write(cm, cx, cy, MAP_DIR, tiledefs=TileDefs(),
+                                  zombies=make_zombies(plan, cx, cy), home=plan.home)
+    problems += warnings
     info = {"cell": [cx, cy], "rooms": len(cm.rooms), "buildings": len(cm.buildings),
             "largest_building_rooms": max((len(x) for x in cm.buildings), default=0),
             "squares": sum(len(st) for st in cm.levels.values()),
             "room_names": Counter(r.name for r in cm.rooms), "seconds": round(time.time() - t0, 1)}
-    return info, problems, cm if keep else None
+    return info, problems, away, cm if keep else None
 
 
 def main():
@@ -199,15 +201,19 @@ def main():
     hall = plan.crossing_at(middle, middle)
     shown = (hall[0] // KB.CELL, hall[1] // KB.CELL)
     jobs = [(plan, cx, cy, (cx, cy) == shown and not a.no_previews) for cx, cy in cells]
-    infos, picture = [], None
+    infos, picture, away = [], None, defaultdict(dict)       # away: rooms for the headers of other cells
     with multiprocessing.Pool(min(a.jobs, len(jobs))) as pool:
-        for info, problems, cm in pool.imap(build_one, jobs):
+        for info, problems, left, cm in pool.imap(build_one, jobs):
+            for (cell, part), rooms in left.items():
+                away[cell].setdefault(part, []).extend(rooms)
             infos.append(info)
             picture = cm or picture
             print(f"  cell {info['cell']}: {info['rooms']} rooms, {info['buildings']} building(s), "
                   f"{info['seconds']}s")
             for p in problems[:10]:
                 print("    problem:", p)
+    for cell, more in away.items():
+        lotgen.add_rooms(*cell, MAP_DIR, more, plan.part)
     spawns = plan.spawns()
     write_map_files(plan, spawns)
     names = sum((i.pop("room_names") for i in infos), Counter())

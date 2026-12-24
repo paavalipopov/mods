@@ -12,7 +12,9 @@ WorldEd's Generate Lots), so the result matches what they would write:
   - Rooms per level and per connected area of one BuildingEd room, split into rects.
   - Room objects for tiles with a TileZed meta-enum (doors, light switches), plus doors on
     a room's south and east edges, as WorldEd records them.
-  - Buildings: rooms whose squares touch, on any level, form one building (WorldEd's rule).
+  - Buildings: rooms whose squares touch, on any level, form one building (WorldEd's rule), or several
+    if from_building is told where to part them. A building over several cells is listed in the header of
+    one of them (write's home, add_rooms).
   - chunkdata from tile properties on level 0 (solid, walls, water, room).
 """
 import os
@@ -99,19 +101,22 @@ class CellMap:
         self.levels = {}        # z -> {(x, y): [tile name]}
         self.rooms = []         # L.Room
         self.room_sq = {}       # (x, y, z) -> room index
-        self.buildings = []
+        self.buildings = []     # [room index] each
+        self.parts = []         # what from_building's part says about each
         self.zombies = {}       # (cx, cy) -> intensity
 
     def stack(self, z):
         return self.levels.setdefault(z, {})
 
 
-def from_building(b, ground=None, roof=True, problems=None, roof_extra=None, beyond=None):
+def from_building(b, ground=None, roof=True, problems=None, roof_extra=None, beyond=None, part=None):
     """Lay out every floor of `b` (which must cover the cell from 0, 0) into a CellMap.
 
     ground(x, y) -> tile names for level 0 squares outside any room.
     roof_extra(x, y, z) -> tile names standing on a roof square (vents), or None.
     beyond(x, y) -> does the roof go on at this square just outside the cell?
+    part(x, y) -> anything that says which part of the building this square is in: each part becomes a
+    building of its own for the game.
     """
     cm = CellMap()
     if problems is None:
@@ -145,7 +150,7 @@ def from_building(b, ground=None, roof=True, problems=None, roof_extra=None, bey
     for z in range(1, n):          # not around the topmost roof: that is the stair booths'
         _parapets(cm, b, z, beyond if z == n - 1 else None)
     _rooms(cm, b)
-    _buildings(cm)
+    _buildings(cm, part)
     return cm
 
 
@@ -236,12 +241,14 @@ def _room_objects(st, comp):
     return objs
 
 
-def _buildings(cm):
+def _buildings(cm, part=None):
     """WorldEd's rule: rooms whose squares lie within one square of each other, on any
-    level, belong to one building (below-ground rooms never join above-ground ones)."""
+    level, belong to one building (below-ground rooms never join above-ground ones).
+    part: rooms in different parts stay apart all the same."""
     cols = defaultdict(set)
     for (x, y, z), idx in cm.room_sq.items():
         cols[x, y, z < 0].add(idx)
+    parts = {(x, y): part(x, y) for x, y, _ in cols} if part else {}
     parent = list(range(len(cm.rooms)))
 
     def find(a):
@@ -261,20 +268,24 @@ def _buildings(cm):
             union(ids[0], o)
         for dx, dy in ((1, 0), (0, 1), (1, 1), (1, -1)):
             other = cols.get((x + dx, y + dy, under))
-            if other:
+            if other and parts.get((x, y)) == parts.get((x + dx, y + dy)):
                 union(ids[0], next(iter(other)))
     groups = defaultdict(list)
     for i in range(len(cm.rooms)):
         groups[find(i)].append(i)
     cm.buildings = sorted(groups.values())
+    where = {idx: (x, y) for (x, y, _), idx in cm.room_sq.items()}
+    cm.parts = [parts.get(where[rooms[0]]) for rooms in cm.buildings]
 
 
-def write(cm, cell_x, cell_y, outdir, tiledefs=None, zombies=None):
+def write(cm, cell_x, cell_y, outdir, tiledefs=None, zombies=None, home=None):
     """Write X_Y.lotheader, world_X_Y.lotpack and chunkdata_X_Y.bin.
 
     - zombies(cx, cy) -> intensity byte per 8 x 8 chunk (vanilla B42 uses 0-10).
     - tiledefs: pzdata.TileDefs, for chunkdata and for checking that every tile exists.
-    Returns a list of warnings.
+    - home(part) -> the cell whose header lists that building. Rooms that belong to another cell's header are
+      left out here, and their squares get no room index, as in vanilla.
+    Returns a list of warnings, and the rooms left out: {(cell, part): [L.Room, in the world's coordinates]}.
     """
     warnings = []
     names = sorted({t for st in cm.levels.values() for ts in st.values() for t in ts})
@@ -288,8 +299,14 @@ def write(cm, cell_x, cell_y, outdir, tiledefs=None, zombies=None):
     h = L.LotHeader()
     h.tiles = names
     h.min_level, h.max_level = zs[0], zs[-1]
-    h.rooms = cm.rooms
-    h.buildings = cm.buildings
+    away, index_of = {}, {}
+    for part, rooms in zip(cm.parts, cm.buildings):
+        cell = home(part) if home and part else (cell_x, cell_y)
+        if cell == (cell_x, cell_y):
+            h.buildings.append([index_of.setdefault(r, len(index_of)) for r in rooms])
+        else:
+            away[cell, part] = [cm.rooms[r].moved(cell_x * L.CELL, cell_y * L.CELL) for r in rooms]
+    h.rooms = [cm.rooms[r] for r in index_of]
     for cx in range(L.CHUNKS):
         for cy in range(L.CHUNKS):
             h.set_zombie(cx, cy, zombies(cx, cy) if zombies else 0)
@@ -298,7 +315,7 @@ def write(cm, cell_x, cell_y, outdir, tiledefs=None, zombies=None):
     for z, st in cm.levels.items():
         for (x, y), ts in st.items():
             cx, cy = x // L.CHUNK, y // L.CHUNK
-            room = cm.room_sq.get((x, y, z), -1)
+            room = index_of.get(cm.room_sq.get((x, y, z)), -1)
             chunks.setdefault((cx, cy), {})[x % L.CHUNK, y % L.CHUNK, z] = (
                 room, [index[t] for t in ts])
 
@@ -309,7 +326,27 @@ def write(cm, cell_x, cell_y, outdir, tiledefs=None, zombies=None):
         fh.write(L.write_pack(chunks, h.min_level, h.max_level))
     with open(os.path.join(outdir, f"chunkdata_{cell_x}_{cell_y}.bin"), "wb") as fh:
         fh.write(L.write_chunkdata(chunk_bits(cm, tiledefs)))
-    return warnings
+    return warnings, away
+
+
+def add_rooms(cell_x, cell_y, outdir, more, part):
+    """Add rooms that lie in the next cells, {part: [L.Room]} in the world's coordinates, to the header that
+    write() made for this one. part(x, y): as for from_building, but with squares of the world."""
+    path, dx, dy = os.path.join(outdir, f"{cell_x}_{cell_y}.lotheader"), cell_x * L.CELL, cell_y * L.CELL
+    with open(path, "rb") as fh:
+        h = L.read_header(fh.read())
+    known = {}
+    for rooms in h.buildings:
+        x, y = h.rooms[rooms[0]].rects[0][:2]
+        known[part(x + dx, y + dy)] = rooms
+    for p, rooms in more.items():
+        if p not in known:
+            known[p] = []
+            h.buildings.append(known[p])
+        known[p] += range(len(h.rooms), len(h.rooms) + len(rooms))
+        h.rooms += [r.moved(-dx, -dy) for r in rooms]
+    with open(path, "wb") as fh:
+        fh.write(L.write_header(h))
 
 
 def chunk_bits(cm, tiledefs):

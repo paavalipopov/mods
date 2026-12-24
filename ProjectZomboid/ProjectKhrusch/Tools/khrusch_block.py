@@ -242,6 +242,42 @@ class Block:
         return (lx % MODULE < CROSS or ly % MODULE < CROSS or
                 (lx // MODULE, ly // MODULE) in self.factories)
 
+    def part(self, x, y):
+        """Which building a square of the world is in, None in a courtyard: a crossing is one with the wings to
+        its west and north, named (i, j), and a factory with its wings and what they run to, ("factory", (i, j)).
+          - The game makes all rooms of a building once somebody comes near one of them. So the block can't be
+            one building: it stuttered, and after a while memory ran out.
+          - For each 8 x 8 chunk that it loads the game wants the buildings one square west and north of it too.
+            If another thread is just making one of those, the world ends in the main menu. So two buildings
+            may meet inside a chunk, but not where one begins, as at the west and north side of a crossing
+            (parting() checks that)."""
+        lx, ly = x - self.origin[0], y - self.origin[1]
+        i, j, u, v = lx // MODULE, ly // MODULE, lx % MODULE, ly % MODULE
+        if u >= CROSS and v >= CROSS:
+            return ("factory", (i, j)) if (i, j) in self.factories else None
+        at = i + (u >= CROSS), j + (v >= CROSS)
+        for fi, fj in self.factories:
+            if at in ((fi + 1, fj), (fi, fj + 1), (fi + 1, fj + 1)):
+                return "factory", (fi, fj)
+        return at
+
+    def home(self, part):
+        """The cell whose files list a building: that of its north-west corner, as in vanilla. It may run on over
+        the cell's east and south border."""
+        i, j = part[1] if part[0] == "factory" else part
+        return tuple((self.origin[k] + MODULE * n - (WING_L if n else 0)) // CELL for k, n in enumerate((i, j)))
+
+    def parting(self):
+        """Chunks of the world that begin where one building ends and another one that they have nothing of starts."""
+        n, out = 8, []
+        for cx in range(self.origin[0] // n, (self.origin[0] + self.extent) // n + 1):
+            for cy in range(self.origin[1] // n, (self.origin[1] + self.extent) // n + 1):
+                x, y = cx * n, cy * n
+                rim = {self.part(x - 1, y + k) for k in range(-1, n)} | {self.part(x + k, y - 1) for k in range(n)}
+                if rim - {None} - {self.part(x + a, y + b) for a in range(n) for b in range(n)}:
+                    out.append((cx, cy))
+        return out
+
     def cells(self):
         """The cells the block and its open ground cover."""
         ox, oy = self.origin

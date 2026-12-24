@@ -1,9 +1,9 @@
 -- ProjectKhrusch: the block's alarm is an air-raid siren.
 --
--- The game gives alarms to whole buildings, and ours are as big as a map cell, so those are off
--- (ProjectKhrusch_IndoorZombies.lua). Instead, the block is divided into sections: a courtyard with
--- the wings north and west of it. Some sections have an alarm. The first time somebody walks into
--- one of those, a siren howls on the roof and draws zombies for as long as it sounds.
+-- The game's own alarms ring in a building when somebody breaks in. In the block those are off
+-- (ProjectKhrusch_IndoorZombies.lua). Instead it is divided into sections: a courtyard with the wings
+-- north and west of it. Some sections have an alarm. The first time somebody walks into one of those,
+-- a siren howls on the roof and draws zombies for as long as it sounds.
 
 local SOUND = "KhruschSiren"
 local ROOF = 6                              -- the level the siren stands on
