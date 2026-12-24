@@ -34,7 +34,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    be tied to them. On the roof: a booth with a metal door, a concrete floor, and a low parapet
    you can climb over.
    The stairs go in circles. Walk down from Б: usually you come out on Д, and the only sign of it is
-   the letter on the wall. Walk up from Е: usually you come out on В. Does anything flicker halfway?
+   the letter on the wall. Walk up from Е: usually you come out on В. Does anything flicker on the first
+   step down or on the last step up?
    One staircase in five leads to the ground floor, and one in five to the roof; which ones changes
    at midnight. The board "ГРАФИК ВЫХОДОВ" on the wall of a housing office (ЖЭК) or a civil defense
    center (ШТАБ ГО) lists the ones nearby: right-click it and read. Is what it says true? From the

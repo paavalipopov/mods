@@ -1,10 +1,14 @@
 -- ProjectKhrusch: stairs that go in circles, and the board that says which ones don't.
 --
--- Flights of stairs lie above each other on every second floor, and all stair halls look alike. So halfway
--- down from floor Б to the ground floor, this moves a player up four floors, onto the flight from Е to Д,
--- and he walks on. Halfway up from Е to the roof it moves him down four floors, and he comes out on В. Only
--- the floor's letter on the wall gives it away. The way back isn't the way he came: to try again, he has
--- three floors to walk.
+-- Flights of stairs lie above each other on every second floor, and all stair halls look alike. So when a
+-- player sets foot on the flight from Б down to the ground floor, this moves him up four floors, onto the
+-- flight from Е to Д, and he walks on. When he comes out on the roof, it moves him down four floors to В.
+-- Only the floor's letter on the wall gives it away. The way back isn't the way he came: to try again, he
+-- has three floors to walk.
+--
+-- It happens at the moment when the game changes to the next floor anyway, before it draws that floor. The
+-- game needs 0.2 seconds to light a floor nobody has looked at; going down, that is so on ordinary stairs
+-- too.
 --
 -- Staircases that lead out today (shared/ProjectKhrusch_OpenStairs.lua) are ordinary stairs. So is every
 -- staircase to somebody who comes from the ground floor or from the roof. Zombies aren't moved.
@@ -24,19 +28,23 @@ local LOOP = 4                          -- floors: flights this far apart lie ab
 -- Stairs
 -- ---------------------------------------------------------------------------------------
 local from = {}                         -- player number -> the last floor he stood on
-local moving = {}                       -- player number -> the floor of the flight he is being moved to
-local remarks = {}                      -- player number -> what he will say when he steps off
+local under = {}                        -- player number -> the square of the last flight he is on, if any
+local moving = {}                       -- player number -> the floor he is being moved to
+local remarks = {}                      -- player number -> what he will say when he stands on a floor
 
--- The crossing a square's stairs belong to, or nil: markets and prisons have stairs of their own
-local function staircase(sq)
+-- Does this square of a flight belong to a staircase that goes in circles today? Not if it isn't in a
+-- crossing: markets and prisons have stairs of their own
+local function loops(sq, way)
     local x, y = sq:getX() - START, sq:getY() - START
     local row = y % MODULE
-    if x % MODULE == COLUMN[sq:getZ() % 2] and row >= FIRST_ROW and row <= LAST_ROW then
-        return math.floor(x / MODULE), math.floor(y / MODULE)
+    if x % MODULE ~= COLUMN[sq:getZ() % 2] or row < FIRST_ROW or row > LAST_ROW then
+        return false
     end
+    return not ProjectKhruschStairs.open(math.floor(x / MODULE), math.floor(y / MODULE), way)
 end
 
-local function move(player, floors)
+local function move(player, floors, remark)
+    local n = player:getPlayerNum()
     local action = ISTimedActionQueue.getTimedActionQueue(player).queue[1]
     if action and action.Type == "ISWalkToTimedAction" then
         ISTimedActionQueue.clear(player)        -- the way he was going isn't there any more
@@ -45,46 +53,54 @@ local function move(player, floors)
     player:setZ(z)
     player:setLastZ(z)
     player:setCurrent(getCell():getGridSquare(math.floor(x), math.floor(y), math.floor(z)))
-    moving[player:getPlayerNum()] = math.floor(z)
+    moving[n] = math.floor(z)
+    if not player:getModData()[remark] then     -- he wonders about it once
+        player:getModData()[remark] = true
+        remarks[n] = remark
+    end
 end
 
-Events.OnPlayerUpdate.Add(function(player)
+local function update(player, n)
     local sq = player:getCurrentSquare()
-    if not sq or not player:isLocalPlayer() then
+    if not sq then
         return
     end
-    local n, z, floor = player:getPlayerNum(), player:getZ(), sq:getZ()
+    local floor = sq:getZ()
     if moving[n] then                           -- did it work?
-        if floor ~= moving[n] or math.floor(z) ~= floor then
-            print("ProjectKhrusch: the stairs didn't take a player from " .. z .. " to " .. moving[n])
+        if floor ~= moving[n] or math.floor(player:getZ()) ~= floor then
+            print("ProjectKhrusch: the stairs didn't take a player from " .. player:getZ() .. " to " .. moving[n])
             player:teleportTo(player:getX(), player:getY(), moving[n])
         end
         moving[n] = nil
         return
     end
-    if not sq:HasStairs() then
-        from[n] = floor
-        if remarks[n] then
-            player:Say(getText(remarks[n]))
-            remarks[n] = nil
+    if sq:HasStairs() then
+        if from[n] == 1 and floor == 0 then     -- the first step down
+            from[n] = nil
+            if loops(sq, "down") then
+                move(player, LOOP, "IGUI_KhruschStairs_Down")
+            end
         end
+        under[n] = floor == LAST and from[n] == LAST and sq or nil
         return
     end
-    local down = from[n] == 1 and floor == 0 and z < 0.5
-    local up = from[n] == LAST and floor == LAST and z > LAST + 0.5
-    if not down and not up then
-        return
+    if under[n] and floor == LAST + 1 and loops(under[n], "up") then      -- the last step up
+        move(player, -LOOP, "IGUI_KhruschStairs_Up")
+        floor = floor - LOOP
+    elseif remarks[n] then
+        player:Say(getText(remarks[n]))
+        remarks[n] = nil
     end
-    from[n] = nil                               -- the middle of a flight: decided until he steps off
-    local i, j = staircase(sq)
-    if not i or ProjectKhruschStairs.open(i, j, down and "down" or "up") then
-        return
-    end
-    move(player, down and LOOP or -LOOP)
-    local key = down and "IGUI_KhruschStairs_Down" or "IGUI_KhruschStairs_Up"
-    if not player:getModData()[key] then        -- he wonders about it once
-        player:getModData()[key] = true
-        remarks[n] = key
+    from[n], under[n] = floor, nil
+end
+
+-- Not OnPlayerUpdate: that comes before the player's step, so the game would draw the wrong floor once
+Events.OnTick.Add(function()
+    for n = 0, getNumActivePlayers() - 1 do
+        local player = getSpecificPlayer(n)
+        if player and not player:isDead() then
+            update(player, n)
+        end
     end
 end)
 
