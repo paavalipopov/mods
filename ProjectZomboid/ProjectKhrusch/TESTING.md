@@ -29,18 +29,17 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
 5. Light: switches turn room lights on and off while the power is on; you can see one in every
    room, and four along a corridor. Corridors, stair halls, passages and the factory have red
    emergency lamps that glow dimly, with or without power.
-6. Getting around: flat doors, the gates between corridors and crossings, the stairs, and the
-   well. You can climb over the well's railings and drop to the floor below; a sheet rope can
-   be tied to them. On the roof: a booth with a metal door, a concrete floor, and a low parapet
-   you can climb over.
-   The stairs go in circles. Walk down from Б: usually you come out on Д, and the only sign of it is
-   the letter on the wall. Walk up from Е: usually you come out on В. Does anything flicker on the first
-   step down or on the last step up?
+6. Getting around: flat doors, the gates between corridors and crossings, and the stairs. On the
+   roof: a booth with a metal door, a concrete floor, and a low parapet you can climb over.
+   The stairs go in circles. Walk down from Б or up from Е: usually you come out on В, Г or Д, and the
+   only sign of it is the letter on the wall. Does anything flicker on the first step down or on the
+   last step up?
+   You can climb over the well's railings (hold E) and drop down; a sheet rope can be tied to them.
    One staircase in five leads to the ground floor, and one in five to the roof; which ones changes
    at midnight. The board "ГРАФИК ВЫХОДОВ" on the wall of a housing office (ЖЭК) or a civil defense
    center (ШТАБ ГО) lists the ones nearby: right-click it and read. Is what it says true? From the
-   ground floor and the roof every staircase works as usual. The sandbox page "Khrusch" sets how
-   many lead out.
+   ground floor and the roof every staircase works as usual. Stairs that go in circles let you out
+   anyway in one try out of twenty. The sandbox page "Khrusch" sets both numbers.
 7. Outside: the outer crossings have entrances on the ground floor, and every wing has a passage
    to the courtyards on either side of it, through doors you can see through. Barred windows
    can't be broken or climbed through.

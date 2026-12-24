@@ -7,5 +7,7 @@
     "Sandbox_ProjectKhrusch_HordeStart": "First horde after (hours)",
     "Sandbox_ProjectKhrusch_HordeStart_tooltip": "Hours into the world before the first horde sets out. The others follow an hour apart.",
     "Sandbox_ProjectKhrusch_OpenStairs": "Stairs that lead out (percent)",
-    "Sandbox_ProjectKhrusch_OpenStairs_tooltip": "The stairs go in circles: down from the second floor one comes out on the fifth, up from the last one on the third. Every day this many staircases lead to the ground floor instead, and as many to the roof. Boards in civil defense centers and housing offices say which. 100: ordinary stairs."
+    "Sandbox_ProjectKhrusch_OpenStairs_tooltip": "The stairs go in circles: down from the second floor or up from the last one, people come out somewhere in between. Every day this many staircases lead to the ground floor instead, and as many to the roof. Boards in civil defense centers and housing offices say which. 100: ordinary stairs.",
+    "Sandbox_ProjectKhrusch_StairsLuck": "Luck on the other stairs (percent)",
+    "Sandbox_ProjectKhrusch_StairsLuck_tooltip": "How often stairs that go in circles let somebody out anyway. The game rolls for it each time he takes them."
 }

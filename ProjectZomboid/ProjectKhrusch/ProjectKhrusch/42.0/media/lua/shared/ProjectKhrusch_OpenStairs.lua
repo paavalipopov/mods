@@ -1,14 +1,20 @@
--- ProjectKhrusch: which staircases lead out today.
+-- ProjectKhrusch: which staircases lead out.
 --
 -- The stairs of the block go in circles (client/ProjectKhrusch_Stairs.lua). But every day some staircases
 -- let people down to the ground floor, and some let them out on the roof. This picks them by chance, the
--- same ones for everybody, so before midnight there is no use in trying a staircase again. The boards in
--- civil defense centers and housing offices list the ones nearby.
+-- same ones for everybody, until midnight. The boards in civil defense centers and housing offices list the
+-- ones nearby. The others let somebody out now and then too: there every try has the same small chance.
 
 local OPEN = 20                         -- percent of the staircases, each way; a sandbox option too
+local LUCK = 5                          -- percent of the tries on the others; a sandbox option too
 local DATA = "ProjectKhrusch_Stairs"
 
 ProjectKhruschStairs = {}
+
+local function option(name, default)
+    local page = SandboxVars and SandboxVars.ProjectKhrusch
+    return page and tonumber(page[name]) or default
+end
 
 -- Days change at midnight
 local function today()
@@ -34,9 +40,12 @@ function ProjectKhruschStairs.open(i, j, way)
     if not data or not data.seed then
         return true
     end
-    local page = SandboxVars and SandboxVars.ProjectKhrusch
-    local percent = page and tonumber(page.OpenStairs) or OPEN
-    return dice(data.seed, today(), i, j, way == "down" and 1 or 2) < percent
+    return dice(data.seed, today(), i, j, way == "down" and 1 or 2) < option("OpenStairs", OPEN)
+end
+
+-- Does a staircase that goes in circles let somebody out this time?
+function ProjectKhruschStairs.luck()
+    return ZombRand(100) < option("StairsLuck", LUCK)
 end
 
 local function start()
