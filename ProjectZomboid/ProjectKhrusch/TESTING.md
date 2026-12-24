@@ -1,6 +1,6 @@
 # ProjectKhrusch test checklist
 
-The map is one block of 17 x 17 courtyards on 5 x 5 cells, 6 floors and a flat roof, with a
+The map is one block of 33 x 33 courtyards on 9 x 9 cells, 6 floors and a flat roof, with a
 factory in the middle, in a world of its own. `Previews/map_places.png` shows what is where.
 `python Tools/build_map.py` builds it into `ProjectKhrusch/common/media/maps/`;
 `Tools\Stage-Release.ps1` copies the mod to `Zomboid\mods\ProjectKhrusch`. Restart the game after
@@ -11,21 +11,24 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
 
 1. Start: ProjectKhrusch shows in Mods with its poster. After enabling it and restarting the
    game, Solo shows Select World with "Khrusch", then a map of the block with a legend and a
-   choice of where to start: anywhere, or beside the factory. There is no error box. You start in a
-   flat's hall, on any floor but the ground floor.
+   choice of where to start: anywhere, beside the factory, or in one kind of place (a clinic, a
+   police station, the roof...). There is no error box. In the first two you start in a flat's hall,
+   on any floor but the ground floor.
 2. Looks: walls, doors, windows, floors and furniture appear as in the previews; no red
    question marks or missing walls. Doors, mailboxes, railings and steps don't cut through each
    other or through you. Signs, pipes and cabinets vanish with the wall when it is cut away.
    The wide living-room windows and the narrow kitchen and stair-hall ones open, close and
    break (the wide ones one half at a time), and curtains hang behind a bed that stands
    against the same wall. Outside, seams split the concrete into one panel per room.
-3. Cell borders, at x or y = 256, 512, 768 and 1024: the gate at the end of a corridor there works from both
-   sides. Known: from about 24 squares away, the next cell's roof covers the corridor's far end.
-4. Names: a crossing's walls say its name and floor; the arrows at a corridor's ends name the
-   right crossings. Numbers go up to the east, letters to the south (ХРУЧ, ХРУШ, ХРУЩ, ХРУЭ, ХРФА).
-   In about half of the corridors a notice says what is nearby and at which crossing
-   ("БОЛЬНИЦА / ХРУХ-380"); follow one and see whether it is there. Posters hang in some corridors
-   and stair halls.
+3. Buildings: for the game, each crossing and the wings to its west and north are one. The gates between two of
+   them work from both sides, and no roof or upper floor hides what you should see: along a corridor, through a
+   gate, out of a window. The game never drops to the main menu while new places load.
+4. Names: in a stair hall, the name beside each gate is that of the wing behind it, and that wing has the same
+   name at both ends of its corridor. Numbers go up to the east, letters to the south (ХРУЧ, ХРУШ, ХРУЩ, ХРУЭ,
+   ХРФА); wings from west to east have odd numbers, the others even ones. On the roof, arrows on the booths
+   point to the wings. In about half of the corridors a notice says what is nearby and in which wing
+   ("ПОЛИКЛИНИКА / ХРУТ-385"); follow one and see whether it is there.
+   Official texts are short and plain. A few people have written on the walls of floor Б by hand.
 5. Light: switches turn room lights on and off while the power is on; you can see one in every
    room, and four along a corridor. Corridors, stair halls, passages and the factory have red
    emergency lamps that glow dimly, with or without power.
@@ -39,54 +42,55 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    to the railing.
    In one try out of five, on any staircase, they lead to the ground floor or the roof instead; the
    sandbox page "Khrusch" sets the chance. From the ground floor and the roof every staircase works as
-   usual. The board "ГРАФИК ВЫХОДОВ" on the wall of a housing office (ЖЭК) or a civil defense center
-   (ШТАБ ГО) can be read: right-click it.
+   usual. The duty roster ("ГРАФИК ДЕЖУРСТВ") on the wall of a housing office (ЖЭК) or a police station
+   (ОТДЕЛЕНИЕ МИЛИЦИИ) can be read: right-click it.
 7. Outside: the outer crossings have entrances on the ground floor, and every wing has a passage
    to the courtyards on either side of it, through doors you can see through. Barred windows
    can't be broken or climbed through.
    Note whether the game grows trees or grass on the courtyards and the open ground.
 8. Flats: poor ones (mattresses, boxes), empty ones (fittings only) and abandoned ones
    (junk, darker grime), and whole poor wings or floors. Baths, showers and basins give water.
-   On five floors all flats are the same, with the same number on every door, and one of them has
-   only a chair in it.
+   On some floors all flats are the same, with the same number on every door, and one of them has
+   only a chair in it (start in "Identical flats").
 9. Zombies: up to about 10 per corridor, a few per stair hall, some flats empty; densities are at
    the top of `ProjectKhrusch_IndoorZombies.lua`. `console.txt` has a line "ProjectKhrusch: went over
-   25 buildings ..." for a world and "... zombies placed around a new character". None should appear
-   in front of you. Walk from one cell into the next (every fourth crossing), along a corridor on the
-   ground floor and past the doors to the courtyards: there the game used to add hundreds at once.
+   1154 buildings ..." for a world and "... zombies placed around a new character". None should appear
+   in front of you, not even when you see into a wing or a stair hall for the first time.
 10. Loot: coats and shoes in halls, clothes, books and dishes in rooms, mail in the mailboxes; no
    scrap metal or tools in flats, except by chance.
 11. Siren: walking into a new part of the block sometimes sets off an air-raid siren on the roof,
    and zombies come. No house alarm rings. In a `-debug` game, `ProjectKhruschSiren(x, y, z)` in
    the Lua console sounds it at a square. Is it loud enough outside and through the walls?
-12. Performance: loading time, and frame rate in the corridors, the crossings and the factory.
-13. Places (hospital, school, civil defense, market and the single floors): their walls have a colour
+12. Performance: loading time, and frame rate in the corridors, the crossings and the factory. Does it
+   stutter when you run through new corridors? After a long walk, does it stay as fast as before?
+13. Places (clinic, school, police, market and the single floors): their walls have a colour
    of their own, their name is on the corridor wall near both ends, and the zombies there wore the
    right clothes. Look at:
    - the market: you see the floor below through the opening upstairs, the two flights between the
      floors work, shop windows are clear glass;
    - the school's gym: two floors high, with a balcony over it;
-   - civil defense: gas masks and protective clothing on the ground floor, the shelter on В, the
-     police on Г, and the cells above it in two tiers, dimly lit by red lamps, most barred doors
-     unlocked, some open;
+   - the police: the duty room and the passport office on А, detectives and the armoury on Б, the civil
+     defense post on В, its shelter on Г, and the cells above it in two tiers, dimly lit by red lamps,
+     most barred doors unlocked, some open;
    - a floor of better flats (СПЕЦЖИЛФОНД): two flats in one, a red runner in the corridor.
 14. Farms: crops grow and can be picked, in the fields and (at any time of the year) in the
    greenhouses; the greenhouse roof is glass, seen from above too; troughs can be filled, hens live
    in the hutches, and cows, pigs or sheep in the yard. The fences' gates open.
-15. Loot in places: medicine in the hospital, food in canteens and grocers' shops, books in the
+15. Loot in places: medicine in the clinic, food in canteens and grocers' shops, books in the
    library, guns only behind the armoury's door, tinned beef and condensed milk in the shelter's
    food reserve.
-16. The in-game map (M): the block in the game's colours, with the names of crossings and places in
+16. The in-game map (M): the block in the game's colours, with the names of wings and places in
    Cyrillic letters once zoomed in. In the dark it doesn't open (the game's sandbox option "Map needs
    light"): go to a lit room or switch on a torch. The presets Rising and Outbreak also allow the mini-map.
 17. Hordes: the sandbox page "Khrusch" has three options for them. In a `-debug` game,
    `ProjectKhruschHorde(x, y, z, 15)` in the Lua console brings one to the corridor nearest to a
    square; `console.txt` says what it does ("ProjectKhrusch: horde ..."). Do its zombies walk
-   together, break down a shut gate, take the stairs, come after you, lose you and walk on? Does a
+   together, break down a shut gate (in two or three minutes), take the stairs, come after you, lose
+   you and walk on? Do they leave the doors of flats alone that they only pass? Does a
    big one lose its slow ones? One of 10 should forget you after 18 seconds, one of 60 after 90.
 18. Locks: about half of the flats are locked, and now and then the gates at both ends of a corridor.
    Without the key, "Open Door" is grey in the door's menu, and E only rattles it. Zombies, drawers and
-   key rings have keys: "Key 05Б, ХРУЧ 378/379" opens flat 05Б between ХРУЧ-378 and ХРУЧ-379 (even
+   key rings have keys: "Key 05Б, ХРУЧ-379" opens flat 05Б in wing ХРУЧ-379 (even
    numbers are across from the painted ones), "Gate key Б, ..." the gates of that corridor, "Cell
    key, ..." the cells of the prison there. Your own flat is open, and your "Home key" says where it is.
    The sandbox page "Khrusch" sets how many are locked.
