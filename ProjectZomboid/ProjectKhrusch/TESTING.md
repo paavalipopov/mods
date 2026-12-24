@@ -1,7 +1,7 @@
 # ProjectKhrusch test checklist
 
-The map is one block of 9 x 9 courtyards on 3 x 3 cells, 6 floors and a flat roof, with a
-factory in the middle, in a world of its own. `python Tools/build_map.py` builds it into
+The map is one block of 17 x 17 courtyards on 5 x 5 cells, 6 floors and a flat roof, with a
+factory in the middle, in a world of its own. `Previews/map_places.png` shows what is where. `python Tools/build_map.py` builds it into
 `ProjectKhrusch/common/media/maps/`; `Tools\Stage-Release.ps1` copies the mod to
 `Zomboid\mods\ProjectKhrusch`. Restart the game after that, and start a new world.
 
@@ -17,10 +17,12 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    The wide living-room windows and the narrow kitchen and stair-hall ones open, close and
    break (the wide ones one half at a time), and curtains hang behind a bed that stands
    against the same wall. Outside, seams split the concrete into one panel per room.
-3. Cell borders, at x or y = 256 and 512: the gate at the end of a corridor there works from both
+3. Cell borders, at x or y = 256, 512, 768 and 1024: the gate at the end of a corridor there works from both
    sides. Known: from about 24 squares away, the next cell's roof covers the corridor's far end.
 4. Names: a crossing's walls say its name and floor; the arrows at a corridor's ends name the
    right crossings. Numbers go up to the east, letters to the south (ХРУЧ, ХРУШ, ХРУЩ, ХРУЭ, ХРФА).
+   In about half of the corridors a notice says what is nearby and at which crossing
+   ("БОЛЬНИЦА / ХРУХ-380"); follow one and see whether it is there.
 5. Light: switches turn room lights on and off while the power is on; you can see one in every
    room, and four along a corridor. Corridors, stair halls, passages and the factory have red
    emergency lamps that glow dimly, with or without power.
@@ -36,7 +38,7 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    (junk, darker grime), and whole poor wings or floors. Baths, showers and basins give water.
 9. Zombies: up to about 10 per corridor, a few per stair hall, some flats empty; densities are at
    the top of `ProjectKhrusch_IndoorZombies.lua`. `console.txt` has a line "ProjectKhrusch:
-   prepared 9 buildings ..." for a new world and "ProjectKhrusch: start building has ..." for a
+   prepared 25 buildings ..." for a new world and "ProjectKhrusch: start building has ..." for a
    new character.
 10. Loot: coats and shoes in halls, clothes, books and dishes in rooms, mail in the mailboxes; no
    scrap metal or tools in flats, except by chance.
@@ -44,3 +46,22 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    and zombies come. No house alarm rings. In a `-debug` game, `ProjectKhruschSiren(x, y, z)` in
    the Lua console sounds it at a square. Is it loud enough outside and through the walls?
 12. Performance: loading time, and frame rate in the corridors, the crossings and the factory.
+13. Places (hospital, school, police, market and the single floors): their walls have a colour of
+   their own, their name is on the corridor wall near both ends, and the zombies there wore the
+   right clothes. Look at:
+   - the market: you see the floor below through the opening upstairs, the two flights between the
+     floors work, shop windows are clear glass;
+   - the school's gym: two floors high, with a balcony over it;
+   - the prison in the police wing: cells in three tiers, most barred doors unlocked, some open.
+14. Farms: crops grow and can be picked, in the fields and (at any time of the year) in the
+   greenhouses; the greenhouse roof is glass, seen from above too; troughs can be filled, hens live
+   in the hutches, and cows, pigs or sheep in the yard. The fences' gates open.
+15. Loot in places: medicine in the hospital, food in canteens and grocers' shops, books in the
+   library, guns only behind the armoury's door.
+16. The in-game map (M): the block with its crossings' names, legible once zoomed in, and places
+   in colours. The presets Rising and Outbreak also allow the mini-map.
+17. Hordes: the sandbox page "Khrusch" has three options for them. In a `-debug` game,
+   `ProjectKhruschHorde(x, y, z, 15)` in the Lua console brings one to the corridor nearest to a
+   square; `console.txt` says what it does ("ProjectKhrusch: horde ..."). Do its zombies walk
+   together, break down a shut gate, take the stairs, come after you, lose you and walk on? Does a
+   big one lose its slow ones?
