@@ -30,9 +30,9 @@ local LEFT = 3.6                    -- followers that a horde of that SIZE leave
                                     -- one twice as big leaves four times as many
 local WAITS_FOR = 0.67              -- followers the leader waits for, out of any number: a share of SIZE
 local TO_PLAYERS = 0.5              -- share of its walks that lead to a player's part of the block
-local CLEVER = 30                   -- followers a horde needs for the senses, the patience and the share
-                                    -- TO_PLAYERS given here. With fewer they get worse, with more better:
-local DULLEST, SHARPEST = 0.4, 2    -- at 12 and fewer 0.4 times as good, at 60 and more twice as good
+local CLEVER = 30                   -- followers a horde needs for the senses, the memory, the patience and
+                                    -- the TO_PLAYERS given here; fewer make them worse, more make them better
+local DULLEST, SHARPEST = 0.4, 2    -- how much at most: with 12 followers and fewer, with 60 and more
 -- Leader: squares a second, squares, seconds
 local PACE, PACE_FAR = 1.2, 0.6
 local GATE_FAR = 60                 -- how long a shut gate stops a horde that is only a number
@@ -297,15 +297,20 @@ local function runtime(h)
     return state[h]
 end
 
--- How clever a horde is: 1 with CLEVER followers
+-- How clever a horde is: 1 with CLEVER followers. Memory and patience go with this
 local function wits(h)
     local r = runtime(h)
     return math.max(DULLEST, math.min(SHARPEST, ((r.near and r.count or 0) + h.n) / CLEVER))
 end
 
+-- The same, half as strong: for its senses, and for how often it finds its way to people
+local function keen(h)
+    return (1 + wits(h)) / 2
+end
+
 local function newGoal(h, people)
     local last = block.size - 1
-    if people[1] and ZombRandFloat(0, 1) < math.min(0.9, TO_PLAYERS * wits(h)) then
+    if people[1] and ZombRandFloat(0, 1) < TO_PLAYERS * keen(h) then
         local p = people[ZombRand(#people) + 1]
         local i, j = locate(p:getX(), p:getY())
         h.goal = { i = i + ZombRand(-1, 3), j = j + ZombRand(-1, 3), z = math.floor(p:getZ()) + ZombRand(-1, 2) }
@@ -534,7 +539,7 @@ end
 -- Does the horde see this player? The follower closest to him looks, farther than zombies do
 local function sees(h, r, p)
     local x, y, z = p:getX(), p:getY(), p:getZ()
-    local eye, distance = nil, (p:isSneaking() and SIGHT_SNEAKING or SIGHT) * (1 + wits(h)) / 2
+    local eye, distance = nil, (p:isSneaking() and SIGHT_SNEAKING or SIGHT) * keen(h)
     for o in pairs(r.member) do
         local d = math.sqrt((o:getX() - x) ^ 2 + (o:getY() - y) ^ 2)
         if d < distance and math.abs(o:getZ() - z) < 1 then
@@ -599,7 +604,7 @@ local function atBarrier(h, r, now, bar, working, people)
         noise(s[1] + dx, s[2] + dy, h.z, NOISE, closestPlayer(people, h.x, h.y))
     end
     call(r, now, s[1] + dx, s[2] + dy, h.z, 0.4, 6)
-    if now - b.work > GIVE_UP * (1 + wits(h)) / 2 or now - b.since > AT_GATE * wits(h) then
+    if now - b.work > GIVE_UP * keen(h) or now - b.since > AT_GATE * wits(h) then
         log("gives up on the gate at %d, %d, %d", h.x, h.y, h.z)
         r.bar = nil
         local i, j, lx, ly = locate(h.x, h.y)
@@ -697,7 +702,7 @@ local function heard(x, y, z, radius, _, source)
         local fx, fy = h.x, h.y
         if r.hunt then fx, fy = r.hunt.x, r.hunt.y end
         local d = math.sqrt((x - fx) ^ 2 + (y - fy) ^ 2) + 8 * math.abs(z - h.z)
-        if d <= radius * (1 + wits(h)) / 2 then
+        if d <= radius * keen(h) then
             r.sound = { x = x, y = y, z = z, distance = d }
         end
     end
