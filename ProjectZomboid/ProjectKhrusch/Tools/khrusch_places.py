@@ -230,6 +230,9 @@ def rows(s, spec, **kw):
             x += FLAT_W * modules
 
 
+POSTERS = [name for name in kit.POSTERS if name.startswith("poster ")]
+# Where the board hangs that says which staircases lead out today (ProjectKhrusch_Stairs.lua)
+BOARDS = ("title defense", "title housing")
 WAY_SIGNS = {0, 1, WING_L - 2, WING_L - 1}      # where a corridor's ends say what is behind their gates
 
 
@@ -261,6 +264,17 @@ def corridor_things(s, spec, y, length=WING_L):
 
     def free(x):
         return 0 <= x < length and x not in taken and p.edge(x, y, "N") not in p.f.openings
+
+    def hang(name, wide, spots):
+        at = next((x for x in spots if all(free(x + k) for k in range(wide))), None)
+        if at is not None:
+            p.furniture(kit.POSTERS[name], "N", at, y)
+            taken.update(range(at, at + wide))
+    if s.title in BOARDS:
+        hang("exits", 2, (10, 24, 31, 38))
+    if s.title == "title defense":
+        for spots in ((12, 26, 36), (30, 38, 45)):
+            hang(s.rng.choice(POSTERS), 1, spots)
     lamps = set()
     for x in range(6, length, FLAT_W):
         at = next((a for a in (x, x + 1, x - 1, x + 2) if free(a)), None)
@@ -527,6 +541,7 @@ def lay_out(f, level, x0, y0, vertical, place, part, seed, name, ends, floors):
     """Draw floor `part` of a place on floor `level` of a building, in the wing whose north-west square is
     (x0, y0). ends: the names of the crossings at both ends."""
     spec = stories(place, floors)[part]
+    s = Story(f, level, x0, y0, vertical, place, part, seed, name, ends, spec.get("title", place))
     if "own" in spec:
         OWN[spec["own"]](s, spec["part"])
         return
@@ -536,4 +551,3 @@ def lay_out(f, level, x0, y0, vertical, place, part, seed, name, ends, floors):
         if s.rng.random() < 0.5:
             spec = dict(spec, N=spec["S"], S=spec["N"])
     ordinary(s, spec)
-    s = Story(f, level, x0, y0, vertical, place, part, seed, name, ends, spec.get("title", place))

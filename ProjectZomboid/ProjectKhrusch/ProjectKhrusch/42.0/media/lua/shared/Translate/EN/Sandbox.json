@@ -5,5 +5,7 @@
     "Sandbox_ProjectKhrusch_HordeSize": "Horde size",
     "Sandbox_ProjectKhrusch_HordeSize_tooltip": "About how many zombies a horde settles at. A bigger one loses followers faster than it finds new ones, so it shrinks again.",
     "Sandbox_ProjectKhrusch_HordeStart": "First horde after (hours)",
-    "Sandbox_ProjectKhrusch_HordeStart_tooltip": "Hours into the world before the first horde sets out. The others follow an hour apart."
+    "Sandbox_ProjectKhrusch_HordeStart_tooltip": "Hours into the world before the first horde sets out. The others follow an hour apart.",
+    "Sandbox_ProjectKhrusch_OpenStairs": "Stairs that lead out (percent)",
+    "Sandbox_ProjectKhrusch_OpenStairs_tooltip": "The stairs go in circles: down from the second floor one comes out on the fifth, up from the last one on the third. Every day this many staircases lead to the ground floor instead, and as many to the roof. Boards in civil defense centers and housing offices say which. 100: ordinary stairs."
 }

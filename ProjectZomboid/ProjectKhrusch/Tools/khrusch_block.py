@@ -235,14 +235,15 @@ class Block:
                 for cx in range((ox + self.extent) // CELL + 1)]
 
     def spawns(self, near=None):
-        """[(x, y, level)] in the halls of normal flats, two per wing and floor. near: only wings
-        with an end within this many squares of the first factory's hall."""
+        """[(x, y, level)] in the halls of normal flats, two per wing and floor. Not on the ground floor:
+        the way there is something to find (ProjectKhrusch_Stairs.lua). near: only wings with an end
+        within this many squares of the first factory's hall."""
         out = []
         for w in self.wings:
             if near is not None and not self._near_factory(w, near):
                 continue
             x0, y0 = self.wing_at(w)
-            for lv in range(self.floors):
+            for lv in range(1, self.floors):
                 normal = [k for k, st in sorted(self.stories.get((w, lv), {}).items()) if st == "normal"]
                 rng = self.rng(f"{wing_name(w)}/{lv}/spawn")
                 for side, k in rng.sample(normal, min(2, len(normal))):

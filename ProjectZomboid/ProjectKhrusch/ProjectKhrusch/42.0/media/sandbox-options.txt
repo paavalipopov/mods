@@ -32,3 +32,14 @@ option ProjectKhrusch.HordeStart
     page = ProjectKhrusch,
     translation = ProjectKhrusch_HordeStart,
 }
+
+option ProjectKhrusch.OpenStairs
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 20,
+
+    page = ProjectKhrusch,
+    translation = ProjectKhrusch_OpenStairs,
+}
