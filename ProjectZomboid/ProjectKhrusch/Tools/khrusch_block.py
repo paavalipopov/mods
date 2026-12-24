@@ -46,6 +46,14 @@ FARMS = 8
 PLACES = {"hospital": 5, "defense": 5, "school": 8, "market": 16, "kindergarten": 16, "canteen": 14,
           "library": 8, "baths": 10, "housing": 14, "club": 8, "services": 12, "post": 10, "dormitory": 16,
           "rich": 12}
+# Places to start in, as the start screen lists them: (name, place, which of its floors). A whole wing on the
+# ground floor, because from there the stairs lead up floor by floor. The prison stands on top of the police
+STARTS = (("Clinic", "hospital", 0), ("School", "school", 0), ("Police station", "police", 0),
+          ("Civil defense post", "police", P.DEFENSE), ("Prison", "police", 4), ("Market", "market", 0),
+          ("Kindergarten", "kindergarten", 0), ("Canteen", "canteen", 0), ("Library", "library", 0),
+          ("Bathhouse", "baths", 0), ("Housing office", "housing", 0), ("House of culture", "club", 0),
+          ("Repair shops", "services", 0), ("Post office", "post", 0), ("Dormitory", "dormitory", 0),
+          ("Better flats", "rich", 0))
 
 
 def block_size(courts):
@@ -300,6 +308,29 @@ class Block:
                     x, y = G.flat_place(None, x0, y0, side, k, w[2], (w, lv) in self.alike).sq(2, 4)
                     out.append((x, y, lv))
         return out
+
+    def starts(self):
+        """{name: [(x, y, level)]}: other places to start in, with every one of each kind on the map. The
+        spot is in the middle of a corridor or a courtyard, where nothing stands (check_map.py)."""
+        def corridor(w, lv):
+            x, y = self.wing_at(w)
+            return (x + FLAT_D + 1, y + WING_L // 2, lv) if w[2] else (x + WING_L // 2, y + FLAT_D + 1, lv)
+
+        def yard(i, j):
+            x, y = self.crossing_at(i, j)
+            return x + CROSS + WING_L // 2, y + CROSS + WING_L // 2, 0
+        out = {"Factory": [yard(i, j) for i, j in self.factories]}
+        for name, place, part in STARTS:
+            out[name] = [corridor(w, lv) for (w, lv), what in sorted(self.places.items()) if what == (place, part)]
+        out["Farm"] = [yard(i, j) for i, j in sorted(self.farms)]
+        out["Identical flats"] = [corridor(w, lv) for w, lv in sorted(self.alike)]
+        out["Run-down wing"] = [corridor(w, lv) for (w, lv), theme in sorted(self.themes.items())
+                                if theme == "poor wing" and lv]
+        courts = [(i, j) for j in range(self.courts) for i in range(self.courts)]
+        out["Courtyard"] = [yard(*ij) for ij in courts if ij not in self.factories and ij not in self.farms]
+        out["Roof"] = [(x + CROSS // 2, y + CROSS // 2 + 4, self.floors)     # before the door of a booth
+                       for x, y in (self.crossing_at(i, j) for i, j in sorted(self.crossings))]
+        return {name: spots for name, spots in out.items() if spots}
 
     def _near_factory(self, w, near):
         i, j = self.factories[0]

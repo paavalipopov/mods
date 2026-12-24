@@ -37,9 +37,10 @@ def edge_open(square, side):
     return not any(enum in shut for _, enum in square.walls)
 
 
-def check(b, start_room="Stair hall", ground=False, lays=None):
+def check(b, start_room="Stair hall", ground=False, lays=None, starts=()):
     """-> (problems, squares reached). ground: what is not a room on floor 0 is open ground, where one can
-    walk and where things stand (whole cells of the map: check_map.py). lays: gets the floors, laid out."""
+    walk and where things stand (whole cells of the map: check_map.py). lays: gets the floors, laid out.
+    starts: squares (x, y, level) where characters begin, which must be free and reachable too."""
     problems = []
     lays, f0 = [] if lays is None else lays, b.floors[0]
     for lv in range(len(b.floors)):
@@ -175,4 +176,5 @@ def check(b, start_room="Stair hall", ground=False, lays=None):
             by.setdefault((lv, n), []).append((x, y))
         for (lv, n), pts in sorted(by.items()):
             problems.append(f"floor {lv}: {len(pts)} squares of {n} unreachable, e.g. {pts[:3]}")
+    problems += [f"floor {lv}: nobody can start at {x},{y}" for x, y, lv in starts if (lv, x, y) not in seen]
     return problems, len(seen)

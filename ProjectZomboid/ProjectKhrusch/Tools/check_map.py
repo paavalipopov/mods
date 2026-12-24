@@ -2,11 +2,14 @@
 
 Builds every cell like build_map.py, but writes nothing. Every free square of every room and every
 courtyard must be reachable on foot from a stair hall of the same cell, and furniture must not overlap or
-block a door (check.py). The middle of every corridor that hordes take must lead from crossing to crossing."""
+block a door (check.py). The middle of every corridor that hordes take must lead from crossing to crossing, the
+squares where characters start must be free, and buildings may only meet where the game bears it (Block.part)."""
 import argparse
 import multiprocessing
 import os
 import time
+from collections import defaultdict
+from itertools import chain
 
 import khrusch_block as KB
 from check import check, edge_open
@@ -32,12 +35,12 @@ def ways(b, lays):
 
 
 def one(job):
-    plan, cx, cy = job
+    plan, cx, cy, starts = job
     t0 = time.time()
     b, lays = KB.build_cell(plan, cx, cy), []
     if not any(f.objects for f in b.floors):
         return cx, cy, [], 0, 0
-    problems, reached = check(b, ground=True, lays=lays)
+    problems, reached = check(b, ground=True, lays=lays, starts=starts)
     return cx, cy, problems + ways(b, lays), reached, time.time() - t0
 
 
@@ -50,9 +53,15 @@ def main():
     a = ap.parse_args()
     plan = KB.standard(a.courts, a.floors, a.seed)
     cells = [tuple(map(int, c.split(","))) for c in a.cells] if a.cells else plan.cells()
-    total = bad = 0
+    starts = defaultdict(list)                  # by cell. Not on the roof, which has no rooms
+    for x, y, lv in chain(plan.spawns(), *plan.starts().values()):
+        if lv < plan.floors:
+            starts[x // KB.CELL, y // KB.CELL].append((x % KB.CELL, y % KB.CELL, lv))
+    total, bad = 0, len(plan.parting())
+    if bad:
+        print(f"{bad} chunks begin where one building ends and the next one starts, e.g. {plan.parting()[:3]}")
     with multiprocessing.Pool(min(os.cpu_count(), len(cells))) as pool:
-        for cx, cy, problems, reached, seconds in pool.imap(one, [(plan, *c) for c in cells]):
+        for cx, cy, problems, reached, seconds in pool.imap(one, [(plan, *c, starts[c]) for c in cells]):
             print(f"cell {cx},{cy}: {reached} squares reached, {len(problems)} problems ({seconds:.0f}s)",
                   flush=True)
             for p in problems[:12]:

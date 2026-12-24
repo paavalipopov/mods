@@ -16,6 +16,7 @@ import json
 import math
 import multiprocessing
 import os
+import re
 import shutil
 import time
 import zlib
@@ -123,8 +124,8 @@ def write_spawns(name, spawns, middle):
     first = min(spawns, key=lambda s: math.dist(s[:2], middle))
     spawns = [first] + [s for s in spawns if s != first]
     lines = [f"        {{ posX = {x}, posY = {y}, posZ = {z} }}," for x, y, z in spawns]
-    body = ["function SpawnPoints()", "    local flats = {"] + lines + ["    }", "    return {"]
-    body += [f"        {p} = flats," for p in PROFESSIONS]
+    body = ["function SpawnPoints()", "    local spots = {"] + lines + ["    }", "    return {"]
+    body += [f"        {p} = spots," for p in PROFESSIONS]
     write_text(os.path.join(MAP_DIR, name), "\n".join(body + ["    }", "end", ""]))
 
 
@@ -143,9 +144,10 @@ def write_map_files(plan, spawns):
     w, h = start_map.write(plan, MAP_DIR)
     regions = [(MAP_NAME, "spawnpoints.lua")]        # listed under the map's title
     write_spawns("spawnpoints.lua", spawns, (w / 2, h / 2))
-    if plan.factories:
-        regions.append(("Beside the factory", "spawnpoints_factory.lua"))
-        write_spawns("spawnpoints_factory.lua", plan.spawns(near=KB.CROSS), (w / 2, h / 2))
+    places = {"Beside the factory": plan.spawns(near=KB.CROSS)} if plan.factories else {}
+    for name, spots in {**places, **plan.starts()}.items():
+        regions.append((name, f"spawnpoints_{re.sub('[^a-z]+', '_', name.lower())}.lua"))
+        write_spawns(regions[-1][1], spots, (w / 2, h / 2))
     write_text(os.path.join(MAP_DIR, "spawnregions.lua"), "\n".join(
         ["function SpawnRegions()", "    return {"] +
         [f'        {{ name = "{name}", file = "media/maps/{MAP_NAME}/{f}" }},' for name, f in regions] +
@@ -224,7 +226,8 @@ def main():
         "flat_stories": dict(KB.flat_stories(plan)),
         "wing_floor_themes": dict(Counter(plan.themes.values())),
         "places": dict(Counter(kind for kind, *_ in plan.listing)),
-        "spawn_points": len(spawns), "cells": infos,
+        "spawn_points": len(spawns), "starts": {name: len(spots) for name, spots in plan.starts().items()},
+        "cells": infos,
         "bytes": sum(os.path.getsize(os.path.join(MAP_DIR, f)) for f in os.listdir(MAP_DIR)),
     }
     write_text(os.path.join(MAP_DIR, "build_info.json"), json.dumps(summary, indent=1) + "\n")
