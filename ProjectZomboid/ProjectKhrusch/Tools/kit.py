@@ -244,14 +244,14 @@ WIDE_GRIME = [GRIME_WALL_DARK, GRIME_WALL_LIGHT]     # drawn for the wide window
 # ---------------------------------------------------------------------------------------
 # Doors, windows, stairs
 # ---------------------------------------------------------------------------------------
-def _steel_door(label, k):
-    """Door k of ours (tile_props.DOORS)."""
+def _own_door(label, k):
+    """Door k of ours (tile_props.DOORS and RICH_DOOR)."""
     return _e("doors", label, **{en: f"khrusch_doors_01_{4 * k + i:03d}" for i, en in
                                  enumerate(("West", "North", "WestOpen", "NorthOpen"))})
 
 
 # Flat entrances: steel doors, painted brown or green, red primer, or battered grey
-DOORS_FLAT = {c: _steel_door(f"steel flat door: {c}", d)
+DOORS_FLAT = {c: _own_door(f"steel flat door: {c}", d)
               for d, c in enumerate(("brown", "green", "primer", "grey"))}
 DOOR_FLAT = DOORS_FLAT["brown"]
 DOOR_ODDS = {"abandoned": {"grey": 60, "primer": 30, "brown": 10},      # by flat story
@@ -262,16 +262,12 @@ DOOR_INNER = _e("doors", "white panels",
                 North="fixtures_doors_01_001",
                 WestOpen="fixtures_doors_01_002",
                 NorthOpen="fixtures_doors_01_003")
-DOOR_RICH = _e("doors", "dark red panels",
-               West="fixtures_doors_01_012",
-               North="fixtures_doors_01_013",
-               WestOpen="fixtures_doors_01_014",
-               NorthOpen="fixtures_doors_01_015")
-DOOR_SERVICE = _steel_door("service door: steel with louvres", 5)
+DOOR_RICH = _own_door("dark red panels", 7)     # vanilla's, but with a lock that needs its key
+DOOR_SERVICE = _own_door("service door: steel with louvres", 5)
 # Between corridors and stair halls, and on the way in: a steel gate with a wheel (ours)
-DOOR_SECTION = _steel_door("section door: steel gate", 4)
+DOOR_SECTION = _own_door("section door: steel gate", 4)
 # From the corridors to the courtyards: steel with a window of wired glass, seen through (ours)
-DOOR_YARD = _steel_door("yard door: steel, wired glass", 6)
+DOOR_YARD = _own_door("yard door: steel, wired glass", 6)
 FRAME = _e("door_frames", "white frame",
            West="fixtures_doors_frames_01_000",
            North="fixtures_doors_frames_01_001")

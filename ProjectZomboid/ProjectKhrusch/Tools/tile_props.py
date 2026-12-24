@@ -71,6 +71,11 @@ DOOR_W, DOOR_H = 50, 153
 DOORS = {"brown": (88, 62, 48), "green": (62, 76, 62), "primer": (100, 62, 52),
          "grey": (104, 104, 100), "gate": (76, 82, 80), "service": (94, 97, 92),
          "yard": (80, 87, 84)}
+# One more, the door of better flats, is vanilla's own picture: dark red panels, closed W and N, open W and N
+RICH_DOOR = ("fixtures_doors_01", 12)
+# These stay shut without their key from either side. Others open from inside a building, and all of the block
+# is one building. ProjectKhrusch_Locks.lua locks some of them
+WITH_LOCKS = ("brown", "green", "primer", "grey", "gate", "rich")
 PANE = (9, 41, 79, 141)                         # the yard door's window: u from, to, v from, to
 PANE_GLASS = (150, 178, 184, 105)               # see-through, like vanilla's
 DOOR_RUST = (98, 58, 36)
@@ -254,9 +259,13 @@ def steel_door(sprites, style, k):
 
 def door_props(props, style):
     """A vanilla door's properties, for ours. One with a window can be seen through."""
-    props = dict(props, MaterialType="Metal_Solid")
+    props = dict(props)
+    if style != "rich":
+        props["MaterialType"] = "Metal_Solid"
     if style == "yard":
         props.update(Material3="Glass", doorTrans="")
+    if style in WITH_LOCKS:
+        props["forceLocked"] = ""
     return props
 
 
