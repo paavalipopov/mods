@@ -63,6 +63,14 @@ def wide_wall(plain, piece, facing, half):
     return Image.fromarray(a, "RGBA")
 
 
+def front_wall(plain, pattern):
+    """Cut the opening of vanilla's shop window, as wide as the square, into a plain wall piece.
+    pattern: one of vanilla's wall pieces with that opening."""
+    a = np.asarray(plain).copy()
+    a[np.asarray(pattern)[..., 3] < 128] = 0
+    return Image.fromarray(a, "RGBA")
+
+
 def wide_window(facing, half, state, ss=4):
     """One half of the window. Everything is clipped to the opening, with hard edges."""
     p = on_wall(facing, ss)

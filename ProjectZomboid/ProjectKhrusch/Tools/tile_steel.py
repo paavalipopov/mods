@@ -1,4 +1,5 @@
-"""Steel on the walls of corridors and stair halls: switch cabinets, pipes, vents, conduit.
+"""Steel on the walls of corridors and stair halls: switch cabinets, pipes, vents, conduit. And the wall
+bars of a gym.
 
 They are drawn in relief on a W or N wall, and the game treats them as part of the wall."""
 import numpy as np
@@ -9,6 +10,7 @@ from tile_base import WALL_FACES, WALL_PLANES, mix, noise, seeded, smooth
 
 STEEL, PIPE, DARK = (92, 97, 93), (104, 106, 100), (30, 31, 30)
 RUST, YELLOW = (104, 64, 40), (190, 158, 62)
+WOOD = (142, 104, 66)
 CONDUIT = 177                    # px over the floor
 SPAN = 64
 
@@ -157,6 +159,17 @@ def conduit(facing, drop=False):
     return r.finish(rust=0.35, dirt=0.25)
 
 
+def wall_bars(facing):
+    """Gymnastic wall bars: wooden uprights and rungs."""
+    r = Relief(facing, "wall bars")
+    for t in range(16, 160, 11):
+        r.tube((6, t), (58, t), 1.7, 6, WOOD)
+    for s in (4, 57):
+        r.box(s, s + 3.5, 0, 164, 8, WOOD)
+    r.shadow(3, 62, 4, 160, 70)
+    return r.finish(rust=0, dirt=0.25)
+
+
 # Name -> how to draw it, in the order of khrusch_steel_01 (W, then N, of each)
 STEELWORK = {"cabinet": cabinet, "pipes": pipes, "vent": vent, "conduit": conduit,
-             "conduit to a lamp": lambda facing: conduit(facing, drop=True)}
+             "conduit to a lamp": lambda facing: conduit(facing, drop=True), "wall bars": wall_bars}

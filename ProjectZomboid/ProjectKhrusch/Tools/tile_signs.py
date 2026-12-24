@@ -214,7 +214,7 @@ MIDDLE = "ХРУШ", 374             # the crossing in the middle of the map
 # The letters that names count in. Without Ё, Й, Ъ, Ы and Ь, which are left out of such codes, and
 # without Ю and Я: two rows would be a letter away from swear words
 ALPHABET = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭ"
-REACH = range(-5, 7)             # crossings drawn on either side of it
+REACH = range(-8, 10)            # crossings drawn on either side of it: enough for 17 courtyards
 FLOORS = "АБВГДЕЖЗ"              # from the ground up
 FLATS = range(1, 14, 2)          # numbers on the side of a corridor that we see
 NOTICES = {                      # name -> lines, two squares wide
@@ -230,6 +230,45 @@ NOTICES = {                      # name -> lines, two squares wide
     "storage": ("СКЛАДСКИЕ", "ПОМЕЩЕНИЯ"),
 }
 MAIL = "ПОЧТОВЫЕ ЯЩИКИ"          # over the mailboxes, four squares wide
+# The second tileset, khrusch_signs_02. What places are called: name -> (squares, lines)
+TITLES = {
+    "market": (4, "ТОРГОВЫЕ РЯДЫ"), "kindergarten": (3, "ДЕТСКИЙ САД"), "canteen": (3, "СТОЛОВАЯ"),
+    "library": (3, "БИБЛИОТЕКА"), "baths": (4, "БАННО-ПРАЧЕЧНЫЙ", "КОМБИНАТ"),
+    "housing": (4, "ЖИЛИЩНАЯ КОНТОРА", "ЖЭК"), "club": (4, "ДОМ КУЛЬТУРЫ"), "services": (3, "ДОМ БЫТА"),
+    "post": (4, "ОТДЕЛЕНИЕ СВЯЗИ"), "dormitory": (3, "ОБЩЕЖИТИЕ"),
+    "hospital": (3, "ГОРОДСКАЯ", "БОЛЬНИЦА"), "school": (4, "СРЕДНЯЯ ШКОЛА"),
+    "police": (3, "ОТДЕЛЕНИЕ", "МИЛИЦИИ"), "farm": (3, "ПОДСОБНОЕ", "ХОЗЯЙСТВО"),
+}
+# Beside doors, two squares wide: name -> lines
+PLATES = {
+    "grocery": ("ГАСТРОНОМ",), "bakery": ("ХЛЕБ",), "butcher": ("МЯСО",), "produce": ("ОВОЩИ,", "ФРУКТЫ"),
+    "clothes": ("ОДЕЖДА",), "shoes": ("ОБУВЬ",), "household": ("ХОЗЯЙСТВЕН-", "НЫЕ ТОВАРЫ"),
+    "tools": ("ИНСТРУМЕНТЫ",), "pharmacy": ("АПТЕКА",), "books": ("КНИГИ",), "toys": ("ИГРУШКИ",),
+    "electronics": ("ЭЛЕКТРО-", "ТОВАРЫ"), "fabrics": ("ТКАНИ",), "sport": ("СПОРТИВНЫЕ", "ТОВАРЫ"),
+    "cafe": ("БУФЕТ",), "commission": ("СКУПКА",), "florist": ("ЦВЕТЫ",),
+    "music": ("КУЛЬТТОВАРЫ",), "tobacco": ("ТАБАК",),
+    "tailor": ("АТЕЛЬЕ",), "barber": ("ПАРИК-", "МАХЕРСКАЯ"), "cobbler": ("РЕМОНТ", "ОБУВИ"),
+    "watches": ("РЕМОНТ", "ЧАСОВ"), "tvrepair": ("РЕМОНТ", "ТЕЛЕВИЗОРОВ"), "photo": ("ФОТОГРАФИЯ",),
+    "bank": ("СБЕРЕГАТЕЛЬ-", "НАЯ КАССА"), "postoffice": ("ПОЧТА,", "ТЕЛЕГРАФ"),
+    "reception": ("РЕГИСТРАТУРА",), "emergency": ("ПРИЕМНЫЙ", "ПОКОЙ"), "xray": ("РЕНТГЕН",),
+    "laboratory": ("ЛАБОРАТОРИЯ",), "dentist": ("СТОМАТОЛОГ",), "surgery": ("ОПЕРАЦИОН-", "НАЯ"),
+    "morgue": ("МОРГ",), "treatment": ("ПРОЦЕДУР-", "НАЯ"), "doctor": ("ВРАЧ",), "ward": ("ПАЛАТА",),
+    "principal": ("ДИРЕКТОР",), "teachers": ("УЧИТЕЛЬСКАЯ",), "gym": ("СПОРТИВНЫЙ", "ЗАЛ"),
+    "assembly": ("АКТОВЫЙ", "ЗАЛ"), "chemistry": ("КАБИНЕТ", "ХИМИИ"), "workshop": ("МАСТЕРСКАЯ",),
+    "cloakroom": ("ГАРДЕРОБ",), "duty": ("ДЕЖУРНАЯ", "ЧАСТЬ"), "detective": ("УГОЛОВНЫЙ", "РОЗЫСК"),
+    "armoury": ("ОРУЖЕЙНАЯ",), "cells": ("КАМЕРЫ",), "archive": ("АРХИВ",), "wc": ("САНУЗЕЛ",),
+    "kitchen": ("КУХНЯ",), "store": ("СКЛАД",), "staff": ("СЛУЖЕБНОЕ", "ПОМЕЩЕНИЕ"),
+    "women": ("ЖЕНСКОЕ", "ОТДЕЛЕНИЕ"), "men": ("МУЖСКОЕ", "ОТДЕЛЕНИЕ"), "cash": ("КАССА",),
+}
+
+
+# On the walls of corridors elsewhere: what there is, and at which crossing (_pointer)
+WAYS_TO = {
+    "hospital": "БОЛЬНИЦА", "police": "МИЛИЦИЯ", "school": "ШКОЛА", "market": "МАГАЗИНЫ",
+    "kindergarten": "ДЕТСКИЙ САД", "canteen": "СТОЛОВАЯ", "library": "БИБЛИОТЕКА", "baths": "БАНЯ",
+    "housing": "ЖЭК", "club": "ДОМ КУЛЬТУРЫ", "services": "ДОМ БЫТА", "post": "ПОЧТА",
+    "dormitory": "ОБЩЕЖИТИЕ", "farm": "ТЕПЛИЦЫ", "factory": "ЗАВОД",
+}
 
 
 def row_name(k):
@@ -277,15 +316,15 @@ def _floor(letter):
                                28 / max(1, WIDTHS.get(letter, 1)), 0, 8.4, fit=True)
 
 
-def _notice(lines, squares=2, top=121, height=14.5):
+def _notice(lines, squares=2, top=121, height=14.5, step=19, width=10.5, stroke=2.9):
     top += 8 * (len(lines) > 2)
 
     def paint(p):
-        gap = 2.4
-        w = min(10.5, min((SPAN * squares - 10 - gap * (len(line) - 1)) / text_width(line, 1, 0)
-                          for line in lines))
+        gap = 0.83 * stroke
+        w = min(width, min((SPAN * squares - 10 - gap * (len(line) - 1)) / text_width(line, 1, 0)
+                           for line in lines))
         for i, line in enumerate(lines):
-            p.text(line, SPAN * squares / 2, top - 19 * i, height, w, gap, 2.9)
+            p.text(line, SPAN * squares / 2, top - step * i, height, w, gap, stroke)
     return squares, paint
 
 
@@ -296,6 +335,42 @@ def _arrow(side):
         p.shape([[(b, 138), (a + 1.5 * k, 138)]], 4.6)
         p.shape([[(a + k, 147), (a, 138), (a + k, 129)]], 4.6, [[(a - k, 138), (a + 2 * k, 138)]], 1.9)
     return 2, paint
+
+
+def _title(squares, *lines):
+    """What a place is called, as tall as a crossing's name."""
+    if len(lines) > 1:
+        return _notice(lines, squares, top=126, height=22, step=30, width=17, stroke=4)
+    return _notice(lines, squares, top=108, height=30, width=22, stroke=5)
+
+
+def plates():
+    """{name: (squares, painter)} of the second tileset, in tile order."""
+    out = {f"title {name}": _title(*spec) for name, spec in TITLES.items()}
+    out.update((name, _notice(lines, height=16.5, step=22, width=12.5)) for name, lines in PLATES.items())
+    out.update(_pointers())
+    return out
+
+
+# A pointer is put together on two squares: what there is over the address, "ХРУС-380 В". The letters of
+# the address are on its first square, the number and the floor on the second
+POINTER_T, ADDRESS_T, POINTER_AT = 127, 104, 6
+
+
+def _pointers():
+    def words(text):
+        size = min(12.5, (2 * SPAN - 12 - 2.6 * (len(text) - 1)) / text_width(text, 1, 0))
+        return lambda p: p.text(text, POINTER_AT, POINTER_T, 16.5, size, 2.6, 3.1, align="left")
+
+    def address(text, at):
+        return lambda p: p.text(text, at, ADDRESS_T, 15.5, 9.4, 2.4, 2.8, align="left")
+    out = {f"to {name}": (2, words(text)) for name, text in WAYS_TO.items()}
+    for k in REACH:
+        out[f"to row {row_name(k)}"] = 1, address(row_name(k) + "-", POINTER_AT - 1)
+        out[f"to column {column_name(k)}"] = 1, address(column_name(k), 2)
+    for ch in FLOORS:
+        out[f"to floor {ch}"] = 1, address(ch, 45)
+    return out
 
 
 def signs():
@@ -318,10 +393,10 @@ def signs():
     return out
 
 
-def sign_index():
-    """{name: (first tile, squares)}"""
+def sign_index(sheet=signs):
+    """{name: (first tile, squares)} for the signs of one tileset."""
     out, at = {}, 0
-    for name, (squares, _) in signs().items():
+    for name, (squares, _) in sheet().items():
         out[name] = at, squares
         at += 2 * squares
     return out

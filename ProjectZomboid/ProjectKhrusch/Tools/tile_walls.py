@@ -6,9 +6,13 @@ from tile_base import DIRTY, WALL_FACES, mix, noise, seeded, smooth
 
 # Corridors and stair halls: dark oil paint below, bare concrete above with whatever ran down it.
 # One colour, a leaf green with a hint of blue, in three batches that didn't quite match. Each with
-# the coat under it, seen where the paint has come off
+# the coat under it, seen where the paint has come off. The others tell places from flats: "sky" for
+# schools, "mint" for hospitals, "ochre", "slate" for the police, "brown"
 PAINTS = {"leaf": ((58, 96, 74), (106, 122, 102)), "pine": ((50, 87, 72), (100, 116, 104)),
-          "washed": ((67, 101, 81), (114, 126, 107))}
+          "washed": ((67, 101, 81), (114, 126, 107)),
+          "sky": ((82, 97, 108), (120, 126, 124)), "mint": ((120, 137, 125), (146, 150, 138)),
+          "ochre": ((134, 111, 74), (150, 138, 112)), "slate": ((64, 69, 75), (102, 104, 103)),
+          "brown": ((96, 68, 56), (130, 112, 98))}
 CONCRETE = (146, 147, 136)
 STREAK = (72, 74, 66)
 LIME = (178, 178, 165)                  # what is left of the whitewash

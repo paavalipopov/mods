@@ -76,6 +76,10 @@ CORRIDOR_PAINTS = [_walls("interior_walls", "leaf paint, whitewash", "khrusch_wa
 DIRTY_PAINTS = [_walls("interior_walls", "leaf paint, dirty", "khrusch_walls_01", 36),    # run-down parts
                 _walls("interior_walls", "pine paint, dirty", "khrusch_walls_01", 68),
                 _walls("interior_walls", "washed paint, dirty", "khrusch_walls_01", 80)]
+# Places that aren't flats, each in its own oil paint (khrusch_places.py)
+PLACE_PAINTS = {paint: _walls("interior_walls", f"{paint} paint, whitewash", "khrusch_walls_01", base)
+                for paint, base in (("sky", 84), ("mint", 96), ("ochre", 100), ("slate", 112),
+                                    ("brown", 116))}
 PAINTS = [_walls("interior_walls", "off-white paint", "walls_interior_house_03", 20),
           _walls("interior_walls", "beige paint", "walls_interior_house_03", 32),
           _walls("interior_walls", "sage paint", "walls_interior_house_01", 20)]
@@ -94,25 +98,34 @@ BATH_TILES = [_walls("interior_walls", "white tiles, blue diamonds", "walls_inte
               _walls("interior_walls", "white tiles", "walls_interior_bathroom_01", 20),
               _walls("interior_walls", "yellow tiles", "walls_interior_bathroom_01", 96)]
 W_BATH = BATH_TILES[0]
-# Walls that can hold our windows. build_tiles.py draws their pieces in this order: for the wide
-# window 4 each in khrusch_walls_02 (W and N for half A, W and N for half B), for the narrow one
-# 2 each in khrusch_walls_03 (W, N)
-WIDE_WALLS = [EXT_WALL] + WALLPAPERS
-NARROW_WALLS = [EXT_WALL, W_KITCHEN] + CORRIDOR_PAINTS + DIRTY_PAINTS + PAINTS[1:] + [W_UTILITY]
+# Walls that can hold our windows, and vanilla's shop window. build_tiles.py draws their pieces in this
+# order: for the wide window 4 each in khrusch_walls_02 (W and N for half A, W and N for half B), for the
+# narrow one 2 each in khrusch_walls_03 (W, N), for the shop window 2 each in khrusch_walls_05
+_PLACE_WALLS = [*PLACE_PAINTS.values(), W_LAUNDRY, BATH_TILES[1]]
+WIDE_WALLS = [EXT_WALL] + WALLPAPERS + _PLACE_WALLS + [W_KITCHEN, W_UTILITY] + PAINTS
+NARROW_WALLS = ([EXT_WALL, W_KITCHEN] + CORRIDOR_PAINTS + DIRTY_PAINTS + PAINTS[1:] + [W_UTILITY]
+                + _PLACE_WALLS + [PAINTS[0]] + WALLPAPERS)
+FRONT_WALLS = [EXT_WALL, W_UTILITY, W_KITCHEN, W_LAUNDRY, CORRIDOR_PAINTS[0], DIRTY_PAINTS[1], *BATH_TILES,
+               *PLACE_PAINTS.values(), *PAINTS]
 
 
 def window_wall(entry, window):
-    """The wall entry whose window pieces fit `window`, one of our windows (a TileEntry).
+    """The wall entry whose window pieces fit `window`, one of our windows (a TileEntry) or the shop window.
     Other windows get `entry` itself; a wall we have no pieces for raises ValueError."""
     west = window.tile("West") or ""
-    if not west.startswith("khrusch_windows_"):
+    first = 0
+    if west == WINDOW_METAL.tile("West"):
+        walls, tiles, step = FRONT_WALLS, "khrusch_walls_05", 2
+    elif west.startswith("khrusch_windows_"):
+        half = int(west.rsplit("_", 1)[1]) % 24 // 8         # 0 = A, 1 = B, 2 = C
+        walls, tiles, step = ((NARROW_WALLS, "khrusch_walls_03", 2) if half == 2 else
+                              (WIDE_WALLS, "khrusch_walls_02", 4))
+        first = 0 if half == 2 else 2 * half
+    else:
         return entry
-    half = int(west.rsplit("_", 1)[1]) % 24 // 8             # 0 = A, 1 = B, 2 = C
-    walls, tiles, step = ((NARROW_WALLS, "khrusch_walls_03", 2) if half == 2 else
-                          (WIDE_WALLS, "khrusch_walls_02", 4))
     for k, e in enumerate(walls):
         if e.tile("West") == entry.tile("West"):
-            base = step * k + (0 if half == 2 else 2 * half)
+            base = step * k + first
             return TileEntry(entry.category, dict(
                 entry.tiles, WestWindow=f"{tiles}_{base:03d}",
                 NorthWindow=f"{tiles}_{base + 1:03d}"), entry.label + ", our window")
@@ -137,18 +150,20 @@ def window_grime(entry, wall_tile):
 
 class Railing:
     """A level railing (a wall, for exterior and interior squares) and the sloping one that goes with
-    it along a flight of stairs that climbs north (furniture on the west edges of three squares)."""
+    it along a flight of stairs that climbs north (furniture on the west edges of three squares).
+    slope_west: tiles for a flight that climbs west, on the north edges."""
 
-    def __init__(self, label, tileset, level, slope):
+    def __init__(self, label, tileset, level, slope, slope_west=()):
         names = ("West", "North", "NorthWest", "SouthEast")
         tiles = {en: f"{tileset}_{level + k:03d}" for k, en in enumerate(names)}
         self.walls = dict(exterior=_e("exterior_walls", label, **tiles),
                           interior=_e("interior_walls", label, **tiles))
         self.slope = _f("railing", W=[(0, k, f"{tileset}_{n:03d}") for k, n in enumerate(slope)])
+        self.slope_w = _f("railing", N=[(k, 0, f"{tileset}_{n:03d}") for k, n in enumerate(slope_west)])
 
 
 RAILING_WOOD = Railing("railing: steel, wooden handrail", "fixtures_railings_01", 28, (5, 6, 7))
-RAILING_STEEL = Railing("railing: dark steel", "fixtures_railings_01", 36, (21, 22, 23))
+RAILING_STEEL = Railing("railing: dark steel", "fixtures_railings_01", 36, (21, 22, 23), (18, 17, 16))
 # Ours: the bars in the wall's colour, a red-brown handrail. Not in the map now: Pavel liked it too, but
 # chose steel (Dec 23)
 RAILINGS_PAINTED = [Railing(f"railing: {c} bars, brown handrail", "khrusch_railings_01", 8 * k,
@@ -620,9 +635,10 @@ def _on_wall(label, tileset, first, squares):
 
 
 FLOOR_LETTERS = tile_signs.FLOORS           # Cyrillic, from the ground up
-SIGN_TILES = "khrusch_signs_01"
-SIGNS = {name: _on_wall(f"sign: {name}", SIGN_TILES, first, squares)
-         for name, (first, squares) in tile_signs.sign_index().items()}
+SIGN_TILES = "khrusch_signs"
+SIGNS = {name: _on_wall(f"sign: {name}", tileset, first, squares)
+         for tileset, sheet in ((f"{SIGN_TILES}_01", tile_signs.signs), (f"{SIGN_TILES}_02", tile_signs.plates))
+         for name, (first, squares) in tile_signs.sign_index(sheet).items()}
 STEELWORK = {name: _on_wall(name, "khrusch_steel_01", 2 * k, 1)
              for k, name in enumerate(tile_steel.STEELWORK)}
 
@@ -761,6 +777,7 @@ GROUND_GRASS = ["blends_natural_01_16", "blends_natural_01_21", "blends_natural_
 GROUND_ASPHALT = ["blends_street_01_96", "blends_street_01_101", "blends_street_01_102",
                   "blends_street_01_103"]
 GROUND_PAVING = ["floors_exterior_tilesandstone_01_3"]      # concrete slabs
+GROUND_SOIL = ["blends_natural_01_64", "blends_natural_01_69", "blends_natural_01_70", "blends_natural_01_71"]
 
 # ---------------------------------------------------------------------------------------
 # Variants: tiles that take turns on the map, so that wear doesn't repeat on every square.
@@ -768,7 +785,7 @@ GROUND_PAVING = ["floors_exterior_tilesandstone_01_3"]      # concrete slabs
 # ---------------------------------------------------------------------------------------
 VARIANTS = {f"khrusch_floors_01_{_v:03d}": ([f"khrusch_floors_01_{_v + _k:03d}" for _k in range(8)], _odds)
             for _v, _odds in ((0, [28, 28, 28, 4, 4, 2, 4, 2]), (8, [25, 25, 24, 5, 5, 6, 5, 5]))}
-for _p, _entry in enumerate(CORRIDOR_PAINTS + DIRTY_PAINTS):
+for _p, _entry in enumerate(CORRIDOR_PAINTS + DIRTY_PAINTS + list(PLACE_PAINTS.values())):
     for _f_, _side in enumerate(("West", "North")):        # as in tile_walls.WEAR
         VARIANTS[_entry.tile(_side)] = (
             [_entry.tile(_side)] + [f"khrusch_walls_04_{10 * _p + 2 * _v + _f_:03d}" for _v in range(5)],

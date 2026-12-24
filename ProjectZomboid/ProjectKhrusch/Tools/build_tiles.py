@@ -16,7 +16,8 @@ The drawing is in tile_walls.py, tile_windows.py and tile_props.py. Tilesets (8 
                        kit.WIDE_WALLS, then the same for wall grime (kit.WIDE_GRIME)
   khrusch_walls_03     the same for the narrow window, 2 per wall style (kit.NARROW_WALLS)
   khrusch_walls_04     worn variants of the corridor paints: 10 per paint, W and N for each; the
-                       three tidy ones, then the three dirty ones
+                       three tidy ones, the three dirty ones, then those of kit.PLACE_PAINTS
+  khrusch_walls_05     wall pieces for vanilla's shop window, 2 per wall style (kit.FRONT_WALLS)
   khrusch_windows_01   the living-room window, two squares wide, in two halves (A 0-7, B 8-15; each
                        W, N closed, then open, smashed and without glass, as in vanilla), and the
                        narrow window for kitchens and stair halls (C, 16-23)
@@ -48,7 +49,7 @@ from pzpack import Sprites
 from tile_base import DIRTY, TIDY, corner_geometry, frame, wall_columns
 from tile_walls import WEAR, aggregate, faded, painted, panel
 from tile_windows import (CURTAIN_SIDES, GRILLES, SHAPE, STATES, barred_props, barred_window,
-                          curtain_props, wide_curtain, wide_grime, wide_wall, wide_window,
+                          curtain_props, front_wall, wide_curtain, wide_grime, wide_wall, wide_window,
                           window_props)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -71,6 +72,8 @@ STYLES = [
     ("dirty leaf paint", 36, "walls_interior_house_03", 20, ("leaf", DIRTY)),
     ("dirty pine paint", 68, "walls_interior_house_03", 20, ("pine", DIRTY)),
     ("dirty washed paint", 80, "walls_interior_house_03", 20, ("washed", DIRTY)),
+] + [(f"{paint} paint, whitewash", base, "walls_interior_house_03", 20, (paint, TIDY))
+     for paint, base in (("sky", 84), ("mint", 96), ("ochre", 100), ("slate", 112), ("brown", 116))] + [
     ("faded floral wallpaper", 48, "walls_interior_house_03", 52, "faded"),
     ("faded pink wallpaper", 52, "walls_interior_house_04", 52, "faded"),
     ("faded green damask", 64, "walls_interior_house_02", 84, "faded"),
@@ -280,6 +283,16 @@ def windows(S):
                     S.put(ts, step * k + 2 * h + f, img, props)
 
 
+def shop_fronts(S):
+    """Wall pieces for vanilla's shop window, fixtures_windows_metal_8 and 9."""
+    ts = S.tileset("khrusch_walls_05", 17, 2 * len(kit.FRONT_WALLS))
+    for k, entry in enumerate(kit.FRONT_WALLS):
+        for f, facing in enumerate("WN"):
+            pattern = frame(S.sprites, f"walls_exterior_house_05_{8 + f}")
+            S.put(ts, 2 * k + f, front_wall(S.picture(entry.tile(SIDES[facing])), pattern),
+                  {"Window" + facing: "", "WindowShape": "5", "wall": ""})
+
+
 def curtains(S):
     """A in 0-7, B in 8-15, C in 16-23: closed W, E, N, S, then the same drawn back."""
     ts = S.tileset("khrusch_curtains_01", 5, 24,
@@ -350,16 +363,18 @@ def props(S):
 
 def on_walls(S):
     """Signs and steelwork: pictures the game lays on the wall itself."""
-    index = signs.sign_index()
-    ts = S.tileset("khrusch_signs_01", 14, max(at + 2 * n for at, n in index.values()))
-    for name, (squares, paint) in signs.signs().items():
-        strip = signs.Strip(squares)
-        paint(strip)
-        mask = signs.brushed(strip, name)
-        for q in range(squares):
-            for f, facing in enumerate("WN"):
-                S.put(ts, index[name][0] + 2 * q + f, signs.on_wall(mask, facing, q),
-                      signs.sign_props(facing))
+    for tileset, ident, sheet in (("khrusch_signs_01", 14, signs.signs),
+                                  ("khrusch_signs_02", 16, signs.plates)):
+        index = signs.sign_index(sheet)
+        ts = S.tileset(tileset, ident, max(at + 2 * n for at, n in index.values()))
+        for name, (squares, paint) in sheet().items():
+            strip = signs.Strip(squares)
+            paint(strip)
+            mask = signs.brushed(strip, name)
+            for q in range(squares):
+                for f, facing in enumerate("WN"):
+                    S.put(ts, index[name][0] + 2 * q + f, signs.on_wall(mask, facing, q),
+                          signs.sign_props(facing))
     ts = S.tileset("khrusch_steel_01", 15, 2 * len(steel.STEELWORK))
     for k, draw in enumerate(steel.STEELWORK.values()):
         for f, facing in enumerate("WN"):
@@ -372,6 +387,7 @@ def build(preview=True):
     S = Sheets(Sprites(paths.texture_packs()), vanilla)
     walls(S)
     windows(S)
+    shop_fronts(S)
     curtains(S)
     props(S)
     on_walls(S)
