@@ -10,7 +10,8 @@ around it, planned as a whole and built one 256 x 256 cell at a time.
   - Each crossing gets four corner services, shuffled per crossing, the same on every
     floor (so rubbish chutes stack).
   - Flats get stories (normal, poor, empty, abandoned); some wings are poor throughout
-    and some floors of a wing are poor. Everything is seeded by name, so rebuilding gives the
+    and some floors of a wing are poor. On a few floors all flats are the same, with the same number,
+    but for one with nothing in it except a chair. Everything is seeded by name, so rebuilding gives the
     same block, whatever cells are built.
   - A courtyard can be a factory instead, with its four wings (khrusch_factory.py), or a farm
     (khrusch_farm.py).
@@ -37,6 +38,7 @@ P_POOR_FLOOR = 0.12              # one floor of a wing poor
 MIX_NORMAL = {"normal": 78, "poor": 8, "empty": 7, "abandoned": 7}
 MIX_POOR = {"poor": 80, "abandoned": 12, "empty": 8}
 SIDE_ROOMS = {"mailroom": 30, "watch": 35, "prams": 35}     # what stands beside a passage
+ALIKE = 5                        # floors where every flat is the same, but for one
 P_POINTER, POINT_TO = 0.55, 5    # corridors that say where something is: one of the nearest so many places
 # How many of each place there are on 17 x 17 courtyards. A smaller block has its share of them, but at
 # least one of each
@@ -93,6 +95,12 @@ class Block:
         # Each wing and each crossing keeps one corridor paint on every floor
         self.paints = {w: self.rng(f"{wing_name(w)}/paint").randrange(len(kit.CORRIDOR_PAINTS))
                        for w in self.wings}
+        self.alike = {}                 # (wing, floor) -> the number on all of its doors
+        if places:
+            rng = self.rng("alike")
+            free = [(w, lv) for w in self.wings for lv in range(1, floors) if (w, lv) not in self.places]
+            for spot in rng.sample(free, max(1, round(ALIKE * courts ** 2 / 17 ** 2))):
+                self.alike[spot] = rng.choice(tile_signs.FLATS)
         self.stories, self.themes = {}, {}
         for w in self.wings:
             self._plan_wing(w)
@@ -112,6 +120,12 @@ class Block:
             mix = MIX_NORMAL if theme == "mixed" else MIX_POOR
             if (w, lv) in self.places:
                 self.themes[w, lv] = "place"
+                continue
+            if (w, lv) in self.alike:               # one flat is not like the others
+                self.themes[w, lv] = "mixed"
+                rng = self.rng(f"{wing_name(w)}/{lv}/alike")
+                self.stories[w, lv] = {(side, k): "normal" for side in "NS" for k in range(FLATS_PER_SIDE)}
+                self.stories[w, lv][rng.choice("NS"), rng.randrange(1, FLATS_PER_SIDE - 1)] = "chair"
                 continue
             self.themes[w, lv] = theme
             self.stories[w, lv] = {
@@ -247,7 +261,7 @@ class Block:
                 normal = [k for k, st in sorted(self.stories.get((w, lv), {}).items()) if st == "normal"]
                 rng = self.rng(f"{wing_name(w)}/{lv}/spawn")
                 for side, k in rng.sample(normal, min(2, len(normal))):
-                    x, y = G.flat_place(None, x0, y0, side, k, w[2]).sq(2, 4)
+                    x, y = G.flat_place(None, x0, y0, side, k, w[2], (w, lv) in self.alike).sq(2, 4)
                     out.append((x, y, lv))
         return out
 
@@ -301,7 +315,8 @@ def build_cell(plan, cx, cy, size=CELL):
         rooms = dict(shared[dirty], stairhall=kit.stairhall_room(paint, dirty))
         G.roof_booth(b.floors[plan.floors], plan.floors, *at, rooms, name=plan.name(i, j))
         for lv, f in enumerate(b.floors[:plan.floors]):
-            G.crossing(f, lv, plan.floors, *at, rooms, corners=kinds, name=plan.name(i, j))
+            G.crossing(f, lv, plan.floors, *at, rooms, corners=kinds, name=plan.name(i, j),
+                       rng=plan.rng(f"C{i}.{j}/{lv}/poster"))
 
     # Entrances where an arm of an outer crossing reaches the outside, windows above. An edge can
     # belong to the next square, and so to another cell
@@ -338,7 +353,7 @@ def build_cell(plan, cx, cy, size=CELL):
                 stories = plan.stories[w, lv]
                 rooms = {key: kit.flat_rooms(
                     f"{name} {lv}{key[0]}{key[1] + 1}", dirty=st in ("poor", "abandoned"),
-                    rng=plan.rng(f"{name}/{lv}/{key[0]}{key[1]}/walls"))
+                    rng=plan.rng(f"{name}/{lv}/{'alike' if (w, lv) in plan.alike else key[0] + str(key[1])}/walls"))
                     for key, st in stories.items()}
                 passages = None
                 if lv == 0:
@@ -351,7 +366,8 @@ def build_cell(plan, cx, cy, size=CELL):
                                           kit.side_room(kind, tag, dirty), kind)
                 G.wing(f, lv, *at, dict(shared[dirty], corridor=corridors[dirty]), rooms,
                        seed=f"{plan.seed}/{name}", vertical=vertical, stories=stories, bars=lv == 0,
-                       passages=passages, ends=names, pointer=plan.pointer(w, lv))
+                       passages=passages, ends=names, pointer=plan.pointer(w, lv),
+                       alike=plan.alike.get((w, lv)), top=lv == plan.floors - 1)
             # Doors between the corridor and the crossing arms at both ends
             ends = (((x0 + FLAT_D + 1, y0, "N"), (x0 + FLAT_D + 1, y0 + WING_L, "N")) if vertical else
                     ((x0, y0 + FLAT_D + 1, "W"), (x0 + WING_L, y0 + FLAT_D + 1, "W")))

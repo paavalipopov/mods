@@ -113,14 +113,15 @@ class Place:
 #   5  H H H H H B B
 #          ^ entrance on the south edge of (2, 5)
 # ---------------------------------------------------------------------------------------
-STORIES = ("normal", "poor", "empty", "abandoned")
+# "chair": nothing but a chair in the middle of the room (see wing's `alike`)
+STORIES = ("normal", "poor", "empty", "abandoned", "chair")
 
 
 def flat(p, R, rng, story="normal", bars=False):
     """Draw one flat; rng picks the furniture variant.
 
     - story: "normal", "poor" (mattresses, boxes, little else), "empty" (only the
-      bathroom and kitchen fittings) or "abandoned" (what was left behind, plus junk).
+      bathroom and kitchen fittings), "abandoned" (what was left behind, plus junk) or "chair".
     - bars: grilles on the windows (ground floor).
     """
     p.fill(R["living"], 0, 0, 4, 4)
@@ -153,6 +154,8 @@ def flat(p, R, rng, story="normal", bars=False):
         poor_flat(p, rng)
     elif story == "abandoned":
         abandoned_flat(p, rng)
+    elif story == "chair":
+        p.furniture(kit.CHAIR, "N", 2, 1)
     elif story != "empty":
         raise ValueError(f"unknown flat story {story}")
     hang_curtains(windows, rng, story)
@@ -468,11 +471,12 @@ HALL_LABELS = ((0, 5, 3), (2, 5, 10))            # corner (0 NW, 2 SW) and the s
 
 
 def crossing(f, level, top_level, x0, y0, R,
-             corners=("laundry", "rubbish", "electrical", "storage"), name=None):
+             corners=("laundry", "rubbish", "electrical", "storage"), name=None, rng=None):
     """Add a full crossing: stair hall, stair core and corner rooms (NW, NE, SW, SE).
 
     - Corner doors open onto the north and south arms.
     - name: (row, column), painted on the walls with the floor's letter.
+    - rng: hangs up a poster now and then.
     """
     crossing_hall(f, x0, y0, R)
     stair_core(f, level, top_level, x0 + HUB[0], y0 + HUB[1], R)
@@ -485,6 +489,8 @@ def crossing(f, level, top_level, x0, y0, R,
             (5, k, "W") for k in (*range(5), *range(10, 15))]:
         f.furniture(kit.STEELWORK["conduit to a lamp" if (lx, ly) in lamps else "conduit"], d,
                     x0 + lx, y0 + ly)
+    if rng and rng.random() < P_HALL_POSTER:
+        f.furniture(kit.POSTERS[poster(rng)], "N", x0 + 13, y0 + 5)
     for corner, lx, ly in HALL_LABELS:
         f.furniture(kit.SIGNS[corners[corner]], "W", x0 + lx, y0 + ly)
     if name:
@@ -504,17 +510,17 @@ def crossing(f, level, top_level, x0, y0, R,
 # ---------------------------------------------------------------------------------------
 # Wing 49 x 15: two rows of seven flats along a corridor (local: runs along x)
 # ---------------------------------------------------------------------------------------
-def flat_place(f, x0, y0, side, i, vertical=False):
+def flat_place(f, x0, y0, side, i, vertical=False, alike=False):
     """The Place of flat i on side "N" or "S" of the wing whose north-west square is (x0, y0)."""
     w = Place(f, x0, y0, WING_L, WING_D, swap=vertical)
     gx, gy = w.sq(i * FLAT_W, 0 if side == "N" else FLAT_D + CORRIDOR)
-    mirror = i % 2 == 1              # mirror neighbours so bathrooms share risers
+    mirror = i % 2 == 1 and not alike       # mirror neighbours so bathrooms share risers
     return Place(f, gx, gy, FLAT_W, FLAT_D, flip_x=mirror, flip_y=side == "S", swap=vertical)
 
 
-def flat_door(i):
+def flat_door(i, alike=False):
     """Where flat i's entrance is along the corridor."""
-    return FLAT_W * i + (2 if i % 2 == 0 else FLAT_W - 3)
+    return FLAT_W * i + (2 if i % 2 == 0 or alike else FLAT_W - 3)
 
 
 PASSAGE = 3                      # the flat on either side of a wing that is a passage downstairs
@@ -522,12 +528,19 @@ SWITCHES = (1, 15, 33, 46)       # light switches along a corridor, on the wall 
 # Room between the doors on that wall, by square along the corridor. Pipes and cabinets stand in the
 # same place on every floor; notices, two squares wide, change from floor to floor
 PIPES, CABINETS, VENTS = (5, 19, 34, 42), (13, 28, 40), (9, 21, 37)
-NOTICES = (7, 26, 35)
+NOTICES, POSTERS = (7, 26, 35), (6, 14, 20, 29, 41, 43)
 SAYINGS = ("doors", "quiet", "light", "smoking", "warmth", "siren")
+# Now and then something less ordinary: about the staircases that loop, and what else there is
+ODD_SAYINGS, P_ODD = ("count", "railing", "flat 15", "descent"), 0.08
+P_EXITS, P_ROOF = 0.6, 0.35         # what floor Б says about the way down, and the top floor about the roof
+# Civil defense posters: how often in a corridor and in a stair hall, and which
+P_POSTER, P_HALL_POSTER = 0.35, 0.5
+POSTER_ODDS = {"poster gas mask": 24, "poster alarm": 20, "poster shelter": 20, "poster door": 16,
+               "poster floor": 14, "poster silence": 6}
 
 
 def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=None, bars=False,
-         passages=None, ends=None, pointer=None):
+         passages=None, ends=None, pointer=None, alike=None, top=False):
     """Add a wing. flat_rooms maps ("N" | "S", i) to that flat's rooms.
 
     - Local x runs along the wing; vertical wings run south, with the local north row of
@@ -538,6 +551,9 @@ def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=N
       in the middle of that side is a way out to the courtyard.
     - ends: the names (row, column) of the crossings at local x = 0 and at the other end.
     - pointer: (place, crossing, floor or None), written on the wall: where something else is.
+    - alike: the number on every door of a floor where all flats are the same, down to the chairs. They
+      aren't mirrored then either.
+    - top: the last floor, under the roof.
     """
     w = Place(f, x0, y0, WING_L, WING_D, swap=vertical)
     w.fill(R["corridor"], 0, FLAT_D, WING_L, CORRIDOR)
@@ -548,25 +564,25 @@ def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=N
         w.furniture(kit.EMERGENCY_LAMP, "S", 7 * k + 6, FLAT_D + CORRIDOR - 1)
     for x in SWITCHES:
         w.furniture(kit.LIGHT_SWITCH, "N", x, FLAT_D)
-    corridor_wall(w, level, seed, bool(passages), pointer)
+    corridor_wall(w, level, seed, bool(passages), pointer, alike, top)
     if ends:
         way_signs(w, FLAT_D, ends)
     for i in range(FLATS_PER_SIDE):
         for side in "NS":
-            rng = random.Random(f"{seed}/{level}/{side}{i}")
+            rng = random.Random(f"{seed}/{level}/{'alike' if alike else side + str(i)}")
             if passages and i == PASSAGE:
                 gx, gy = w.sq(i * FLAT_W, 0 if side == "N" else FLAT_D + CORRIDOR)
                 passage(Place(f, gx, gy, FLAT_W, FLAT_D, flip_y=side == "S", swap=vertical),
                         *passages[side], rng)
                 continue
             story = (stories or {}).get((side, i), "normal")
-            flat(flat_place(f, x0, y0, side, i, vertical), flat_rooms[side, i], rng, story, bars)
-            if story != "empty" and rng.random() < 0.3:
-                w.furniture(kit.RAG_MAT, side, flat_door(i),
+            flat(flat_place(f, x0, y0, side, i, vertical, bool(alike)), flat_rooms[side, i], rng, story, bars)
+            if alike or story != "empty" and rng.random() < 0.3:
+                w.furniture(kit.RAG_MAT, side, flat_door(i, bool(alike)),
                             FLAT_D if side == "N" else FLAT_D + CORRIDOR - 1)
 
 
-def corridor_wall(w, level, seed, has_passage, pointer=None):
+def corridor_wall(w, level, seed, has_passage, pointer=None, alike=None, top=False):
     """What is on the corridor wall that we see: the line that feeds the lamps, pipes, cabinets,
     flat numbers, notices and where to find something else."""
     def put(item, x, squares=1):
@@ -577,13 +593,15 @@ def corridor_wall(w, level, seed, has_passage, pointer=None):
     for x in range(WING_L):
         put(kit.STEELWORK["conduit to a lamp" if x in lamps else "conduit"], x)
     rng, taken = random.Random(f"{seed}/wall"), set()
+    doors = {flat_door(k, bool(alike)) for k in range(FLATS_PER_SIDE)}
     for spots, name, count in ((PIPES, "pipes", 2), (CABINETS, "cabinet", 1), (VENTS, "vent", 2)):
         for x in rng.sample(spots, count):
-            taken |= put(kit.STEELWORK[name], x)
+            if x not in doors:
+                taken |= put(kit.STEELWORK[name], x)
     letter = floor_letter(level)
     for k in range(FLATS_PER_SIDE):
         if not (has_passage and k == PASSAGE):
-            put(kit.SIGNS[f"flat {2 * k + 1}"], 7 * k + 3)
+            put(kit.SIGNS[f"flat {alike or 2 * k + 1}"], 7 * k + 3)
             put(kit.SIGNS[f"flat on {letter}"], 7 * k + 3)
     rng = random.Random(f"{seed}/{level}/notices")
     free = [x for x in NOTICES if not taken & {x, x + 1}]
@@ -597,8 +615,19 @@ def corridor_wall(w, level, seed, has_passage, pointer=None):
         put(kit.SIGNS[f"to column {column}"], second)
         if floor is not None:
             put(kit.SIGNS[f"to floor {floor_letter(floor)}"], second)
-    for x in rng.sample(free, min(len(free), rng.choice((0, 1, 1, 2)))):
-        put(kit.SIGNS[rng.choice(SAYINGS)], x, 2)
+    says = [rng.choice(ODD_SAYINGS if rng.random() < P_ODD else SAYINGS) for _ in range(rng.choice((0, 1, 1, 2)))]
+    if level == 1 and rng.random() < P_EXITS:
+        says.insert(0, rng.choice(("exits", "exits", "descent")))
+    elif top and rng.random() < P_ROOF:
+        says.insert(0, "roof")
+    for x, saying in zip(rng.sample(free, len(free)), says):
+        put(kit.SIGNS[saying], x, 2)
+    if rng.random() < P_POSTER:
+        put(kit.POSTERS[poster(rng)], rng.choice([x for x in POSTERS if x not in taken]))
+
+
+def poster(rng):
+    return rng.choices(list(POSTER_ODDS), list(POSTER_ODDS.values()))[0]
 
 
 def way_signs(p, y, ends, against="N", inset=0):
