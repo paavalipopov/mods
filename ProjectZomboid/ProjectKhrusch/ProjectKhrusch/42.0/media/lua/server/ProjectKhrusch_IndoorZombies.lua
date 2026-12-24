@@ -42,6 +42,7 @@ local SPREAD = 0.8          -- large rooms vary by this much around the average
 local FLAT = 7              -- squares: rooms this close together count as one flat
 local SERVICE = { laundry = true, garbage = true, storageunit = true, janitor = true, post = true,
     lobby = true }
+local MEN_ONLY = "KhruschPrison"        -- a zone of ProjectKhrusch_Crowds.lua. Elsewhere half of them are women
 
 local DATA = "ProjectKhrusch_IndoorZombies"
 
@@ -150,6 +151,14 @@ local function safe(x, y, people)
     return true
 end
 
+local function womenAt(x, y, z)          -- percent
+    local zones = getWorld():getMetaGrid():getZonesAt(x, y, z)
+    for i = 0, (zones and zones:size() or 0) - 1 do
+        if zones:get(i):getName() == MEN_ONLY then return 0 end
+    end
+    return 50
+end
+
 -- Places so many zombies on free squares of a part of a room. Returns how many found one
 local function put(p, z, name, count, people)
     local placed = 0
@@ -159,7 +168,7 @@ local function put(p, z, name, count, people)
             local sq = getCell():getGridSquare(x, y, z)
             local room = sq and sq:getRoom()
             if room and room:getRoomDef():getName() == name and sq:isFree(false) and safe(x, y, people) then
-                addZombiesInOutfit(x, y, z, 1, nil, 50)
+                addZombiesInOutfit(x, y, z, 1, nil, womenAt(x, y, z))
                 placed = placed + 1
                 break
             end
