@@ -7,5 +7,9 @@
     "Sandbox_ProjectKhrusch_HordeStart": "First horde after (hours)",
     "Sandbox_ProjectKhrusch_HordeStart_tooltip": "Hours into the world before the first horde sets out. The others follow an hour apart.",
     "Sandbox_ProjectKhrusch_OpenStairs": "Chance to get out by the stairs (percent)",
-    "Sandbox_ProjectKhrusch_OpenStairs_tooltip": "The stairs go in circles: down from the second floor or up from the last one, people usually come out somewhere in between. This is their chance to reach the ground floor or the roof instead, each time they try. 100: ordinary stairs."
+    "Sandbox_ProjectKhrusch_OpenStairs_tooltip": "The stairs go in circles: down from the second floor or up from the last one, people usually come out somewhere in between. This is their chance to reach the ground floor or the roof instead, each time they try. 100: ordinary stairs.",
+    "Sandbox_ProjectKhrusch_LockedFlats": "Locked flats (percent)",
+    "Sandbox_ProjectKhrusch_LockedFlats_tooltip": "How many of the flats are locked. Zombies nearby may have the key, and its label says which flat it opens. A change counts for places nobody has been to yet.",
+    "Sandbox_ProjectKhrusch_LockedWings": "Locked wings (percent)",
+    "Sandbox_ProjectKhrusch_LockedWings_tooltip": "How many corridors have locked gates at both ends. One key opens both, and zombies nearby may have it. A change counts for places nobody has been to yet."
 }

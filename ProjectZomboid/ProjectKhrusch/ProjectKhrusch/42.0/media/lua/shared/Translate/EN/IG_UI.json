@@ -4,5 +4,9 @@
     "IGUI_KhruschStairs_Fall": "How many floors was that?",
     "IGUI_KhruschExits_Title": "ГРАФИК ВЫХОДОВ",
     "IGUI_KhruschExits_Text": "Crossing, floor, date, time: every line has been crossed out and written again, until the paper gave way.",
-    "IGUI_KhruschExits_Pencil": "At the bottom, in pencil: any stairs will do. Keep trying."
+    "IGUI_KhruschExits_Pencil": "At the bottom, in pencil: any stairs will do. Keep trying.",
+    "IGUI_KhruschKey_Flat": "Key %1, %2",
+    "IGUI_KhruschKey_Home": "Home key %1, %2",
+    "IGUI_KhruschKey_Wing": "Gate key %1, %2",
+    "IGUI_KhruschKey_Cells": "Cell key, %1"
 }
