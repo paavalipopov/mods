@@ -4,7 +4,8 @@
 -- crossing and makes a noise only zombies hear. This script moves the leader.
 --
 --   - Near a player its followers are real zombies. The leader waits until about 20 of them have
---     caught up, so a small horde stays together and a big one loses its slow ones.
+--     caught up, so a small horde stays together and a big one loses its slow ones. On a new floor it
+--     waits as long as others still come up or down the stairs.
 --     Behind a shut gate it calls them until they have broken it; if they don't manage, it goes another way.
 --   - When it or a follower notices a player, it goes after him. When he is out of sight, it searches
 --     where he was last seen or heard, and then walks on.
@@ -33,6 +34,8 @@ local NOISE = 20                    -- how far followers hear it
 local SIGHT, SIGHT_SNEAKING = 25, 9 -- how far the horde sees a player, if nothing is in the way
 local MEMORY = 45                   -- how long it searches for a player it has lost
 local GIVE_UP = 45                  -- how long it calls at a gate nobody works on
+local STAIRS = 12                   -- how long it waits after the last one that came up the stairs
+local LOUD = 30                     -- sounds that carry this far interest it whoever made them
 local JOIN, LOSE = 6, 25            -- zombies this close follow; this far away they have lost it
 
 local DATA = "ProjectKhrusch_Hordes"
@@ -420,8 +423,9 @@ local function breakGates(data)
     for k = #data.broken, 1, -1 do
         local g = data.broken[k]
         local sq = getCell():getGridSquare(g.x, g.y, g.z)
-        if sq then
-            local door = sq:getDoor(not g.west)
+        local other = getCell():getGridSquare(g.west and g.x - 1 or g.x, g.west and g.y or g.y - 1, g.z)
+        if sq and other then
+            local door = sq:getDoorTo(other)
             if door and not door:IsOpen() then
                 door:destroy()
             end
@@ -465,20 +469,20 @@ local function followsAnother(o, r)
     return false
 end
 
--- Finds the followers around a point: who is still there, who joins, how many are close
+-- Finds the followers around a point: who is still there, who joins, how many are close and on its floor
 local function gather(r, x, y, z)
     local list, member = getCell():getZombieList(), {}
     local count, close, working, target = 0, 0, 0, nil
     for k = 0, list:size() - 1 do
         local o = list:get(k)
         local dz = math.abs(o:getZ() - z)
-        if dz < 1.6 then
+        if dz < 2.6 then
             local d = math.sqrt((o:getX() - x - 0.5) ^ 2 + (o:getY() - y - 0.5) ^ 2)
             if d < LOSE and not o:isDead()
                     and (r.member[o] or d < JOIN and dz < 0.6 and not followsAnother(o, r)) then
                 member[o] = r.member[o] or 0
                 count = count + 1
-                if d < 9 then close = close + 1 end
+                if d < 9 and dz < 0.6 then close = close + 1 end
                 if o:getThumpTarget() then working = working + 1 end
                 local t = o:getTarget()
                 if t and instanceof(t, "IsoPlayer") and not t:isDead() and o:isTargetVisible() then target = t end
@@ -626,7 +630,13 @@ local function walkNear(h, r, now, dt, people, data)
     r.last = r.last or now
     local pace = count < 5 and PACE * 0.6 or PACE
     local enough = math.min(0.7 * count, WAITS_FOR * usualSize())
-    if now - r.last >= 1 / pace and (close >= enough or now - r.last > 4) then
+    local waits = 4
+    if r.landing then
+        if close > r.landing.close then r.landing = { close = close, at = now } end
+        waits = r.landing.at + STAIRS - r.last
+    end
+    if now - r.last >= 1 / pace and (close >= enough or now - r.last > waits) then
+        r.landing = s[3] ~= h.z and { close = 0, at = now } or nil
         moveTo(h, s)
         r.k, r.last = r.k + 1, now
     end
@@ -657,9 +667,16 @@ local function hunt(h, r, now, people)
     call(r, now, t.x, t.y, t.z, now - t.seen > 10 and 4 or 0, 4)
 end
 
+-- Is it worth a look? What people do is, and whatever is loud. Not a door that breaks, a zombie that
+-- thumps, or a television left on
+local function interesting(radius, source)
+    if source and (instanceof(source, "IsoPlayer") or instanceof(source, "BaseVehicle")) then return true end
+    return radius >= LOUD and not (source and instanceof(source, "IsoZombie"))
+end
+
 -- Sounds the leader hears: it goes to them
 local function heard(x, y, z, radius, _, source)
-    if mine or not block or source and instanceof(source, "IsoZombie") then return end
+    if mine or not block or not interesting(radius, source) then return end
     for h, r in pairs(state) do
         local fx, fy = h.x, h.y
         if r.hunt then fx, fy = r.hunt.x, r.hunt.y end
