@@ -1,10 +1,13 @@
--- ProjectKhrusch: stairs that go in circles, a stairwell without a bottom, and the board that says which
--- stairs lead out.
+-- ProjectKhrusch: stairs that go in circles, and a stairwell without a bottom.
 --
 -- All stair halls look alike. So when a player sets foot on the flight from Б down to the ground floor, this
 -- moves him to the flight down to В, Г or Д, and he walks on. When he comes up on the roof, it moves him to
 -- the head of the flight up to В, Г or Д. Chance picks the floor each time. Only the letter on the wall gives
 -- it away, and on Г the stairwell is on his other side, because flights change sides with every floor.
+--
+-- Now and then the stairs do lead to the ground floor or the roof. The chance is the same on every staircase
+-- and at every try. To somebody who comes from the ground floor or from the roof, all stairs are ordinary
+-- ones. Zombies aren't moved.
 --
 -- It happens at the moment when the game changes to the next floor anyway, before it draws that floor. The
 -- game needs 0.2 seconds to light a floor nobody has looked at; going down, that is so on ordinary stairs
@@ -13,10 +16,6 @@
 -- Whoever climbs over the railing falls past more floors than there are. Each time he comes to the ground
 -- floor, this moves him up to another one, a few times over. Then he hits the ground as hard as somebody who
 -- fell there straight from where he jumped.
---
--- Staircases that lead out today (shared/ProjectKhrusch_OpenStairs.lua) are ordinary stairs with an ordinary
--- stairwell. To somebody who comes from the ground floor or from the roof, all stairs are ordinary ones.
--- Zombies aren't moved.
 --
 -- The player's own computer moves him. Nobody has tried this in multiplayer yet.
 
@@ -29,13 +28,18 @@ local WELL = 7                          -- the open well between them
 local FIRST_ROW, LAST_ROW = 6, 8
 local LAST = 5                          -- the last floor under the roof; the ground floor is 0
 local OUT = { 2, 3, 4 }                 -- floors where stairs that go in circles let people out
+local CHANCE = 20                       -- percent of the tries that lead out; a sandbox option too
 
 local remarks = {}                      -- player number -> what he will say when he stands on a floor
 
--- Which crossing a place belongs to, and where in its 64 x 64 squares
+local function chance()
+    local page = SandboxVars and SandboxVars.ProjectKhrusch
+    return page and tonumber(page.OpenStairs) or CHANCE
+end
+
+-- Where a place is in the 64 x 64 squares that begin with its crossing
 local function locate(x, y)
-    x, y = math.floor(x) - START, math.floor(y) - START
-    return math.floor(x / MODULE), math.floor(y / MODULE), x % MODULE, y % MODULE
+    return (math.floor(x) - START) % MODULE, (math.floor(y) - START) % MODULE
 end
 
 local function move(player, columns, floors)
@@ -67,14 +71,11 @@ local function column(floor)
     return COLUMN[floor % 2]
 end
 
--- Does this square of a flight go in circles for somebody who takes it now? Not if it isn't in a crossing:
--- markets and prisons have stairs of their own
-local function loops(sq, way)
-    local i, j, x, y = locate(sq:getX(), sq:getY())
-    if x ~= column(sq:getZ()) or y < FIRST_ROW or y > LAST_ROW then
-        return false
-    end
-    return not ProjectKhruschStairs.open(i, j, way) and not ProjectKhruschStairs.luck()
+-- Does this flight go in circles for somebody who takes it now? Not if it isn't in a crossing: markets and
+-- prisons have stairs of their own
+local function loops(sq)
+    local x, y = locate(sq:getX(), sq:getY())
+    return x == column(sq:getZ()) and y >= FIRST_ROW and y <= LAST_ROW and ZombRand(100) >= chance()
 end
 
 local function moveOnStairs(player, n, columns, floors)
@@ -98,7 +99,7 @@ local function onStairs(player, n, sq)
     if sq:HasStairs() then
         if from[n] == 1 and floor == 0 then     -- the first step down
             from[n] = nil
-            if loops(sq, "down") then
+            if loops(sq) then
                 local out = OUT[ZombRand(#OUT) + 1]
                 moveOnStairs(player, n, column(out) - column(floor), out - floor)
                 wonder(player, "IGUI_KhruschStairs_Down")
@@ -107,7 +108,7 @@ local function onStairs(player, n, sq)
         under[n] = floor == LAST and from[n] == LAST and sq or nil
         return
     end
-    if under[n] and floor == LAST + 1 and loops(under[n], "up") then      -- the last step up
+    if under[n] and floor == LAST + 1 and loops(under[n]) then      -- the last step up
         local out = OUT[ZombRand(#OUT) + 1]
         moveOnStairs(player, n, column(out - 1) - column(LAST), out - floor)
         wonder(player, "IGUI_KhruschStairs_Up")
@@ -128,7 +129,7 @@ local falls = {}                        -- player number -> { left, height } whi
 -- Is the player falling down a stairwell? Then this does it, and the game does the rest: how badly somebody
 -- is hurt depends on how fast he hits the ground
 local function onFall(player, n)
-    local i, j, x, y = locate(player:getX(), player:getY())
+    local x, y = locate(player:getX(), player:getY())
     local z, speed = player:getZ(), player:getLastFallSpeed()
     if speed <= 0 or x ~= WELL or y < FIRST_ROW or y > LAST_ROW then
         falls[n] = nil
@@ -136,8 +137,8 @@ local function onFall(player, n)
     end
     local fall = falls[n]
     if not fall then
-        local ends = ProjectKhruschStairs.open(i, j, "down")
-        fall = { left = not ends and ZombRand(PASSED[1], PASSED[2] + 1), height = math.ceil(z) }
+        local endless = chance() < 100          -- with 100 percent the stairs are ordinary ones, and so is this
+        fall = { left = endless and ZombRand(PASSED[1], PASSED[2] + 1), height = math.ceil(z) }
         falls[n] = fall
     end
     if not fall.left then
@@ -171,61 +172,32 @@ local function update(player, n)
     onStairs(player, n, sq)
 end
 
--- Not OnPlayerUpdate: that comes before the player's step, so the game would draw the wrong floor once
-Events.OnTick.Add(function()
+local function onTick()
     for n = 0, getNumActivePlayers() - 1 do
         local player = getSpecificPlayer(n)
         if player and not player:isDead() then
             update(player, n)
         end
     end
+end
+
+-- Not OnPlayerUpdate: that comes before the player's step, so the game would draw the wrong floor once
+Events.OnGameStart.Add(function()
+    Events.OnTick.Remove(onTick)
+    if string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) then
+        Events.OnTick.Add(onTick)
+    end
 end)
 
 -- ---------------------------------------------------------------------------------------
--- The board
+-- The board on the walls of civil defense centers and housing offices: a schedule that nobody can keep
 -- ---------------------------------------------------------------------------------------
 local BOARD, FIRST_TILE, LAST_TILE = "khrusch_posters_01_", 16, 19
-local AROUND = 4                        -- how far the crossings on a board are
-local LISTED = { down = 5, up = 3 }     -- how many it lists
 
--- "way" -> names of open staircases, the nearest first
-local function openNear(x, y)
-    local rows = luautils.split(getText("MapLabel_KhruschRows"), " ")
-    local columns = luautils.split(getText("MapLabel_KhruschColumns"), " ")
-    local ci, cj = (x - START - 7) / MODULE, (y - START - 7) / MODULE
-    local found = {}
-    for i = 0, #columns - 1 do
-        for j = 0, #rows - 1 do
-            local far = math.max(math.abs(i - ci), math.abs(j - cj))
-            if far <= AROUND then
-                found[#found + 1] = { i = i, j = j, far = math.abs(i - ci) + math.abs(j - cj),
-                    name = rows[j + 1] .. "-" .. columns[i + 1] }
-            end
-        end
-    end
-    table.sort(found, function(a, b) return a.far < b.far or a.far == b.far and a.name < b.name end)
-    local open = { down = {}, up = {} }
-    for way, names in pairs(open) do
-        for _, c in ipairs(found) do
-            if #names < LISTED[way] and ProjectKhruschStairs.open(c.i, c.j, way) then
-                names[#names + 1] = c.name
-            end
-        end
-    end
-    return open
-end
-
-local function read(player, sq)
-    local open = openNear(sq:getX(), sq:getY())
-    local function list(names)
-        return #names > 0 and table.concat(names, " <LINE> ") or getText("IGUI_KhruschExits_None")
-    end
+local function read(player)
     local text = " <CENTRE> <SIZE:large> " .. getText("IGUI_KhruschExits_Title") ..
-        " <LINE> <SIZE:medium> " .. getText("IGUI_KhruschExits_Today") ..
-        " <LINE> <LINE> <RGB:0.6,0.8,0.6> " .. getText("IGUI_KhruschExits_Down") ..
-        " <LINE> <RGB:1,1,1> " .. list(open.down) ..
-        " <LINE> <LINE> <RGB:0.6,0.8,0.6> " .. getText("IGUI_KhruschExits_Up") ..
-        " <LINE> <RGB:1,1,1> " .. list(open.up)
+        " <LINE> <LINE> <SIZE:medium> " .. getText("IGUI_KhruschExits_Text") ..
+        " <LINE> <LINE> <RGB:0.6,0.8,0.6> " .. getText("IGUI_KhruschExits_Pencil")
     local w, h, n = 420, 200, player:getPlayerNum()
     local window = ISModalRichText:new(getPlayerScreenLeft(n) + (getPlayerScreenWidth(n) - w) / 2,
         getPlayerScreenTop(n) + (getPlayerScreenHeight(n) - h) / 2, w, h, text, false, nil, nil, n)
@@ -248,10 +220,10 @@ end
 
 local function onRead(player, sq)
     if player:DistToSquared(sq:getX() + 0.5, sq:getY() + 0.5) < 4 then
-        read(player, sq)
+        read(player)
     else
         local walk = ISWalkToTimedAction:new(player, sq)
-        walk:setOnComplete(read, player, sq)
+        walk:setOnComplete(read, player)
         ISTimedActionQueue.clear(player)
         ISTimedActionQueue.add(walk)
     end

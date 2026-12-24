@@ -37,11 +37,10 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    The stairwell: face the railing and hold E to climb over it. You fall past eight floors or more and
    land on А. From Б that hurts a little, from Г more, from Д or Е it kills. A sheet rope can be tied
    to the railing.
-   One staircase in five leads to the ground floor, and one in five to the roof; which ones changes
-   at midnight. The board "ГРАФИК ВЫХОДОВ" on the wall of a housing office (ЖЭК) or a civil defense
-   center (ШТАБ ГО) lists the ones nearby: right-click it and read. Is what it says true? From the
-   ground floor and the roof every staircase works as usual. Stairs that go in circles let you out
-   anyway in one try out of twenty. The sandbox page "Khrusch" sets both numbers.
+   In one try out of five, on any staircase, they lead to the ground floor or the roof instead; the
+   sandbox page "Khrusch" sets the chance. From the ground floor and the roof every staircase works as
+   usual. The board "ГРАФИК ВЫХОДОВ" on the wall of a housing office (ЖЭК) or a civil defense center
+   (ШТАБ ГО) can be read: right-click it.
 7. Outside: the outer crossings have entrances on the ground floor, and every wing has a passage
    to the courtyards on either side of it, through doors you can see through. Barred windows
    can't be broken or climbed through.

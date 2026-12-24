@@ -6,8 +6,6 @@
     "Sandbox_ProjectKhrusch_HordeSize_tooltip": "About how many zombies a horde settles at. A bigger one loses followers faster than it finds new ones, so it shrinks again. The bigger a horde, the better it sees, hears and remembers.",
     "Sandbox_ProjectKhrusch_HordeStart": "First horde after (hours)",
     "Sandbox_ProjectKhrusch_HordeStart_tooltip": "Hours into the world before the first horde sets out. The others follow an hour apart.",
-    "Sandbox_ProjectKhrusch_OpenStairs": "Stairs that lead out (percent)",
-    "Sandbox_ProjectKhrusch_OpenStairs_tooltip": "The stairs go in circles: down from the second floor or up from the last one, people come out somewhere in between. Every day this many staircases lead to the ground floor instead, and as many to the roof. Boards in civil defense centers and housing offices say which. 100: ordinary stairs.",
-    "Sandbox_ProjectKhrusch_StairsLuck": "Luck on the other stairs (percent)",
-    "Sandbox_ProjectKhrusch_StairsLuck_tooltip": "How often stairs that go in circles let somebody out anyway. The game rolls for it each time he takes them."
+    "Sandbox_ProjectKhrusch_OpenStairs": "Chance to get out by the stairs (percent)",
+    "Sandbox_ProjectKhrusch_OpenStairs_tooltip": "The stairs go in circles: down from the second floor or up from the last one, people usually come out somewhere in between. This is their chance to reach the ground floor or the roof instead, each time they try. 100: ordinary stairs."
 }
