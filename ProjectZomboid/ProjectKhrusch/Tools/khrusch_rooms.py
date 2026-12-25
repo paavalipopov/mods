@@ -834,6 +834,159 @@ def riotgear(r):
 
 
 # ---------------------------------------------------------------------------------------
+# Offices: the administration of the block, and the design bureau that planned it
+# ---------------------------------------------------------------------------------------
+def _desks(r, side, on=(), at=None, start=1, gap=1, n=99):
+    """Office desks side by side with a chair at each, and things on them in turns."""
+    away = {"N": (0, 1), "S": (0, -1), "W": (1, 0), "E": (-1, 0)}[side]
+    for k, (x, y) in enumerate(r.line(K.OFFICE_DESK, side, at=at, start=start, gap=gap, n=n)):
+        r.put(K.OFFICE_CHAIR, OPPOSITE[side], x + away[0], y + away[1])
+        if on and on[k % len(on)]:
+            r.on(on[k % len(on)], side, x, y)
+
+
+def accounts(r):
+    """Two rows of desks, cards on everybody, a safe."""
+    r.line(K.SAFE, "W", n=1, cover=True)
+    r.line(K.FILES_CREAM, "E", n=3)
+    _desks(r, "N", (K.TYPEWRITER, K.PHONE_BLACK, K.LIBRARY_LAMP))
+    _desks(r, "N", (K.LIBRARY_LAMP, None, K.TYPEWRITER), at=3 if r.door[1] else 4, start=2)
+    r.line(K.FILES_CREAM, "W", start=1)
+    r.hang(K.CLOCK, "W")
+    r.some([kit.PLANT], 1)
+
+
+def cashdesk(r):
+    """Where wages were paid out, behind a counter with a window."""
+    r.line(K.BANK_WINDOW, "N", at=3 if r.door[1] else 2, start=0, stop=r.w - 1)
+    r.line(K.SAFE, "N", n=2, cover=True)
+    _desks(r, "N", (K.REGISTER,), start=3, n=1)
+    r.line(K.FILES, "W", start=1, n=1)
+
+
+def personnel(r):
+    r.line(K.FILES, "N")
+    r.line(K.FILES, "W", start=1, n=3)
+    r.line(K.SHOP_COUNTER, "N", at=3 if r.door[1] else 2, start=3, stop=r.w)
+    _desks(r, "E", (K.TYPEWRITER,), start=1, n=1)
+    r.hang(K.CLOCK, "W")
+
+
+def typists(r):
+    """Rows of typewriters. Each still has the page in it."""
+    for at in (0, 2, 4) if r.door[1] == 0 else (0, 2):
+        _desks(r, "N", (K.TYPEWRITER,), at=at, start=1 + (at == 2), gap=1)
+    r.line(kit.BOOKCASE, "E", n=2, cover=True)
+    r.hang(K.CLOCK, "W")
+    r.some([kit.PLANT], 1)
+
+
+def secretary(r):
+    _desks(r, "N", (K.TYPEWRITER,), start=1, n=1)
+    r.line(K.FILES_CREAM, "N", n=2)
+    r.line(K.WAITING_SEATS, "E", n=1, start=1)
+    r.line(K.WAITING_SEATS, "W", n=1, start=1)
+    r.hang(K.COAT_HOOKS, "N", n=2, gap=0)
+    r.hang(K.CLOCK, "W")
+    r.some([kit.PLANT], 2)
+
+
+def director(r):
+    """A desk, a long table set against it for the others, a safe, a bust, books nobody opened."""
+    r.line(kit.BOOKCASE, "W", n=2)
+    r.line(K.SAFE, "W", n=1, cover=True)
+    r.lay(K.PERSIAN_RUGS[2], 3, 2)
+    if r.put(kit.DESK, "E", 3, 2):
+        r.on(K.PHONE_RED, "E", 3, 2)
+        r.on(K.PHONE_BLACK, "E", 3, 3)
+        r.put(K.CHESTERFIELD, "W", 2, 2)
+    for x in (5, 7):
+        r.seat(K.RED_TABLE, "N", x, 2, K.FANCY_CHAIR)
+    r.line(K.CHESTERFIELD, "E", start=1, gap=1, n=2)
+    r.line(kit.SIDEBOARD, "N", n=1)
+    r.put(K.BUST, "N", r.w - 3, 0, cover=True) or r.put(K.BUST, "N", r.w - 4, 0, cover=True)
+    r.hang(K.RED_BANNER, "W", start=1)
+    r.hang(K.CLOCK, "N")
+    r.some([kit.PLANT], 2)
+
+
+def meetings(r):
+    """A long table under a red banner, a lectern, rows of chairs."""
+    r.hang(K.RED_BANNER, "W", n=2, start=1, gap=1)
+    r.put(K.BUST, "W", 0, 0, cover=True) or r.put(K.BUST, "W", 0, r.h - 1, cover=True)
+    if r.put(K.RED_TABLE, "W", 2, 2):
+        for y in (2, 3):
+            r.put(K.FANCY_CHAIR, "W", 1, y)
+    r.put(K.LECTERN, "W", 2, 0 if r.door[1] else 5) or r.put(K.LECTERN, "W", 2, 4)
+    for x in range(5, r.w - 1, 2):
+        r.line(K.FANCY_CHAIR, "E", at=x, start=0 if r.door[1] else 1, stop=r.h if r.door[1] == 0 else r.h - 1)
+    r.hang(K.CLOCK, "N")
+
+
+def drawingoffice(r):
+    """A hall of drawing boards, a stool before each. What is on them is one plan, over and over."""
+    r.line(K.FILES, "W", n=2)
+    r.line(kit.METAL_SHELF, "E", n=1, cover=True)
+    rows = (0, 3) if r.door[1] else (1, 4)
+    for q, y in enumerate(rows):
+        for x in range(2 + q, r.w - 2, 3):
+            if r.put(K.DRAWING_BOARD, "N", x, y, cover=True):
+                r.put(K.BAR_STOOL, "S", x, y + 1)
+    r.hang(kit.POSTERS["plan of the block"], "W", start=1)
+    r.hang(kit.POSTERS["plan of the block"], "N", start=r.w // 2)
+    r.hang(K.CLOCK, "N", start=2)
+
+
+def engineer(r):
+    _desks(r, "W", (K.PHONE_BLACK,), start=1, n=1)
+    r.put(K.DRAWING_BOARD, "N", 3, 0, cover=True) or r.put(K.DRAWING_BOARD, "N", 4, 0, cover=True)
+    r.line(kit.BOOKCASE, "E", n=3)
+    r.line(K.SAFE, "W", n=1, cover=True)
+    r.hang(kit.POSTERS["plan of the block"], "N", start=1) or r.hang(K.CLOCK, "W")
+    r.some([kit.PLANT], 1)
+
+
+def copying(r):
+    """Drawings were copied here with ammonia, which is why it still smells."""
+    r.line(kit.STEEL_BENCH, "N", n=2, gap=1)
+    r.line(kit.BARREL, "W", start=1, n=2)
+    r.line(kit.FOLDING_TABLE, "N", at=2, start=2, n=1)
+    r.line(kit.METAL_SHELF, "E", n=2, cover=True)
+    r.line(K.FILES, "N", n=1)
+
+
+def computing(r):
+    """One computer. It takes up the whole room."""
+    r.line(K.TAPE_CABINET, "N", start=1, n=r.w // 3, cover=True)
+    r.line(K.LOGIC_CABINET, "N", cover=True)
+    r.line(K.LOGIC_CABINET, "W", start=1, cover=True)
+    y = 3 if r.door[1] else 2
+    for x, yy in r.line(K.CONSOLE, "S", at=y, start=5, n=3):
+        r.put(K.OFFICE_CHAIR, "N", x, yy - 1) or r.put(K.OFFICE_CHAIR, "S", x, yy + 1)
+    _desks(r, "N", (K.TYPEWRITER, K.PHONE_BLACK), at=y, start=10, gap=2, n=2)
+    r.line(K.FILES, "E", n=3)
+    r.hang(K.CLOCK, "W")
+
+
+def drawings(r):
+    archive(r)
+    r.hang(kit.POSTERS["plan of the block"], "W", start=1)
+
+
+def models(r):
+    """The block in miniature. On the shelves there is more of it."""
+    r.put(K.BLOCK_MODEL, "N", 3, 2)
+    r.line(kit.METAL_SHELF, "N", n=2, cover=True)
+    r.line(kit.WORKBENCH, "N", n=1)
+    r.put(K.BLOCK_MODEL, "S", r.w - 6, 2)
+    r.line(K.WIDE_SHELF, "W", start=1, n=1)
+    r.line(kit.TOOL_CABINET, "E", n=1)
+    for x, y in r.line(K.WHITE_TABLE, "S", n=2, gap=2):
+        r.put(K.BAR_STOOL, "N", x, y - 1)
+    r.hang(kit.POSTERS["plan of the block"], "N", start=r.w // 2)
+
+
+# ---------------------------------------------------------------------------------------
 # Baths, club, post, housing office, dormitory
 # ---------------------------------------------------------------------------------------
 def showers(r):
@@ -1166,6 +1319,20 @@ KINDS = {
     "generator": ("Generator room", "technical", (180, 160, 90), W_CONCRETE, kit.F_UTILITY, generator),
     "rescue": ("Rescue equipment", "khruschrescue", (210, 150, 90), W_CONCRETE, kit.F_UTILITY, rescue),
     "riotgear": ("Riot gear", "khruschriotgear", (200, 110, 100), W_CONCRETE, kit.F_UTILITY, riotgear),
+    # Offices
+    "accounts": ("Accounts", "office", (210, 190, 140), PAINT, F_BROWN, accounts),
+    "cashdesk": ("Cash desk", "office", (200, 210, 160), PAINT, F_GREY, cashdesk),
+    "personnel": ("Personnel", "officestorage", (190, 180, 150), PAINT, F_BROWN, personnel),
+    "typists": ("Typists", "office", (220, 200, 170), PAINT, F_BROWN, typists),
+    "secretary": ("Secretary", "office", (210, 200, 170), PAINT, F_PARQUET, secretary),
+    "director": ("Director's office", "office", (200, 150, 120), kit.W_PANELS, F_PARQUET, director),
+    "meetings": ("Meeting hall", "office", (210, 140, 130), PAINT, F_PARQUET, meetings),
+    "drawingoffice": ("Drawing office", "office", (220, 200, 160), PAINT, F_BOARDS, drawingoffice),
+    "engineer": ("Chief engineer", "office", (200, 170, 140), PAINT, F_PARQUET, engineer),
+    "copying": ("Copying room", "officestorage", (170, 180, 190), W_GREY_TILES, F_GREY, copying),
+    "computing": ("Computer hall", "controlroom", (160, 180, 200), PAINT, F_GREY, computing),
+    "drawings": ("Drawings", "officestorage", (180, 170, 140), PAINT, F_BROWN, drawings),
+    "models": ("Model room", "office", (200, 190, 150), PAINT, F_BOARDS, models),
     # Baths
     "changing": ("Changing room", "changeroom", (120, 200, 200), W_GREY_TILES, kit.F_LAUNDRY, lockers),
     "showers": ("Wash room", "bathroom", (120, 200, 230), W_TILES, kit.F_BATH, showers),

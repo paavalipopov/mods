@@ -49,6 +49,10 @@ FLOORS = {
                       S=[("dorm", 1), ("dorm", 1), ("showers", 1), ("dorm", 1), ("dorm", 1), ("dorm", 1),
                          ("staff", 1)]),
     "rich": dict(own="rich", part=0),           # khrusch_rich.py
+    "offices": dict(N=[("accounts", 2), ("cashdesk", 1), ("secretary", 1), ("director", 2), ("wc", 1)],
+                    S=[("personnel", 1), ("typists", 2), ("meetings", 2), ("archive", 1), ("staff", 1)]),
+    "bureau": dict(N=[("drawingoffice", 4), ("engineer", 1), ("copying", 1), ("wc", 1)],
+                   S=[("computing", 3), ("drawings", 1), ("models", 2), ("staff", 1)]),
 }
 
 WINGS = {               # from the ground to the roof
@@ -102,11 +106,12 @@ DEFENSE = [spec.get("title") for spec in WINGS["police"]].index("defense")     #
 MARKET = [dict(own="market", part=0), dict(own="market", part=1)]
 PAINT_OF = {"kindergarten": "ochre", "canteen": "ochre", "library": "brown", "baths": "sky",
             "housing": "slate", "club": "brown", "services": "ochre", "post": "sky", "dormitory": "brown",
-            "hospital": "mint", "school": "sky", "police": "slate", "market": "ochre", "rich": "brown"}
+            "hospital": "mint", "school": "sky", "police": "slate", "market": "ochre", "rich": "brown",
+            "offices": "brown", "bureau": "sky"}
 # What is painted beside a room's door, where that isn't its kind; None: nothing
 PLATE_OF = {"library": None, "coldstore": "store", "drystore": "store", "schoolstore": "store",
             "policearchive": "archive", "cloak": "cloakroom", "sorting": "store", "gymstore": "store",
-            "changing": "cloakroom"}
+            "changing": "cloakroom", "director": "principal"}
 
 
 def stories(place, floors):
@@ -363,16 +368,16 @@ def market(s, part, _=0):
         p.furniture(kit.EMERGENCY_LAMP, "S", x, last)
 
 
-def kiosk(s, x, tag):
-    """A glazed box of 3 x 2 on the south side of the aisle, clear of the shops' doors."""
+def kiosk(s, x, tag, y=8):
+    """A glazed box of 3 x 2. In a market it stands on the south side of the aisle, clear of the shops' doors."""
     kind = s.rng.choice(list(KIOSKS))
     internal, goods = KIOSKS[kind]
     p = s.p
-    p.fill(Room(f"{kind} {tag}", internal, (230, 190, 120), kit.W_UTILITY, kit.F_UTILITY), x, 8, 3, 2)
-    p.door(x, 9, "W", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
+    p.fill(Room(f"{kind} {tag}", internal, (230, 190, 120), kit.W_UTILITY, kit.F_UTILITY), x, y, 3, 2)
+    p.door(x, y + 1, "W", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
     for i in range(3):
-        p.window(x + i, 8, "N", tile=kit.WINDOW_METAL, curtains=None)
-    q = Place(p.f, *p.rect(x, 8, 3, 2)[:2], 3, 2, swap=p.sw)
+        p.window(x + i, y, "N", tile=kit.WINDOW_METAL, curtains=None)
+    q = Place(p.f, *p.rect(x, y, 3, 2)[:2], 3, 2, swap=p.sw)
     fit = rooms.Fit(q, 3, 2, [(0, 1, "W")], s.rng)
     fit.put(K.SHOP_COUNTER, "S", 0, 0)
     fit.on(K.REGISTER, "S", 0, 0)
@@ -521,7 +526,7 @@ OWN = {"market": market, "gym": gym, "assembly": assembly, "cells": cells,
 CROWDS = {"hospital": "Hospital", "school": "School", "police": "Police", "defense": "Defense",
           "market": "Market", "rich": "Rich", "kindergarten": "Kindergarten", "canteen": "Canteen",
           "library": "Library", "baths": "Baths", "housing": "Housing", "club": "Club", "services": "Services",
-          "post": "Post", "dormitory": "Dormitory"}
+          "post": "Post", "dormitory": "Dormitory", "offices": "Offices", "bureau": "Bureau"}
 
 
 def crowd(place, part, floors):
