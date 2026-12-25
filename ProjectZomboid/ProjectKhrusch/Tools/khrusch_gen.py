@@ -113,16 +113,34 @@ class Place:
 #   5  H H H H H B B
 #          ^ entrance on the south edge of (2, 5)
 # ---------------------------------------------------------------------------------------
-# "chair": nothing but a chair in the middle of the room (see wing's `alike`)
-STORIES = ("normal", "poor", "empty", "abandoned", "chair")
+# "chair": nothing but a chair in the middle of the room (see wing's `alike`). The last three are for
+# khrusch_odd.py
+STORIES = ("normal", "poor", "empty", "abandoned", "chair", "bare", "shell", "burnt")
+GONE = dict(tile=kit.NO_DOOR, frame=kit.NO_DOOR)
+P_CHARRED = 0.75                 # how much of what can't burn away a fire leaves standing
 
 
-def flat(p, R, rng, story="normal", bars=False):
+class Ashes(Place):
+    """A Place where furniture arrives as a fire has left it: charred, or not at all."""
+
+    def __init__(self, p, rng):
+        vars(self).update(vars(p), rng=rng)
+
+    def furniture(self, item, side, x, y):
+        left = kit.CHARRED.get(item.label)
+        if left and self.rng.random() < P_CHARRED:
+            super().furniture(left, side, x, y)
+
+
+def flat(p, R, rng, story="normal", bars=False, entrance=True, ways=False):
     """Draw one flat; rng picks the furniture variant.
 
     - story: "normal", "poor" (mattresses, boxes, little else), "empty" (only the
-      bathroom and kitchen fittings), "abandoned" (what was left behind, plus junk) or "chair".
+      bathroom and kitchen fittings), "abandoned" (what was left behind, plus junk), "chair", "bare" (not
+      even the fittings), "shell" (nor doors) or "burnt".
     - bars: grilles on the windows (ground floor).
+    - entrance: False if no door leads to the corridor.
+    - ways: nothing stands where people have knocked holes in the walls to the next flats.
     """
     p.fill(R["living"], 0, 0, 4, 4)
     p.fill(R["kitchen"], 4, 0, 3, 4)
@@ -130,41 +148,50 @@ def flat(p, R, rng, story="normal", bars=False):
     p.fill(R["bath"], 5, 4, 2, 2)
 
     odds = kit.DOOR_ODDS.get(story, kit.DOOR_ODDS[None])
-    entrance = kit.DOORS_FLAT[rng.choices(list(odds), list(odds.values()))[0]]
-    p.door(2, 5, "S", tile=entrance, frame=kit.FRAME_DARK)        # entrance
-    p.door(1, 4, "N")                                              # hall -> living room
-    p.door(4, 4, "N")                                              # hall -> kitchen
-    p.door(5, 4, "W")                                              # hall -> bathroom
+    steel = kit.DOORS_FLAT[rng.choices(list(odds), list(odds.values()))[0]]
+    inner = GONE if story in ("shell", "burnt") else {}
+    if entrance:
+        gone = story == "shell" or story == "burnt" and rng.random() < 0.6
+        p.door(2, 5, "S", **(GONE if gone else dict(tile=steel, frame=kit.FRAME_DARK)))
+    p.door(1, 4, "N", **inner)                                     # hall -> living room
+    p.door(4, 4, "N", **inner)                                     # hall -> kitchen
+    p.door(5, 4, "W", **inner)                                     # hall -> bathroom
     sun = rng.choice(["left", "right"]) if bars else None
-    windows = wide_window(p, 1, 0, "N", sun) + [narrow_window(p, 5, 0, "N", sun)]
+    glass = story != "burnt"
+    windows = wide_window(p, 1, 0, "N", sun, glass) + [narrow_window(p, 5, 0, "N", sun, glass)]
 
+    if story == "burnt":
+        p = Ashes(p, rng)
     # Bathroom and kitchen fittings stay in every flat
-    bathroom(p, rng)
     row = kitchen_row(p)
-    p.furniture(kit.STOVE, "E", 6, row[1])
-    p.furniture(kit.COUNTER, "E", 6, row[2])
-    p.furniture(kit.KITCHEN_SINK, "E", 6, row[2])
-    p.furniture(kit.COUNTER, "E", 6, row[3])
+    if story not in ("bare", "shell"):
+        bathroom(p, rng)
+        p.furniture(kit.STOVE, "E", 6, row[1])
+        p.furniture(kit.COUNTER, "E", 6, row[2])
+        p.furniture(kit.KITCHEN_SINK, "E", 6, row[2])
+        p.furniture(kit.COUNTER, "E", 6, row[3])
 
-    if story == "normal":
+    if story in ("normal", "burnt"):
         living_room(p, rng)
-        kitchen(p)
-        hall(p, rng)
+        kitchen(p, not ways)
+        if not ways:
+            hall(p, rng)
     elif story == "poor":
         poor_flat(p, rng)
     elif story == "abandoned":
         abandoned_flat(p, rng)
     elif story == "chair":
         p.furniture(kit.CHAIR, "N", 2, 1)
-    elif story != "empty":
+    elif story not in STORIES:
         raise ValueError(f"unknown flat story {story}")
     hang_curtains(windows, rng, story)
 
     # A light switch in every room, near its door and in sight (see switches.py)
-    switches.place_in(p, 0, 4, 5, 2, (2, 5))
-    switches.place_in(p, 0, 0, 4, 4, (1, 3))
-    switches.place_in(p, 4, 0, 3, 4, (4, 3))
-    switches.place_in(p, 5, 4, 2, 2, (5, 4))
+    if story not in ("shell", "burnt"):
+        switches.place_in(p, 0, 4, 5, 2, (2, 5))
+        switches.place_in(p, 0, 0, 4, 4, (1, 3))
+        switches.place_in(p, 4, 0, 3, 4, (4, 3))
+        switches.place_in(p, 5, 4, 2, 2, (5, 4))
 
 
 def _from_street(p, side):
@@ -172,23 +199,28 @@ def _from_street(p, side):
     return p.side(side) in "SE"
 
 
-def wide_window(p, lx, ly, side, sun=None):
+def wide_window(p, lx, ly, side, sun=None, glass=True):
     """The window two squares wide, in local squares (lx, ly) and (lx + 1, ly).
     sun: the corner where the rays of its grille start, "left" or "right"; None for no grille."""
     edges = [p.edge(lx, ly, side), p.edge(lx + 1, ly, side)]
     edges.sort(key=lambda e: e[0] if e[2] == "N" else -e[1])      # half A comes first
-    tiles = [kit.WINDOW_BARRED[h, sun, _from_street(p, side)] if sun else kit.WINDOW_WIDE[h]
-             for h in "AB"]
+    tiles = [kit.WINDOW_BARRED[h, sun, _from_street(p, side)] if sun else
+             (kit.WINDOW_WIDE if glass else kit.WINDOW_CHARRED)[h] for h in "AB"]
     return [p.f.window(x, y, d, tile=t) for t, (x, y, d) in zip(tiles, edges)]
 
 
-def narrow_window(p, lx, ly, side, sun=None):
-    tile = kit.WINDOW_BARRED["C", sun, _from_street(p, side)] if sun else kit.WINDOW
+def narrow_window(p, lx, ly, side, sun=None, glass=True):
+    tile = (kit.WINDOW_BARRED["C", sun, _from_street(p, side)] if sun else
+            kit.WINDOW if glass else kit.WINDOW_CHARRED["C"])
     return p.window(lx, ly, side, tile=tile, curtains=None)
 
 
 def hang_curtains(windows, rng, story):
     """Closed, drawn back or none: the same for both halves of the wide window."""
+    if story in ("bare", "shell", "burnt"):
+        for w in windows:
+            w.curtains = None
+        return
     odds = {"normal": (35, 50, 15), "poor": (25, 25, 50)}.get(story, (5, 15, 80))
     living, kitchen = (rng.choices(["closed", "open", None], odds)[0] for _ in range(2))
     for h, w in zip("AB", windows):
@@ -308,13 +340,14 @@ def kitchen_row(p):
     return (0, 1, 2, 3) if p.side("N") in "NW" else (3, 2, 1, 0)
 
 
-def kitchen(p):
+def kitchen(p, fridge=True):
     """Furnish the 3 x 4 kitchen (door on the south side of (4, 3)), as Pavel laid it out (Dec 23).
 
     - One long wall: fridge, stove, sink and a worktop to cut on. flat() adds the last three to
       every flat.
     - The other: a chair, a table and a chair in one line, clear of the door."""
-    p.furniture(kit.FRIDGE, "E", 6, kitchen_row(p)[0])
+    if fridge:
+        p.furniture(kit.FRIDGE, "E", 6, kitchen_row(p)[0])
     p.furniture(kit.CHAIR, "N", 4, 0)
     p.furniture(kit.KITCHEN_TABLE, "W", 4, 1)
     p.furniture(kit.CHAIR, "S", 4, 2)
@@ -581,7 +614,7 @@ def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=N
                 continue
             story = (stories or {}).get((side, i), "normal")
             flat(flat_place(f, x0, y0, side, i, vertical, bool(alike)), flat_rooms[side, i], rng, story, bars)
-            if alike or story != "empty" and rng.random() < 0.3:
+            if alike or story not in ("empty", "bare", "burnt") and rng.random() < 0.3:
                 w.furniture(kit.RAG_MAT, side, flat_door(i, bool(alike)),
                             FLAT_D if side == "N" else FLAT_D + CORRIDOR - 1)
 

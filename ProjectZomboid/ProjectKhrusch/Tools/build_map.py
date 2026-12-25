@@ -226,6 +226,7 @@ def main():
         "flat_stories": dict(KB.flat_stories(plan)),
         "wing_floor_themes": dict(Counter(plan.themes.values())),
         "places": dict(Counter(kind for kind, *_ in plan.listing)),
+        "odd_floors": dict(Counter(plan.odd.values()), alike=len(plan.alike)),
         "spawn_points": len(spawns), "starts": {name: len(spots) for name, spots in plan.starts().items()},
         "cells": infos,
         "bytes": sum(os.path.getsize(os.path.join(MAP_DIR, f)) for f in os.listdir(MAP_DIR)),

@@ -17,6 +17,8 @@ around it, planned as a whole and built one 256 x 256 cell at a time.
     (khrusch_farm.py).
   - Whole wings are clinics, schools and police stations; some floors of others are markets, kindergartens,
     canteens and so on (khrusch_places.py). Block.places says which.
+  - In about every second wing one floor is strange or in ruins (khrusch_odd.py). Block.odd says which.
+    Together with the places that makes one floor in six something else than flats.
   - Every wing has a name, painted in its corridors and on the way to them (Block.name).
 """
 import random
@@ -25,6 +27,7 @@ from collections import Counter
 import kit
 import khrusch_factory as F
 import khrusch_farm
+import khrusch_odd as Odd
 import khrusch_places as P
 import tile_signs
 import khrusch_gen as G
@@ -39,7 +42,6 @@ P_POOR_FLOOR = 0.12              # one floor of a wing poor
 MIX_NORMAL = {"normal": 78, "poor": 8, "empty": 7, "abandoned": 7}
 MIX_POOR = {"poor": 80, "abandoned": 12, "empty": 8}
 SIDE_ROOMS = {"mailroom": 30, "watch": 35, "prams": 35}     # what stands beside a passage
-ALIKE = 5                        # floors where every flat is the same, but for one
 P_POINTER, POINT_TO = 0.55, 5    # corridors that say where something is: one of the nearest so many places
 COURTS = 33                     # courtyards from west to east and from north to south on the map
 # How many of each place there are on 17 x 17 courtyards. Another block has its share of them, but at
@@ -47,7 +49,9 @@ COURTS = 33                     # courtyards from west to east and from north to
 FARMS = 8
 PLACES = {"hospital": 5, "police": 5, "school": 8, "market": 16, "kindergarten": 16, "canteen": 14,
           "library": 8, "baths": 10, "housing": 14, "club": 8, "services": 12, "post": 10, "dormitory": 16,
-          "rich": 12}
+          "rich": 12, "offices": 16, "bureau": 12}
+STRANGE, RUINED = 16, 34         # floors of each kind in khrusch_odd.py, one in a wing at the most
+ALIKE = 16                       # floors where every flat is the same, but for one
 # Places to start in, as the start screen lists them: (name, place, which of its floors). A whole wing on the
 # ground floor, because from there the stairs lead up floor by floor. The prison stands on top of the police
 STARTS = (("Clinic", "hospital", 0), ("School", "school", 0), ("Police station", "police", 0),
@@ -55,7 +59,7 @@ STARTS = (("Clinic", "hospital", 0), ("School", "school", 0), ("Police station",
           ("Kindergarten", "kindergarten", 0), ("Canteen", "canteen", 0), ("Library", "library", 0),
           ("Bathhouse", "baths", 0), ("Housing office", "housing", 0), ("House of culture", "club", 0),
           ("Repair shops", "services", 0), ("Post office", "post", 0), ("Dormitory", "dormitory", 0),
-          ("Better flats", "rich", 0))
+          ("Better flats", "rich", 0), ("Administration", "offices", 0), ("Design bureau", "bureau", 0))
 
 
 def block_size(courts):
@@ -72,6 +76,12 @@ def wing_list(courts):
 def wing_name(w):
     i, j, vertical = w
     return f"{'V' if vertical else 'H'}{i}.{j}"
+
+
+def wing_middle(w):
+    """In courtyards, from the north-west crossing."""
+    i, j, vertical = w
+    return (i, j + 0.5) if vertical else (i + 0.5, j)
 
 
 def court_wings(i, j):
@@ -109,8 +119,11 @@ class Block:
         if places:
             rng = self.rng("alike")
             free = [(w, lv) for w in self.wings for lv in range(1, floors) if (w, lv) not in self.places]
-            for spot in rng.sample(free, max(1, round(ALIKE * courts ** 2 / 17 ** 2))):
+            for spot in rng.sample(free, self._share(ALIKE)):
                 self.alike[spot] = rng.choice(tile_signs.FLATS)
+        self.odd = {}                   # (wing, floor) -> kind of floor in khrusch_odd.py
+        if places:
+            self._plan_odd()
         self.stories, self.themes = {}, {}
         for w in self.wings:
             self._plan_wing(w)
@@ -122,14 +135,18 @@ class Block:
     def rng(self, name):
         return random.Random(f"{self.seed}/{name}")
 
+    def _share(self, count):
+        """How many of something this block has, if there are `count` on 17 x 17 courtyards."""
+        return max(1, round(count * self.courts ** 2 / 17 ** 2))
+
     def _plan_wing(self, w):
         poor_wing = self.rng(f"{wing_name(w)}/theme").random() < P_POOR_WING
         for lv in range(self.floors):
             poor_floor = self.rng(f"{wing_name(w)}/{lv}/theme").random() < P_POOR_FLOOR
             theme = "poor wing" if poor_wing else "poor floor" if poor_floor else "mixed"
             mix = MIX_NORMAL if theme == "mixed" else MIX_POOR
-            if (w, lv) in self.places:
-                self.themes[w, lv] = "place"
+            if (w, lv) in self.places or (w, lv) in self.odd:
+                self.themes[w, lv] = "place" if (w, lv) in self.places else "odd"
                 continue
             if (w, lv) in self.alike:               # one flat is not like the others
                 self.themes[w, lv] = "mixed"
@@ -146,12 +163,11 @@ class Block:
     def _plan_places(self):
         """Spread farms and places over the block: each is the most remote of some random spots from the
         others of its kind, and keeps away from places of other kinds."""
-        share = self.courts ** 2 / 17 ** 2
         spots = []                                  # (x, y) of every place so far, in courtyards
 
         def choose(kind, count, options, where):
             rng, mine, out = self.rng(f"places/{kind}"), [], []
-            for _ in range(max(1, round(count * share))):
+            for _ in range(self._share(count)):
                 def remote(option):
                     x, y = where(option)
                     far = min((abs(x - a) + abs(y - b) for a, b in mine), default=self.courts)
@@ -166,10 +182,6 @@ class Block:
                 spots.append(where(best))
             return out
 
-        def middle(w):
-            i, j, vertical = w
-            return (i, j + 0.5) if vertical else (i + 0.5, j)
-
         factory = {(i + di, j + dj) for i, j in self.factories for di in (-1, 0, 1) for dj in (-1, 0, 1)}
         courts = [(i, j) for j in range(self.courts) for i in range(self.courts) if (i, j) not in factory]
         for i, j in choose("farm", FARMS, courts or [(0, 0)], lambda c: (c[0] + 0.5, c[1] + 0.5)):
@@ -181,7 +193,7 @@ class Block:
         for kind, count in PLACES.items():
             whole = kind in P.WINGS
             options = [w for w in self.wings if w not in used and not (w in by_farm and whole)]
-            for w in choose(kind, count, options, middle):
+            for w in choose(kind, count, options, wing_middle):
                 used.add(w)
                 high = len(P.stories(kind, self.floors))
                 rng = self.rng(f"{wing_name(w)}/{kind}")
@@ -194,6 +206,27 @@ class Block:
                 self.listing.append((kind, w, first))
                 for part in range(high):
                     self.places[w, first + part] = kind, part
+
+    def _plan_odd(self):
+        """Spread the floors of khrusch_odd.py: each goes to the one of some random wings that is the most remote
+        from the others of its kind."""
+        rng = self.rng("odd")
+        free = {w: [lv for lv in range(1, self.floors) if (w, lv) not in self.places and (w, lv) not in self.alike]
+                for w in self.wings}
+        wings = [w for w in self.wings if free[w]]
+        kinds = [kind for kind in Odd.KINDS for _ in range(self._share(RUINED if kind in Odd.RUINED else STRANGE))]
+        rng.shuffle(wings)
+        rng.shuffle(kinds)
+        mine = {kind: [] for kind in kinds}
+        for kind in kinds[:len(wings)]:
+            def remote(k):
+                x, y = wing_middle(wings[k])
+                return min((abs(x - a) + abs(y - b) for a, b in mine[kind]), default=0)
+            k = max(range(min(24, len(wings))), key=remote)
+            w, wings[k] = wings[k], wings[-1]
+            wings.pop()
+            mine[kind].append(wing_middle(w))
+            self.odd[w, rng.choice(free[w])] = kind
 
     def name(self, w):
         """The name of a wing: letters for how far south it is, a number for how far east, in half courtyards
@@ -244,9 +277,15 @@ class Block:
         """[(name, type, x, y, z, width, height)] for objects.lua: who the zombies of each place were, and
         the farms' animals."""
         out = []
-        for (w, lv), (place, part) in sorted(self.places.items()):
+
+        def whole(w, lv, crowd):
             size = (G.WING_D, WING_L) if w[2] else (WING_L, G.WING_D)
-            out.append((P.crowd(place, part, self.floors), "ZombiesType", *self.wing_at(w), lv, *size))
+            out.append((crowd, "ZombiesType", *self.wing_at(w), lv, *size))
+        for (w, lv), (place, part) in sorted(self.places.items()):
+            whole(w, lv, P.crowd(place, part, self.floors))
+        for (w, lv), kind in sorted(self.odd.items()):
+            if Odd.KINDS[kind].crowd:
+                whole(w, lv, Odd.KINDS[kind].crowd)
         for i, j in self.factories:
             x, y = self.crossing_at(i, j)
             out += [("Factory", "ZombiesType", x, y, lv, MODULE + CROSS, MODULE + CROSS)
@@ -336,13 +375,16 @@ class Block:
         for name, place, part in STARTS:
             out[name] = [corridor(w, lv) for (w, lv), what in sorted(self.places.items()) if what == (place, part)]
         out["Farm"] = [yard(i, j) for i, j in sorted(self.farms)]
-        out["Identical flats"] = [corridor(w, lv) for w, lv in sorted(self.alike)]
         out["Run-down wing"] = [corridor(w, lv) for (w, lv), theme in sorted(self.themes.items())
                                 if theme == "poor wing" and lv]
         courts = [(i, j) for j in range(self.courts) for i in range(self.courts)]
         out["Courtyard"] = [yard(*ij) for ij in courts if ij not in self.factories and ij not in self.farms]
         out["Roof"] = [(x + CROSS // 2, y + CROSS // 2 + 4, self.floors)     # before the door of a booth
                        for x, y in (self.crossing_at(i, j) for i, j in sorted(self.crossings))]
+        odd = {spec.start: [at for at, what in self.odd.items() if what == kind] for kind, spec in Odd.KINDS.items()}
+        odd["Strange: identical flats"] = self.alike
+        for name in sorted(odd, key=lambda name: name.startswith("Ruined")):
+            out[name] = [corridor(w, lv) for w, lv in sorted(odd[name])]
         return {name: spots for name, spots in out.items() if spots}
 
     def _near_factory(self, w, near):
@@ -426,6 +468,9 @@ def build_cell(plan, cx, cy, size=CELL):
                 if at:
                     P.lay_out(f, lv, *at, vertical, place, part, f"{plan.seed}/{name}", name, plan.name(w),
                               plan.floors)
+            elif at and (w, lv) in plan.odd:
+                Odd.lay_out(plan.odd[w, lv], f, lv, *at, vertical, f"{plan.seed}/{name}/{lv}", f"{name} {lv}",
+                            plan.name(w), paint)
             elif at:
                 dirty = plan.themes[w, lv] != "mixed"
                 stories = plan.stories[w, lv]
