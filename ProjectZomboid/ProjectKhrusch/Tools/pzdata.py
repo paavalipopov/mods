@@ -40,10 +40,12 @@ def _parse_tiledefs(path):
 
 
 class TileDefs:
-    def __init__(self, path=None):
-        path = path or paths.tile_definitions()
+    """What the game knows about its tiles, and about ours."""
+
+    def __init__(self):
+        files = paths.tile_definitions(), paths.plant_definitions()
         cache = os.path.join(paths.CACHE, "tiledefs.pkl")
-        stamp = os.path.getmtime(path)
+        stamp = [os.path.getmtime(path) for path in files]
         if os.path.exists(cache):
             with open(cache, "rb") as f:
                 st, sets = pickle.load(f)
@@ -51,7 +53,9 @@ class TileDefs:
                 self.sets = sets
                 self.add_mod_tiles()
                 return
-        self.sets = _parse_tiledefs(path)
+        self.sets = {}
+        for path in files:
+            self.sets.update(_parse_tiledefs(path))
         os.makedirs(paths.CACHE, exist_ok=True)
         with open(cache, "wb") as f:
             pickle.dump((stamp, self.sets), f)

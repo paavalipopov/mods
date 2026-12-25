@@ -11,7 +11,9 @@ west wall, facing east), as in BuildingEd.
 """
 import zlib
 
+import tile_models
 import tile_posters
+import tile_ruins
 import tile_signs
 import tile_steel
 from tbx import TileEntry, FurnitureTiles, Room
@@ -86,6 +88,7 @@ DIRTY_PAINTS = [_walls("interior_walls", "leaf paint, dirty", "khrusch_walls_01"
 PLACE_PAINTS = {paint: _walls("interior_walls", f"{paint} paint, whitewash", "khrusch_walls_01", base)
                 for paint, base in (("sky", 84), ("mint", 96), ("ochre", 100), ("slate", 112),
                                     ("brown", 116))}
+W_BURNT = _walls("interior_walls", "soot", "khrusch_walls_01", 132)                          # ours, after a fire
 PAINTS = [_walls("interior_walls", "off-white paint", "walls_interior_house_03", 20),
           _walls("interior_walls", "beige paint", "walls_interior_house_03", 32),
           _walls("interior_walls", "sage paint", "walls_interior_house_01", 20)]
@@ -109,9 +112,10 @@ W_BATH = BATH_TILES[0]
 # narrow one 2 each in khrusch_walls_03 (W, N), for the shop window 2 each in khrusch_walls_05
 _PLACE_WALLS = [*PLACE_PAINTS.values(), W_LAUNDRY, BATH_TILES[1]]
 _RICH_WALLS = [*RICH_WALLPAPERS, W_PANELS]
-WIDE_WALLS = [EXT_WALL] + WALLPAPERS + _PLACE_WALLS + [W_KITCHEN, W_UTILITY] + PAINTS + _RICH_WALLS
+WIDE_WALLS = ([EXT_WALL] + WALLPAPERS + _PLACE_WALLS + [W_KITCHEN, W_UTILITY] + PAINTS + _RICH_WALLS
+              + [W_BURNT] + BATH_TILES[::2])
 NARROW_WALLS = ([EXT_WALL, W_KITCHEN] + CORRIDOR_PAINTS + DIRTY_PAINTS + PAINTS[1:] + [W_UTILITY]
-                + _PLACE_WALLS + [PAINTS[0]] + WALLPAPERS + _RICH_WALLS)
+                + _PLACE_WALLS + [PAINTS[0]] + WALLPAPERS + _RICH_WALLS + [W_BURNT] + BATH_TILES[::2])
 FRONT_WALLS = [EXT_WALL, W_UTILITY, W_KITCHEN, W_LAUNDRY, CORRIDOR_PAINTS[0], DIRTY_PAINTS[1], *BATH_TILES,
                *PLACE_PAINTS.values(), *PAINTS]
 
@@ -200,6 +204,9 @@ F_KITCHEN = _e("floors", "dull grey linoleum",
                Floor="floors_interior_tilesandwood_01_022")
 F_BATH = _e("floors", "small grey tiles",
             Floor="location_shop_mall_01_022")
+# Ours: ground that lies inside the block (khrusch_odd.py), and what is left of a floor after a fire
+GROUND = {name: _e("floors", f"{name} indoors", Floor=f"khrusch_floors_02_{first:03d}")
+          for name, first in tile_ruins.ground_index().items()}
 
 # ---------------------------------------------------------------------------------------
 # Grime: dirt along the bottom of walls and the floor beside them
@@ -292,6 +299,10 @@ WINDOW_BARRED = {(h, sun, front): _e("windows", f"barred window {h}, sun {sun}",
                                      North=f"khrusch_windows_02_{24 * g + b + 1:03d}")
                  for g, (sun, front) in enumerate(GRILLE_KINDS)
                  for h, b in (("A", 0), ("B", 8), ("C", 16))}
+# What a fire leaves of them, and a doorway without a door
+WINDOW_CHARRED = {h: _e("windows", f"charred window frame, half {h}", West=f"khrusch_windows_01_{b:03d}",
+                        North=f"khrusch_windows_01_{b + 1:03d}") for h, b in (("A", 24), ("B", 26), ("C", 28))}
+NO_DOOR = _e("doors", "open doorway")
 CURTAINS_OURS = {(h, st): _e("curtains", f"white curtains {h}, {st}",       # C: narrow window
                              **{side: f"khrusch_curtains_01_{b + 4 * (st == 'open') + k:03d}"
                                 for k, side in enumerate(("West", "East", "North", "South"))})
@@ -657,6 +668,29 @@ STEELWORK = {name: _on_wall(name, "khrusch_steel_01", 2 * k, 1)
              for k, name in enumerate(tile_steel.STEELWORK)}
 POSTERS = {name: _on_wall(name, "khrusch_posters_01", first, squares)
            for name, (first, squares) in tile_posters.index().items()}
+RUINS = {name: _on_wall(name, "khrusch_ruins_01", 2 * k, 1) for k, name in enumerate(tile_ruins.ON_WALLS)}
+# What a fire leaves of vanilla's furniture (ours, blackened): pieces by name, and vanilla's tiles in our order
+CHARRED_FROM = []
+
+
+def _charred(item):
+    out = {}
+    for side, squares in item.entries.items():
+        for at, tile in squares.items():
+            if tile not in CHARRED_FROM:
+                CHARRED_FROM.append(tile)
+            out.setdefault(side, []).append((*at, f"khrusch_burnt_01_{CHARRED_FROM.index(tile):03d}"))
+    return _f(f"charred {item.label}", **out)
+
+
+CHARRED = {item.label: _charred(item) for item in (
+    STOVE, FRIDGE, TOILET, BATHTUB, SHOWER_TRAY, BATH_SINK, WASHER, BED_DOUBLE, BED_SINGLE, WARDROBE, SIDEBOARD,
+    BOOKCASE, DRESSER, SOFA, ARMCHAIR, TV, KITCHEN_TABLE, CHAIR)}
+# Furniture that vanilla doesn't have (tile_models.py)
+MODELS = {name: _f(name, **{side: [(i, j, f"khrusch_models_01_{tile_models.index()[name, side] + k:03d}")
+                                   for k, (i, j) in enumerate(tile_models.squares(name, side))]
+                            for side in tile_models.SIDES})
+          for name in tile_models.MODELS}
 
 # ---------------------------------------------------------------------------------------
 # Factory (khrusch_factory.py). Room names are vanilla ones with fitting loot lists:
@@ -801,7 +835,10 @@ GROUND_SOIL = ["blends_natural_01_64", "blends_natural_01_69", "blends_natural_0
 # ---------------------------------------------------------------------------------------
 VARIANTS = {f"khrusch_floors_01_{_v:03d}": ([f"khrusch_floors_01_{_v + _k:03d}" for _k in range(8)], _odds)
             for _v, _odds in ((0, [28, 28, 28, 4, 4, 2, 4, 2]), (8, [25, 25, 24, 5, 5, 6, 5, 5]))}
-for _p, _entry in enumerate(CORRIDOR_PAINTS + DIRTY_PAINTS + list(PLACE_PAINTS.values())):
+for _name, (_, _count, _, _odds) in tile_ruins.GROUND.items():
+    _first = tile_ruins.ground_index()[_name]
+    VARIANTS[GROUND[_name].tile("Floor")] = [f"khrusch_floors_02_{_first + _k:03d}" for _k in range(_count)], _odds
+for _p, _entry in enumerate(CORRIDOR_PAINTS + DIRTY_PAINTS + list(PLACE_PAINTS.values()) + [W_BURNT]):
     for _f_, _side in enumerate(("West", "North")):        # as in tile_walls.WEAR
         VARIANTS[_entry.tile(_side)] = (
             [_entry.tile(_side)] + [f"khrusch_walls_04_{10 * _p + 2 * _v + _f_:03d}" for _v in range(5)],

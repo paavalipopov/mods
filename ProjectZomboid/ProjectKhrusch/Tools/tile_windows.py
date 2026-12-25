@@ -22,6 +22,7 @@ GLASS = (153, 183, 193, 99)                 # vanilla's
 WHITE = {"W": (204, 201, 196), "N": (232, 229, 223)}    # frame paint on each wall
 SHADE = {"W": (150, 147, 142), "N": (176, 172, 166)}
 STATES = ("closed", "open", "smashed", "no glass")      # vanilla's tile offsets 0, 2, 4, 6
+CHARRED = "charred"                                     # one more: what a fire leaves, a frame without glass
 
 
 def _mask(facing, quads, ss=4):
@@ -75,6 +76,8 @@ def wide_window(facing, half, state, ss=4):
     """One half of the window. Everything is clipped to the opening, with hard edges."""
     p = on_wall(facing, ss)
     white, shade = WHITE[facing] + (255,), SHADE[facing] + (255,)
+    if state == CHARRED:
+        white, shade = (74, 68, 63, 255), (48, 44, 41, 255)
     size = (T.FRAME_W * ss, T.FRAME_H * ss)
     s0, s1 = OPENING[half]
     if facing == "N" and half in "AC":       # the frame starts where the reveal ends
@@ -285,7 +288,7 @@ def window_props(facing, half, state):
     if state == "closed":
         p.update({"window" + facing: "", "IsClosedState": "", "OpenTileOffset": "2",
                   "SmashedTileOffset": "4", "GlassRemovedOffset": "6"})
-    if state != "no glass":
+    if state not in ("no glass", CHARRED):
         p["MaterialType"] = "Glass_Light" if state == "smashed" else "Glass"
     return p
 

@@ -3,7 +3,7 @@ cells... Tiles are named like in kit.py; most groupings follow TileZed's Buildin
 
 Pieces that vanilla draws only for west and north walls stand against a wall we see; `free` ones look the
 same from behind, so they may turn any way."""
-from kit import _f
+from kit import MODELS, _f
 
 
 def _item(label, ts, W=None, N=None, E=None, S=None, deep=False, wall=False, free=False):
@@ -207,3 +207,94 @@ PERSIAN_RUGS = [_f(f"{colour} rug", layer="FloorFurniture", **{side: [
     for colour, b in (("mauve", 80), ("green", 88), ("red", 96), ("dark", 104))]
 PICTURES = [_item("picture", "walls_decoration_01", W=(w,), N=(n,), wall=True)
             for w, n in ((34, 35), (43, 42), (47, 46), (56, 57))]
+
+# Offices and the design bureau
+_CHURCH = "location_community_church_small_01"
+TYPEWRITER, DRAWING_BOARD, BLOCK_MODEL = MODELS["typewriter"], MODELS["drawing board"], MODELS["model of the block"]
+TAPE_CABINET, LOGIC_CABINET = MODELS["tape cabinet"], MODELS["logic cabinet"]
+SAFE = _item("safe", "location_business_bank_01", W=(43,), N=(42,), E=(45,), S=(44,))
+CONSOLE = _item("console", "appliances_com_01", W=(53,), N=(52,), E=(55,), S=(54,))
+BUST = _item("bust", "location_entertainment_gallery_02", W=(48,), N=(51,))
+LECTERN = _item("lectern", _CHURCH, W=(45,), N=(44,), E=(47,), S=(46,))
+RED_BANNER = _item("red banner", _CHURCH, W=(84,), N=(78,), wall=True)
+CHESTERFIELD = _item("black armchair", _SEATS3, W=(100,), N=(101,), E=(103,), S=(102,))
+
+# Out of doors, for floors where that is inside (khrusch_odd.py)
+_PARK, _ORNAMENTAL, _CAMP, _GRAVES = ("location_community_park_01", "vegetation_ornamental_01", "camping_01",
+                                      "location_community_cemetary_01")
+SANDBOX, LAUNDRY_LINE, CARPET_FRAME = MODELS["sandbox"], MODELS["laundry line"], MODELS["carpet frame"]
+STREET_LAMP = MODELS["street lamp"]
+
+
+def _spread(label, ts, layer="Furniture", **sides):
+    """A piece over several squares. Each side: {(x, y): number of the tile}"""
+    return _f(label, layer=layer, **{side: [(x, y, f"{ts}_{n:03d}") for (x, y), n in tiles.items()]
+                                     for side, tiles in sides.items()})
+
+
+SLIDE = _spread("slide", _PARK, N={(0, 0): 17, (0, 1): 16}, W={(0, 0): 18, (1, 0): 19}, S={(0, 0): 31, (0, 1): 30},
+                E={(0, 0): 38, (1, 0): 39})
+SWINGS = _spread("swings", _PARK, N={(0, 0): 1, (0, 1): 0, (1, 0): 3, (2, 0): 4, (3, 0): 2},
+                 W={(0, 0): 13, (1, 0): 14, (0, 1): 12, (0, 2): 11, (0, 3): 10})
+SWING_LEGS = _spread("legs of swings", _PARK, N={(0, 0): 1, (0, 1): 0}, W={(0, 0): 13, (1, 0): 14})   # the far end
+_ROUND = {(0, 0): 23, (0, 1): 20, (1, 0): 22, (1, 1): 21}
+ROUNDABOUT = _spread("roundabout", _PARK, W=_ROUND, N=_ROUND, E=_ROUND, S=_ROUND)
+PICNIC = _spread("yard table", _CAMP, N={(0, 0): 9, (0, 1): 8, (1, 0): 11, (1, 1): 10},
+                 W={(0, 0): 15, (0, 1): 12, (1, 0): 14, (1, 1): 13})
+FLOWERBED = [_item("flowerbed", _ORNAMENTAL, W=(n,), free=True) for n in (16, 17, 18)]
+PHONES = _item("telephones", "street_decoration_01", W=(38,), N=(39,))
+BUSHES = [_f("bush", **{side: [(0, 0, t)] for side in "WNES"}) for t in (
+    "vegetation_foliage_01_009", "vegetation_foliage_01_002", "vegetation_foliage_01_004", "f_bushes_1_064",
+    "f_bushes_1_100")]
+# Trees stand in two parts, the trunk and its leaves: (tileset, trunk, leaves)
+TREES = [tuple(_f(part, **{side: [(0, 0, f"{ts}_{n:03d}")] for side in "WNES"})
+               for part, n in (("tree", trunk), ("leaves", crown)))
+         for ts, trunk, crown in (("e_riverbirch_1", 2, 14), ("e_americanlinden_1", 2, 14), ("e_riverbirch_1", 1, 13),
+                                  ("e_redmaple_1", 1, 13))]
+
+
+def _edges(label, ts, W, N, E, S):
+    return _f(label, layer="FloorFurniture", **{side: [(0, 0, f"{ts}_{n:03d}")] for side, n in
+                                                zip("WNES", (W, N, E, S))})
+
+
+KERB = _edges("kerb", "street_curbs_01", 40, 41, 9, 8)
+MANHOLE = _edges("manhole", "street_decoration_01", 15, 15, 15, 15)
+DRAIN = _edges("drain", "street_decoration_01", 14, 13, 14, 13)
+
+# Plants that got in: tufts of grass, ferns and weeds on the floor, creepers on W and N walls by size
+TUFTS = [_f("weeds", **{side: [(0, 0, t)] for side in "WNES"}) for t in (
+    *(f"e_newgrass_1_{n:03d}" for n in (1, 3, 9, 11, 17, 21)), *(f"d_generic_1_{n:03d}" for n in (48, 51, 54, 80, 85, 86)),
+    *(f"d_plants_1_{n:03d}" for n in (16, 18, 20, 32, 37, 52)))]
+CREEPERS = [_f("creeper", layer="WallPaint", W=[(0, 0, f"f_wallvines_1_{w:03d}")], N=[(0, 0, f"f_wallvines_1_{n:03d}")])
+            for w, n in ((24, 26), (25, 27), (30, 32), (31, 33), (36, 38), (37, 39), (42, 44), (43, 45))]
+LEAVES = [_edges("dead leaves", "d_floorleaves_1", n, n, n, n) for n in (0, 2, 5, 8)]
+
+# People who had nowhere to go
+TENT = _spread("tent", _CAMP, W={(0, 0): 2, (1, 0): 3}, N={(0, 0): 1, (0, 1): 0})
+SLEEPING_BAGS = [_spread("sleeping bag", "camping_02", E={(0, 0): b, (1, 0): b + 1}, W={(0, 0): b + 4, (1, 0): b + 5},
+                         N={(0, 0): b + 3, (0, 1): b + 2}, S={(0, 0): b + 7, (0, 1): b + 6}) for b in (48, 56, 16, 40)]
+WOOD_STOVE = _item("iron stove", "crafted_05", W=(6,), N=(7,), E=(5,), S=(4,))
+BURN_BARREL = _item("fire barrel", "crafted_05", W=(58,), free=True)
+SANDBAGS = _item("sandbags", "carpentry_02", W=(12,), N=(13,), E=(14,), S=(15,))
+WATER_BARREL = _item("water barrel", "carpentry_02", W=(123,), free=True)
+PLANTBED = _item("plant bed", "vegetation_indoor_01", W=(8,), free=True)
+GRAVE = _spread("grave", _GRAVES, W={(0, 0): 40, (1, 0): 41}, E={(0, 0): 40, (1, 0): 41}, N={(0, 0): 43, (0, 1): 42},
+                S={(0, 0): 43, (0, 1): 42})
+OPEN_GRAVE = _spread("open grave", _GRAVES, W={(0, 0): 32, (1, 0): 33}, E={(0, 0): 32, (1, 0): 33},
+                     N={(0, 0): 35, (0, 1): 34}, S={(0, 0): 35, (0, 1): 34})
+CROSS = _item("wooden cross", _GRAVES, W=(38,), N=(39,), E=(37,), S=(36,))
+
+# A building site
+_SITE = "construction_01"
+MIXER = _item("cement mixer", _SITE, W=(7,), N=(6,), E=(15,), S=(14,))
+_SAND = {(0, 0): 67, (0, 1): 64, (1, 0): 66, (1, 1): 65}
+SAND_PILE = _spread("sand pile", _SITE, W=_SAND, N=_SAND, E=_SAND, S=_SAND)
+LADDER = _item("ladder", "carpentry_02", W=(84,), N=(85,), wall=True)
+FLOODLIGHT = _item("floodlight", "lighting_outdoor_01", W=(48,), N=(49,), E=(50,), S=(51,))
+BARRIER = _item("barrier", _SITE, W=(9,), N=(8,), free=True)
+
+# Mannequins in everyday clothes: pictures of vanilla's (lab/cut_dummies.py). Vanilla's own are figures in space,
+# and in a dark house one sees them through the walls. The side is the one they look at
+DUMMIES = [_f(f"dummy {n + 1}", **{look: [(0, 0, f"khrusch_dummies_01_{4 * n + k:03d}")] for k, look in enumerate("NESW")})
+           for n in range(12)]

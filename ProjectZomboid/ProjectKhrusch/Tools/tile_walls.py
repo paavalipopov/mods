@@ -3,6 +3,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from tile_base import DIRTY, WALL_FACES, mix, noise, seeded, smooth
+from tile_ruins import burnt_wall
 
 # Corridors and stair halls: dark oil paint below, bare concrete above with whatever ran down it.
 # One colour, a leaf green with a hint of blue, in three batches that didn't quite match. Each with
@@ -131,6 +132,8 @@ def _broken(a, field, colour):
 def worn_paint(paint, variant, dirt=DIRTY):
     """One square of corridor wall, (TALL, SPAN, 3), t up from the floor. variant: see WEAR.
     dirt: how much of the streaks, stains and grime (0-1)."""
+    if paint == "burnt":
+        return burnt_wall(variant, _joined)
     lower, older = PAINTS[paint]
     name = f"worn/{paint}"
     t, s = (g.astype(np.float32) for g in np.mgrid[0:TALL, 0:SPAN])

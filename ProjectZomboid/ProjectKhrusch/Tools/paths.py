@@ -1,7 +1,7 @@
 """Where the tools find game data. Everything is optional except for the step that needs it:
 
-  B42 tile definitions (checks, finding furniture facings):
-      <media>/tile_definitions/newtiledefinitions.tiles.txt
+  B42 tile definitions (checks, finding furniture facings), and those of plants:
+      <media>/tile_definitions/newtiledefinitions.tiles.txt, tiledefinitions_erosion.tiles.txt
   B42 texture packs (isometric previews, tilesheets):
       <media>/texturepacks/Tiles2x.pack, Tiles2x.floor.pack
   TileZed config (browsing BuildingEd's tile and furniture lists):
@@ -74,6 +74,12 @@ def tile_definitions():
     m = media()
     return need(m and os.path.join(m, "tile_definitions", "newtiledefinitions.tiles.txt"),
                 "B42 tile definitions")
+
+
+def plant_definitions():
+    """Grass, bushes, trees, creepers and snow, which the game itself puts on the map as time goes by."""
+    return need(os.path.join(os.path.dirname(tile_definitions()), "tiledefinitions_erosion.tiles.txt"),
+                "B42 definitions of plants")
 
 
 def texture_packs():

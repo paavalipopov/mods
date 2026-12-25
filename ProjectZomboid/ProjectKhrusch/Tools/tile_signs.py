@@ -237,8 +237,12 @@ NOTICES = {                      # name -> lines, two squares wide. "smoking" ha
     "storage": ("СКЛАДСКИЕ", "ПОМЕЩЕНИЯ"),
 }
 MAIL = "ПОЧТОВЫЕ ЯЩИКИ"          # over the mailboxes, four squares wide
-# By hand, with a piece of coal: about the staircases that loop (ProjectKhrusch_Stairs.lua)
-SCRAWL, COAL = ("ЭТАЖА А НЕТ", "ИДИ ДАЛЬШЕ", "ВНИЗ"), (34, 31, 30)
+# By hand, with a piece of coal, two squares wide
+SCRAWLS, COAL = {
+    "scrawl": ("ЭТАЖА А НЕТ", "ИДИ ДАЛЬШЕ", "ВНИЗ"),    # the staircases that loop (ProjectKhrusch_Stairs.lua)
+    "scrawl checked": ("ПРОВЕРЕНО,", "МЕРТВЫХ НЕТ"),    # as sappers wrote on walls after the war: no mines
+    "scrawl bricks": ("ТАМ КТО-ТО", "ЕСТЬ"),            # beside doorways that were bricked up
+}, (34, 31, 30)
 # The second tileset, khrusch_signs_02. What places are called: name -> (squares, lines)
 TITLES = {
     "market": (4, "ТОРГОВЫЙ РЯД"), "kindergarten": (3, "ДЕТСКИЙ САД"), "canteen": (3, "СТОЛОВАЯ"),
@@ -272,6 +276,7 @@ PLATES = {
 # their own
 MORE_TITLES = {
     "defense": (4, "ПУНКТ ГРАЖДАНСКОЙ", "ОБОРОНЫ"), "rich": (4, "СПЕЦЖИЛФОНД"),
+    "offices": (3, "УПРАВЛЕНИЕ"), "bureau": (4, "ПРОЕКТНОЕ БЮРО"),
 }
 MORE_PLATES = {
     "gasmasks": ("ВЫДАЧА", "ПРОТИВОГАЗОВ"), "suits": ("ЗАЩИТНАЯ", "ОДЕЖДА"),
@@ -281,6 +286,10 @@ MORE_PLATES = {
     "rations": ("СКЛАД ПРО-", "ДОВОЛЬСТВИЯ"), "filters": ("ВЕНТИЛЯ-", "ЦИОННАЯ"),
     "generator": ("ДИЗЕЛЬНАЯ",), "rescue": ("АВАРИЙНОЕ", "ИМУЩЕСТВО"), "riotgear": ("СПЕЦ-", "СРЕДСТВА"),
     "homeclub": ("КЛУБ", "ЖИЛЬЦОВ"), "redcorner": ("КРАСНЫЙ", "УГОЛОК"), "attendant": ("ДЕЖУРНАЯ", "ПО ЭТАЖУ"),
+    "accounts": ("БУХГАЛТЕРИЯ",), "cashdesk": ("КАССА",), "personnel": ("ОТДЕЛ", "КАДРОВ"), "typists": ("МАШБЮРО",),
+    "secretary": ("ПРИЕМНАЯ",), "meetings": ("ЗАЛ", "ЗАСЕДАНИЙ"), "drawingoffice": ("ЧЕРТЕЖНЫЙ", "ЗАЛ"),
+    "engineer": ("ГЛАВНЫЙ", "ИНЖЕНЕР"), "copying": ("СВЕТОКОПИЯ",), "computing": ("МАШИННЫЙ", "ЗАЛ"),
+    "drawings": ("АРХИВ", "ЧЕРТЕЖЕЙ"), "models": ("МАКЕТНАЯ",), "street": ("УЛИЦА", "МИРА"),
 }
 
 
@@ -290,6 +299,7 @@ WAYS_TO = {
     "market": "ТОРГОВЫЙ РЯД", "kindergarten": "ДЕТСКИЙ САД", "canteen": "СТОЛОВАЯ", "library": "БИБЛИОТЕКА",
     "baths": "БАНЯ", "housing": "ЖЭК", "club": "ДОМ КУЛЬТУРЫ", "services": "ДОМ БЫТА", "post": "ПОЧТА",
     "dormitory": "ОБЩЕЖИТИЕ", "farm": "АГРОКОМПЛЕКС", "factory": "ЗАВОД", "rich": "СПЕЦЖИЛФОНД",
+    "offices": "УПРАВЛЕНИЕ", "bureau": "ПРОЕКТНОЕ БЮРО",
 }
 
 
@@ -368,11 +378,13 @@ def _no_smoking():
     return 2, paint
 
 
-def _scrawl():
+def _scrawl(name):
     """Words written by hand: every letter a little off, the lines not straight, strokes gone over twice."""
+    lines = SCRAWLS[name]
+
     def paint(p):
-        rng = seeded("scrawl")
-        for text, t0, height in zip(SCRAWL, (144, 126, 109), (16, 14, 13)):
+        rng = seeded(name)
+        for text, t0, height in zip(lines, (144, 126, 109) if len(lines) > 2 else (138, 118), (16, 14, 13)):
             width = min(9, (2 * SPAN - 30) / text_width(text, 1.28, 0))
             s, lean = 7 + 12 * rng.random(), 0.12 * (rng.random() - 0.3)
             for ch in text:
@@ -478,7 +490,7 @@ def signs():
     for name, lines in NOTICES.items():
         out[name] = _notice(lines) if lines else _no_smoking()
     out["mail"] = _notice((MAIL,), squares=4, top=150)
-    out["scrawl"] = _scrawl()
+    out.update((name, _scrawl(name)) for name in SCRAWLS)
     return out
 
 
@@ -486,7 +498,7 @@ SHEETS = (("khrusch_signs_01", 14, signs), ("khrusch_signs_02", 16, plates), ("k
           ("khrusch_names_01", 21, rows("left")), ("khrusch_names_02", 22, rows("right")),
           ("khrusch_names_03", 23, columns("left")), ("khrusch_names_04", 24, columns("right")),
           ("khrusch_names_05", 25, addresses))
-COLOURS = {"scrawl": COAL}       # everything else is in PAINT
+COLOURS = dict.fromkeys(SCRAWLS, COAL)       # everything else is in PAINT
 
 
 def sign_index(sheet=signs):
