@@ -12,8 +12,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
 1. Start: ProjectKhrusch shows in Mods with its poster. After enabling it and restarting the
    game, Solo shows Select World with "Khrusch", then a map of the block with a legend and a
    choice of where to start: anywhere, beside the factory, or in one kind of place (a clinic, a
-   police station, the roof...). There is no error box. In the first two you start in a flat's hall,
-   on any floor but the ground floor.
+   police station, the roof, "Strange: street", "Ruined: burnt out"...). There is no error box. In the
+   first two you start in a flat's hall, on any floor but the ground floor.
 2. Looks: walls, doors, windows, floors and furniture appear as in the previews; no red
    question marks or missing walls. Doors, mailboxes, railings and steps don't cut through each
    other or through you. Signs, pipes and cabinets vanish with the wall when it is cut away.
@@ -51,8 +51,6 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    Note whether the game grows trees or grass on the courtyards and the open ground.
 8. Flats: poor ones (mattresses, boxes), empty ones (fittings only) and abandoned ones
    (junk, darker grime), and whole poor wings or floors. Baths, showers and basins give water.
-   On some floors all flats are the same, with the same number on every door, and one of them has
-   only a chair in it (start in "Identical flats").
 9. Zombies: up to about 10 per corridor, a few per stair hall, some flats empty; densities are at
    the top of `ProjectKhrusch_IndoorZombies.lua`. `console.txt` has a line "ProjectKhrusch: went over
    1154 buildings ..." for a world and "... zombies placed around a new character". None should appear
@@ -73,6 +71,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    - the police: the duty room and the passport office on А, detectives and the armoury on Б, the civil
      defense post on В, its shelter on Г, and the cells above it in two tiers, dimly lit by red lamps,
      most barred doors unlocked, some open;
+   - the offices: typewriters and lamps stand on their desks, drawing boards in rows, the computer's
+     cabinets along the walls, a model of the block in the design bureau;
    - a floor of better flats (СПЕЦЖИЛФОНД): two flats in one, a red runner in the corridor.
 14. Farms: crops grow and can be picked, in the fields and (at any time of the year) in the
    greenhouses; the greenhouse roof is glass, seen from above too; troughs can be filled, hens live
@@ -89,7 +89,17 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    together, break down a shut gate (in two or three minutes), take the stairs, come after you, lose
    you and walk on? Do they leave the doors of flats alone that they only pass? Does a
    big one lose its slow ones? One of 10 should forget you after 18 seconds, one of 60 after 90.
-18. Locks: about half of the flats are locked, and now and then the gates at both ends of a corridor.
+18. Strange and ruined floors, about one wing floor in fourteen: start in one of the entries "Strange: ..."
+   and "Ruined: ...", which take you to any floor of that kind.
+   - Is it dark enough to be uneasy, but not too dark to walk? The burnt floor has red lamps only.
+   - The dummies: look at one, go away for a few seconds and come back. It should look at you, but you
+     should never see it turn. Is that too much?
+   - Bricked-up flats: on each side of the corridor one doorway has been broken open. From that flat, holes in
+     the walls lead to all the others.
+   - Survivors: their food boxes should be nearly empty.
+   - Identical flats: the same number on every door, and only a chair in one of them.
+   Which ones are boring, or don't belong here? Are there too many, or too few?
+19. Locks: about half of the flats are locked, and now and then the gates at both ends of a corridor.
    Without the key, "Open Door" is grey in the door's menu, and E only rattles it. Zombies, drawers and
    key rings have keys: "Key 05Б, ХРУЧ-379" opens flat 05Б in wing ХРУЧ-379 (even
    numbers are across from the painted ones), "Gate key Б, ..." the gates of that corridor, "Cell
