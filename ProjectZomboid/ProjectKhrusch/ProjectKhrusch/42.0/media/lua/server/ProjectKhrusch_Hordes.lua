@@ -411,28 +411,8 @@ end
 local function trade(h, share, limit)
     local room = getWorld():getMetaGrid():getRoomAt(h.x, h.y, h.z)
     if not room then return end
-    local x, y, entry, at = room:getX(), room:getY(), nil, nil
-    local waiting = ProjectKhruschWaiting(x, y)
-    for k = 1, #waiting do
-        local e = waiting[k]
-        if e.x1 == x and e.y1 == y and e.z == h.z then
-            entry, at = e, k
-            break
-        end
-    end
     local lost = math.min(h.n, math.floor(LEFT * (h.n / usualSize()) ^ 2 + ZombRandFloat(0, 1)))
-    local taken = entry and math.min(math.ceil(entry.count * share), limit) or 0
-    h.n = h.n + taken - lost
-    if entry then
-        entry.count = entry.count - taken + lost
-        if entry.count <= 0 then
-            waiting[at] = waiting[#waiting]
-            waiting[#waiting] = nil
-        end
-    elseif lost > 0 then
-        waiting[#waiting + 1] = { x1 = x, y1 = y, x2 = room:getX2(), y2 = room:getY2(), z = h.z,
-            name = room:getName(), count = lost }
-    end
+    h.n = h.n + ProjectKhruschTrade(room, share, limit, lost) - lost
 end
 
 local function walkFar(h, dt, now, people, data)
@@ -581,8 +561,8 @@ local function place(h, r, people)
         local name = room and room:getRoomDef():getName()
         local _, distance = closestPlayer(people, x, y)
         if (name == "hall" or name == "stairwell") and sq:isFree(false) and distance > 20 then
-            local made = addZombiesInOutfit(x, y, h.z, 1, nil, 50)
-            if made and made:size() > 0 then r.member[made:get(0)] = 0 end
+            local made = ProjectKhruschZombie(x, y, h.z)
+            if made then r.member[made] = 0 end
             h.n = h.n - 1
         end
     end
@@ -819,11 +799,7 @@ end
 -- A horde that is far from everybody: its zombies stay in the corridor or hall where it is
 local function breakUp(h)
     local room = getWorld():getMetaGrid():getRoomAt(h.x, h.y, h.z)
-    if room and h.n > 0 then
-        local waiting = ProjectKhruschWaiting(room:getX(), room:getY())
-        waiting[#waiting + 1] = { x1 = room:getX(), y1 = room:getY(), x2 = room:getX2(), y2 = room:getY2(),
-            z = h.z, name = room:getName(), count = h.n }
-    end
+    if room then ProjectKhruschTrade(room, 0, 0, h.n) end
     log("of %d is too far from everybody and breaks up", h.n)
     h.left = true
 end
