@@ -110,6 +110,25 @@ function LAB.put(x, y, z)
     p:setCurrentSquareFromPosition()
 end
 
+-- Nothing but the world on the screen
+function LAB.hide()
+    for _, get in ipairs({ function() return UIManager.getDebugConsole() end, function() return UIManager.getSpeedControls() end,
+            function() return getPlayerInventory(0) end, function() return getPlayerLoot(0) end,
+            function() return ISEquippedItem.instance end, function() return getPlayerHotbar(0) end }) do
+        pcall(function() get():setVisible(false) end)
+    end
+end
+
+-- 1 is the tiles' own size; bigger numbers show more of the world. The game glides from step to step, so this
+-- takes a second or two
+function LAB.zoom(to, last)
+    local now = getCore():getZoom(0)
+    local way = now < to and 1 or -1
+    if math.abs(now - to) < 0.05 or way == -(last or way) then return end
+    getCore():doZoomScroll(0, way)
+    LAB.after(300, function() LAB.zoom(to, way) end)
+end
+
 -- Zomboid/Screenshots/khrusch_<name>.png
 function LAB.shot(name) getCore():TakeFullScreenshot("khrusch_" .. name .. ".png") end
 

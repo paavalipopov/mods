@@ -1,0 +1,92 @@
+/* Vanilla's mannequins in vanilla's clothes, for dummies.lua. It goes into the 42.0/media/scripts of a test copy of
+   the mod. */
+module Base
+{
+    mannequin KhruschWoman1
+    {
+        female = true,
+        model = FemaleBody,
+        texture = F_Mannequin_White,
+        animSet = mannequin,
+        animState = female,
+        pose = pose01,
+        outfit = DressNormal,
+    }
+
+    mannequin KhruschWoman2
+    {
+        female = true,
+        model = FemaleBody,
+        texture = F_Mannequin_White,
+        animSet = mannequin,
+        animState = female,
+        pose = pose02,
+        outfit = Bathrobe,
+    }
+
+    mannequin KhruschWoman3
+    {
+        female = true,
+        model = FemaleBody,
+        texture = F_Mannequin_White,
+        animSet = mannequin,
+        animState = female,
+        pose = pose03,
+        outfit = Retiree,
+    }
+
+    mannequin KhruschWoman4
+    {
+        female = true,
+        model = FemaleBody,
+        texture = F_Mannequin_White,
+        animSet = mannequin,
+        animState = female,
+        pose = pose02,
+        outfit = OfficeWorkerSkirt,
+    }
+
+    mannequin KhruschMan1
+    {
+        female = false,
+        model = MaleBody,
+        texture = M_Mannequin_White,
+        animSet = mannequin,
+        animState = male,
+        pose = pose01,
+        outfit = Retiree,
+    }
+
+    mannequin KhruschMan2
+    {
+        female = false,
+        model = MaleBody,
+        texture = M_Mannequin_White,
+        animSet = mannequin,
+        animState = male,
+        pose = pose03,
+        outfit = Bathrobe,
+    }
+
+    mannequin KhruschMan3
+    {
+        female = false,
+        model = MaleBody,
+        texture = M_Mannequin_White,
+        animSet = mannequin,
+        animState = male,
+        pose = pose02,
+        outfit = OfficeWorker,
+    }
+
+    mannequin KhruschMan4
+    {
+        female = false,
+        model = MaleBody,
+        texture = M_Mannequin_White,
+        animSet = mannequin,
+        animState = male,
+        pose = pose01,
+        outfit = Generic02,
+    }
+}
