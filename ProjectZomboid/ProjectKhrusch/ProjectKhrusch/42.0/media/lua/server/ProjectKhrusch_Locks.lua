@@ -329,6 +329,13 @@ local function isPrison(wing)
     return room and room:getName() == "prisoncells"
 end
 
+local function isBelowPrison(wing)
+    for z = wing.z, 7 do
+        if isPrison({ i = wing.i, j = wing.j, way = wing.way, z = z }) then return true end
+    end
+    return false
+end
+
 local function chance()
     local zc = SandboxVars and SandboxVars.ZombieConfig
     local population = zc and tonumber(zc.PopulationMultiplier) or 1
@@ -345,7 +352,9 @@ local function relabel(container, x, y, z)
             if wing then
                 cut(key, wing, n)
             else
-                key:setName(text("IGUI_HouseKey"))      -- or it says "Movie Theatre", after some room of the block
+                local inside = wingAt(x, y, z)          -- in a police wing it opens the cells on the upper floors
+                key:setName(inside and isBelowPrison(inside) and text("IGUI_KhruschKey_Cells", nameOf(inside))
+                    or text("IGUI_HouseKey"))           -- or it says "Movie Theatre", after some room of the block
                 key:setCustomName(true)
             end
         end
