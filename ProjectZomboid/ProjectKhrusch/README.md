@@ -33,7 +33,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 
 - `Templates/`: BuildingEd files (`.tbx`, version 3). Open them in TileZed with Tools > Building Editor, then File > Open.
   - `flat_7x6.tbx`: one flat.
-    - Rooms: hall 5×2, bathroom 2×2, kitchen 3×4, living room 4×4.
+    - Rooms: hall 5×2, bathroom 2×2, kitchen 3×4, living room 4×4. On the map the kitchen counts as part of the living room and the bathroom as part of the hall (`part_of` in `kit.py`): they share their lights, and loot goes by the names `khruschroom` and `khruschhall`.
     - Windows face north (the courtyard): the wide window in the living room, a narrow one in the kitchen. Curtains are closed, drawn back or missing. The entrance is on the south side (the corridor).
     - Kitchen: fridge, stove, sink and a worktop in one line along the long wall; a chair, a table and a chair along the opposite one.
     - Furniture varies from flat to flat: wardrobe, sideboard or bookcases; double or single bed; TV, bookcase, plant or lamp; sometimes a rug or a coffee table.
@@ -85,8 +85,8 @@ Lua in `ProjectKhrusch/42.0/media/lua/`, in `server/` unless it says otherwise:
 
 - `ProjectKhrusch_IndoorZombies.lua`: how many zombies stand in the block, and where.
   - Left alone, the game waits until a player first sees into a room that isn't explored, and then fills the whole building on his floor and the next one: up to 40 zombies in every corridor, some right in front of him. The building a new character starts in it empties. So this script marks every room as explored before anything loads, and places the zombies itself.
-  - It fills each chunk when it loads, some 70 squares away from the player; where he could see zombies appear, it waits. A quarter of the flats and half of the service rooms get some (the chunk's own list of "spawned rooms" says which rooms are done), and all corridors, stair halls and other rooms over 30 squares. How many wait for each of those is decided when a player or a horde first comes near, and kept in the world's mod data by the 64 × 64 squares they begin in, because hordes take some along and leave others.
-  - It works for 3 milliseconds in a frame at most and goes on in the next one, so that nobody notices when a new part of the block loads.
+  - Twice a second it looks which chunks have loaded, 50 squares away from the player or more, and fills them; where he could see zombies appear, it waits. A quarter of the flats and half of the service rooms get some (the chunk's own list of "spawned rooms" says which of them are done), and all corridors, stair halls and other rooms over 30 squares. How many wait for each of those is decided when a player or a horde first comes near, and kept in the world's mod data by the 64 × 64 squares they begin in, because hordes take some along and leave others (`ProjectKhruschTrade`).
+  - It works for 3 milliseconds in a frame at most and goes on in the next one, zombie by zombie, so that nobody notices when a new part of the block loads.
   - Around a new character it fills everything at once, except his flat and 12 squares around him. Densities are at the top of the file; the sandbox population multiplier applies. It logs a line for a world and one for a new character to `console.txt`.
   - Half of the zombies are women, except in prisons: what inmates and guards wear is for men only.
   - In worlds from before Dec 24, 2026, it doesn't fill flats.
@@ -117,13 +117,15 @@ Lua in `ProjectKhrusch/42.0/media/lua/`, in `server/` unless it says otherwise:
 - `ProjectKhrusch_Cells.lua`: unlocks two thirds of the prison's barred doors, and leaves some of them open. The others need the cell key.
 - `shared/ProjectKhrusch_Crowds.lua`: what the zombies of a place wore: the map's `objects.lua` lays a zone over every floor of it.
 - `ProjectKhrusch_Loot.lua`: what flats hold. Halls (`khruschhall`) have coats, shoes and small things by the door; rooms (`khruschroom`) have clothes, linen, books, tapes and dishes. Vanilla's own `hall` is a utility closet full of tools and scrap. Rooms of places have vanilla's names (`daycare`, `pharmacy`, `policelocker`), so vanilla fills them; this adds cloakrooms and greenhouses. Better flats and the stores of civil defense (gas masks, protective clothing, food, rescue tools, riot gear) have lists of their own. It also hangs suits instead of vanilla's dresses on the clothes rails of civil defense.
+  - The game rolls for every item of a container's list, a few times over: 877 rolls for a wardrobe, 1,270 for a rubbish bin, and 3,378 for each bag in it. With 24 containers in every 8 × 8 squares, that was the biggest part of the stutter in new corridors. So when a world of this map starts, the script cuts the long lists of flats and common rooms into parts of about 60 items, after all mods have added theirs. A container draws from one part, once, with the chances as much higher: 38 rolls instead of 237, and the same loot on average.
 - `ProjectKhrusch_Weather.lua`: weather isn't stored in the map; the game simulates it while you play. In the Khrusch world only, this pins the fog (0.7 of the thickest) and the cloud cover, keeps rain and snow at zero and stops each weather period as it starts.
 
-For the game the block is more than a thousand buildings: each crossing with the wings to its west and north; the factory with all that touches it (`part` in `khrusch_block.py`). The size and the borders both matter:
+For the game the block is more than a thousand buildings: each crossing with the wings to its west and north; the factory with all that touches it (`part` in `khrusch_block.py`). Their size and borders matter, and so does the number of rooms on the whole map:
 
 - The game makes all rooms of a building once somebody comes near one of them, and keeps them until it is closed, about 2.6 KB each. With one building in each cell, up to 10,800 rooms, 200 squares of new corridors had 63 to 73 frames of over 50 milliseconds, and with small buildings 26 to 42.
 - When it has loaded a chunk of 8 × 8 squares, it asks for the buildings one square to the west and north of it too. If its loading thread is making one of those at that moment, the main thread finds a room without a building, and the world ends in the main menu ("building" is null at `RandomizedBuildingBase.ChunkLoaded`). That happened once in about 40 long jumps, when each wing and each crossing was a building (Dec 24). So buildings may only meet inside a chunk. The west and north sides of a crossing are chunk borders, so the wings there belong to it; `check_map.py` tests the rule.
 - The game hides the upper floors only of the building you are in. So when you look out of a window, the wing across the courtyard has all of its floors.
+- Each time a row of chunks unloads, every 8 squares on the way, the game writes a list of all rooms of the map, and everything else waits. That is the one cost that grows with the map; the rest depends on what is loaded around the player. Vanilla's whole map has 91,000 rooms. With four rooms in a flat ours had 758,000, and each list took about 95 milliseconds on the test laptop. With two (`part_of`) it has 417,000, and a list takes 55 to 60. A block of 22 × 22 courtyards would have about 186,000, one of 17 × 17 about 111,000.
 
 ## Tile images for TileZed
 
@@ -148,7 +150,7 @@ For the game the block is more than a thousand buildings: each crossing with the
 - `build_map.py`: builds the map cell by cell, several at once, with its `map.info`, spawn files and previews.
 - `Stage-Release.ps1`: copies the built mod into `Zomboid\mods`.
 - `server/`: the Linux dedicated server in Claude's device shell. With nobody connected it loads no squares, but it does read the headers and run the server Lua, so it can check rooms, buildings, zones and outfits (`check_rooms.py`) and let the hordes walk for hours (`test_hordes.lua`).
-- `lab/`: tests in the running game, started from outside it. `KhruschLab.lua` goes into a test copy of the mod; `run.sh` sends it a test: `runs.lua` (does it stutter while new corridors load?), `memory.lua`, `keys.lua` (does every key fit?), `look.lua` (pictures of places).
+- `lab/`: tests in the running game, started from outside it. `KhruschLab.lua` goes into a test copy of the mod; `run.sh` sends it a test: `start.lua` (from the main menu into a new world of the block), `runs.lua` (does it stutter while new corridors load?), `memory.lua`, `keys.lua` (does every key fit?), `loot.lua` (what do containers hold, and what do they cost?), `look.lua` (pictures of places). `KhruschTest.bat` starts the game without Steam. `profile.py` reads what Java's profiler recorded during `runs.lua`.
 - `make_siren.py`: synthesizes the siren (needs numpy and ffmpeg). Its result is in git.
 - `tbx.py`: the `.tbx` model, writer and reader.
 - `layout.py`: BuildingEd's rules for walls, doors, windows, stairs and grime, used by the checks and previews.

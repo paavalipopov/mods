@@ -30,7 +30,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    ("ПОЛИКЛИНИКА / ХРУТ-385"); follow one and see whether it is there.
    Official texts are short and plain. A few people have written on the walls of floor Б by hand.
 5. Light: switches turn room lights on and off while the power is on; you can see one in every
-   room, and four along a corridor. Corridors, stair halls, passages and the factory have red
+   room, and four along a corridor. In a flat, the kitchen shares its light with the room, and the
+   bathroom with the hall. Corridors, stair halls, passages and the factory have red
    emergency lamps that glow dimly, with or without power.
 6. Getting around: flat doors, the gates between corridors and crossings, and the stairs. On the
    roof: a booth with a metal door, a concrete floor, and a low parapet you can climb over.
