@@ -95,21 +95,18 @@ local function exists(wing)
     return room and room:getName() == "hall"
 end
 
--- The flats of a wing, 0-13: twice how many come before it on its side, plus 1 on the south or east side.
+-- The flats of a wing are 0-13: twice how many come before it on its side, plus 1 on the south or east side.
 -- The number on its door is one more. Better flats take the room of two, some floors have none
-local function flats(wing)
-    local list = {}
-    for side = 0, 1 do
-        local last
-        for k = 0, PER_SIDE - 1 do
-            local room = roomAt(wing, CROSSING + FLAT * k + 3, side == 0 and NEAR - 1 or FAR)
-            if room and room:getName() == "khruschhall" and room:getID() ~= last then
-                list[#list + 1] = 2 * k + side
-            end
-            last = room and room:getID()
-        end
-    end
-    return list
+local FLATS = 2 * PER_SIDE
+
+local function hallOf(wing, n)
+    local room = roomAt(wing, CROSSING + FLAT * math.floor(n / 2) + 3, n % 2 == 0 and NEAR - 1 or FAR)
+    return room and room:getName() == "khruschhall" and room or nil
+end
+
+local function isFlat(wing, n)
+    local hall, before = hallOf(wing, n), n > 1 and hallOf(wing, n - 2)
+    return hall and not (before and before:getID() == hall:getID())
 end
 
 -- The wing that a place is in, and how far along and across it; nil in a crossing or a courtyard
@@ -218,10 +215,13 @@ end
 -- ---------------------------------------------------------------------------------------
 -- Keys
 -- ---------------------------------------------------------------------------------------
--- On a floor where all flats are the same, every door has the same number; the wall says which
-local function paintedNumber(wing)
+-- On a floor where all flats are the same, every door has the same number; the wall says which. Returns false
+-- for other floors, and nothing if none of it is loaded
+local function readNumber(wing)
+    local loaded
     for k = 0, PER_SIDE - 1 do
         local sq = squareAt(wing, CROSSING + FLAT * k + 3, NEAR)
+        loaded = loaded or sq
         for i = 0, (sq and sq:getObjects():size() or 0) - 1 do
             local signs = sq:getObjects():get(i):getAttachedAnimSprite()    -- signs are part of the wall
             for s = 0, (signs and signs:size() or 0) - 1 do
@@ -229,12 +229,20 @@ local function paintedNumber(wing)
                 local name = sprite and sprite:getName() or ""
                 local tile = string.sub(name, 1, #NUMBERS) == NUMBERS and tonumber(string.sub(name, #NUMBERS + 1))
                 local painted = tile and tile - tile % 2 + 1
-                if painted and painted <= 2 * PER_SIDE and painted ~= 2 * k + 1 then
+                if painted and painted <= FLATS and painted ~= 2 * k + 1 then
                     return painted
                 end
             end
         end
     end
+    if loaded then return false end
+end
+
+local paintedNumbers = {}               -- floor of a wing -> what readNumber has found
+local function paintedNumber(wing)
+    local key = number(wing)
+    if paintedNumbers[key] == nil then paintedNumbers[key] = readNumber(wing) end
+    return paintedNumbers[key]
 end
 
 local textsThere = false
@@ -247,9 +255,10 @@ local function text(name, ...)
 end
 
 -- What is painted on a wing's walls, "ХРУЧ-379". Letters and numbers count half courtyards (Tools/world_map.py)
+local rows, columns
 local function nameOf(wing)
-    local rows = luautils.split(text("MapLabel_KhruschRows"), " ")
-    local columns = luautils.split(text("MapLabel_KhruschColumns"), " ")
+    rows = rows or luautils.split(text("MapLabel_KhruschRows"), " ")
+    columns = columns or luautils.split(text("MapLabel_KhruschColumns"), " ")
     local east = wing.way == "E"
     return tostring(rows[2 * wing.j + (east and 1 or 2)]) .. "-" .. tostring(columns[2 * wing.i + (east and 2 or 1)])
 end
@@ -271,6 +280,20 @@ local function cut(item, wing, n, label)
     item:setCustomName(true)
     world().given[number(wing, n)] = true
     return label
+end
+
+-- Is a flat, or without n one of the gates of a wing, there and shut, as far as anybody can tell?
+local function isShut(wing, n)
+    if n then
+        if not isFlat(wing, n) then return false end
+        local door, loaded = doorOf(wing, n)
+        return not loaded or door ~= nil and door:isLockedByKey()
+    end
+    if not exists(wing) then return false end
+    local gates, loaded = gatesOf(wing)
+    local shut = not loaded
+    for _, door in ipairs(gates) do shut = shut or door:isLockedByKey() end
+    return shut
 end
 
 -- Picks a locked door near a place whose key nobody has: a flat in the same corridor or in those around the
@@ -295,28 +318,23 @@ local function pick(x, y, z)
         return nil                              -- a courtyard
     end
     for _, wing in ipairs(open) do
-        for _, n in ipairs(flats(wing)) do
-            if not data.given[number(wing, n)] and flatLocked(number(wing, n)) then
-                local door, loaded = doorOf(wing, n)
-                if door and door:isLockedByKey() or not loaded then
-                    found[#found + 1] = { wing, n }
-                end
-            end
+        for n = 0, FLATS - 1 do
+            if not data.given[number(wing, n)] and flatLocked(number(wing, n)) then found[#found + 1] = { wing, n } end
         end
     end
     local seen = {}
     for _, wing in ipairs(around) do
         local n = number(wing)
-        if not seen[n] and not data.given[n] and exists(wing) and wingLocked(n) then
-            local gates, loaded = gatesOf(wing)
-            local shut = not loaded
-            for _, door in ipairs(gates) do shut = shut or door:isLockedByKey() end
-            if shut then found[#found + 1] = { wing } end
-        end
+        if not seen[n] and not data.given[n] and wingLocked(n) then found[#found + 1] = { wing } end
         seen[n] = true
     end
-    local one = #found > 0 and found[ZombRand(#found) + 1]
-    if one then return one[1], one[2] end
+    while #found > 0 do                         -- most of them are shut, so it looks at one after the other
+        local k = ZombRand(#found) + 1
+        local wing, n = found[k][1], found[k][2]
+        if isShut(wing, n) then return wing, n end
+        found[k] = found[#found]
+        found[#found] = nil
+    end
 end
 
 local function buildingKey(x, y, z)
@@ -383,8 +401,10 @@ local function onZombieDead(zombie)
     end
 end
 
+-- Hundreds of containers are filled every few steps, and nearly all without a key
 local function onFillContainer(_, _, container)
-    if instanceof(container, "ItemContainer") then      -- sometimes it is a list of things, not a real drawer
+    if instanceof(container, "ItemContainer")           -- sometimes it is a list of things, not a real drawer
+            and container:containsTypeRecurse("Key1") then
         local parent = container:getParent()
         local sq = container:getSourceGrid() or parent and parent:getSquare()
         if sq then relabel(container, sq:getX(), sq:getY(), sq:getZ()) end
@@ -408,8 +428,8 @@ local function moveIn(player)
     for _, gate in ipairs(gatesOf(wing)) do unlock(gate) end
     if across < NEAR or across >= FAR then
         local at = 2 * math.floor((along - CROSSING) / FLAT) + (across < NEAR and 0 or 1)
-        for _, n in ipairs(flats(wing)) do
-            if n <= at and n % 2 == at % 2 then home = n end        -- the last one that begins before him
+        for n = at % 2, at, 2 do
+            if isFlat(wing, n) then home = n end                    -- the last one that begins before him
         end
     end
     if not home then return end
