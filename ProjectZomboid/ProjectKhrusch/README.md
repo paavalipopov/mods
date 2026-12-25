@@ -190,7 +190,7 @@ For the game the block is more than a thousand buildings: each crossing with the
 - The block starts at (64, 64), a multiple of the 64-square module, so no wing or crossing lies across a cell border. A door, wall or parapet on the border belongs to the square east or south of it, and so to that cell.
 - The TIS tools make one building of all rooms that touch, so of the whole block. `lotgen` cuts it between rooms of different parts (`part=`).
 - A building that goes on over a cell border is listed in the header of the cell with its north-west corner, with rects that run past that cell to the east and south; its squares in the other cells have room index -1. Vanilla does the same. `build_map.py` moves those rooms once all cells are built (`add_rooms`).
-- The block may grow to about 49 × 49 courtyards before the game's memory runs out: a world with 33 × 33 takes 2.1 GB of the 3 GB that it has, and vanilla's Knox County 1.6 (Dec 24, 42.23).
+- What limits the size of the block is the list of all rooms that the game keeps writing (see Scripts), long before its memory runs out: 33 × 33 courtyards with four rooms in each flat took 2.1 GB of the 3 GB that it may have, and vanilla's Knox County takes 1.6 (Dec 24, 42.23).
 - The in-game map is `worldmap.xml.bin`. The game only looks whether `worldmap.xml` is there; 42.23 can't read that one. Without `spawnSelectImagePyramid.zip`, the start screen draws this map itself and ends in an error box.
 - Loading time grows with the number of rooms in a building. One building over all cells is possible, with rects that run on into other cells, as in vanilla; but then a new area took 11 seconds to load instead of 2 (Dec 23, 42.23).
 
