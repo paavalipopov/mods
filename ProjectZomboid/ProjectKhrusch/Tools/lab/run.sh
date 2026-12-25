@@ -10,6 +10,6 @@ said() {
 }
 for _ in $(seq "${3:-60}"); do
     sleep 1
-    said | grep -a -q "KHRUSCHLAB: .*\(over\|failed\|does not compile\)" && break
+    said | grep -a -q "KHRUSCHLAB: \(over\>\|.*failed\|.*does not compile\)" && break
 done
 said | sed 's/^LOG  : [A-Za-z]* *f:[0-9]*> *\(\[ProjectKhrusch\] *\)*//' | cut -c1-600
