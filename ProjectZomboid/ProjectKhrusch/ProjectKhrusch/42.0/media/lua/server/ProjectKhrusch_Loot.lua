@@ -3,7 +3,7 @@
 -- The game picks loot by a room's internal name. Vanilla's "hall" is a utility closet, full of
 -- tools and scrap, and its living room has nowhere to sleep, so the flats use names of their own:
 --   khruschhall   coats, shoes and small things by the door
---   khruschroom   the room where people live and sleep; also the caretaker's post
+--   khruschroom   the room where people live and sleep, with the kitchen; also the caretaker's post
 -- Containers that aren't listed here fall back on vanilla's lists for any room.
 --
 -- Better flats have a khruschsalon, a khruschbedroom and a khruschstudy, and the stores of civil defense
@@ -367,6 +367,12 @@ local function sample(list)
         ignoreZombieDensity = list.ignoreZombieDensity }
 end
 
+-- For the game the kitchen of a flat is part of its room (Tools/kit.py, flat_rooms)
+local function addKitchens()
+    local rooms = SuburbsDistributions
+    for _, kind in ipairs({ "counter", "stove", "freezer" }) do rooms.khruschroom[kind] = rooms.kitchen[kind] end
+end
+
 local function shorten()
     local rooms = SuburbsDistributions
     for _, name in ipairs(COMMON) do
@@ -386,6 +392,7 @@ local function shorten()
 end
 
 Events.OnPostDistributionMerge.Add(function()
+    addKitchens()
     if not string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) then return end
     local started = getTimestampMs()
     local ok, err = pcall(shorten)

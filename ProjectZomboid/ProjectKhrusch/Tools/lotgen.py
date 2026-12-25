@@ -9,7 +9,8 @@ WorldEd's Generate Lots), so the result matches what they would write:
   - B42 ceilings: a level with no room over a room below gets the ceiling tile, and the
     level above the top floor gets one over every room, which makes the flat roof.
   - Ground tiles on level 0 wherever there is no room (courtyards, open ground).
-  - Rooms per level and per connected area of one BuildingEd room, split into rects.
+  - Rooms per level and per connected area of one BuildingEd room, split into rects. Some of those
+    rooms count as part of another one (tbx.Room.part_of).
   - Room objects for tiles with a TileZed meta-enum (doors, light switches), plus doors on
     a room's south and east edges, as WorldEd records them.
   - Buildings: rooms whose squares touch, on any level, form one building (WorldEd's rule), or several
@@ -209,6 +210,7 @@ def _rooms(cm, b):
             for x in range(min(f.w, cm.size)):
                 r = row[x]
                 if r is not None and r.internal.lower() != "emptyoutside":
+                    r = r.part_of or r
                     by_room[id(r)].add((x, y))
                     names[id(r)] = r.internal
         st = cm.stack(z)

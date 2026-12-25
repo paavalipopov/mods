@@ -104,3 +104,7 @@ crowd("Rich",
     "Retiree", 12, false,
     "DressNormal", 12, false,
     "Bathrobe", 40, "khruschbedroom;bathroom")
+
+-- Vanilla has bathrobes in bathrooms. In a flat that is the hall, which the bathroom is part of (kit.py,
+-- flat_rooms)
+table.insert(ZombiesZoneDefinition.Default, { name = "Bathrobe", chance = 4, room = "khruschhall" })

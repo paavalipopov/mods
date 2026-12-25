@@ -92,6 +92,10 @@ class FurnitureTiles:
 
 
 class Room:
+    """part_of: another Room that this one belongs to for the game, but not for BuildingEd: they share
+    their light switches and the name that loot goes by (the other's internal name)."""
+    part_of = None
+
     def __init__(self, name, internal, color, wall=None, floor=None, wall_trim=None,
                  grime_floor=None, grime_wall=None):
         self.name = name

@@ -390,13 +390,18 @@ def flat_rooms(tag="", dirty=False, rng=None):
                     grime_wall=GRIME_WALL_LIGHT if rng is not None and rng.random() < 0.3 else None)
     # Halls and living rooms have loot lists of their own (ProjectKhrusch_Loot.lua): vanilla's "hall"
     # is a utility closet full of tools and scrap, and the living room is also the bedroom here
-    return {"flat_hall": Room(t + "hall", "khruschhall", (210, 180, 140), hall, F_FLAT_HALL,
-                              **worn()),
-            "living": Room(t + "living room", "khruschroom", (230, 150, 110), living, F_LIVING,
-                           **worn()),
-            "kitchen": Room(t + "kitchen", "kitchen", (240, 220, 120), W_KITCHEN, F_KITCHEN,
+    rooms = {"flat_hall": Room(t + "hall", "khruschhall", (210, 180, 140), hall, F_FLAT_HALL,
+                               **worn()),
+             "living": Room(t + "living room", "khruschroom", (230, 150, 110), living, F_LIVING,
                             **worn()),
-            "bath": Room(t + "bathroom", "bathroom", (120, 200, 230), bath, F_BATH, **worn())}
+             "kitchen": Room(t + "kitchen", "kitchen", (240, 220, 120), W_KITCHEN, F_KITCHEN,
+                             **worn()),
+             "bath": Room(t + "bathroom", "bathroom", (120, 200, 230), bath, F_BATH, **worn())}
+    # Two rooms for the game instead of four. It saves the list of all rooms of the map whenever somebody has
+    # walked 8 squares, and flats are nine tenths of ours
+    rooms["kitchen"].part_of = rooms["living"]
+    rooms["bath"].part_of = rooms["flat_hall"]
+    return rooms
 
 
 # ---------------------------------------------------------------------------------------
