@@ -33,12 +33,14 @@ local function poll()
     nextPoll = now + 1000
     local id, code = read()
     if not id then return end
+    say(id .. " begins")
     local f, err = loadstring(code, "lab" .. id)
     if not f then say(id .. " does not compile: " .. tostring(err)) return end
     local ok, e = pcall(f)
     say(id .. (ok and " done" or " failed: " .. tostring(e)))
 end
 
+if isDebugEnabled() then UIManager.setShowLuaDebuggerOnError(false) end      -- or an error stops the game
 -- What is in the file from an earlier game doesn't run
 pcall(function()
     local r = getFileReader(FILE, false)
@@ -48,6 +50,45 @@ for _, name in ipairs({ "OnTick", "OnFETick", "OnPreUIDraw" }) do
     pcall(function() Events[name].Add(poll) end)
 end
 say("ready")
+
+-- ---------------------------------------------------------------------------------------
+-- A stopwatch on the mod's own handlers: this file is read before those that add them
+-- ---------------------------------------------------------------------------------------
+LAB.times = {}                  -- { name, calls, ms, worst }; clocks go by milliseconds, but the sums are right
+for name, event in pairs(Events) do
+    local add, remove, wrapped = event.Add, event.Remove, {}
+    event.Add = function(f)
+        local file = string.match(tostring(getFilenameOfClosure(f)), "ProjectKhrusch_(%a+)%.lua$")
+        if not file then return add(f) end
+        local t = { name = file .. " " .. name, calls = 0, ms = 0, worst = 0 }
+        LAB.times[#LAB.times + 1] = t
+        wrapped[f] = function(...)
+            if LAB.off then return end          -- the game without the mod's scripts, to compare
+            local t0 = getTimestampMs()
+            local result = f(...)
+            local ms = getTimestampMs() - t0
+            t.calls, t.ms, t.worst = t.calls + 1, t.ms + ms, math.max(t.worst, ms)
+            return result
+        end
+        return add(wrapped[f])
+    end
+    event.Remove = function(f) return remove(wrapped[f] or f) end
+end
+
+function LAB.resetTimes()
+    for _, t in ipairs(LAB.times) do t.calls, t.ms, t.worst = 0, 0, 0 end
+end
+
+-- "Hordes OnTick 120 ms in 800 calls, worst 9; ...", what took most first
+function LAB.showTimes()
+    local list, out = {}, {}
+    for _, t in ipairs(LAB.times) do if t.ms > 0 then list[#list + 1] = t end end
+    table.sort(list, function(a, b) return a.ms > b.ms end)
+    for _, t in ipairs(list) do
+        out[#out + 1] = string.format("%s %d ms in %d calls, worst %d", t.name, t.ms, t.calls, t.worst)
+    end
+    return table.concat(out, "; ")
+end
 
 -- ---------------------------------------------------------------------------------------
 -- Tools for the tests
