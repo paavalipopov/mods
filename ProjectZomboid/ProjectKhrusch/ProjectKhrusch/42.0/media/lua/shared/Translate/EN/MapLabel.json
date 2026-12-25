@@ -18,5 +18,7 @@
     "MapLabel_Khrusch_dormitory": "ОБЩЕЖИТИЕ",
     "MapLabel_Khrusch_farm": "АГРОКОМПЛЕКС",
     "MapLabel_Khrusch_factory": "ЗАВОД",
-    "MapLabel_Khrusch_rich": "СПЕЦЖИЛФОНД"
+    "MapLabel_Khrusch_rich": "СПЕЦЖИЛФОНД",
+    "MapLabel_Khrusch_offices": "УПРАВЛЕНИЕ",
+    "MapLabel_Khrusch_bureau": "ПРОЕКТНОЕ БЮРО"
 }
