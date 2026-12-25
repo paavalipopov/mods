@@ -181,10 +181,14 @@ goods("KhruschRescue", 4, {
 })
 
 -- lists("Name", chance, ...): containers that take one of these lists each
+local function choice(name, chance)
+    return { name = name, min = 0, max = 99, weightChance = chance }
+end
+
 local function lists(...)
     local args, names = { ... }, {}
     for i = 1, #args, 2 do
-        names[#names + 1] = { name = args[i], min = 0, max = 99, weightChance = args[i + 1] }
+        names[#names + 1] = choice(args[i], args[i + 1])
     end
     return { procedural = true, procList = names }
 end
@@ -269,6 +273,125 @@ table.insert(Distributions, {
         toolcabinet = lists("ToolCabinetFarming", 100),
     },
 })
+
+-- ---------------------------------------------------------------------------------------
+-- Shorter lists
+-- ---------------------------------------------------------------------------------------
+-- To fill a container, the game goes through its whole list a few times over and rolls for every item in it.
+-- For one of vanilla's wardrobes that is 877 rolls, for a rubbish bin 1,270, and here every few steps load
+-- hundreds of containers. So the long lists are cut into parts, once all mods have added what they add. A
+-- container draws from one part, and goes through it once; the chances are as much higher. What people find
+-- stays the same on average.
+local COMMON = { "khruschroom", "khruschhall", "kitchen", "bathroom", "garbage", "storageunit", "janitor",
+    "laundry", "post", "all" }  -- rooms with nearly all of the block's containers. "all" is for what they lack
+local PART = 60                 -- items in a part, about
+local HIGHEST = 50              -- percent: a higher chance becomes several smaller ones
+
+-- { item, chance in one go, is it junk }, for all that a list holds
+local function contents(list)
+    local all = {}
+    for _, from in ipairs({ list, list.junk or {} }) do
+        local rolls, items = tonumber(from.rolls) or 0, from.items or {}
+        for i = 1, #items - 1, 2 do
+            local chance = rolls * (tonumber(items[i + 1]) or 0)
+            if chance > 0 then all[#all + 1] = { items[i], chance, from ~= list } end
+        end
+    end
+    return all
+end
+
+local function add(items, item, chance)
+    local times = math.ceil(chance / HIGHEST)
+    for _ = 1, times do
+        items[#items + 1] = item
+        items[#items + 1] = chance / times
+    end
+end
+
+-- Cuts a list into parts, or only rewrites it for one go. Returns the names of the new lists
+local cuts = {}
+local function cut(name, list, whole)
+    local key = name .. (whole and "_whole" or "")
+    if not cuts[key] then
+        local all, parts, names = contents(list), {}, {}
+        for i = 1, whole and 1 or math.max(1, math.ceil(#all / PART)) do
+            local part = {}
+            for k, v in pairs(list) do part[k] = v end          -- isTrash, ignoreZombieDensity and the like
+            part.rolls, part.items, part.junk = 1, {}, { rolls = 1, items = {} }
+            parts[i], names[i] = part, "Khrusch_" .. key .. "_" .. i
+            ProceduralDistributions.list[names[i]] = part
+        end
+        for i, one in ipairs(all) do
+            local part = parts[(i - 1) % #parts + 1]
+            add(one[3] and part.junk.items or part.items, one[1], one[2] * #parts)
+        end
+        cuts[key] = names
+    end
+    return cuts[key]
+end
+
+-- The lists that containers of one kind choose from, with their parts in place of the long ones. A list that
+-- such a room must have, or that goes with one kind of furniture, stays in one piece
+local function shorter(from)
+    local new = {}
+    for _, old in ipairs(from.procList) do
+        local list = ProceduralDistributions.list[old.name]
+        local whole = (old.min or 0) > 0 or not old.weightChance or old.forceForTiles or old.forceForRooms
+            or old.forceForZones or old.forceForItems
+        local names = list and not list.onlyOne and cut(old.name, list, whole) or { old.name }
+        for _, name in ipairs(names) do
+            local one = {}
+            for k, v in pairs(old) do one[k] = v end
+            one.name = name
+            one.weightChance = old.weightChance and old.weightChance * 20 / #names      -- the game cuts off fractions
+            new[#new + 1] = one
+        end
+    end
+    return { procedural = true, procList = new }
+end
+
+-- Bags have no lists to choose from. A rubbish bag goes through 1,126 things three times over, for one that is
+-- in there on average. Here it gets a sample of them, another one each time the game starts
+local function sample(list)
+    local all, total, items = contents(list), 0, {}
+    for _, one in ipairs(all) do total = total + one[2] end
+    local sum, next = 0, ZombRandFloat(0, 1)
+    for _, one in ipairs(all) do
+        sum = sum + one[2] / total * PART
+        while next < sum do
+            add(items, one[1], total / PART)
+            next = next + 1
+        end
+    end
+    return { rolls = 1, items = items, junk = { rolls = 1, items = {} },
+        ignoreZombieDensity = list.ignoreZombieDensity }
+end
+
+local function shorten()
+    local rooms = SuburbsDistributions
+    for _, name in ipairs(COMMON) do
+        local room, new = rooms[name] or {}, {}
+        for kind, from in pairs(room) do
+            if type(from) == "table" and from.procedural and from.procList then new[kind] = shorter(from) end
+        end
+        for kind, from in pairs(new) do room[kind] = from end
+        rooms[name] = room
+    end
+    for _, kind in ipairs({ "bin", "dumpster" }) do     -- the game has one long list for all of them, not a choice
+        local parts = {}
+        for i, name in ipairs(cut(kind, rooms.all[kind])) do parts[i] = choice(name, 1) end
+        rooms.garbage[kind] = { procedural = true, procList = parts }
+    end
+    rooms.Bag_TrashBag = sample(rooms.Bag_TrashBag)
+end
+
+Events.OnPostDistributionMerge.Add(function()
+    if not string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) then return end
+    local started = getTimestampMs()
+    local ok, err = pcall(shorten)
+    print("ProjectKhrusch: " .. (ok and "made lists of loot shorter in " .. getTimestampMs() - started .. " ms"
+        or "making lists of loot shorter failed: " .. tostring(err)))
+end)
 
 -- What hangs on a clothes rail that isn't empty: the picture for a full one and for one with little on it.
 -- In a store of protective suits they are suits, and everywhere else what vanilla has
