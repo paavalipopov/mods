@@ -32,6 +32,9 @@ local START, MODULE, CROSSING = 64, 64, 15  -- squares: where the block begins, 
 local PER_SQUARE = {
     stairwell = 1 / 20,     -- stair halls
     corridor = 1 / 15,      -- wing corridors (internal names "hall" and "hallway", but long)
+    yard = 1 / 40,          -- a floor that is one big room: a street, a courtyard, a building site
+    closet = 1 / 45,        -- far too many doors, and kitchens that lead into kitchens
+    lone = 1 / 490,         -- somebody in a living room as big as the floor (735 squares)
     factory = 1 / 60,       -- factory halls and galleries, thousands of squares each
     workroom = 1 / 25,      -- any other room larger than a room in a flat (shops, wards, offices)
     cell = 1 / 20,          -- prison cells
@@ -44,7 +47,8 @@ local SPREAD = 0.8          -- large rooms vary by this much around the average
 local FLAT = 7              -- squares: rooms this close together count as one flat
 local KINDS = { stairwell = "stairwell", prisoncells = "cell", khruschroom = "flat", khruschhall = "flat",
     laundry = "service", garbage = "service", storageunit = "service", janitor = "service", post = "service",
-    lobby = "service",
+    lobby = "service", construction = "yard", khruschclosets = "closet", khruschkitchens = "closet",
+    khruschlone = "lone",
     empty = false }         -- open space above a hall: no floor
 local MEN_ONLY = "KhruschPrison"        -- a zone of ProjectKhrusch_Crowds.lua
 
@@ -54,7 +58,7 @@ local function kind(room)
     local name = room:getName()
     if KINDS[name] ~= nil then return KINDS[name] end
     local squares = room:getArea()
-    if (name == "hall" or name == "hallway") and squares > 40 then return "corridor" end
+    if (name == "hall" or name == "hallway") and squares > 40 then return squares > 300 and "yard" or "corridor" end
     if name == "metalfabrication" and squares > 300 then return "factory" end
     if squares > 30 then return "workroom" end
     return "flat"

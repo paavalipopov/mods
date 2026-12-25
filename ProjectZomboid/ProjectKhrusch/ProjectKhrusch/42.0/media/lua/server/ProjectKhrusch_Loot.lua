@@ -7,8 +7,9 @@
 -- Containers that aren't listed here fall back on vanilla's lists for any room.
 --
 -- Better flats have a khruschsalon, a khruschbedroom and a khruschstudy, and the stores of civil defense
--- have names of their own too. Shops, wards, classrooms and the like have vanilla's names, and with them
--- vanilla's loot. The last entries only add containers that vanilla doesn't have in such rooms.
+-- and of the survivors on one floor or another have names of their own too. Shops, wards, classrooms and the
+-- like have vanilla's names, and with them vanilla's loot. The last entries only add containers that vanilla
+-- doesn't have in such rooms.
 
 require "Items/Distributions"
 require "Items/ProceduralDistributions"
@@ -180,6 +181,54 @@ goods("KhruschRescue", 4, {
     "Sledgehammer", 0.3,
 })
 
+-- ---------------------------------------------------------------------------------------
+-- Survivors who made a home of a whole floor. They didn't last, and most of it is used up
+-- ---------------------------------------------------------------------------------------
+goods("KhruschCampFood", 3, {
+    "TinCanEmpty", 40,
+    "TinCanEmpty", 20,
+    "CannedCornedBeef", 5,
+    "CannedSardines", 5,
+    "CannedPeas", 4,
+    "CannedMilk", 4,
+    "Rice", 3,
+    "OatsRaw", 3,
+    "Salt", 3,
+    "WaterRationCan", 3,
+    "TinOpener_Old", 3,
+    "Candle", 3,
+    "Matches", 3,
+})
+
+goods("KhruschCampMedical", 3, {
+    "BandageDirty", 20,
+    "Bandage", 10,
+    "RippedSheets", 10,
+    "Pills", 5,
+    "AlcoholWipes", 4,
+    "Disinfectant", 3,
+    "SutureNeedle", 3,
+    "Tweezers", 3,
+    "Antibiotics", 2,
+    "FirstAidKit", 1,
+})
+
+goods("KhruschCampWatch", 3, {
+    "HandTorch", 8,
+    "Battery", 8,
+    "CigarettePack", 6,
+    "CardDeck", 5,
+    "MetalBar", 5,
+    "LeadPipe", 5,
+    "BaseballBat_Nails", 3,
+    "Crowbar", 3,
+    "HuntingKnife", 3,
+    "HandAxe", 2,
+    "Bullhorn", 1,
+    "Molotov", 1,
+    "Axe", 0.5,
+})
+
 -- lists("Name", chance, ...): containers that take one of these lists each
 local function choice(name, chance)
     return { name = name, min = 0, max = 99, weightChance = chance }
@@ -263,6 +312,25 @@ table.insert(Distributions, {
     khruschriotgear = {
         locker = lists("PrisonRiotStorage", 60, "PoliceStorageArmor", 40),
         militarylocker = lists("PoliceStorageArmor", 100),
+    },
+    -- Survivors
+    khruschcampfood = {
+        crate = lists("KhruschCampFood", 100),
+        cardboardbox = lists("KhruschCampFood", 60, "CrateEmptyTinCans", 40),
+    },
+    khruschcampmedical = {
+        cardboardbox = lists("KhruschCampMedical", 100),
+    },
+    khruschcampwork = {
+        crate = lists("CrateToolsOld", 40, "CrateLumber", 40, "CrateRandomJunk", 20),
+        cardboardbox = lists("CrateRandomJunk", 100),
+    },
+    khruschcampwatch = {
+        locker = lists("KhruschCampWatch", 60, "KhruschHallCoats", 40),
+        crate = lists("KhruschCampWatch", 100),
+    },
+    khruschcampgarden = {
+        crate = lists("CrateGardening", 70, "CrateFertilizer", 30),
     },
     -- Containers that vanilla's rooms lack
     changeroom = {          -- cloakrooms
@@ -367,10 +435,12 @@ local function sample(list)
         ignoreZombieDensity = list.ignoreZombieDensity }
 end
 
--- For the game the kitchen of a flat is part of its room (Tools/kit.py, flat_rooms)
+-- For the game the kitchen of a flat is part of its room (Tools/kit.py, flat_rooms). And there are floors of
+-- kitchens that only lead into kitchens, whose name tells ProjectKhrusch_IndoorZombies.lua to be sparing
 local function addKitchens()
     local rooms = SuburbsDistributions
     for _, kind in ipairs({ "counter", "stove", "freezer" }) do rooms.khruschroom[kind] = rooms.kitchen[kind] end
+    rooms.khruschkitchens = rooms.kitchen
 end
 
 local function shorten()

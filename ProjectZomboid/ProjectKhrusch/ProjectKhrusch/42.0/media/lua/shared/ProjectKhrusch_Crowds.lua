@@ -1,6 +1,6 @@
 -- ProjectKhrusch: who the zombies of a hospital, a school or a market were.
 --
--- The map's objects.lua lays a zone over every floor that isn't flats, with one of these names. The game
+-- The map's objects.lua lays a zone over most floors that aren't flats, with one of these names. The game
 -- dresses a zombie there from the list: each outfit has a chance in percent, sometimes only in some rooms.
 -- The rest wear everyday clothes.
 
@@ -9,8 +9,8 @@ require "NPCs/ZombiesZoneDefinition"
 -- Outfits that vanilla has only for men or only for women. A zombie of the other sex would get any outfit
 -- at all, down to costumes
 local ONLY = { OfficeWorker = "male", InmateKhaki = "male", Inmate = "male", PrisonGuard = "male",
-    Security = "male", MetalWorker = "male", Mechanic = "male", OfficeWorkerSkirt = "female",
-    DressNormal = "female" }
+    Security = "male", MetalWorker = "male", Mechanic = "male", ConstructionWorker = "male", Foreman = "male",
+    OfficeWorkerSkirt = "female", DressNormal = "female" }
 
 -- crowd("Name", outfit, chance, rooms or nil, ...)
 local function crowd(name, ...)
@@ -104,6 +104,33 @@ crowd("Rich",
     "Retiree", 12, false,
     "DressNormal", 12, false,
     "Bathrobe", 40, "khruschbedroom;bathroom")
+
+crowd("Offices",
+    "OfficeWorker", 40, false,
+    "OfficeWorkerSkirt", 45, false,
+    "Classy", 8, false,
+    "Security", 5, "hall")
+crowd("Bureau",
+    "Pharmacist", 70, "controlroom",            -- white coats, as people wore them beside a computer
+    "OfficeWorker", 30, false,
+    "OfficeWorkerSkirt", 25, false,
+    "Teacher", 12, false)
+crowd("Builders",
+    "ConstructionWorker", 70, false,
+    "Foreman", 8, false)
+crowd("Dummies",                               -- the same clothes as the dummies among them
+    "Bathrobe", 25, false,
+    "OfficeWorker", 25, false,
+    "OfficeWorkerSkirt", 20, false,
+    "DressNormal", 20, false,
+    "Retiree", 15, false)
+crowd("Camp",
+    "Evacuee", 15, false,
+    "Hobbo", 12, false,
+    "Survivalist", 8, false,
+    "Survivalist02", 8, false,
+    "Survivalist03", 8, false,
+    "Bedroom", 10, "khruschroom;khruschhall")
 
 -- Vanilla has bathrobes in bathrooms. In a flat that is the hall, which the bathroom is part of (kit.py,
 -- flat_rooms)
