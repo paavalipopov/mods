@@ -2,6 +2,7 @@
   - plan: a top-down plan of one floor
   - iso: an isometric view drawn with the game's own sprites (from Tiles2x.pack)
 """
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from layout import layout_floor
@@ -215,26 +216,30 @@ def sprites():
     return _sprites
 
 
-def _draw(img, name, X, Y, crop_top=None):
+LOW = 34            # px: how high a wall is that has been cut
+
+
+def _draw(img, name, X, Y, low=False):
+    """low: only what is within LOW px of the floor along the north and west edges of the square."""
     if not name:
         return
     r = sprites().get(norm(name))
     if r is None:
         return
     sp, ox, oy, fx, fy = r
-    if crop_top is not None and oy < crop_top:
-        cut = crop_top - oy
-        if cut >= sp.height:
-            return
-        sp = sp.crop((0, cut, sp.width, sp.height))
-        oy = crop_top
+    if low:
+        x, y = np.arange(sp.width) + ox, np.arange(sp.height)[:, None] + oy
+        a = np.asarray(sp).copy()
+        a[y < 192 + abs(x - 64) / 2 - LOW] = 0
+        sp = Image.fromarray(a, "RGBA")
     img.alpha_composite(sp, (int(X + ox), int(Y + oy)))
 
 
 def iso(b, levels=None, path=None, cut=True, scale=0.5, bg=(30, 32, 36), level_gap=192):
     """Draw an isometric view of the given floors.
 
-    - cut=True lowers the walls so the rooms show, like the game's cutaway.
+    - cut=True lowers the walls so the rooms show, like the game's cutaway. Or cut(square) says for which
+      squares of layout.py to do that.
     - Floors are stacked level_gap pixels apart (at the sprites' 2x scale).
     """
     levels = list(range(len(b.floors))) if levels is None else levels
@@ -243,7 +248,6 @@ def iso(b, levels=None, path=None, cut=True, scale=0.5, bg=(30, 32, 36), level_g
     img = Image.new("RGBA", (W, Ht), bg + (255,))
     ox = (b.h + 1) * 64 - 64
     oy = level_gap * (max(levels) - min(levels))
-    wall_crop = 150 if cut else None
     for lv in levels:
         sq = layout_floor(b, lv)
         zoff = -(lv - min(levels)) * level_gap
@@ -260,22 +264,24 @@ def iso(b, levels=None, path=None, cut=True, scale=0.5, bg=(30, 32, 36), level_g
 
         for s in order:
             X, Y = XY(s.x, s.y)
+            low = cut(s) if callable(cut) else cut
             for e, en in s.walls:
                 rail = _is_rail(e)
                 _draw(img, e.tile(en) or e.tile(en.replace("Door", "").replace("Window", "")),
-                      X, Y, None if rail else wall_crop)
+                      X, Y, low and not rail)
             for t in s.wall_grime + s.wall_paint + s.wall_furn:
-                _draw(img, t, X, Y, wall_crop)
-            _draw(img, s.frame, X, Y, wall_crop)
+                _draw(img, t, X, Y, low)
+            _draw(img, s.frame, X, Y, low)
             if s.door:
-                _draw(img, s.door[0], X, Y, wall_crop)
-            _draw(img, s.window, X, Y, wall_crop)
+                _draw(img, s.door[0], X, Y, low)
+            _draw(img, s.window, X, Y, low)
             for c in s.curtains:
-                _draw(img, c, X, Y, wall_crop)
+                _draw(img, c, X, Y, low)
             for t in s.furniture:
                 _draw(img, t, X, Y)
-            for t in s.curtains_es + s.wall_furn_es:
-                _draw(img, t, X, Y, wall_crop)
+            if not low:                         # on walls whose other side is cut
+                for t in s.curtains_es + s.wall_furn_es:
+                    _draw(img, t, X, Y)
     out = img.convert("RGB")
     if scale != 1:
         out = out.resize((int(out.width * scale), int(out.height * scale)), Image.LANCZOS)
@@ -373,7 +379,6 @@ def cell_iso(cm, x0, y0, w, h, levels, path, cut=True, scale=0.5, bg=(30, 32, 36
     img = Image.new("RGBA", (W, Ht), bg + (255,))
     ox = (h + 1) * 64 - 64
     oy = level_gap * (max(levels) - min(levels))
-    crop = 150 if cut else None
     for lv in levels:
         st = cm.levels.get(lv, {})
         zoff = -(lv - min(levels)) * level_gap
@@ -388,7 +393,7 @@ def cell_iso(cm, x0, y0, w, h, levels, path, cut=True, scale=0.5, bg=(30, 32, 36
             X, Y = ox + (x - x0 - (y - y0)) * 64, oy + zoff + (x - x0 + y - y0) * 32
             for t in st[x, y]:
                 if t not in floor:
-                    _draw(img, t, X, Y, crop if t in wall else None)
+                    _draw(img, t, X, Y, cut and t in wall)
     out = img.convert("RGB")
     if scale != 1:
         out = out.resize((int(out.width * scale), int(out.height * scale)), Image.LANCZOS)
