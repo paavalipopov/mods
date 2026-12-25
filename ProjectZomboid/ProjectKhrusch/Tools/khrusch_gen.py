@@ -495,7 +495,7 @@ def crossing(f, level, top_level, x0, y0, R,
         f.furniture(kit.STEELWORK["conduit to a lamp" if (lx, ly) in lamps else "conduit"], d,
                     x0 + lx, y0 + ly)
     if rng and level == 1 and rng.random() < P_HALL_SCRAWL:
-        f.furniture(kit.SIGNS["scrawl"], "N", x0 + 12, y0 + 5)
+        f.furniture(kit.SIGNS["scrawl"], "N", x0 + 13, y0 + 5)      # right of the lamp
     elif rng and rng.random() < P_HALL_POSTER:
         f.furniture(kit.POSTERS["poster shelter"], "N", x0 + 13, y0 + 5)
     for corner, lx, ly in HALL_LABELS:
