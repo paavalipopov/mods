@@ -27,7 +27,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 036 | The game keeps saving its list of rooms | in use, replaces 008 |
 | 008 | Saves and the regular pause | replaced by 036 |
 | **Edges** | | |
-| 035 | The building never ends | tested, waits for Pavel |
+| 035 | The building never ends | being built |
 | 009 | Opposite stair halls are connected | in use until 035 is built |
 | 006 | What happens at the edges | replaced by 035 |
 | 024 | The ground floor and the roof stay | in use |
@@ -158,38 +158,40 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 ## Edges
 
-### 035 The building never ends (Dec 30, tested, waits for Pavel)
+### 035 The building never ends (Dec 30, being built)
 
-- **Proposed:** a script fills the empty land beyond the map with pieces of our own block, shortly before a player gets there.
-- **Why:** nobody ever jumps, so there is no loading moment, and zombies, sight and sound simply go on. The map can be small, which also makes the list of rooms short and a new world quick to load.
+- **Decided** (Pavel, Dec 30): the block goes on without an end. It is made of bricks: a courtyard with its stair hall, the wing to the east and the one to the south, 64 × 64 squares. All bricks have the same connections, so any of them fits next to any other.
+- **Home and box:** the map that `build_map.py` makes is a box of bricks in a corner of the world where nobody ever goes. Everybody lives far away from it, in cells around (120, 120). There, the home region is a copy of the box, brick by brick, so it is the same in every game and on the in-game map. Beyond it, bricks come in random order.
+- **The order:** by chance, but like dealing cards. Every district of some courtyards gets a shuffled deck with a fixed share of clinics, police stations, markets and so on, and ordinary bricks fill the rest. Position and a number of the world decide, so nothing has to be stored.
+- **Names** are painted from single letters and digits, so they can go on counting.
 
 | Instead of | Why not |
 |---|---|
 | a jump to the opposite edge | nothing to see for 0.2 to 0.4 s, and 1 to 2 s until all in sight is back; zombies have to be moved by a script |
 | paths for zombies across the edge | they only find ways over loaded squares, and the other side is 2,100 squares away |
+| the same bricks in the same order | boring after a while |
+| shuffling floors too | each piece would have to be read from several places, at 4 ms each or more |
+| infinite floors | possible while somebody is on the stairs, but the floor he left would be gone; six new floors are one corridor away anyway |
 | new names for map files at run time | works, but only in debug mode (`MapFiles.infoFileNames` through `getClassFieldVal`) |
+| moving squares from a loose chunk into the game's (`Tools/lab/endless.lua`, the first try) | 13 ms a piece, and room numbers get rounded from cell y = 32 on |
 
-- **Tested** in 42.23 without debug mode, with `Tools/lab/endless.lua`:
-  - 300 squares walked with rooms (650 pieces filled in) and 400 without, no errors. It stuttered about as much as new corridors on the map.
-  - Of six zombies, two noticed the player, and one followed him across the line between two such stretches. Our script's zombies, the red lamps and a siren were there too.
-  - The new land was still there after saving and loading, its rooms weren't.
-- **How it works:**
-  - `IsoChunk.new(cell)` and `chunk:LoadChunk(wx, wy, nil)` read any piece of our map files into a loose chunk, in about 10 ms.
-  - When the game makes a piece of wilderness (`LoadChunk` event), the squares of the loose chunk move into it, in 2 ms.
-  - `BuildingRoomsEditor` makes the rooms, for 4 × 4 courtyards at a time, in 230 to 470 ms.
+- **How it works: a printer.** The script writes pieces of 8 × 8 squares into the save, a few rows before the game wants them. The game's own loader then reads them like any place that somebody has been to.
+  1. Read the brick's piece from our map files: `c = IsoChunk.new(getCell())`, `c:assignLoadID()`, `c:setMinMaxLevel(0, 7)`, `c:LoadChunk(sx, sy, nil)`, 13 ms. `c:Save(false)` keeps it in the save at its place in the box, 2.5 ms. That is needed once per piece and world.
+  2. Copy it: `bb = IsoChunk.SafeRead(sx, sy, nil)` (0.7 ms, but 12 for a file that was written a moment ago), `d:LoadFromBuffer(tx, ty, bb)` on another loose chunk (1.8 ms, afterwards `bb` stands at its end), `IsoChunk.SafeWrite(tx, ty, bb)` (1.4 ms). To change something, change `d` and call `d:Save(false)` instead.
+  3. Before the piece loads, its rooms must be on the game's list, and its cell needs a header: `IsoLot.InfoHeaders:put("120_121.lotheader", header)` with any of ours. Then the loader gives every square its room, with the right number, anywhere in the world.
+- **Rooms:** `BuildingRoomsEditor`, one building at a time, in 8 ms. It takes about 0.01 ms for every room on the list, so all other cells leave the list meanwhile: `grid:setCellData(cx, cy, IsoMetaCell.new(cx, cy))`, and back. That also keeps the list short that the game writes every 8 squares, and the memory small.
 - **Traps:**
-  - Read pieces ahead, while the game isn't loading any. When both load at once, some pieces came out incomplete.
-  - Call `assignLoadID()` and `setMinMaxLevel(0, 7)` on the loose chunk first, or every piece logs an error.
-  - Make rooms with `copyExistingBuilding(def):setEdited(true)` and `applyChanges(true)`, then set `setUserDefined(false)` on the new buildings. Otherwise the game ends in `WorldRegionToMetaGrid`.
-  - Call `BuildingRoomsEditor.Reset()` before each stretch, and never make rooms where there are some.
-  - Give every square its room with `setRoomID`, also in pieces that come from the save.
+  - `LoadChunk` reads the save where there is one. So nobody may ever visit the box.
+  - A cell with a header where a piece isn't printed: the loader looks for a map file, finds none, and the world ends.
+  - The cell must exist before rooms are made in it: `grid:getCellOrCreate(cx - grid:getMinX(), cy - grid:getMinY())`.
+  - Rooms don't work at negative coordinates.
+  - Make rooms with `copyExistingBuilding(def):setEdited(true)` and `applyChanges(true)`, then `setUserDefined(false)` on the new buildings. Otherwise the game ends in `WorldRegionToMetaGrid`. Call `BuildingRoomsEditor.Reset()` before and after.
   - The game forgets these rooms when a world is loaded again. They have to be made anew before its first pieces load.
   - Without rooms, roofs and upper floors cover the player.
-  - The time to make rooms grows with the list: 4 to 5 s with 404,579 rooms. So this needs a small map.
-  - Lua can't hold room numbers exactly in cells with y of 32 or more.
+  - Lua rounds room numbers from cell y = 32 on, so `isSpawnedRoom` and the like can't tell some rooms apart.
+  - Containers in a printed piece already hold what was rolled in the box. They have to be emptied and set to not explored; then the game fills them when somebody opens them.
+- **Tested** in 42.23 without debug mode: 210 pieces at cell (100, 116), all 13,255 squares with a room had the right one; stairs, doors, lamps and our zombies were there.
 - **Costs:** the block has no outside any more, and whoever walks on never comes back to his own flat from the other side. It rests on inner functions of the game, which an update may change.
-- **For Pavel to decide:** the same pieces again and again in the same order, or in an order of chance that is different in every new game.
-- **Open:** our own scripts beyond the edge (stairs, locks, hordes, names on the walls), the in-game map, multiplayer, memory over hours, and how big the map of pieces can be before making rooms is felt as a pause.
 
 ### 009 Opposite stair halls are connected (Dec 30)
 

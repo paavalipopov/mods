@@ -6,6 +6,17 @@
 - Try infrequent, subtle flickers in selected rooms, with a way to disable them. Avoid rapid flashes and repeated global lighting updates.
 - Let a loud event in a stair tower carry vertically to other landings. Fade it quickly into adjacent wings. Try a player-only cue first, then separately test zombie reactions, closed doors and the risk of attracting hordes to the wrong floor.
 
+## Mannequins that wake up • 2026-12-30
+
+Pavel's idea: zombies turn into mannequins and back, at night, or when the player sleeps in a room with them. Proposed rule, not agreed yet:
+
+- At night, a mannequin that nobody can see may wake up. Until morning it is a zombie with the skin of vanilla's mannequins, bald and clean.
+- At dawn it freezes again wherever it stands, when nobody looks. So one morning there is a new one in the corridor.
+- If somebody sleeps in a room with one, it can be standing at his bed when he wakes up.
+- One that was smashed during the day stays gone.
+
+The skin works (42.23): about a second after `createZombie`, `getHumanVisual():setSkinTextureName("M_Mannequin_White")` (or `F_`, `_Black`), no hair and beard, `removeBlood()`, `getBodyVisuals():clear()`, then `resetModel()`. Earlier, the game's own dressing undoes it.
+
 ## Project Vision
 A Project Zomboid map mod featuring a self-contained industrial apartment complex with unique environmental challenges, resource scarcity mechanics, and floor-based survival progression.
 
