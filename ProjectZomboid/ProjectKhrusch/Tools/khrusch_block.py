@@ -98,10 +98,14 @@ def court_wings(i, j):
 class Block:
     """The plan of the whole block: what every wing, floor and crossing is."""
 
-    def __init__(self, courts=COURTS, floors=6, origin=(64, 64), seed="khrusch", factories=(), places=True):
-        """factories: courtyards (i, j) that become factories. places: with farms, hospitals, shops..."""
+    def __init__(self, courts=COURTS, floors=6, origin=(64, 64), seed="khrusch", factories=(), places=True,
+                 endless=False):
+        """factories: courtyards (i, j) that become factories. places: with farms, hospitals, shops...
+        endless: this is the set of parts for the block that never ends (ProjectKhrusch_Plan.lua). A part is a
+        crossing, the wings east and south of it and the courtyard between them. Those of the outermost crossings
+        have doors to the outside, so they aren't used, and no place stands there."""
         self.courts, self.floors, self.origin, self.seed = courts, floors, origin, seed
-        self.factories = list(factories)
+        self.factories, self.endless = list(factories), endless
         self.extent = block_size(courts)
         n = courts + 1
         self.crossings = {}
@@ -115,19 +119,19 @@ class Block:
         self.wings = [w for w in wing_list(courts) if w not in taken]
         self.plants = []                # courtyards (i, j) with a power plant
         self.farms = {}                 # courtyard (i, j) -> khrusch_farm.Farm
+        self.yards = {}                 # all other courtyards (i, j) -> khrusch_yard.Yard
         self.places = {}                # (wing, floor) -> (place, which of its floors)
         self.listing = []               # (place, wing or courtyard, lowest floor), in the order chosen
         if places:
             self._plan_places()
-        self.yards = {}                 # all other courtyards (i, j) -> khrusch_yard.Yard
-        # Each wing and each crossing keeps one corridor paint on every floor
-        self.paints = {w: self.rng(f"{wing_name(w)}/paint").randrange(len(kit.CORRIDOR_PAINTS))
-                       for w in self.wings}
-        self.alike = {}                 # (wing, floor) -> the number on all of its doors
             for i in range(courts):
                 for j in range(courts):
                     if (i, j) not in {*self.factories, *self.plants, *self.farms}:
                         self.yards[i, j] = khrusch_yard.Yard(*self.court_at(i, j), f"{seed}/yard{i}.{j}")
+        # Each wing and each crossing keeps one corridor paint on every floor
+        self.paints = {w: self.rng(f"{wing_name(w)}/paint").randrange(len(kit.CORRIDOR_PAINTS))
+                       for w in self.wings}
+        self.alike = {}                 # (wing, floor) -> the number on all of its doors
         if places:
             rng = self.rng("alike")
             free = [(w, lv) for w in self.wings for lv in range(1, floors) if (w, lv) not in self.places]
@@ -149,6 +153,10 @@ class Block:
 
     def rng(self, name):
         return random.Random(f"{self.seed}/{name}")
+
+    def used(self, i, j, size=1):
+        """Is the part with this crossing used, and are those beside it that a place of size x size parts needs?"""
+        return not self.endless or min(i, j) >= 1 and max(i, j) + size <= self.courts
 
     def _share(self, count):
         """How many of something this block has, if there are `count` on 17 x 17 courtyards."""
@@ -206,7 +214,7 @@ class Block:
         for k in range(n * n):
             x, y = ((v + 0.5) * self.courts / n + self.rng(f"plant{k}/{v}{c}").uniform(-2, 2)
                     for c, v in enumerate((k % n, k // n)))
-            free = clear(*self.factories, *self.plants)
+            free = [c for c in clear(*self.factories, *self.plants) if self.used(*c, 2)]
             if not free:
                 break
             i, j = min(free, key=lambda c: (abs(c[0] + 0.5 - x) + abs(c[1] + 0.5 - y), c))
@@ -217,7 +225,7 @@ class Block:
                 used.add(w)
                 for lv in range(self.floors):
                     self.places[w, lv] = f"plant {side}", lv
-        courts = clear(*self.factories, *self.plants)
+        courts = [c for c in clear(*self.factories, *self.plants) if self.used(*c)]
         for i, j in choose("farm", FARMS, courts or [(0, 0)], lambda c: (c[0] + 0.5, c[1] + 0.5)):
             x, y = self.crossing_at(i, j)
             self.farms[i, j] = khrusch_farm.Farm(x + CROSS, y + CROSS, f"{self.seed}/farm{i}.{j}")
@@ -225,7 +233,7 @@ class Block:
         by_farm = {w for ij in self.farms for w in court_wings(*ij)}
         for kind, count in PLACES.items():
             whole = kind in P.WINGS
-            options = [w for w in self.wings if w not in used and not (w in by_farm and whole)]
+            options = [w for w in self.wings if w not in used and not (w in by_farm and whole) and self.used(*w[:2])]
             for w in choose(kind, count, options, wing_middle):
                 used.add(w)
                 high = len(P.stories(kind, self.floors))
@@ -396,7 +404,7 @@ class Block:
         within this many squares of the first factory's hall."""
         out = []
         for w in self.wings:
-            if near is not None and not self._near_factory(w, near):
+            if not self.used(*w[:2]) or near is not None and not self._near_factory(w, near):
                 continue
             for lv in range(1, self.floors):
                 normal = [k for k, st in sorted(self.stories.get((w, lv), {}).items())
@@ -443,7 +451,20 @@ class Block:
                                              if HALL not in [at[:2] for at in Odd.poses(self.guest_rng(w, lv, side, k))]]
         for name in sorted(odd, key=lambda name: name.startswith("Ruined")):
             out[name] = odd[name]
+        ox, oy = self.origin
+        out = {name: [(x, y, lv) for x, y, lv in spots if self.used((x - ox) // MODULE, (y - oy) // MODULE)]
+               for name, spots in out.items()}
         return {name: spots for name, spots in out.items() if spots}
+
+    def parts(self):
+        """For the block that never ends: {part: what is special in it}, a part as the crossing (i, j) it begins with"""
+        out = {(i, j): set() for i in range(1, self.courts) for j in range(1, self.courts)}
+        for (w, _), (place, _) in self.places.items():
+            if w[:2] in out:
+                out[w[:2]].add(place)
+        for at in self.farms:
+            out[at].add("farm")
+        return out
 
     def _near_factory(self, w, near):
         i, j = self.factories[0]
@@ -457,12 +478,12 @@ class Block:
         return max(gap(wx, ex, x), gap(wy, ey, y)) <= near
 
 
-def standard(courts=COURTS, floors=6, seed="khrusch", factory=True, places=True):
+def standard(courts=COURTS, floors=6, seed="khrusch", factory=True, places=True, endless=False):
     """The block as the map has it, with a factory in the middle. A small one fits in one cell; a big one
     starts on a multiple of 64, so nothing lies across a cell border."""
     middle = courts // 2
     origin = (64, 64) if courts > 3 else (24, 24) if courts == 3 else (40, 40)
-    return Block(courts, floors, origin, seed, [(middle, middle)] if factory else [], places)
+    return Block(courts, floors, origin, seed, [(middle, middle)] if factory else [], places, endless)
 
 
 def build_cell(plan, cx, cy, size=CELL):
@@ -569,6 +590,9 @@ def build_cell(plan, cx, cy, size=CELL):
         if here(farm.x0, farm.y0, WING_L, WING_L):
             farm.draw(b.floors[0], dx, dy, f"{i}.{j}")
             farm_signs(b.floors[0], farm.x0 - dx, farm.y0 - dy)
+    for yard in plan.yards.values():
+        if here(yard.x0, yard.y0, WING_L, WING_L):
+            yard.draw(b.floors[0], dx, dy)
     return b
 
 
@@ -590,9 +614,6 @@ def entrance(b, floors, x, y, d, inner, wings):
     side = d if inner == (0, 0) else {"W": "E", "N": "S"}[d]
     if 0 <= ox < b.w and 0 <= oy < b.h:
         b.floors[0].furniture(kit.FOOT_GRATE, side, ox, oy)
-    for yard in plan.yards.values():
-        if here(yard.x0, yard.y0, WING_L, WING_L):
-            yard.draw(b.floors[0], dx, dy)
     if 0 <= ix < b.w and 0 <= iy < b.h:
         b.floors[0].furniture(kit.RAG_MAT, side, ix, iy)
     if inner != (0, 0):

@@ -32,10 +32,11 @@ def rectangles(plan):
     """[(x, y, w, h, property, value)] in squares of the world."""
     ox, oy = plan.origin
     near, far, wide = 6, 12, plan.extent + 24               # the road around the block
-    out = [(ox - far, oy - far, wide, far - near, "highway", "tertiary"),
-           (ox - far, oy + plan.extent + near, wide, far - near, "highway", "tertiary"),
-           (ox - far, oy - near, far - near, wide - 2 * near, "highway", "tertiary"),
-           (ox + plan.extent + near, oy - near, far - near, wide - 2 * near, "highway", "tertiary")]
+    out = [] if plan.endless else [(ox - far, oy - far, wide, far - near, "highway", "tertiary"),
+                                   (ox - far, oy + plan.extent + near, wide, far - near, "highway", "tertiary"),
+                                   (ox - far, oy - near, far - near, wide - 2 * near, "highway", "tertiary"),
+                                   (ox + plan.extent + near, oy - near, far - near, wide - 2 * near, "highway",
+                                    "tertiary")]
     for ij in plan.crossings:
         out.append((*plan.crossing_at(*ij), KB.CROSS, KB.CROSS, "building", FLATS))
     whats = {w: place for (w, _), (place, _) in plan.places.items()}
@@ -192,10 +193,10 @@ PLACE_ZOOM, WING_ZOOM = 15.75, 16.5                 # from here on the letters a
 NAME_H = 6                                          # squares: a line of a wing's name
 
 
-def annotations(plan):
-    rows = [f'\t{{ "{place}", {first}, {last}, {x:g}, {y:g}, {height / LINE:.3f}, {turn}, {str(dark).lower()} }},'
-            for place, first, last, x, y, height, turn, dark in labels(plan)]
-    x, y = plan.origin
+def annotations(plan, shift=0):
+    rows = [f'\t{{ "{place}", {first}, {last}, {x + shift:.1f}, {y + shift:.1f}, {height / LINE:.3f}, {turn}, '
+            f'{str(dark).lower()} }},' for place, first, last, x, y, height, turn, dark in labels(plan)]
+    x, y = plan.origin[0] + shift, plan.origin[1] + shift
     return ANNOTATIONS % (x + KB.CROSS / 2, y + KB.CROSS / 2, KB.MODULE / 2, "\n".join(rows),
                           PLACE_ZOOM, NAME_H / LINE, WING_ZOOM, NAME_AT, NAME_AT)
 
@@ -211,8 +212,9 @@ def texts(plan):
     return json.dumps(out, ensure_ascii=False, indent=4) + "\n"
 
 
-def write(plan, folder, translations):
-    rects = rectangles(plan)
+def write(plan, folder, translations, shift=0):
+    """shift: how far south-east of the map files the place is that the map shows (build_map.py, HOME)"""
+    rects = [(x + shift, y + shift, *rest) for x, y, *rest in rectangles(plan)]
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<world version="1.0">']
     for (cx, cy), found in sorted(cells(rects, XML_CELL).items()):
         lines.append(f' <cell x="{cx}" y="{cy}">')
@@ -224,7 +226,7 @@ def write(plan, folder, translations):
         lines.append(" </cell>")
     lines.append("</world>")
     for path, text in ((os.path.join(folder, "worldmap.xml"), "\n".join(lines) + "\n"),
-                       (os.path.join(folder, "worldmap-annotations.lua"), annotations(plan)),
+                       (os.path.join(folder, "worldmap-annotations.lua"), annotations(plan, shift)),
                        (os.path.join(translations, "MapLabel.json"), texts(plan))):
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
