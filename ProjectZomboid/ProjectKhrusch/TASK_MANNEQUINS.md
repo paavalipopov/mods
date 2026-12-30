@@ -46,4 +46,54 @@ Not yet: tiers 2 to 4, the leader of a horde, flickering lamps.
 
 ## Results
 
-Write here what you found, with numbers and the version of the game, and what is open.
+Keep the map tiles (decision 021). In Build 42.23.0 single player, I moved a tile from
+(84,321,2) to (84,320,2) and back as the same object. Tiles have no idle animation,
+footsteps or attacks. I also skinned 30 zombies, disabled movement and teeth and
+cleared hair and blood. Their coordinates, facing and state held for 663 frames.
+They remained in the idle state. I could not establish a still pose, silence or
+immunity to blades. The tile needs an explicit weapon handler but gives us control
+over movement and damage.
+
+Tests used the installed map in a separate profile, with lab commands based on
+f43cc1d. I loaded the new Lua into the running game and disabled the old handlers
+for the gameplay checks. The player started near (103,327,2).
+
+| Bodies | Tile ms/pass | Zombie ms/pass |
+| ---: | ---: | ---: |
+| 5 | 0.008 | 0.007 |
+| 15 | 0.024 | 0.024 |
+| 30 | 0.045 | 0.047 |
+
+Each pass simulated one frame of the same visibility and eastward clearance checks.
+These are means over 1,000 passes, excluding movement, AI, animation and rendering.
+Separately, the live tile handler with 21 forced followers took 35 ms in 600 frames
+(0.058 ms/frame, 6 ms peak), including discovery. This was before the final loot
+and diagonal clearance changes.
+
+- In a 21 by 21 area, isCouldSee returned 63 squares and isCanSee returned 42.
+  Of the 63, 18 had light below 0.1. Behind the player, (97,327,2) gave true/false
+  at zero light. After turning toward it, both returned true at 0.898.
+  From (78,318,2), both saw through the window to (80,318,2) and rejected
+  (80,319,2) around the corner. Use isCanSee for the nearest living local player
+  on the floor. Check both ends of each step. A visible follower at (105,328,2)
+  held tile 26 and its position for 100 forced updates.
+- A hidden follower moved from (104,324,2) to (104,325,2). The closed door to
+  (104,326,2) blocked touch, movement and a bat. After five seconds of simulated
+  waiting the follower stepped back, then returned. It never opened the door.
+- In reach, a kitchen knife left the tile intact. A bat removed it and left one
+  container. Triggering OnWeaponSwingHitPoint with a bat also removed a sleeping
+  tile. A separate touch raised panic by 35 and food sickness by 20 and left two
+  items in the prototype container.
+
+## Open
+
+- I chose 1 in 40 for ordinary turners. Strange floors use 1 in 10. The first
+  roll stays in object mod data. Verify persistence after a cold save and reload.
+- The searchable pile uses a named cloth satchel. Clothes approximate the twelve
+  sprite outfits. Colours and accessories can differ. Check sound volume and
+  normal mouse swings in play. The handler emits a radius-30 noise for blunt hits.
+- Steps stay on one floor and avoid stairs. Local movement can stall at furniture
+  or return to the same door. Test clutter and stairs further. Check darkness
+  without the player's light and compare low-light rendering with isCanSee.
+- Network play, bullet damage, fire and explosions remain untested and have no
+  dedicated handlers. Compare full engine frame times if revisiting zombies.
