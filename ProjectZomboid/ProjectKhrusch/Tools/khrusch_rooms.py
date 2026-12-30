@@ -202,12 +202,14 @@ def archive(r):
 
 
 def washroom(r):
-    """Toilets along one wall, basins along another."""
+    """Toilets along one wall, or two, and basins along the others, but none in front of a toilet in a corner."""
+    two = r.w > 7
+    stop = r.h - 2 if two else r.h
     r.line(kit.TOILET, "N", gap=1)
-    r.line(kit.BATH_SINK, "W", start=1, gap=1)
-    r.line(kit.BATH_SINK, "E", start=1, gap=1, n=2)
+    r.line(kit.BATH_SINK, "W", start=2, stop=stop, gap=1)
+    r.line(kit.BATH_SINK, "E", start=2, stop=stop, gap=1, n=2)
     r.hang(K.SOAP, "W")
-    if r.w > 7:
+    if two:
         r.line(kit.TOILET, "S", gap=1)
 
 
