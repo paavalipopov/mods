@@ -240,8 +240,12 @@ end
 
 -- Makes the rooms of a brick. Whenever rooms are added to a cell, the ones that it already has are made anew, with other
 -- numbers. So all of a cell must be there before the game loads the first square of it (unbuilt), and they can join
--- the block only then. Sheds and the like in a courtyard stay buildings of their own
+-- the block only then. Sheds and the like in a courtyard stay buildings of their own, but a factory is open to its wings
 local MODULES = CELL / M
+local isFactory = {}            -- bricks with the courtyard of one
+for _, big in ipairs(Box.big) do
+    for _, brick in ipairs(big.kind == "factory" and big.bricks or {}) do isFactory[brick] = true end
+end
 
 local function build(mx, my)
     local started = now()
@@ -250,10 +254,11 @@ local function build(mx, my)
     local cell = cellAt(cx, cy)
     if not block then found() end
     local house, yard = BuildingDef.new(), BuildingDef.new()
+    local bx, by = Plan.brick(mx, my)
     copyRooms(house, mx, my, "hall")
     copyRooms(house, mx, my, "east")
     copyRooms(house, mx, my, "south")
-    copyRooms(yard, mx, my, "yard")
+    copyRooms(isFactory[by * Box.n + bx] and house or yard, mx, my, "yard")
     enlist(cx, cy, { house, yard })
     mark(mx, my)
     cell.bricks = cell.bricks + 1
@@ -709,6 +714,15 @@ local function onLoadChunk(chunk)
     if sq:hasModData() and sq:getModData()[MARK] then fresh[#fresh + 1] = { sq:getX(), sq:getY() } end
 end
 
+-- The game puts zombies out of doors by the map files, and there are none for the block
+local IN_YARDS = 0.1            -- zombies on 8 x 8 squares of a courtyard, before the sandbox setting
+local function haunt(x, y)
+    local zc = SandboxVars and SandboxVars.ZombieConfig
+    if ZombRandFloat(0, 1) >= IN_YARDS * (zc and tonumber(zc.PopulationMultiplier) or 1) then return end
+    local sq = getCell():getGridSquare(x + ZombRand(C), y + ZombRand(C), 0)
+    if sq and sq:isOutside() and sq:isFree(false) then ProjectKhruschZombie(sq:getX(), sq:getY(), 0) end
+end
+
 -- What the game does with new squares only: crops grow, doors get their locks... One piece per frame
 local function openPiece()
     local at = table.remove(fresh, 1)
@@ -726,6 +740,7 @@ local function openPiece()
                 end
             end
         end
+        if isYard(floor(at[1] / C), floor(at[2] / C)) then haunt(at[1], at[2]) end
         count("open", started)
     end
 end

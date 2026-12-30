@@ -11,9 +11,13 @@ local DOORS = { "location_community_police_01_4", "location_community_police_01_
 
 local function unlock(door)
     local dice = ZombRand(100)
-    if dice >= UNLOCKED or not instanceof(door, "IsoDoor") then
-        return
+    if not instanceof(door, "IsoDoor") then return end
+    if ProjectKhruschBox then           -- a printed door doesn't know its building yet (ProjectKhrusch_Printer.lua)
+        local sq = door:getSquare()
+        local room = getWorld():getMetaGrid():getRoomAt(sq:getX(), sq:getY(), sq:getZ())
+        if room then door:setKeyId(room:getBuilding():getKeyId()) end
     end
+    if dice >= UNLOCKED then return end
     local ok, err = pcall(function()
         door:setLocked(false)
         door:setLockedByKey(false)
