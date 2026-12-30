@@ -4,6 +4,8 @@
     python draw_place.py hospital ward.png --vertical --levels 2
     python draw_place.py street street.png                  # a floor of khrusch_odd.py
     python draw_place.py farm farm.png                      # the courtyard of a 3 x 3 block that has one
+    python draw_place.py "power plant" plant.png            # the same with a power plant, from outside
+    python draw_place.py "power plant" turbines.png --levels 0,1       # its inside, up to some floor
 
 Prints what check.py finds. Outer walls that we would see from outside are cut low, except with --walls."""
 import argparse
@@ -49,15 +51,24 @@ def wing(place, vertical, floors, first, seed):
     return b, own
 
 
-def farm(path, scale, seed):
+def court(what, path, scale, seed, levels):
+    """The courtyard with a farm, or with a power plant: with the wings behind it, or only some of its floors."""
     import build_map
     import khrusch_block as KB
+    import khrusch_power as Power
     import lotgen
     plan = KB.standard(3, seed=seed, factory=False)
     b, problems = KB.build_cell(plan, 0, 0), []
-    cm = lotgen.from_building(b, ground=build_map.make_ground(plan, 0, 0), problems=problems)
-    found = next(iter(plan.farms.values()))
-    render.cell_iso(cm, found.x0 - 1, found.y0 - 1, WING_L + 2, WING_L + 2, [0], path, cut=False, scale=scale)
+    cm = lotgen.from_building(b, ground=build_map.make_ground(plan, 0, 0), problems=problems, top=plan.floors)
+    x, y = plan.court_at(*next(iter(plan.farms if what == "farm" else plan.plants)))
+    if what == "farm":
+        window = x - 1, y - 1, WING_L + 2, WING_L + 2
+    elif levels:
+        window = x, y, Power.W + 1, Power.DEPTH + 1
+    else:
+        window = x - CROSS, y - CROSS, WING_L + CROSS, WING_L + CROSS
+    render.cell_iso(cm, *window, levels or ([0] if what == "farm" else range(len(b.floors))), path, cut=False,
+                    scale=scale)
     save(Image.open(path), path)
     return problems + check(b, ground=True)[0]
 
@@ -69,7 +80,7 @@ def save(img, path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("place", choices=[*P.WINGS, "market", *P.FLOORS, *Odd.KINDS, "farm"])
+    ap.add_argument("place", choices=[*P.WINGS, "market", *P.FLOORS, *Odd.KINDS, "farm", "power plant"])
     ap.add_argument("out", help="the picture to write")
     ap.add_argument("--vertical", action="store_true", help="a wing that runs north to south")
     ap.add_argument("--floors", type=int, default=6)
@@ -79,13 +90,14 @@ def main():
     ap.add_argument("--walls", action="store_true", help="draw all walls at full height")
     ap.add_argument("--seed", default="khrusch")
     a = ap.parse_args()
-    if a.place == "farm":
-        problems = farm(a.out, a.scale, a.seed)
+    levels = a.levels and [int(k) for k in a.levels.split(",")]
+    if a.place in ("farm", "power plant"):
+        problems = court(a.place, a.out, a.scale, a.seed, levels)
     else:
         b, own = wing(a.place, a.vertical, a.floors, a.first, a.seed)
         problems = check(b)[0]
         pictures = [render.iso(b, [lv], None, cut=not a.walls and (lambda s: s.exterior), scale=a.scale)
-                    for lv in (map(int, a.levels.split(",")) if a.levels else own)]
+                    for lv in levels or own]
         img = Image.new("RGB", (max(p.width for p in pictures), sum(p.height for p in pictures)), (30, 32, 36))
         y = 0
         for p in pictures:

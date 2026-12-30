@@ -293,13 +293,27 @@ MORE_PLATES = {
 }
 
 
+# The fourth, khrusch_signs_04: the power plant
+PLANT_TITLES = {"plant": (2, "ТЭЦ")}
+PLANT_PLATES = {
+    "boilers": ("КОТЕЛЬНЫЙ", "ЦЕХ"), "turbines": ("ТУРБИННЫЙ", "ЦЕХ"), "control": ("ЩИТ", "УПРАВЛЕНИЯ"),
+    "mills": ("УГОЛЬНЫЕ", "МЕЛЬНИЦЫ"), "coal": ("ТОПЛИВО-", "ПОДАЧА"), "deaerators": ("ДЕАЭРА-", "ТОРНАЯ"),
+    "switchroom": ("РАСПРЕД-", "УСТРОЙСТВО"), "relayroom": ("РЕЛЕЙНАЯ",), "batteryroom": ("АККУМУЛЯ-", "ТОРНАЯ"),
+    "machineshop": ("МЕХАНИЧЕСКАЯ", "МАСТЕРСКАЯ"), "weldshop": ("СВАРОЧНАЯ",), "compressors": ("КОМПРЕС-", "СОРНАЯ"),
+    "pumproom": ("НАСОСНАЯ",), "heaters": ("БОЙЛЕРНАЯ",), "instruments": ("РЕМОНТ", "ПРИБОРОВ"),
+    "chemfilters": ("ВОДО-", "ПОДГОТОВКА"), "reagents": ("СКЛАД", "РЕАГЕНТОВ"), "cablestore": ("СКЛАД", "КАБЕЛЯ"),
+    "dispatcher": ("ДИСПЕТЧЕР",), "shift": ("НАЧАЛЬНИК", "СМЕНЫ"), "danger": ("НЕ ВЛЕЗАЙ,", "УБЬЕТ"),
+    "helmet": ("РАБОТАТЬ", "В КАСКЕ"),
+}
+
+
 # On maps and on the walls of corridors elsewhere: what there is, and in which wing (_pointers)
 WAYS_TO = {
     "hospital": "ПОЛИКЛИНИКА", "police": "МИЛИЦИЯ", "defense": "ПУНКТ ГО", "school": "ШКОЛА",
     "market": "ТОРГОВЫЙ РЯД", "kindergarten": "ДЕТСКИЙ САД", "canteen": "СТОЛОВАЯ", "library": "БИБЛИОТЕКА",
     "baths": "БАНЯ", "housing": "ЖЭК", "club": "ДОМ КУЛЬТУРЫ", "services": "ДОМ БЫТА", "post": "ПОЧТА",
     "dormitory": "ОБЩЕЖИТИЕ", "farm": "АГРОКОМПЛЕКС", "factory": "ЗАВОД", "rich": "СПЕЦЖИЛФОНД",
-    "offices": "УПРАВЛЕНИЕ", "bureau": "ПРОЕКТНОЕ БЮРО",
+    "offices": "УПРАВЛЕНИЕ", "bureau": "ПРОЕКТНОЕ БЮРО", "plant": "ТЭЦ",
 }
 
 
@@ -429,6 +443,10 @@ def plates():
     return {**_plates(TITLES, PLATES), **_pointers()}
 
 
+def plant_plates():
+    return _plates(PLANT_TITLES, PLANT_PLATES)
+
+
 def more_plates():
     """... of the third."""
     return _plates(MORE_TITLES, MORE_PLATES)
@@ -497,7 +515,7 @@ def signs():
 SHEETS = (("khrusch_signs_01", 14, signs), ("khrusch_signs_02", 16, plates), ("khrusch_signs_03", 19, more_plates),
           ("khrusch_names_01", 21, rows("left")), ("khrusch_names_02", 22, rows("right")),
           ("khrusch_names_03", 23, columns("left")), ("khrusch_names_04", 24, columns("right")),
-          ("khrusch_names_05", 25, addresses))
+          ("khrusch_names_05", 25, addresses), ("khrusch_signs_04", 33, plant_plates))
 COLOURS = dict.fromkeys(SCRAWLS, COAL)       # everything else is in PAINT
 
 

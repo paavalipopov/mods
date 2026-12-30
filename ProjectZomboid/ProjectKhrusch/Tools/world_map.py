@@ -14,12 +14,14 @@ import struct
 import khrusch_block as KB
 import khrusch_farm
 import khrusch_places as P
+import khrusch_power as Power
 import tile_signs as T
 
 CELL, XML_CELL = 256, 300
 KINDS = {"hospital": "Medical", "market": "RetailAndCommercial", "services": "RetailAndCommercial",
          "canteen": "RestaurantsAndEntertainment", "club": "RestaurantsAndEntertainment",
-         "dormitory": "Hospitality", "rich": "Hospitality", "factory": "Industrial"}
+         "dormitory": "Hospitality", "rich": "Hospitality", "factory": "Industrial",
+         **{place: "Industrial" for place in P.WINGS if place.startswith("plant")}}
 PUBLIC, FLATS = "CommunityServices", "Residential"      # every other place; flats and crossings
 # In a wing with a place the line of its title and that of its name, in squares from the middle of the wing
 TITLE_AT, NAME_AT = -2.6, 4.4
@@ -44,6 +46,10 @@ def rectangles(plan):
     for ij in plan.factories:
         x, y = plan.crossing_at(*ij)
         out.append((x + KB.CROSS, y + KB.CROSS, KB.WING_L, KB.WING_L, "building", KINDS["factory"]))
+    for x, y in (plan.court_at(*ij) for ij in plan.plants):
+        out.append((x, y, Power.W, Power.DEPTH, "building", KINDS["factory"]))
+        for at, size in ((Power.TOWER, 12), (Power.CHIMNEY, 5)):
+            out.append((x + at[0], y + at[1], size, size, "building", KINDS["factory"]))
     for farm in plan.farms.values():
         out += [(*r, "building", "yes") for r in farm.buildings()]
     return out
@@ -93,10 +99,11 @@ def binary(rects):
 
 
 def places(plan):
-    """[(place, its floors, wing)]"""
+    """[(place, its floors, wing)]. A power plant is named in its courtyard instead."""
     floors = {}
     for (w, lv), (place, _) in sorted(plan.places.items()):
-        floors.setdefault((w, place), []).append(lv)
+        if place in T.WAYS_TO:
+            floors.setdefault((w, place), []).append(lv)
     return [(place, on, w) for (w, place), on in floors.items()]
 
 
@@ -121,6 +128,8 @@ def labels(plan):
             x, y = plan.crossing_at(*ij)
             middle = KB.CROSS + khrusch_farm.YARD / 2
             out.append((kind, -1, -1, x + middle, y + middle, 9, 0, kind != "factory"))
+    for x, y in (plan.court_at(*ij) for ij in plan.plants):
+        out.append(("plant", -1, -1, x + Power.W / 2, y + Power.DEPTH / 2, 9, 0, False))
     return out
 
 

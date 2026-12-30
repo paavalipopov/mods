@@ -26,7 +26,7 @@ COLOURS = {"Residential": (210, 158, 105), "yes": (210, 158, 105), "tertiary": (
            "CommunityServices": (139, 117, 235), "Medical": (229, 128, 151), "Hospitality": (127, 206, 225),
            "RetailAndCommercial": (184, 205, 84), "RestaurantsAndEntertainment": (245, 225, 60),
            "Industrial": (56, 54, 53)}
-ROWS = [("Residential", "ЖИЛЫЕ КВАРТИРЫ", "flats"), ("Industrial", "ЗАВОД", "factory"),
+ROWS = [("Residential", "ЖИЛЫЕ КВАРТИРЫ", "flats"), ("Industrial", "ЗАВОД, ТЭЦ", "factory, power plants"),
         ("Medical", "ПОЛИКЛИНИКИ", "clinics"),
         ("CommunityServices", "УЧРЕЖДЕНИЯ", "police, schools, offices, baths"),
         ("RetailAndCommercial", "ТОРГОВЫЕ РЯДЫ, ДОМ БЫТА", "markets, services"),
@@ -86,7 +86,7 @@ def draw(plan):
     for i, j in plan.crossings:
         x, y = plan.crossing_at(i, j)
         s.box(x, y, KB.CROSS, KB.CROSS, tuple(round(0.86 * c) for c in COLOURS["Residential"]))
-    dark = {w for ij in plan.factories for w in KB.court_wings(*ij)}
+    dark = {w for ij in (*plan.factories, *plan.plants) for w in KB.court_wings(*ij)}
     for w in KB.wing_list(plan.courts):
         x, y = plan.wing_at(w)
         ink = PALE if w in dark else INK
@@ -107,6 +107,8 @@ def draw(plan):
             x, y = (v + KB.CROSS + KB.WING_L / 2 for v in plan.crossing_at(*ij))
             s.text(T.WAYS_TO[kind], x, y if kind == "factory" else y + 14, 9,
                    PALE if kind == "factory" else INK, most=KB.WING_L - 6)
+    for x, y in (plan.court_at(*ij) for ij in plan.plants):
+        s.text(T.WAYS_TO["plant"], x + 17.5, y + 20, 11, PALE)
     if plan.courts > 3:
         legend(s, right + 24, y0 - MARGIN + 30, plan)
     return s.picture()

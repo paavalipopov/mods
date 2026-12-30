@@ -2,31 +2,34 @@
 --
 -- The lamp tiles (khrusch_fixtures_01) are plain objects: lamps on walls (0 to 3) and on steel
 -- columns (4 and 5). When a square with one loads, this adds a weak red light there. The light
--- doesn't run on grid power, so it stays on after the power goes out.
+-- doesn't run on grid power, so it stays on after the power goes out. On a few floors there is a floor
+-- lamp (6) that nobody has ever switched off either.
 --
 -- With every new light the game draws the place around it again. So the lamps that load while somebody walks
 -- wait for each other, and come on together.
 
 if isClient() then return end
 
-local R, G, B = 0.25, 0.019, 0.012   -- dim: enough to make out a corridor
-local WALL_RADIUS, COLUMN_RADIUS = 5, 8     -- a factory hall has fewer lamps, farther apart
+local RED = { 0.25, 0.019, 0.012 }   -- dim: enough to make out a corridor
+local WARM = { 0.55, 0.40, 0.20 }
+-- Of each tile, from 0 on: the colour, and how far it shines. A factory hall has fewer lamps, farther apart
+local LAMPS = { { RED, 5 }, { RED, 5 }, { RED, 5 }, { RED, 5 }, { RED, 8 }, { RED, 8 }, { WARM, 9 } }
 local EVERY = 400                    -- ms from one time that lamps come on to the next, at least
 
 local waiting, due = {}, 0           -- lamps without a light, and when the next lights may come on
 local failed = false
 
-local function addLight(cell, x, y, z, radius)
+local function addLight(cell, x, y, z, colour, radius)
     if failed or cell:getLightSourceAt(x, y, z) then
         return
     end
     -- Two ways to add the light, in case one of them isn't there in this build
     local ok, err = pcall(function()
-        cell:addLamppost(x, y, z, R, G, B, radius)
+        cell:addLamppost(x, y, z, colour[1], colour[2], colour[3], radius)
     end)
     if not ok then
         ok, err = pcall(function()
-            cell:addLamppost(IsoLightSource.new(x, y, z, R, G, B, radius))
+            cell:addLamppost(IsoLightSource.new(x, y, z, colour[1], colour[2], colour[3], radius))
         end)
     end
     if not ok then
@@ -43,17 +46,16 @@ local function addLights()
     waiting, due = {}, getTimestampMs() + EVERY
     for _, lamp in ipairs(lamps) do
         if cell:getGridSquare(lamp.x, lamp.y, lamp.z) then      -- the place may have unloaded again
-            addLight(cell, lamp.x, lamp.y, lamp.z, lamp.radius)
+            addLight(cell, lamp.x, lamp.y, lamp.z, lamp.kind[1], lamp.kind[2])
         end
     end
 end
 
-for i = 0, 5 do
-    MapObjects.OnLoadWithSprite("khrusch_fixtures_01_" .. i, function(isoObject)
+for i, kind in ipairs(LAMPS) do
+    MapObjects.OnLoadWithSprite("khrusch_fixtures_01_" .. (i - 1), function(isoObject)
         local sq = isoObject:getSquare()
         if sq then
-            table.insert(waiting, { x = sq:getX(), y = sq:getY(), z = sq:getZ(),
-                                    radius = i < 4 and WALL_RADIUS or COLUMN_RADIUS })
+            table.insert(waiting, { x = sq:getX(), y = sq:getY(), z = sq:getZ(), kind = kind })
         end
     end, 5)
 end

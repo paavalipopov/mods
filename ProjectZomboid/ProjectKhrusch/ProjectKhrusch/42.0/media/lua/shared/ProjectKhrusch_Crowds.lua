@@ -115,6 +115,15 @@ crowd("Bureau",
     "OfficeWorker", 30, false,
     "OfficeWorkerSkirt", 25, false,
     "Teacher", 12, false)
+crowd("Plant",
+    "MetalWorker", 30, "metalfabrication;factorystorage;electronicsstorage;khruschworkclothes;hall;hallway;cafeteria",
+    "Mechanic", 20, "metalfabrication;factorystorage;electronicsstorage;khruschworkclothes;hall;hallway;cafeteria",
+    "Foreman", 6, "metalfabrication;hall;hallway",
+    "OfficeWorker", 35, "office;officestorage;controlroom;classroom;secondaryclassroom;hall",
+    "OfficeWorkerSkirt", 30, "office;officestorage;controlroom;classroom;secondaryclassroom;hall;laboratory",
+    "Security", 60, "policeoffice",
+    "Doctor", 25, "medical;medicaloffice;laboratory",
+    "Cook_Generic", 50, COOKS)
 crowd("Builders",
     "ConstructionWorker", 70, false,
     "Foreman", 8, false)

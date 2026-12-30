@@ -110,7 +110,7 @@ class CellMap:
         return self.levels.setdefault(z, {})
 
 
-def from_building(b, ground=None, roof=True, problems=None, roof_extra=None, beyond=None, part=None):
+def from_building(b, ground=None, roof=True, problems=None, roof_extra=None, beyond=None, part=None, top=None):
     """Lay out every floor of `b` (which must cover the cell from 0, 0) into a CellMap.
 
     ground(x, y) -> tile names for level 0 squares outside any room.
@@ -118,11 +118,13 @@ def from_building(b, ground=None, roof=True, problems=None, roof_extra=None, bey
     beyond(x, y) -> does the roof go on at this square just outside the cell?
     part(x, y) -> anything that says which part of the building this square is in: each part becomes a
     building of its own for the game.
+    top: the level of the main roof; without it the topmost floor. Whatever is higher has no roof with a parapet.
     """
     cm = CellMap()
     if problems is None:
         problems = []
     n = len(b.floors)
+    top = n - 1 if top is None else top
     for z, f in enumerate(b.floors):
         sq = layout_floor(b, z, problems)
         below = b.floors[z - 1] if z > 0 else None
@@ -140,16 +142,15 @@ def from_building(b, ground=None, roof=True, problems=None, roof_extra=None, bey
                         tiles += (roof_extra and roof_extra(x, y, z)) or []
                 if tiles:
                     st[x, y] = [norm(t) for t in tiles]
-    if roof:
-        top = b.floors[n - 1]
+    if roof and top == n - 1:
         st = cm.stack(n)
         for y in range(cm.size):
             for x in range(cm.size):
-                r = top.room_at(x, y)
+                r = b.floors[top].room_at(x, y)
                 if r is not None:
                     st[x, y] = _roof_floor(r, x, y)
-    for z in range(1, n):          # not around the topmost roof: that is the stair booths'
-        _parapets(cm, b, z, beyond if z == n - 1 else None)
+    for z in range(1, top + 1):    # not around the topmost roof: that is the stair booths'
+        _parapets(cm, b, z, beyond if z == top else None)
     _rooms(cm, b)
     _buildings(cm, part)
     return cm

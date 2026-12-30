@@ -13,8 +13,8 @@ around it, planned as a whole and built one 256 x 256 cell at a time.
     and some floors of a wing are poor. On a few floors all flats are the same, with the same number,
     but for one with nothing in it except a chair. Everything is seeded by name, so rebuilding gives the
     same block, whatever cells are built.
-  - A courtyard can be a factory instead, with its four wings (khrusch_factory.py), or a farm
-    (khrusch_farm.py).
+  - A courtyard can be a factory instead, with its four wings (khrusch_factory.py), a power plant with the four
+    wings that serve it (khrusch_power.py), or a farm (khrusch_farm.py).
   - Whole wings are clinics, schools and police stations; some floors of others are markets, kindergartens,
     canteens and so on (khrusch_places.py). Block.places says which.
   - In about every second wing one floor is strange or in ruins (khrusch_odd.py). Block.odd says which.
@@ -29,6 +29,7 @@ import khrusch_factory as F
 import khrusch_farm
 import khrusch_odd as Odd
 import khrusch_places as P
+import khrusch_power as Power
 import tile_signs
 import khrusch_gen as G
 from khrusch_gen import CROSS, WING_L, FLAT_D, FLATS_PER_SIDE, PASSAGE
@@ -42,6 +43,7 @@ P_POOR_FLOOR = 0.12              # one floor of a wing poor
 MIX_NORMAL = {"normal": 78, "poor": 8, "empty": 7, "abandoned": 7}
 MIX_POOR = {"poor": 80, "abandoned": 12, "empty": 8}
 SIDE_ROOMS = {"mailroom": 30, "watch": 35, "prams": 35}     # what stands beside a passage
+P_GUEST = 1 / 60                 # ordinary flats with a dummy in them (khrusch_odd.py)
 P_POINTER, POINT_TO = 0.55, 5    # corridors that say where something is: one of the nearest so many places
 COURTS = 33                     # courtyards from west to east and from north to south on the map
 # How many of each place there are on 17 x 17 courtyards. Another block has its share of them, but at
@@ -50,6 +52,7 @@ FARMS = 8
 PLACES = {"hospital": 5, "police": 5, "school": 8, "market": 16, "kindergarten": 16, "canteen": 14,
           "library": 8, "baths": 10, "housing": 14, "club": 8, "services": 12, "post": 10, "dormitory": 16,
           "rich": 12, "offices": 16, "bureau": 12}
+PLANT_COURTS = 24                # a block this wide has a power plant in each quarter, a smaller one has one
 STRANGE, RUINED = 16, 34         # floors of each kind in khrusch_odd.py, one in a wing at the most
 ALIKE = 16                       # floors where every flat is the same, but for one
 # Places to start in, as the start screen lists them: (name, place, which of its floors). A whole wing on the
@@ -107,6 +110,7 @@ class Block:
                 self.crossings[i, j] = (tuple(kinds), rng.randrange(len(kit.CORRIDOR_PAINTS)))
         taken = {w for ij in self.factories for w in court_wings(*ij)}
         self.wings = [w for w in wing_list(courts) if w not in taken]
+        self.plants = []                # courtyards (i, j) with a power plant
         self.farms = {}                 # courtyard (i, j) -> khrusch_farm.Farm
         self.places = {}                # (wing, floor) -> (place, which of its floors)
         self.listing = []               # (place, wing or courtyard, lowest floor), in the order chosen
@@ -127,6 +131,9 @@ class Block:
         self.stories, self.themes = {}, {}
         for w in self.wings:
             self._plan_wing(w)
+        rng = self.rng("guests")        # (wing, floor, side, number) of flats where a dummy stands
+        self.guests = {(*at, *key) for at, flats in self.stories.items() if at[1] and at not in self.alike
+                       for key, story in flats.items() if story == "normal" and rng.random() < P_GUEST}
         # A crossing where two or more poor wings meet is run down too
         self.run_down = {(i, j) for i, j in self.crossings
                          if sum(self.themes.get((w, 0)) == "poor wing" for w in (
@@ -182,14 +189,32 @@ class Block:
                 spots.append(where(best))
             return out
 
-        factory = {(i + di, j + dj) for i, j in self.factories for di in (-1, 0, 1) for dj in (-1, 0, 1)}
-        courts = [(i, j) for j in range(self.courts) for i in range(self.courts) if (i, j) not in factory]
+        def clear(*taken):
+            """Courtyards that don't touch any of these."""
+            near = {(i + di, j + dj) for i, j in taken for di in (-1, 0, 1) for dj in (-1, 0, 1)}
+            return [(i, j) for j in range(self.courts) for i in range(self.courts) if (i, j) not in near]
+        used = set()
+        n = 2 if self.courts >= PLANT_COURTS else 1     # quarters along a side of the block
+        for k in range(n * n):
+            x, y = ((v + 0.5) * self.courts / n + self.rng(f"plant{k}/{v}{c}").uniform(-2, 2)
+                    for c, v in enumerate((k % n, k // n)))
+            free = clear(*self.factories, *self.plants)
+            if not free:
+                break
+            i, j = min(free, key=lambda c: (abs(c[0] + 0.5 - x) + abs(c[1] + 0.5 - y), c))
+            self.plants.append((i, j))
+            spots.append((i + 0.5, j + 0.5))
+            self.listing.append(("plant", (i, j), 0))
+            for side, w in zip(("north", "south", "west", "east"), court_wings(i, j)):
+                used.add(w)
+                for lv in range(self.floors):
+                    self.places[w, lv] = f"plant {side}", lv
+        courts = clear(*self.factories, *self.plants)
         for i, j in choose("farm", FARMS, courts or [(0, 0)], lambda c: (c[0] + 0.5, c[1] + 0.5)):
             x, y = self.crossing_at(i, j)
             self.farms[i, j] = khrusch_farm.Farm(x + CROSS, y + CROSS, f"{self.seed}/farm{i}.{j}")
             self.listing.append(("farm", (i, j), 0))
         by_farm = {w for ij in self.farms for w in court_wings(*ij)}
-        used = set()
         for kind, count in PLACES.items():
             whole = kind in P.WINGS
             options = [w for w in self.wings if w not in used and not (w in by_farm and whole)]
@@ -247,6 +272,10 @@ class Block:
         ox, oy = self.origin
         return ox + MODULE * i, oy + MODULE * j
 
+    def court_at(self, i, j):
+        x, y = self.crossing_at(i, j)
+        return x + CROSS, y + CROSS
+
     def wing_at(self, w):
         i, j, vertical = w
         x, y = self.crossing_at(i, j)
@@ -254,7 +283,7 @@ class Block:
 
     def pointer(self, w, level):
         """What the wall of a corridor says about places nearby: (place, its wing's name, floor or None). To a
-        farm or a factory it is the wing north of the courtyard."""
+        farm, a plant or a factory it is the wing north of the courtyard."""
         rng = self.rng(f"{wing_name(w)}/{level}/pointer")
         if rng.random() > P_POINTER:
             return None
@@ -266,7 +295,7 @@ class Block:
         if not near:
             return None
         place, at, first = rng.choice(near)
-        whole = place in P.WINGS or place in ("farm", "factory")
+        whole = place in P.WINGS or place in ("farm", "plant", "factory")
         return place, self.name(at if len(at) == 3 else (*at, False)), None if whole else first
 
     def soil(self):
@@ -290,12 +319,16 @@ class Block:
             x, y = self.crossing_at(i, j)
             out += [("Factory", "ZombiesType", x, y, lv, MODULE + CROSS, MODULE + CROSS)
                     for lv in range(self.floors)]
+        for i, j in self.plants:
+            x, y = self.court_at(i, j)
+            out += [("KhruschPlant", "ZombiesType", x, y, lv, WING_L, WING_L) for lv in range(self.floors)]
         for farm in self.farms.values():
             out += [(name, kind, x, y, 0, w, h) for name, kind, x, y, w, h in farm.zones()]
         return out
 
     def under_roof(self, x, y):
-        """Is this square of the world part of the building? (Everything but the courtyards.)"""
+        """Is this square of the world part of the building? (Everything but the courtyards. What stands in one
+        doesn't reach the border of a cell, and only there one asks.)"""
         lx, ly = x - self.origin[0], y - self.origin[1]
         if not (0 <= lx < self.extent and 0 <= ly < self.extent):
             return False
@@ -305,6 +338,7 @@ class Block:
     def part(self, x, y):
         """Which building a square of the world is in, None in a courtyard: a crossing is one with the wings to
         its west and north, named (i, j), and a factory with its wings and what they run to, ("factory", (i, j)).
+        A power plant is one without its wings, ("plant", (i, j)).
           - The game makes all rooms of a building once somebody comes near one of them. So the block can't be
             one building: it stuttered, and after a while memory ran out.
           - For each 8 x 8 chunk that it loads the game wants the buildings one square west and north of it too.
@@ -314,6 +348,8 @@ class Block:
         lx, ly = x - self.origin[0], y - self.origin[1]
         i, j, u, v = lx // MODULE, ly // MODULE, lx % MODULE, ly % MODULE
         if u >= CROSS and v >= CROSS:
+            if (i, j) in self.plants and u < CROSS + Power.W and v < CROSS + Power.DEPTH:
+                return "plant", (i, j)
             return ("factory", (i, j)) if (i, j) in self.factories else None
         at = i + (u >= CROSS), j + (v >= CROSS)
         for fi, fj in self.factories:
@@ -324,6 +360,8 @@ class Block:
     def home(self, part):
         """The cell whose files list a building: that of its north-west corner, as in vanilla. It may run on over
         the cell's east and south border."""
+        if part[0] == "plant":
+            return tuple(v // CELL for v in self.court_at(*part[1]))
         i, j = part[1] if part[0] == "factory" else part
         return tuple((self.origin[k] + MODULE * n - (WING_L if n else 0)) // CELL for k, n in enumerate((i, j)))
 
@@ -354,7 +392,8 @@ class Block:
                 continue
             x0, y0 = self.wing_at(w)
             for lv in range(1, self.floors):
-                normal = [k for k, st in sorted(self.stories.get((w, lv), {}).items()) if st == "normal"]
+                normal = [k for k, st in sorted(self.stories.get((w, lv), {}).items())
+                          if st == "normal" and (w, lv, *k) not in self.guests]
                 rng = self.rng(f"{wing_name(w)}/{lv}/spawn")
                 for side, k in rng.sample(normal, min(2, len(normal))):
                     x, y = G.flat_place(None, x0, y0, side, k, w[2], (w, lv) in self.alike).sq(2, 4)
@@ -364,27 +403,30 @@ class Block:
     def starts(self):
         """{name: [(x, y, level)]}: other places to start in, with every one of each kind on the map. The
         spot is in the middle of a corridor or a courtyard, where nothing stands (check_map.py)."""
-        def corridor(w, lv):
+        def corridor(w, lv, at=WING_L // 2):
             x, y = self.wing_at(w)
-            return (x + FLAT_D + 1, y + WING_L // 2, lv) if w[2] else (x + WING_L // 2, y + FLAT_D + 1, lv)
+            return (x + FLAT_D + 1, y + at, lv) if w[2] else (x + at, y + FLAT_D + 1, lv)
 
         def yard(i, j):
             x, y = self.crossing_at(i, j)
             return x + CROSS + WING_L // 2, y + CROSS + WING_L // 2, 0
-        out = {"Factory": [yard(i, j) for i, j in self.factories]}
+        out = {"Factory": [yard(i, j) for i, j in self.factories],
+               "Power plant": [(x + a, y + b, lv) for x, y in (self.court_at(*ij) for ij in self.plants)
+                               for a, b, lv in [Power.START]]}
         for name, place, part in STARTS:
             out[name] = [corridor(w, lv) for (w, lv), what in sorted(self.places.items()) if what == (place, part)]
         out["Farm"] = [yard(i, j) for i, j in sorted(self.farms)]
         out["Run-down wing"] = [corridor(w, lv) for (w, lv), theme in sorted(self.themes.items())
                                 if theme == "poor wing" and lv]
         courts = [(i, j) for j in range(self.courts) for i in range(self.courts)]
-        out["Courtyard"] = [yard(*ij) for ij in courts if ij not in self.factories and ij not in self.farms]
+        out["Courtyard"] = [yard(*ij) for ij in courts if ij not in {*self.factories, *self.plants, *self.farms}]
         out["Roof"] = [(x + CROSS // 2, y + CROSS // 2 + 4, self.floors)     # before the door of a booth
                        for x, y in (self.crossing_at(i, j) for i, j in sorted(self.crossings))]
-        odd = {spec.start: [at for at, what in self.odd.items() if what == kind] for kind, spec in Odd.KINDS.items()}
-        odd["Strange: identical flats"] = self.alike
+        odd = {spec.start: [corridor(*at, spec.at) for at, what in sorted(self.odd.items()) if what == kind]
+               for kind, spec in Odd.KINDS.items()}
+        odd["Strange: identical flats"] = [corridor(*at) for at in sorted(self.alike)]
         for name in sorted(odd, key=lambda name: name.startswith("Ruined")):
-            out[name] = [corridor(w, lv) for w, lv in sorted(odd[name])]
+            out[name] = odd[name]
         return {name: spots for name, spots in out.items() if spots}
 
     def _near_factory(self, w, near):
@@ -409,9 +451,12 @@ def standard(courts=COURTS, floors=6, seed="khrusch", factory=True, places=True)
 
 def build_cell(plan, cx, cy, size=CELL):
     """-> the building with everything of the block that stands in cell (cx, cy)."""
-    b = G.new_building(size, size, plan.floors + 1)     # the last one is the roof, with its booths
-    shared = {dirty: kit.rooms(dirty) for dirty in (False, True)}
     dx, dy = cx * size, cy * size
+    plants = [(i, j, x - dx, y - dy) for i, j in plan.plants for x, y in [plan.court_at(i, j)]
+              if (x // size, y // size) == (cx, cy)]
+    # After the floors comes the roof, with its booths, and only the chimney of a power plant goes higher
+    b = G.new_building(size, size, max(plan.floors + 1, Power.LEVELS if plants else 0))
+    shared = {dirty: kit.rooms(dirty) for dirty in (False, True)}
 
     def here(x, y, w=1, h=1):
         """World position -> position in this cell, or None if it is in another one."""
@@ -451,7 +496,7 @@ def build_cell(plan, cx, cy, size=CELL):
                                         (j == last, x + 7, y + CROSS, "N", (0, -1))):
             at = here(ex, ey) if outer else None
             if at:
-                entrance(b, *at, d, inner, plan.around(i, j))
+                entrance(b, plan.floors, *at, d, inner, plan.around(i, j))
 
     for w in plan.wings:
         vertical = w[2]
@@ -491,6 +536,9 @@ def build_cell(plan, cx, cy, size=CELL):
                        seed=f"{plan.seed}/{name}", vertical=vertical, stories=stories, bars=lv == 0,
                        passages=passages, name=plan.name(w), pointer=plan.pointer(w, lv),
                        alike=plan.alike.get((w, lv)))
+                for side, k in stories:
+                    if (w, lv, side, k) in plan.guests:
+                        Odd.guests(G.flat_place(f, *at, side, k, vertical), plan.rng(f"{name}/{lv}/{side}{k}/guests"))
             # Doors between the corridor and the crossing arms at both ends
             ends = (((x0 + FLAT_D + 1, y0, "N"), (x0 + FLAT_D + 1, y0 + WING_L, "N")) if vertical else
                     ((x0, y0 + FLAT_D + 1, "W"), (x0 + WING_L, y0 + FLAT_D + 1, "W")))
@@ -499,6 +547,8 @@ def build_cell(plan, cx, cy, size=CELL):
                 if door and gate:
                     f.door(*door, d, tile=door_tile, frame=kit.FRAME_DARK)
 
+    for i, j, x, y in plants:                   # after its wings, whose windows and doors lead into it
+        Power.plant(b, x, y, plan.floors, f"{plan.seed}/plant{i}.{j}", f"{i}.{j}", plan.plants.index((i, j)) + 1)
     for (i, j), farm in plan.farms.items():
         if here(farm.x0, farm.y0, WING_L, WING_L):
             farm.draw(b.floors[0], dx, dy, f"{i}.{j}")
@@ -514,7 +564,7 @@ def farm_signs(f, x0, y0):
         f.furniture(kit.SIGNS["title farm"], d, *((x0 + at, y0) if d == "N" else (x0, y0 + at)))
 
 
-def entrance(b, x, y, d, inner, wings):
+def entrance(b, floors, x, y, d, inner, wings):
     """The way in at the end of an outer crossing's arm: a door with a grate before it, where the wall faces us
     the name of the wing to its right, or else to its left, and a window on every floor above. inner: where the
     square inside is, from the edge's own square. wings: the names of those around the crossing by side."""
@@ -532,7 +582,7 @@ def entrance(b, x, y, d, inner, wings):
         at = 2 if (side == "right") == (d == "N") else -3    # clear of the door
         G.way_sign(lambda item, sq: b.floors[0].furniture(item, d, *sq),
                    (x + at, y) if d == "N" else (x, y + at), wings[right if side == "right" else left], side)
-    for f in b.floors[1:-1]:
+    for f in b.floors[1:floors]:
         f.window(x, y, d, curtains=None)
 
 

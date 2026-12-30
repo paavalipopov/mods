@@ -10,9 +10,11 @@ Furniture orientations: W/N/E/S name the wall the piece stands against (W = back
 west wall, facing east), as in BuildingEd.
 """
 import zlib
+from functools import lru_cache
 
 import tile_models
 import tile_posters
+import tile_power
 import tile_ruins
 import tile_signs
 import tile_steel
@@ -605,6 +607,7 @@ LAMP = _f("floor lamp",
           N=[(0, 0, "lighting_indoor_01_058")],
           E=[(0, 0, "lighting_indoor_01_058")],
           S=[(0, 0, "lighting_indoor_01_058")])
+LAMP_BURNING = _f("lamp that burns", **{side: [(0, 0, "khrusch_fixtures_01_006")] for side in "WNES"})
 BED_SINGLE = _f("single bed",
                 W=[(0, 0, "furniture_bedding_01_028"), (1, 0, "furniture_bedding_01_029")],
                 N=[(0, 0, "furniture_bedding_01_027"), (0, 1, "furniture_bedding_01_026")],
@@ -691,6 +694,17 @@ MODELS = {name: _f(name, **{side: [(i, j, f"khrusch_models_01_{tile_models.index
                                    for k, (i, j) in enumerate(tile_models.squares(name, side))]
                             for side in tile_models.SIDES})
           for name in tile_models.MODELS}
+
+
+@lru_cache(maxsize=None)
+def power(name, level=0):
+    """A machine of the power plant (tile_power.PIECES), or what is on one of its floors."""
+    sides = tile_power.PIECES[name][1]
+    return _f(name, **{side: [(i, j, tile) for (i, j), tile in tile_power.squares(
+        name, side if side in sides else sides[0], level).items()] for side in (sides if len(sides) > 1 else "WNES")})
+
+
+POWER_BLOCK = _f("machine", **{side: [(0, 0, tile_power.tile_name(0))] for side in "WNES"})     # can't be seen
 
 # ---------------------------------------------------------------------------------------
 # Factory (khrusch_factory.py). Room names are vanilla ones with fitting loot lists:

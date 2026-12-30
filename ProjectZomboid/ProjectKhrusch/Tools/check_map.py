@@ -50,6 +50,7 @@ def main():
     ap.add_argument("--floors", type=int, default=6)
     ap.add_argument("--seed", default="khrusch")
     ap.add_argument("--cells", nargs="*", help="only these, as x,y")
+    ap.add_argument('--jobs', type=int, default=min(4, os.cpu_count() or 1))
     a = ap.parse_args()
     plan = KB.standard(a.courts, a.floors, a.seed)
     cells = [tuple(map(int, c.split(","))) for c in a.cells] if a.cells else plan.cells()
@@ -60,7 +61,11 @@ def main():
     total, bad = 0, len(plan.parting())
     if bad:
         print(f"{bad} chunks begin where one building ends and the next one starts, e.g. {plan.parting()[:3]}")
-    with multiprocessing.Pool(min(os.cpu_count(), len(cells))) as pool:
+    # Pool workers cannot start the tile renderer.
+    if plan.plants:
+        import tile_power
+        tile_power._kept('index')
+    with multiprocessing.Pool(min(a.jobs, len(cells))) as pool:
         for cx, cy, problems, reached, seconds in pool.imap(one, [(plan, *c, starts[c]) for c in cells]):
             print(f"cell {cx},{cy}: {reached} squares reached, {len(problems)} problems ({seconds:.0f}s)",
                   flush=True)

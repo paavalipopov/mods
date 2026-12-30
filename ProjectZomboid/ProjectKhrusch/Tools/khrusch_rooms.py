@@ -24,6 +24,7 @@ F_CARPET = kit._e("floors", "red carpet", Floor="floors_interior_carpet_01_043")
 F_WHITE = kit._e("floors", "white tiles", Floor="floors_interior_tilesandwood_01_054")
 
 TALL = 125                      # px from the top of a tile: pieces that reach higher hide a window
+KNEES = {"N": 1, "S": 0, "W": 0, "E": 1}    # which half of an office desk has no drawers, by where its back is
 
 
 @lru_cache(maxsize=None)
@@ -149,6 +150,16 @@ class Fit:
                     self.put(chair, s, x - 1 if s == "W" else x + fw, y + j)
         return True
 
+    def sit(self, side, x, y, before=None, beside=None):
+        """The chair of the office desk at (x, y), where the desk has room for one's knees. before: what lies on
+        the desk there; beside: what stands over the drawers."""
+        k, (ax, ay) = KNEES[self.p.side(side)], {"N": (0, 1), "S": (0, -1), "W": (1, 0), "E": (-1, 0)}[side]
+        halves = [(x + n, y) if side in "NS" else (x, y + n) for n in (0, 1)]
+        self.put(K.OFFICE_CHAIR, OPPOSITE[side], halves[k][0] + ax, halves[k][1] + ay)
+        for item, half in ((before, halves[k]), (beside, halves[1 - k])):
+            if item:
+                self.on(item, side, *half)
+
     def some(self, items, n):
         """A few odd pieces wherever they fit, by the walls first."""
         spots = [(x, y) for x in range(self.w) for y in range(self.h)
@@ -174,11 +185,11 @@ def storeroom(r):
 def office(r):
     r.line(K.FILES, "W", n=2)
     for x, y in r.line(K.OFFICE_DESK, "N", start=1, gap=2):
-        r.put(K.OFFICE_CHAIR, "S", x, y + 1)
+        r.sit("N", x, y)
     r.line(kit.BOOKCASE, "E", n=2)
     if r.w > 7:
         for x, y in r.line(K.OFFICE_DESK, "S", start=1, gap=2):
-            r.put(K.OFFICE_CHAIR, "N", x, y - 1)
+            r.sit("S", x, y)
     r.put(kit.PLANT, "W", 0, r.h - 1)
     r.hang(K.CLOCK, "W")
 
@@ -458,7 +469,7 @@ def emergency(r):
 
 def doctor(r):
     for x, y in r.line(K.OFFICE_DESK, "N", start=1, n=1):
-        r.put(K.OFFICE_CHAIR, "S", x, y + 1)
+        r.sit("N", x, y)
     r.line(K.COUCH, "E", n=1)
     r.line(K.INSTRUMENTS, "N", n=1, cover=True)
     r.line(K.SCALE, "W", start=2, n=1)
@@ -735,8 +746,7 @@ def command(r):
         if r.seat(K.RED_TABLE, "N", x, 2, K.CHAIR_PLAIN) and r.seat(K.RED_TABLE, "N", x + 2, 2, K.CHAIR_PLAIN):
             r.on(K.PHONE_BLACK, "N", x + 3, 2)
     for x, y in r.line(K.OFFICE_DESK, "W", start=1, n=1):
-        r.on(K.PHONE_RED, "W", x, y)
-        r.put(K.OFFICE_CHAIR, "E", x + 1, y)
+        r.sit("W", x, y, beside=K.PHONE_RED)
     r.line(K.FILES, "E")
     r.line(K.FILES, "N", n=3)
     r.hang(K.CLOCK, "W")
@@ -756,8 +766,7 @@ def sirens(r):
 
 def radioroom(r):
     for x, y in r.line(K.OFFICE_DESK, "N", start=0, gap=1):
-        r.on(K.HAM_RADIO, "N", x, y)
-        r.put(K.OFFICE_CHAIR, "S", x, y + 1)
+        r.sit("N", x, y, K.HAM_RADIO)
     for x, y in r.line(K.OFFICE_DESK, "W", start=2, n=1):
         r.on(K.PHONE_BLACK, "W", x, y)
     r.line(kit.METAL_SHELF, "E", n=2, cover=True)
@@ -838,11 +847,9 @@ def riotgear(r):
 # ---------------------------------------------------------------------------------------
 def _desks(r, side, on=(), at=None, start=1, gap=1, n=99):
     """Office desks side by side with a chair at each, and things on them in turns."""
-    away = {"N": (0, 1), "S": (0, -1), "W": (1, 0), "E": (-1, 0)}[side]
     for k, (x, y) in enumerate(r.line(K.OFFICE_DESK, side, at=at, start=start, gap=gap, n=n)):
-        r.put(K.OFFICE_CHAIR, OPPOSITE[side], x + away[0], y + away[1])
-        if on and on[k % len(on)]:
-            r.on(on[k % len(on)], side, x, y)
+        item = on[k % len(on)] if on else None
+        r.sit(side, x, y, **{"before" if item is K.TYPEWRITER else "beside": item})
 
 
 def accounts(r):
@@ -1074,6 +1081,127 @@ def plumbers(r):
     r.line(kit.TOOL_CABINET, "W", start=1, n=2, gap=1)
     r.line(kit.OLD_BENCH, "N", at=3, start=2, gap=2)
     r.some([kit.BARREL, kit.CRATE, kit.BOXES], 2)
+
+
+# ---------------------------------------------------------------------------------------
+# The wings of the power plant
+# ---------------------------------------------------------------------------------------
+def machineshop(r):
+    """Lathes and drills in a row, vices under the windows."""
+    r.line(kit.VICE_BENCH, "N", start=1, gap=1, cover=True)
+    for y, items in ((2, (kit.LATHE, kit.LATHE_BLUE)), (4, (kit.DRILL, kit.BANDSAW, kit.PRESS, kit.PRESS_BLUE))):
+        x = 1
+        while x < r.w - 1:
+            item = r.rng.choice(items)
+            x += _size(item, "N")[0] + 1 if r.put(item, "N", x, y) else 1
+    r.line(kit.TOOL_CABINET, "W", start=1, gap=1, n=2)
+    r.line(kit.METAL_SHELF, "E", n=1, cover=True)
+
+
+def weldshop(r):
+    r.line(kit.OLD_BENCH, "N", start=1, gap=1, cover=True)
+    r.line(K.OXYGEN_CART, "W", start=1, gap=1, n=2)
+    for x in range(2, r.w - 3, 5):
+        if r.put(kit.STEEL_BENCH, "N", x, 3):
+            r.put(K.OXYGEN_CART, "N", x + 3, 3)
+    r.line(kit.BARREL, "E", start=2, n=2)
+    r.line(K.FIRE_CART, "E", n=1)
+
+
+def compressors(r):
+    r.line(kit.power("compressor"), "N", at=1, start=1, gap=2)
+    r.line(kit.TOOL_CABINET, "W", start=2, n=1)
+    r.line(kit.BARREL, "E", start=2, n=2)
+    r.line(K.FIRE_CART, "E", n=1)
+
+
+def pumproom(r):
+    """Pumps in two rows, and what the water flows through on its way."""
+    r.line(kit.power("pump"), "N", at=1, start=1, gap=1)
+    r.line(kit.power("pump"), "N", at=3, start=2, gap=2)
+    r.line(kit.power("heater"), "E", n=3)
+    r.line(kit.TOOL_CABINET, "W", start=3, n=1)
+
+
+def heaters(r):
+    """Where steam heats the water for the radiators of the whole district."""
+    r.line(kit.power("heater"), "N", at=1, start=1, gap=1)
+    r.line(kit.power("pump"), "N", at=3, start=1, gap=3)
+    r.line(kit.power("control board, boiler"), "W", start=1, n=2, cover=True)
+
+
+def instruments(r):
+    """Where gauges are mended and compared."""
+    for x, y in r.line(kit.STEEL_BENCH, "N", start=0, gap=1, cover=True):
+        r.put(K.OFFICE_CHAIR, "S", x, y + 1)
+    r.line(kit.power("control board, recorders"), "W", start=1, n=1, cover=True)
+    r.line(kit.power("control board, turbine"), "W", start=2, n=1, cover=True)
+    r.line(kit.METAL_SHELF, "E", n=2, cover=True)
+    for x, y in r.line(kit.WORKBENCH, "N", at=3, start=2, gap=2):
+        r.put(K.OFFICE_CHAIR, "S", x, y + 1)
+
+
+def switchroom(r):
+    """Rows of switch cabinets. One walks between them and touches nothing."""
+    r.line(kit.SWITCHGEAR, "N", start=1, cover=True)
+    r.line(kit.SWITCHGEAR, "N", at=3 if r.door[1] else 2, start=2, gap=1)
+    r.line(K.FIRE_CART, "W", start=2, n=1)
+    r.hang(kit.SIGNS["danger"], "W", start=3)
+
+
+def relayroom(r):
+    for y in (0, 3 if r.door[1] else 2):
+        for x in range(1, r.w - 1):
+            r.put(kit.power(f"control board, {r.rng.choice(('protection', 'protection', 'recorders', 'generator'))}"),
+                  "N", x, y, cover=True)
+    for x, y in r.line(K.OFFICE_DESK, "E", start=1, n=1):
+        r.sit("E", x, y)
+
+
+def batteryroom(r):
+    r.line(kit.power("accumulators"), "N", cover=True)
+    r.line(kit.power("accumulators"), "N", at=3 if r.door[1] else 2, start=1, stop=r.w - 1)
+    r.line(kit.power("control board, generator"), "W", start=1, n=1, cover=True)
+
+
+def chemfilters(r):
+    """Tanks of sand and resin: the boilers must not get water from the tap."""
+    r.line(kit.power("water filter"), "N", at=1, start=1, gap=1, cover=True)
+    r.line(kit.power("pump"), "N", at=4, start=2, gap=3)
+    r.line(K.FILES, "W", start=2, n=1)
+
+
+def reagents(r):
+    """Acid, lye and salt in barrels and sacks."""
+    r.line(kit.TANK, "N", start=1, n=1 + r.w // 14, gap=1, cover=True)
+    r.line(kit.BARREL, "N", at=2, start=1, gap=1)
+    r.line(kit.PALLET_FULL, "N", at=4, start=2, gap=2)
+    r.line(kit.BARREL, "E", start=1)
+
+
+def cablestore(r):
+    r.line(kit.power("cable reel"), "N", start=1, gap=1, cover=True)
+    r.line(kit.power("cable reel"), "N", at=3, start=3, gap=2)
+    r.line(kit.METAL_SHELF, "E", start=1, cover=True)
+    r.some([kit.CRATE, kit.BOXES], 2)
+
+
+def fanroom(r):
+    r.line(kit.power("compressor"), "N", at=1, start=1, n=1)
+    r.line(K.FILTER_UNIT, "N", start=5, gap=1, cover=True)
+    r.hang(K.DUCT, "N", n=3, gap=1)
+    r.hang(K.DUCT, "W", n=2, start=1, gap=1)
+    r.line(kit.TOOL_CABINET, "W", start=2, n=1)
+    r.line(kit.CRATE, "E", start=1, n=2)
+
+
+def dispatcher(r):
+    """He talks to the other plants, and to the district."""
+    r.line(kit.power("control board, network"), "N", start=1, cover=True)
+    for x, y in r.line(K.OFFICE_DESK, "N", at=2, start=2, gap=1):
+        r.sit("N", x, y, beside=K.PHONE_BLACK)
+    r.line(K.FILES, "E", n=2)
+    r.hang(K.CLOCK, "W")
 
 
 # ---------------------------------------------------------------------------------------
@@ -1349,6 +1477,23 @@ KINDS = {
     "plumbers": ("Plumbers", "toolstorestorage", (190, 160, 100), W_CONCRETE, kit.F_UTILITY, plumbers),
     "electricians": ("Electricians", "electronicsstorage", (200, 190, 100), W_CONCRETE, kit.F_UTILITY,
                      plumbers),
+    # The power plant
+    "workclothes": ("Workers' changing room", "khruschworkclothes", (120, 200, 200), W_GREY_TILES, kit.F_LAUNDRY,
+                    lockers),
+    "machineshop": ("Machine shop", "metalfabrication", (170, 160, 150), W_CONCRETE, kit.F_UTILITY, machineshop),
+    "weldshop": ("Welding shop", "metalfabrication", (190, 150, 120), W_CONCRETE, kit.F_UTILITY, weldshop),
+    "compressors": ("Compressors", "metalfabrication", (150, 170, 180), W_CONCRETE, kit.F_UTILITY, compressors),
+    "pumproom": ("Pumps", "metalfabrication", (140, 180, 200), W_CONCRETE, kit.F_UTILITY, pumproom),
+    "heaters": ("Water heaters", "metalfabrication", (200, 150, 130), W_CONCRETE, kit.F_UTILITY, heaters),
+    "instruments": ("Instruments", "electronicsstorage", (180, 190, 160), PAINT, F_GREY, instruments),
+    "switchroom": ("Switch room", "electronicsstorage", (190, 180, 110), W_CONCRETE, F_DARK, switchroom),
+    "relayroom": ("Relay room", "electronicsstorage", (190, 190, 130), PAINT, F_GREY, relayroom),
+    "batteryroom": ("Battery room", "electronicsstorage", (150, 190, 150), W_TILES, kit.F_LAUNDRY, batteryroom),
+    "chemfilters": ("Water treatment", "metalfabrication", (130, 190, 200), W_GREY_TILES, kit.F_LAUNDRY, chemfilters),
+    "reagents": ("Reagents", "factorystorage", (190, 180, 140), W_CONCRETE, kit.F_UTILITY, reagents),
+    "cablestore": ("Cable store", "factorystorage", (170, 150, 120), W_CONCRETE, kit.F_UTILITY, cablestore),
+    "fanroom": ("Ventilation", "factorystorage", (150, 160, 170), W_CONCRETE, kit.F_UTILITY, fanroom),
+    "dispatcher": ("Dispatcher", "controlroom", (170, 200, 210), PAINT, F_CHECKS, dispatcher),
     # Better flats, "paint" being their wallpaper, and the rooms their floor shares
     "salon": ("salon", "khruschsalon", (230, 150, 110), PAINT, F_PARQUET, salon),
     "richkitchen": ("kitchen", "kitchen", (240, 220, 120), W_KITCHEN, F_CHECKS, rich_kitchen),

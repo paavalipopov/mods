@@ -23,9 +23,9 @@ The drawing is in the tile_*.py files. Tilesets (8 columns each):
                        narrow window for kitchens and stair halls (C, 16-23), and charred frames (24-29)
   khrusch_windows_02   the same with a sunburst grille: 24 for each of tile_windows.GRILLES
   khrusch_curtains_01  curtains for the windows (A, B, C as above)
-  khrusch_fixtures_01  red emergency lamps: on a W, N, E or S wall (0-3), on a steel column (4, 5).
-                       Their light comes from ProjectKhrusch_EmergencyLights.lua, not from the tile,
-                       so it shines with the power off
+  khrusch_fixtures_01  red emergency lamps: on a W, N, E or S wall (0-3), on a steel column (4, 5); a floor
+                       lamp that always burns (6). Their light comes from ProjectKhrusch_EmergencyLights.lua,
+                       not from the tile, so it shines with the power off
   khrusch_doors_01     doors, 4 per style (tile_props.DOORS, all of steel, and the wooden one of better
                        flats): W, N, open W, open N
   khrusch_floors_01    old concrete, 8 variants: tidy (0-7) and dirty (8-15)
@@ -39,6 +39,7 @@ The drawing is in the tile_*.py files. Tilesets (8 columns each):
   khrusch_burnt_01     vanilla's furniture after a fire (kit.CHARRED)
   khrusch_dummies_01   mannequins in everyday clothes, four each: looking N, E, S, W (kit_places.DUMMIES)
   khrusch_models_01    furniture vanilla doesn't have, W, N, E, S of each (tile_models.MODELS)
+  khrusch_power_01...  the machines of the power plant, a tile for each square and floor (tile_power.PIECES)
 """
 import os
 import shutil
@@ -51,6 +52,7 @@ import kit_places as K
 import paths
 import tile_models as models
 import tile_posters as posters
+import tile_power as power
 import tile_props as P
 import tile_ruins as ruins
 import tile_signs as signs
@@ -336,12 +338,14 @@ def curtains(S):
 def props(S):
     """Lamps, doors, floors, stairs, railings and small things."""
     ts = S.tileset("khrusch_fixtures_01", 2, 8,
-                   lambda i: ("lighting_indoor_01", ON_WALL[i]) if i < 4 else ("industry_01", 44 + i),
-                   lambda i: (WALL_BOXES[i], SHEER) if i < 4 else (COLUMN_BOXES[i - 4], None))
+                   lambda i: ("lighting_indoor_01", ON_WALL[i] if i < 4 else 58) if i not in (4, 5) else
+                   ("industry_01", 44 + i),
+                   lambda i: (WALL_BOXES[i], SHEER) if i < 4 else (COLUMN_BOXES[i - 4], None) if i < 6 else None)
     for i, facing in enumerate(P.LAMP_FACINGS):
         S.put(ts, i, P.emergency_lamp(facing), P.lamp_props(facing))
     for k, (column, _) in enumerate(P.COLUMN_LAMPS):
         S.put(ts, 4 + k, P.column_lamp(S.sprites, k), S.props(column))
+    S.put(ts, 6, P.burning_lamp(S.sprites), {"CustomName": "Lamp", "BlocksPlacement": ""})
 
     ts = S.tileset("khrusch_doors_01", 8, 4 * (len(P.DOORS) + 1), lambda i: ("fixtures_doors_01", i % 4))
     for d, style in enumerate((*P.DOORS, "rich")):
@@ -453,6 +457,16 @@ def furniture(S):
         S.put(ts, i, ruins.charred(S.picture(tile), i), dict(solid, CustomName="Remains", GroupName="Charred"))
 
 
+def machines(S):
+    """Those of the power plant, some of them several floors high."""
+    pictures = power.pictures()
+    for n in range(-(-len(pictures) // power.PER_SET)):
+        mine = pictures[power.PER_SET * n:power.PER_SET * (n + 1)]
+        ts = S.tileset(f"{power.TILESET}_{n + 1:02d}", power.FIRST_ID + n, len(mine), lambda i, mine=mine: mine[i][1])
+        for i, (img, _, props_) in enumerate(mine):
+            S.put(ts, i, img, props_)
+
+
 def dummies(S):
     """Mannequins in everyday clothes, cut out of pictures from the game (lab/cut_dummies.py)."""
     sheet = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pictures", "dummies.png"))
@@ -482,6 +496,7 @@ def build(preview=True):
     on_walls(S)
     furniture(S)
     dummies(S)
+    machines(S)
     S.sets.sort(key=lambda ts: ts.id)
 
     os.makedirs(os.path.join(MEDIA, "texturepacks"), exist_ok=True)

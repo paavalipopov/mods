@@ -181,6 +181,29 @@ goods("KhruschRescue", 4, {
     "Sledgehammer", 0.3,
 })
 
+goods("KhruschWorkClothes", 4, {     -- what somebody at the power plant keeps in his locker
+    "Hat_HardHat", 12,
+    "Boilersuit", 10,
+    "Shoes_WorkBoots", 8,
+    "Gloves_LeatherGloves", 8,
+    "Hat_DustMask", 8,
+    "Dungarees", 6,
+    "Soap2", 6,
+    "BathTowel", 6,
+    "CigarettePack", 5,
+    "Matches", 5,
+    "Lunchbag", 5,
+    "Newspaper", 5,
+    "Hat_EarMuff_Protectors", 5,
+    "Glasses_SafetyGoggles", 5,
+    "HandTorch", 4,
+    "Battery", 3,
+    "Wrench", 3,
+    "KeyRing", 3,
+    "WeldingMask", 2,
+    "Hat_BuildersRespirator", 1,
+})
+
 -- ---------------------------------------------------------------------------------------
 -- Survivors who made a home of a whole floor. They didn't last, and most of it is used up
 -- ---------------------------------------------------------------------------------------
@@ -312,6 +335,10 @@ table.insert(Distributions, {
     khruschriotgear = {
         locker = lists("PrisonRiotStorage", 60, "PoliceStorageArmor", 40),
         militarylocker = lists("PoliceStorageArmor", 100),
+    },
+    -- The power plant
+    khruschworkclothes = {
+        locker = lists("KhruschWorkClothes", 100),
     },
     -- Survivors
     khruschcampfood = {

@@ -101,17 +101,71 @@ WINGS = {               # from the ground to the roof
         dict(own="cells", part=1),
     ],
 }
+# The wings around a power plant (khrusch_power.py). In the north and in the west, the lobby in the middle leads
+# into it on every floor: its doors are where khrusch_power.py expects them
+WINGS.update({f"plant {side}": [dict(N=n, S=s, title="plant") for n, s in floors] for side, floors in {
+    "north": [                                  # boilers: their workshops, the changing rooms, the canteen
+        ([("machineshop", 3), ("lobby", 1), ("weldshop", 2), ("wc", 1)],
+         [("compressors", 2), ("drystore", 1), ("lobby", 1), ("weldshop", 2), ("cleaner", 1)]),
+        ([("workclothes", 3), ("showers", 2), ("laundry", 1), ("wc", 1)],
+         [("workclothes", 2), ("showers", 1), ("lobby", 1), ("workclothes", 2), ("medpost", 1)]),
+        ([("instruments", 3), ("laboratory", 2), ("office", 1), ("wc", 1)],
+         [("office", 2), ("archive", 1), ("lobby", 1), ("instruments", 2), ("store", 1)]),
+        ([("dining", 4), ("kitchen", 2), ("wc", 1)],
+         [("staff", 2), ("coldstore", 1), ("lobby", 1), ("drystore", 2), ("cleaner", 1)]),
+        ([("machineshop", 3), ("store", 2), ("office", 1), ("wc", 1)],
+         [("pumproom", 3), ("lobby", 1), ("heaters", 3)]),
+        ([("fanroom", 3), ("store", 2), ("staff", 1), ("wc", 1)],
+         [("fanroom", 3), ("lobby", 1), ("store", 2), ("cleaner", 1)]),
+    ],
+    "west": [                                   # everything electrical
+        ([("cablestore", 3), ("lobby", 1), ("electricians", 2), ("wc", 1)],
+         [("switchroom", 3), ("lobby", 1), ("switchroom", 3)]),
+        ([("batteryroom", 3), ("electricians", 2), ("staff", 1), ("wc", 1)],
+         [("switchroom", 3), ("lobby", 1), ("switchroom", 3)]),
+        ([("dispatcher", 2), ("engineer", 1), ("office", 2), ("archive", 1), ("wc", 1)],
+         [("relayroom", 3), ("lobby", 1), ("relayroom", 3)]),
+        ([("instruments", 3), ("electricians", 2), ("office", 1), ("wc", 1)],
+         [("batteryroom", 3), ("lobby", 1), ("switchroom", 3)]),
+        ([("machineshop", 3), ("store", 2), ("staff", 1), ("wc", 1)],
+         [("cablestore", 3), ("lobby", 1), ("store", 3)]),
+        ([("fanroom", 3), ("electricians", 2), ("cleaner", 1), ("wc", 1)],
+         [("store", 3), ("lobby", 1), ("fanroom", 3)]),
+    ],
+    "east": [                                   # coal, and water for the boilers
+        ([("chemfilters", 3), ("lobby", 1), ("pumproom", 2), ("wc", 1)],
+         [("reagents", 3), ("lobby", 1), ("chemfilters", 3)]),
+        ([("laboratory", 3), ("office", 1), ("laboratory", 2), ("wc", 1)],
+         [("chemfilters", 3), ("pumproom", 2), ("reagents", 2)]),
+        ([("heaters", 3), ("pumproom", 3), ("wc", 1)], [("heaters", 3), ("store", 2), ("staff", 2)]),
+        ([("machineshop", 3), ("weldshop", 2), ("staff", 1), ("wc", 1)], [("store", 3), ("machineshop", 3), ("cleaner", 1)]),
+        ([("workclothes", 3), ("showers", 2), ("staff", 1), ("wc", 1)], [("dining", 3), ("kitchen", 2), ("drystore", 2)]),
+        ([("fanroom", 3), ("store", 3), ("wc", 1)], [("store", 3), ("archive", 2), ("staff", 1), ("cleaner", 1)]),
+    ],
+    "south": [                                  # the administration, evening classes, rooms for workers from afar
+        ([("policeoffice", 2), ("cloak", 1), ("lobby", 1), ("personnel", 2), ("wc", 1)],
+         [("medpost", 2), ("doctor", 1), ("lobby", 1), ("cashdesk", 1), ("accounts", 2)]),
+        ([("meetings", 3), ("secretary", 1), ("engineer", 2), ("wc", 1)],
+         [("accounts", 2), ("personnel", 1), ("typists", 2), ("office", 2)]),
+        ([("drawingoffice", 4), ("engineer", 1), ("copying", 1), ("wc", 1)],
+         [("office", 2), ("archive", 2), ("office", 2), ("staff", 1)]),
+        ([("cdclass", 2), ("class", 2), ("class", 2), ("wc", 1)], [("library", 2), ("class", 2), ("cdclass", 2), ("staff", 1)]),
+        ([("dining", 4), ("kitchen", 2), ("wc", 1)], [("chess", 1), ("billiards", 2), ("dance", 3), ("cleaner", 1)]),
+        ([("dorm", 1), ("dorm", 1), ("dorm", 1), ("dormkitchen", 1), ("dorm", 1), ("dorm", 1), ("wc", 1)],
+         [("dorm", 1), ("dorm", 1), ("showers", 1), ("dorm", 1), ("dorm", 1), ("dorm", 1), ("staff", 1)]),
+    ],
+}.items()})
 TIERS = sum(spec.get("own") == "cells" for spec in WINGS["police"])
 DEFENSE = [spec.get("title") for spec in WINGS["police"]].index("defense")     # where the post is
 MARKET = [dict(own="market", part=0), dict(own="market", part=1)]
 PAINT_OF = {"kindergarten": "ochre", "canteen": "ochre", "library": "brown", "baths": "sky",
             "housing": "slate", "club": "brown", "services": "ochre", "post": "sky", "dormitory": "brown",
             "hospital": "mint", "school": "sky", "police": "slate", "market": "ochre", "rich": "brown",
-            "offices": "brown", "bureau": "sky"}
+            "offices": "brown", "bureau": "sky", **{place: "slate" for place in WINGS if place.startswith("plant")}}
 # What is painted beside a room's door, where that isn't its kind; None: nothing
 PLATE_OF = {"library": None, "coldstore": "store", "drystore": "store", "schoolstore": "store",
             "policearchive": "archive", "cloak": "cloakroom", "sorting": "store", "gymstore": "store",
-            "changing": "cloakroom", "director": "principal"}
+            "changing": "cloakroom", "workclothes": "cloakroom", "director": "principal", "fanroom": "filters"}
 
 
 def stories(place, floors):
@@ -127,6 +181,7 @@ class Story:
     def __init__(self, f, level, x0, y0, vertical, place, part, seed, name, code, title):
         self.p = Place(f, x0, y0, WING_L, WING_D, swap=vertical)
         self.level, self.code = level, code             # the wing's name on its walls, or None
+        self.steel = title == "plant"                   # steel windows and doors
         self.name = f"{name} {level}"
         self.title = f"title {title}"
         self.paint = kit.PLACE_PAINTS[PAINT_OF[place]]
@@ -146,11 +201,16 @@ def door_column(w):
     return FLAT_W * ((w // FLAT_W - 1) // 2) + 2
 
 
-def windows(p, lx, w, side, bars=None, skip=()):
-    """The windows of a floor of flats: per module a wide one and a narrow one, mirrored in turns."""
+def windows(p, lx, w, side, bars=None, skip=(), steel=False):
+    """The windows of a floor of flats: per module a wide one and a narrow one, mirrored in turns. steel: two
+    pairs of a factory's windows instead."""
     y = 0 if side == "N" else WING_D - 1
     for m in range(lx // FLAT_W, (lx + w) // FLAT_W):
         if m in skip:
+            continue
+        if steel:
+            for k in (1, 2, 4, 5):
+                p.window(FLAT_W * m + k, y, side, tile=kit.WINDOW_METAL, curtains=None)
             continue
         wide, narrow = (1, 5) if m % 2 == 0 else (4, 1)
         for o in G.wide_window(p, FLAT_W * m + wide, y, side, bars):
@@ -205,11 +265,12 @@ def room(s, kind, lx, w, side, tag, depth=FLAT_D, shop=None):
     way_out = kind == "lobby"
     doors = [(d, inner, OPPOSITE[side])]
     glass = way_out or shop is not None
-    q.door(*doors[0], tile=kit.DOOR_YARD if glass else kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
+    leaf = kit.DOOR_SECTION if s.steel else kit.DOOR_YARD
+    q.door(*doors[0], tile=leaf if glass else kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
     if way_out:                                 # straight across, to the courtyard
         out = (d, depth - 1 - inner, side)
         doors.append(out)
-        q.door(*out, tile=kit.DOOR_YARD, frame=kit.FRAME_DARK)
+        q.door(*out, tile=leaf, frame=kit.FRAME_DARK)
         step = q.outside(*out)
         if step:
             q.f.furniture(kit.FOOT_GRATE, q.side(side), *step)
@@ -217,7 +278,7 @@ def room(s, kind, lx, w, side, tag, depth=FLAT_D, shop=None):
         for k in range(w):
             if k % FLAT_W in (0, 5, 6) and lx + k not in shop:
                 q.window(k, inner, "S", tile=kit.WINDOW_METAL, curtains=None)
-    windows(p, lx, w, side, s.bars, skip=[(lx + d) // FLAT_W] if way_out else ())
+    windows(p, lx, w, side, s.bars, [(lx + d) // FLAT_W] if way_out else (), s.steel)
     rooms.furnish(kind, q, w, depth, doors, s.rng)
     if way_out:
         q.furniture(kit.EMERGENCY_LAMP, "W", 0, depth - 1)
@@ -526,7 +587,7 @@ OWN = {"market": market, "gym": gym, "assembly": assembly, "cells": cells,
 CROWDS = {"hospital": "Hospital", "school": "School", "police": "Police", "defense": "Defense",
           "market": "Market", "rich": "Rich", "kindergarten": "Kindergarten", "canteen": "Canteen",
           "library": "Library", "baths": "Baths", "housing": "Housing", "club": "Club", "services": "Services",
-          "post": "Post", "dormitory": "Dormitory", "offices": "Offices", "bureau": "Bureau"}
+          "post": "Post", "dormitory": "Dormitory", "offices": "Offices", "bureau": "Bureau", "plant": "Plant"}
 
 
 def crowd(place, part, floors):
@@ -539,7 +600,7 @@ def gates(place, part, floors):
     that hangs there"""
     spec = stories(place, floors)[part]
     east = not (spec.get("end") == "gym" and spec["part"])
-    return True, east, kit.DOOR_SECTION if place == "police" else kit.DOOR_YARD
+    return True, east, kit.DOOR_SECTION if place == "police" or place.startswith("plant") else kit.DOOR_YARD
 
 
 def lay_out(f, level, x0, y0, vertical, place, part, seed, name, code, floors):

@@ -8,6 +8,7 @@ from tile_base import DIRTY, WALL_FACES, WALL_PLANES, frame, mix, noise, seeded,
 
 LAMP_FACINGS = ("W", "N", "E", "S")
 # Lamps on vanilla's steel column: the column's tile, and the plane of the flange we face
+BURNING_LAMP = "lighting_indoor_01_58"
 COLUMN_LAMPS = (("industry_01_48", ((61, 249), (1, -0.5), (0.9, 0.45))),
                 ("industry_01_49", ((29, 229), (1, 0.5), (-0.9, 0.45))))
 
@@ -54,6 +55,13 @@ def column_lamp(sprites, k):
     tile, plane = COLUMN_LAMPS[k]
     img = frame(sprites, tile)
     img.alpha_composite(emergency_lamp("WN"[k], plane, start=9))
+    return img
+
+
+def burning_lamp(sprites):
+    """Vanilla's floor lamp, lit."""
+    img = frame(sprites, BURNING_LAMP)
+    img.alpha_composite(frame(sprites, BURNING_LAMP.replace("_01_", "_01_on_")))
     return img
 
 

@@ -14,10 +14,15 @@ from pzdata import TileDefs, norm
 
 # Labels of small pieces that may stand on a table or a counter, and of what carries them
 ON_TOP = {"sink", "table lamp", "TV", "cash register", "microscope", "army radio", "black telephone",
-          "red telephone", "army crate on another", "typewriter", "leaves", "legs of swings"}
+          "red telephone", "army crate on another", "typewriter", "leaves", "legs of swings",
+          "number 1", "number 2", "number 3", "coal trolley", "bridge crane"}
 CARRIES = {"counter", "steel counter", "glass counter", "bread case", "meat case", "table", "steel bench",
-           "dark table", "desk", "office desk", "army crate", "tree", "swings"}
-OVER_HOLES = {"railing", "steel column"}     # may stand on a square without a floor
+           "dark table", "desk", "office desk", "army crate", "tree", "swings", "boiler", "narrow track",
+           "crane rail"}
+# May stand on a square without a floor, and in the open on upper floors
+OVER_HOLES = {"railing", "steel column", "boiler", "bridge crane", "crane rail"}
+OUTSIDE = {"chimney", "cooling tower", "conveyor", "steam vent", "skylight, west", "skylight, middle",
+           "skylight, east", *(f"letter {k}" for k in range(7))}
 _td = None
 
 
@@ -56,7 +61,7 @@ def check(b, start_room="Stair hall", ground=False, lays=None, starts=()):
             for (tx, ty) in o.ftiles.entries[o.orient]:
                 x, y = o.x + tx, o.y + ty
                 if not (0 <= x < W and 0 <= y < H) or f.grid[y][x] is None:
-                    if ground and lv == 0:
+                    if ground and lv == 0 or o.ftiles.label in OUTSIDE:
                         continue
                     problems.append(f"floor {lv}: {o.ftiles.label} at {x},{y} is outside any room")
                     continue

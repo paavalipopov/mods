@@ -15,6 +15,8 @@ from tile_base import noise, seeded
 
 SS = 4
 TABLE = 68                      # px: how high things on a table stand, in vanilla's pictures too
+STOREY = 192
+CUT = (13, 13, 14)              # where something goes on upstairs: flat black, like the top of a cut wall
 LIGHT = {"top": 1.12, "south": 1.0, "east": 0.80}       # how much light a face gets
 STEEL, DARK, BLACK, CREAM = (128, 132, 128), (66, 69, 68), (34, 35, 36), (206, 198, 172)
 WOOD, PALE_WOOD, PAPER = (128, 92, 58), (176, 144, 98), (222, 216, 198)
@@ -97,29 +99,35 @@ def _light(points):
     return light
 
 
-def paint(model, side):
-    """-> {(i, j): (picture, depth map)} for the squares of a model that stands with its back to a side."""
+def paint(model, side, level=None, ss=SS):
+    """-> {(i, j): (picture, depth map)} for the squares of a model that stands with its back to a side.
+    level: only what is on that floor, of a model that is higher than one. ss: how much finer than the picture
+    we draw. A big model gets only the squares where something shows."""
     w, h = (model.w, model.h) if side in "NS" else (model.h, model.w)
     # The canvas: square (0, 0) has its top corner at (ox, oy)
     ox, oy = h * 64, 192
     W, H = (w + h) * 64, (w + h) * 32 + 192
-    n = SS
+    n, big = ss, w * h > 9
     colour = np.zeros((H * n, W * n, 3), np.float32)
     depth = np.full((H * n, W * n), 1e9, np.float32)
-    square = np.full((H * n, W * n, 2), -1, np.int16)
+    square = np.full((H * n, W * n), -1, np.int32)
+    base = STOREY * (level or 0)
 
     def fill(points, rgb, k, layer):
         pts = [_turned(p, side, model.w, model.h) for p in points]
+        pts = [(x, y, z - base) for x, y, z in pts]
+        if level is not None and (max(q[2] for q in pts) < 0 or min(q[2] for q in pts) >= STOREY):
+            return
         flat = [((ox + 64 * (x - y)) * n, (oy + 32 * (x + y) - z) * n) for x, y, z in pts]
         xs, ys = [q[0] for q in flat], [q[1] for q in flat]
         x0, x1 = max(0, int(min(xs))), min(W * n, int(max(xs)) + 2)
         y0, y1 = max(0, int(min(ys))), min(H * n, int(max(ys)) + 2)
         if x0 >= x1 or y0 >= y1:
             return
-        yy, xx = np.mgrid[y0:y1, x0:x1] + 0.5
         area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(flat, flat[1:] + flat[:1]))
         if abs(area) < 1e-3:
             return
+        yy, xx = np.mgrid[y0:y1, x0:x1] + 0.5
         inside = np.ones(xx.shape, bool)
         for a, b in zip(flat, flat[1:] + flat[:1]):
             cross = (b[0] - a[0]) * (yy - a[1]) - (b[1] - a[1]) * (xx - a[0])
@@ -133,34 +141,39 @@ def paint(model, side):
         px = plane[0, 0] * xx + plane[1, 0] * yy + plane[2, 0]
         py = plane[0, 1] * xx + plane[1, 1] * yy + plane[2, 1]
         pz = plane[0, 2] * xx + plane[1, 2] * yy + plane[2, 2]
+        if level is not None:
+            inside &= (pz >= 0) & (pz < STOREY)
         d = 254 - 64 * (px + py) - pz * 2 / 3 - 0.4 * layer
         nearer = inside & (d < depth[y0:y1, x0:x1] - 1e-3)
         depth[y0:y1, x0:x1][nearer] = d[nearer]
         colour[y0:y1, x0:x1][nearer] = np.array(rgb, np.float32) * light
-        square[y0:y1, x0:x1, 0][nearer] = np.clip(np.floor(px + 1e-6), 0, w - 1)[nearer]
-        square[y0:y1, x0:x1, 1][nearer] = np.clip(np.floor(py + 1e-6), 0, h - 1)[nearer]
+        at = np.clip(np.floor(py + 1e-6), 0, h - 1) * w + np.clip(np.floor(px + 1e-6), 0, w - 1)
+        square[y0:y1, x0:x1][nearer] = at[nearer]
 
     for points, rgb, k, layer in model.faces:
         fill(points, rgb, k, layer)
     solid = depth < 1e8
-    rng = seeded(f"model/{model.name}/{side}")
-    spots = noise(rng, 4 * n, 4 * n, solid.shape) * model.stains * 0.6 + noise(rng, n, n, solid.shape) * 0.04
+    rng = seeded(f"model/{model.name}/{side}" + (f"/{level}" if level else ""))
+    if big:                                         # rougher, but much faster
+        spots = noise(rng, 4, 4, (H, W)) * model.stains * 0.6 + noise(rng, 1, 1, (H, W)) * 0.04
+        spots = spots.astype(np.float32).repeat(n, axis=0).repeat(n, axis=1)
+    else:
+        spots = noise(rng, 4 * n, 4 * n, solid.shape) * model.stains * 0.6 + noise(rng, n, n, solid.shape) * 0.04
+    spots[(colour == CUT).all(axis=2)] = 0
     colour *= (1 + spots)[..., None]
 
     out = {}
     yy, xx = (np.mgrid[0:H * n, 0:W * n] + 0.5) / n
     fx, fy = ((xx - ox) / 64 + (yy - oy) / 32) / 2, ((yy - oy) / 32 - (xx - ox) / 64) / 2    # on the floor
     shade = np.zeros(solid.shape, np.float32)
-    for x0, y0, x1, y1, strength in model.shades:
+    for x0, y0, x1, y1, strength in model.shades if not level else ():
         (ax, ay, _), (bx, by, _) = (_turned(p, side, model.w, model.h) for p in ((x0, y0, 0), (x1, y1, 0)))
         ax, bx, ay, by = min(ax, bx), max(ax, bx), min(ay, by), max(ay, by)
         soft = np.minimum(np.minimum(fx - ax, bx - fx), np.minimum(fy - ay, by - fy))
         shade = np.maximum(shade, np.clip(soft / 0.10, 0, 1) * strength)
     # Pixels where two squares meet go to the one that has more of them, or a line would show there
     shape = H, n, W, n
-    votes = np.stack([(solid & (square[..., 0] == i) & (square[..., 1] == j)).reshape(shape).sum(axis=(1, 3))
-                      for j in range(h) for i in range(w)])
-    owner = np.where(votes.max(axis=0) > 0, votes.argmax(axis=0), -1)
+    owner = _most(square.reshape(shape).transpose(0, 2, 1, 3).reshape(H, W, n * n))
     cover = solid.reshape(shape).mean(axis=(1, 3))
     tint = (colour * solid[..., None]).reshape(shape + (3,)).mean(axis=(1, 3)) / np.maximum(cover, 1e-4)[..., None]
     near = np.where(solid, depth, 1e9).reshape(shape).min(axis=(1, 3))
@@ -168,22 +181,37 @@ def paint(model, side):
     fx, fy = (f.reshape(shape).mean(axis=(1, 3)) for f in (fx, fy))
     for j in range(h):
         for i in range(w):
-            mine = owner == j * w + i
-            ground = (np.floor(fx) == i) & (np.floor(fy) == j) & (shade > 0.01) & (mine | (owner < 0))
-            alpha = np.where(mine, cover, 0)
-            under = np.where(ground, shade * (1 - alpha), 0)        # shadow shows beside the piece
-            total = alpha + under
-            rgb = np.where(mine[..., None], tint, 0) * (alpha / np.maximum(total, 1e-4))[..., None]
-            deep = np.where(mine, near, 1e9)
-            deep = np.where(ground, np.minimum(deep, 254 - 64 * (fx + fy)), deep) + 64 * (i + j)
             left, top = ox + 64 * (i - j) - 64, 32 * (i + j)
             box = slice(top, top + T.FRAME_H), slice(left, left + T.FRAME_W)
-            seen = total[box] >= 0.02
-            img = np.concatenate([np.clip(rgb[box], 0, 255), total[box][..., None] * 255], axis=2)
+            own, dark, gx, gy = owner[box], shade[box], fx[box], fy[box]
+            mine = own == j * w + i
+            ground = (np.floor(gx) == i) & (np.floor(gy) == j) & (dark > 0.01) & (mine | (own < 0))
+            if big and not mine.any() and not ground.any():
+                continue
+            alpha = np.where(mine, cover[box], 0)
+            under = np.where(ground, dark * (1 - alpha), 0)         # shadow shows beside the piece
+            total = alpha + under
+            rgb = np.where(mine[..., None], tint[box], 0) * (alpha / np.maximum(total, 1e-4))[..., None]
+            deep = np.where(mine, near[box], 1e9)
+            deep = np.where(ground, np.minimum(deep, 254 - 64 * (gx + gy)), deep) + 64 * (i + j)
+            seen = total >= 0.02
+            img = np.concatenate([np.clip(rgb, 0, 255), total[..., None] * 255], axis=2)
             img = _pad(np.where(seen[..., None], img, 0))
-            deep = _pad(np.where(seen & (deep[box] < 1e8), np.clip(deep[box], 1, 255), 0))
+            deep = _pad(np.where(seen & (deep < 1e8), np.clip(deep, 1, 255), 0))
             out[i, j] = Image.fromarray(img.astype(np.uint8), "RGBA"), deep.astype(np.uint8)
     return out
+
+
+def _most(numbers):
+    """Along the last axis of an array: the number that is there most often, not counting -1 unless all are."""
+    numbers = np.sort(numbers, axis=-1)
+    best = np.full(numbers.shape[:-1], -1, numbers.dtype)
+    most, run = np.zeros(best.shape, np.int16), np.zeros(best.shape, np.int16)
+    for k in range(numbers.shape[-1]):
+        run = np.where(numbers[..., k] == numbers[..., k - 1], run + 1, 1) if k else run + 1
+        more = (numbers[..., k] >= 0) & (run > most)
+        best[more], most[more] = numbers[..., k][more], run[more]
+    return best
 
 
 def _pad(a):

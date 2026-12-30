@@ -23,6 +23,7 @@ import zlib
 from collections import Counter, defaultdict
 
 import khrusch_block as KB
+import khrusch_power as Power
 import kit
 import lotgen
 import start_map
@@ -57,7 +58,7 @@ def _pick(options, x, y, salt=0):
 
 def make_ground(plan, cx, cy):
     """Grass, with paving along the walls, paths across the courtyards and a road around the block.
-    The paths lead to the passages in the middle of each side. Farms have fields."""
+    The paths lead to the passages in the middle of each side. Farms have fields, power plants a yard."""
     ox, oy = plan.origin
     ext = plan.extent
     soil = plan.soil()
@@ -70,6 +71,8 @@ def make_ground(plan, cx, cy):
         if d <= 0:
             # Courtyard squares run from CROSS to MODULE - 1 in both directions
             lx, ly = (x - ox) % KB.MODULE - KB.CROSS, (y - oy) % KB.MODULE - KB.CROSS
+            if ((x - ox) // KB.MODULE, (y - oy) // KB.MODULE) in plan.plants:
+                return [_pick(Power.ground(lx, ly), x, y)]
             edge = min(lx, KB.WING_L - 1 - lx, ly, KB.WING_L - 1 - ly)
             paved = edge == 0 or lx in PATH or ly in PATH
         else:
@@ -131,6 +134,8 @@ def write_spawns(name, spawns, middle):
 
 def write_map_files(plan, spawns):
     factory = " There is a factory in the middle." if plan.factories else ""
+    if plan.plants:
+        factory += f" Power plants: {len(plan.plants)}."
     write_text(os.path.join(MAP_DIR, "map.info"),
                f"title={TITLE}\n"
                "fixed2x=true\n"
@@ -164,7 +169,7 @@ def build_one(job):
     cm = lotgen.from_building(b, ground=make_ground(plan, cx, cy), problems=problems,
                               roof_extra=make_vents(plan, cx, cy),
                               beyond=lambda x, y: plan.under_roof(x + dx, y + dy),
-                              part=lambda x, y: plan.part(x + dx, y + dy))
+                              part=lambda x, y: plan.part(x + dx, y + dy), top=plan.floors)
     warnings, away = lotgen.write(cm, cx, cy, MAP_DIR, tiledefs=TileDefs(),
                                   zombies=make_zombies(plan, cx, cy), home=plan.home)
     problems += warnings
@@ -221,7 +226,7 @@ def main():
     names = sum((i.pop("room_names") for i in infos), Counter())
     summary = {
         "courts": a.courts, "floors": a.floors, "seed": a.seed, "origin": plan.origin,
-        "factories": plan.factories, "rooms": sum(i["rooms"] for i in infos),
+        "factories": plan.factories, "plants": plan.plants, "rooms": sum(i["rooms"] for i in infos),
         "squares": sum(i["squares"] for i in infos), "room_names": dict(names.most_common()),
         "flat_stories": dict(KB.flat_stories(plan)),
         "wing_floor_themes": dict(Counter(plan.themes.values())),

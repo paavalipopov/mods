@@ -317,23 +317,36 @@ def doors(o):
 
 
 # ---------------------------------------------------------------------------------------
-# One room as big as the floor, for one person
+# One room as big as the floor, without windows. In the middle a lamp burns beside a bed, or something else, and
+# row upon row of empty chairs looks at it
 # ---------------------------------------------------------------------------------------
+IN_THE_MIDDLE = ((5, kit.BED_SINGLE), (2, kit.ARMCHAIR), (2, kit.TV), (1, K.KID_CHAIR), (2, None))
+SEATS = (kit.CHAIR, K.CHAIR_PLAIN, K.FANCY_CHAIR, K.CAFE_CHAIR, K.METAL_CHAIR)
+P_STANDING = 0.5                # rooms where a few dummies stand among the chairs
+
+
 def one_room(o):
-    p, rng = o.p, o.rng
+    p, rng, mid = o.p, o.rng, WING_L // 2
     o.fill("Room", "khruschlone", rng.choice(kit.WALLPAPERS), kit.F_LIVING, 0, 0, WING_L, WING_D, (230, 150, 110),
            grime_floor=kit.GRIME_FLOOR_LIGHT)
-    for side in "NS":
-        windows(p, side, "closed")
-    hall_wall(o)
-    picture = rng.choice(K.PICTURES)                # the same one again and again
-    for m in range(1, FLATS_PER_SIDE - 1):
-        p.furniture(picture, "N", FLAT_W * m + (3 if m % 2 == 0 else 2), 0)
-    x = rng.randrange(20, 27)
-    p.furniture(rng.choice([kit.RUG_RED, kit.RUG_GREEN]), "N", x, 10)
-    p.furniture(kit.BED_SINGLE, "N", x, 9)
-    p.furniture(kit.LAMP, "N", x + 1, 9)
-    p.furniture(kit.TV, "S", x, 13)
+    odds, things = zip(*IN_THE_MIDDLE)
+    thing = rng.choices(things, odds)[0] or rng.choice(K.DUMMIES)
+    p.furniture(thing, "N", mid, MIDDLE)
+    p.furniture(kit.LAMP_BURNING, "N", mid - 1, MIDDLE - 1)
+    # Which side each chair has its back to: away from the middle
+    chairs = {(mid + s * x, y): "E" if s > 0 else "W" for s in (-1, 1) for x in range(4, 23, 2)
+              for y in (1, 3, 5, 9, 11, 13)}
+    chairs.update({(mid + x, y): "N" if y < MIDDLE else "S" for x in (-2, 0, 2) for y in (1, 3, 11, 13)})
+    seat, spots = rng.choice(SEATS), sorted(chairs)
+    turned = rng.choice(spots)                      # one of them looks the other way
+    standing = rng.sample(spots, 6) if rng.random() < P_STANDING else ()
+    for at, back in chairs.items():
+        if at in standing:
+            p.furniture(rng.choice(K.DUMMIES), G.OPPOSITE[back], *at)
+        else:
+            p.furniture(seat, G.OPPOSITE[back] if at == turned else back, *at)
+    for side, x in (("W", 0), ("E", WING_L - 1)):   # the gates can be found again
+        p.furniture(kit.EMERGENCY_LAMP, side, x, MIDDLE + 2)
 
 
 # ---------------------------------------------------------------------------------------
@@ -415,6 +428,12 @@ def hole(p, x, y, side):
 # the player (ProjectKhrusch_Dummies.lua)
 POSES = ((2, 4, "S"), (1, 1, "N"), (2, 3, "E"), (5, 1, "E"), (5, 2, "W"), (5, 4, "E"), (1, 3, "S"))
 P_DUMMY = 0.38
+
+
+def guests(q, rng):
+    """One dummy in an ordinary flat, now and then two or three."""
+    for x, y, look in rng.sample(POSES, rng.choices((1, 2, 3), (70, 20, 10))[0]):
+        q.furniture(rng.choice(K.DUMMIES), look, x, y)
 
 
 def dummies(o):
@@ -688,13 +707,14 @@ def _watchroom(o, q, r):
 # All kinds. crowd: the zone in ProjectKhrusch_Crowds.lua with the clothes of the zombies there, None for
 # everyday ones; start: what the start screen calls such a floor
 # ---------------------------------------------------------------------------------------
-Kind = namedtuple("Kind", "draw start crowd", defaults=(None,))
+# at: how far along the corridor a character starts who starts there
+Kind = namedtuple("Kind", "draw start crowd at", defaults=(None, WING_L // 2))
 KINDS = {
     "street": Kind(street, "Strange: street"),
     "yard": Kind(yard, "Strange: courtyard"),
     "kitchens": Kind(kitchens, "Strange: kitchens"),
     "doors": Kind(doors, "Strange: doors"),
-    "one room": Kind(one_room, "Strange: one room"),
+    "one room": Kind(one_room, "Strange: one room", at=10),
     "moved": Kind(moved, "Strange: moved furniture"),
     "bricked": Kind(bricked, "Strange: bricked up"),
     "dummies": Kind(dummies, "Strange: dummies", "KhruschDummies"),
