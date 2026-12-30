@@ -430,9 +430,14 @@ POSES = ((2, 4, "S"), (1, 1, "N"), (2, 3, "E"), (5, 1, "E"), (5, 2, "W"), (5, 4,
 P_DUMMY = 0.38
 
 
+def poses(rng):
+    """Where the dummies of an ordinary flat stand: one, now and then two or three."""
+    return rng.sample(POSES, rng.choices((1, 2, 3), (70, 20, 10))[0])
+
+
 def guests(q, rng):
-    """One dummy in an ordinary flat, now and then two or three."""
-    for x, y, look in rng.sample(POSES, rng.choices((1, 2, 3), (70, 20, 10))[0]):
+    """The dummies of an ordinary flat."""
+    for x, y, look in poses(rng):
         q.furniture(rng.choice(K.DUMMIES), look, x, y)
 
 

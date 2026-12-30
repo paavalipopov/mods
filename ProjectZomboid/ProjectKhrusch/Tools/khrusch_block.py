@@ -44,6 +44,7 @@ MIX_NORMAL = {"normal": 78, "poor": 8, "empty": 7, "abandoned": 7}
 MIX_POOR = {"poor": 80, "abandoned": 12, "empty": 8}
 SIDE_ROOMS = {"mailroom": 30, "watch": 35, "prams": 35}     # what stands beside a passage
 P_GUEST = 1 / 60                 # ordinary flats with a dummy in them (khrusch_odd.py)
+HALL = 2, 4                      # a square of every flat's hall that has no furniture
 P_POINTER, POINT_TO = 0.55, 5    # corridors that say where something is: one of the nearest so many places
 COURTS = 33                     # courtyards from west to east and from north to south on the map
 # How many of each place there are on 17 x 17 courtyards. Another block has its share of them, but at
@@ -390,15 +391,21 @@ class Block:
         for w in self.wings:
             if near is not None and not self._near_factory(w, near):
                 continue
-            x0, y0 = self.wing_at(w)
             for lv in range(1, self.floors):
                 normal = [k for k, st in sorted(self.stories.get((w, lv), {}).items())
                           if st == "normal" and (w, lv, *k) not in self.guests]
                 rng = self.rng(f"{wing_name(w)}/{lv}/spawn")
                 for side, k in rng.sample(normal, min(2, len(normal))):
-                    x, y = G.flat_place(None, x0, y0, side, k, w[2], (w, lv) in self.alike).sq(2, 4)
-                    out.append((x, y, lv))
+                    out.append(self._hall(w, lv, side, k))
         return out
+
+    def _hall(self, w, lv, side, k):
+        """The free square in the hall of a flat, where characters start."""
+        return (*G.flat_place(None, *self.wing_at(w), side, k, w[2], (w, lv) in self.alike).sq(*HALL), lv)
+
+    def guest_rng(self, w, lv, side, k):
+        """Decides which dummies stand in a flat that has some, and where."""
+        return self.rng(f"{wing_name(w)}/{lv}/{side}{k}/guests")
 
     def starts(self):
         """{name: [(x, y, level)]}: other places to start in, with every one of each kind on the map. The
@@ -425,6 +432,8 @@ class Block:
         odd = {spec.start: [corridor(*at, spec.at) for at, what in sorted(self.odd.items()) if what == kind]
                for kind, spec in Odd.KINDS.items()}
         odd["Strange: identical flats"] = [corridor(*at) for at in sorted(self.alike)]
+        odd["Strange: a dummy in a flat"] = [self._hall(w, lv, side, k) for w, lv, side, k in sorted(self.guests)
+                                             if HALL not in [at[:2] for at in Odd.poses(self.guest_rng(w, lv, side, k))]]
         for name in sorted(odd, key=lambda name: name.startswith("Ruined")):
             out[name] = odd[name]
         return {name: spots for name, spots in out.items() if spots}
@@ -538,7 +547,7 @@ def build_cell(plan, cx, cy, size=CELL):
                        alike=plan.alike.get((w, lv)))
                 for side, k in stories:
                     if (w, lv, side, k) in plan.guests:
-                        Odd.guests(G.flat_place(f, *at, side, k, vertical), plan.rng(f"{name}/{lv}/{side}{k}/guests"))
+                        Odd.guests(G.flat_place(f, *at, side, k, vertical), plan.guest_rng(w, lv, side, k))
             # Doors between the corridor and the crossing arms at both ends
             ends = (((x0 + FLAT_D + 1, y0, "N"), (x0 + FLAT_D + 1, y0 + WING_L, "N")) if vertical else
                     ((x0, y0 + FLAT_D + 1, "W"), (x0 + WING_L, y0 + FLAT_D + 1, "W")))
