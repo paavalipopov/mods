@@ -6,7 +6,7 @@ Read AGENTS.md, DECISIONS.md and TESTING.md first, then check the branch, the st
 
 - `DECISIONS.md` says why things are the way they are. Look there before changing anything big, and add an entry for every new decision and for every test that rules something out, with what was measured.
 - Waiting for Pavel: decision 035, a building that never ends. `Tools/lab/endless.lua` shows how it works. Until then, `ProjectKhrusch_Edges.lua` connects opposite stair halls for a single player (009).
-- Not run yet: `check_map.py` for the whole map with its four power plants. The 7 × 7 map passed.
+- Not run yet: `check_map.py` for the whole map since it has power plants. The 7 × 7 map passed, and so did the eight cells around the four plants (Dec 30).
 - Not tried in multiplayer: stairs, locks, hordes, the script that places zombies, dummies, edges.
 - Keep normal saves, the two rooms per flat, and everything in places where somebody lives.
 
