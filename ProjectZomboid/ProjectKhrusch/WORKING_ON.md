@@ -7,11 +7,11 @@ Last changed: December 30, 2026. When something here is finished, it moves to `D
 - **Goal:** you can walk on in any direction for as long as you like. The game only ever holds what is near you.
 - **How:** the map files become a set of parts. One part is a stair hall, the wing to its east, the one to its south and the courtyard between them, 64 × 64 squares. All parts have their doors in the same places, so any part fits next to any other. A script writes copies of them into the save, a few rows of 8 × 8 squares ahead of you, and the game loads them like any other place. `DECISIONS.md`, 035, has the method and its traps.
 - **Which part goes where:** by chance, but special places come at fixed rates, like dealt cards (`Plan.lua`).
-- **Works in the test game:** a new character starts in a printed copy far away from the map files' original. Walks of 160 to 400 squares at up to 7 squares a second, the pace of a sprint: no crash, and every square has the right room.
+- **Works in the test game:** a new character starts in a printed copy far away from the map files' original. 2,400 squares in one direction at 7 squares a second, the pace of a sprint: no crash, and every square has the right room. Saving, loading and a new character after death work.
 
 Next steps:
 
-1. Save and load, walk farther, measure frames and memory.
+1. Memory: about 25 MB more for every 400 squares.
 2. Paint names from single letters and digits (see 3).
 3. Teach the other scripts the new land: stairs, locks, hordes, siren, zombies, the in-game map, a new character after death.
 4. Build the full set of parts, about 20 × 20, with the factory and the power plants in it.
@@ -44,6 +44,10 @@ The scripts so far are in `Tools/lab/land/`.
 
 `IDEAS.md` has the design: one rule, four tiers, what gives a strange place away, and a mannequin in your clothes that leads a horde.
 
-## 6. Checks still to run
+## 6. Courtyards (next)
+
+- Most of them are grass with two paths. Most get a playground, laundry, benches, trees and so on, like the strange floor with a courtyard inside. Some stay empty.
+
+## 7. Checks still to run
 
 - `check_map.py` for the whole map, for places that nobody can reach. The 7 × 7 map and the eight cells around the power plants passed.
