@@ -35,6 +35,8 @@ local REST = 1500               -- milliseconds before a piece that was just kep
 local WARM = 400                -- pieces in memory, 64 KB each: between this many and twice as many
 local EDGE = 0.4                -- squares: how close to an unfinished row somebody can get
 local NIGH = 3                  -- squares: from here on there is no time to wait for the virus scanner
+local ANCHOR = 60               -- the cell of the two rooms that the block has of its own
+local REACH = 192               -- squares: how far the block reaches around everybody, at least half of that
 local DATA = "ProjectKhrusch_Land"
 local MARK = "KhruschNew"       -- on the first square of a piece where nobody has been yet
 
@@ -56,7 +58,7 @@ local function count(what, started)
 end
 function S.text()
     local list = {}
-    for _, what in ipairs({ "build", "keep", "warm", "write", "open", "plan", "tick" }) do
+    for _, what in ipairs({ "build", "keep", "warm", "write", "open", "plan", "reach", "tick" }) do
         local t = S[what]
         if t and type(t) == "table" then
             list[#list + 1] = string.format("%s %d (%.1f ms, worst %d)", what, t.n, t.ms / max(1, t.n), t.worst)
@@ -130,47 +132,24 @@ local function cellAt(cx, cy)
     return cells[k]
 end
 
--- Is any square of a cell loaded, or about to be?
-local function isLoaded(c)
-    local map = getCell() and getCell():getChunkMap(0)
-    if not map or not getPlayer() then return false end
-    for n = 0, getNumActivePlayers() - 1 do
-        map = getCell():getChunkMap(n)
-        local x, y, wide = map:getWorldXMin() * C - C, map:getWorldYMin() * C - C, map:getWidthInTiles() + 2 * C
-        if x < c[1] * CELL + CELL and x + wide > c[1] * CELL and y < c[2] * CELL + CELL and y + wide > c[2] * CELL then
-            return true
-        end
-    end
-    return false
-end
+local block                     -- the building that all halls and wings belong to (found)
 
--- Makes the rooms of a brick. Whenever rooms are added to a cell, the ones that it already has get new numbers. So all
--- of a cell must be there before the game loads the first square of it (unbuilt)
-local block                     -- the building that all halls and wings belong to, see below
-
-local function build(mx, my)
-    local started = now()
-    built[key(mx, my)] = true
-    local cx, cy = floor(mx * M / CELL), floor(my * M / CELL)
-    cellAt(cx, cy)
-    -- The editor looks at all rooms on the list, so the other cells leave it meanwhile. Not those with loaded
-    -- squares: their rooms would be thrown away
+-- Rooms go onto the list through the tool that the game has for houses that players build. It looks at every room on
+-- the list, which takes long, and it throws away rooms at the rim of what is loaded. So all other cells leave the list
+-- meanwhile. -> the new buildings
+local function enlist(cx, cy, defs)
     local others = {}
-    for _, c in pairs(cells) do
-        if not S.parkNone and not c.away and (c[1] ~= cx or c[2] ~= cy) and (S.parkAll or not isLoaded(c)) then
-            others[#others + 1] = { c[1], c[2], grid:getCellData(c[1], c[2]) }
-            grid:setCellData(c[1], c[2], IsoMetaCell.new(c[1], c[2]))
-        end
+    local function leave(x, y)
+        if x == cx and y == cy then return end
+        others[#others + 1] = { x, y, grid:getCellData(x, y) }
+        grid:setCellData(x, y, IsoMetaCell.new(x, y))
     end
+    for _, c in pairs(cells) do if not c.away then leave(c[1], c[2]) end end
+    if block then leave(ANCHOR, ANCHOR) end
     BuildingRoomsEditor.Reset()
     local editor = BuildingRoomsEditor.getInstance()
-    editor:init(mx * M, my * M)
-    local house, yard = BuildingDef.new(), BuildingDef.new()
-    copyRooms(house, mx, my, "hall")
-    copyRooms(house, mx, my, "east")
-    copyRooms(house, mx, my, "south")
-    copyRooms(yard, mx, my, "yard")
-    for _, def in ipairs({ house, yard }) do
+    editor:init(cx * CELL + CELL / 2, cy * CELL + CELL / 2)
+    for _, def in ipairs(defs) do
         if def:getRooms():size() > 0 then
             def:CalculateBounds(ArrayList.new())
             editor:copyExistingBuilding(def):setEdited(true)
@@ -180,24 +159,90 @@ local function build(mx, my)
     BuildingRoomsEditor.Reset()
     for _, c in ipairs(others) do grid:setCellData(c[1], c[2], c[3]) end
     -- They must not count as built by a player, or the game ends. And they are explored: our own script fills
-    -- them with zombies.
-    -- The game hides what is above somebody only for the building he is in. So all halls and wings say that they
-    -- belong to the first one. It also makes a building's rooms all at once, but only those that are on its own list
-    local all = grid:getBuildings()
+    -- them with zombies
+    local new, all = {}, grid:getBuildings()
     for i = all:size() - 1, 0, -1 do
         local def = all:get(i)
         if def:isUserDefined() then
             def:setUserDefined(false)
             def:setAlarmed(false)
             def:setAllExplored(true)
-            local rooms = def:getRooms()
-            local ours = def:getX() == mx * M and def:getY() == my * M
-            if ours and not block then block = def end
-            for j = 0, rooms:size() - 1 do
-                local room = rooms:get(j)
-                room:setExplored(true)
-                if ours and def ~= block then room:setBuilding(block) end
-            end
+            for j = 0, def:getRooms():size() - 1 do def:getRooms():get(j):setExplored(true) end
+            new[#new + 1] = def
+        end
+    end
+    return new
+end
+
+-- The game hides what is above somebody only where his building reaches. So all halls and wings belong to one
+-- building, the block. The game makes the rooms on a building's own list all at once, so there are just two on it,
+-- in a cell where nobody goes. Where a building reaches goes by the size of its rooms: the lower one is as big as the
+-- land around the players (reach), the upper one is there because the block has a roof
+local where = {}                -- player -> { px, py, the direction of his last steps, which rows are done }
+local reached                   -- where they were when the size was set
+
+local function found()
+    local low, high
+    for _, part in pairs(parts) do
+        for _, room in ipairs(part.hall) do
+            if not low or room:getZ() < low:getZ() then low = room end
+            if not high or room:getZ() > high:getZ() then high = room end
+        end
+    end
+    grid:getCellOrCreate(ANCHOR - grid:getMinX(), ANCHOR - grid:getMinY())
+    local def = BuildingDef.new()
+    for _, room in ipairs({ low, high }) do
+        local copy = RoomDef.new(-1, "khruschblock")
+        copy:copyFrom(room)
+        copy:setName("khruschblock")
+        copy:getRects():clear()
+        copy:getRects():add(RoomDef.RoomRect.new(ANCHOR * CELL + 8, ANCHOR * CELL + 8, 8, 8))
+        copy:setBuilding(def)
+        copy:CalculateBounds()
+        def:getRooms():add(copy)
+    end
+    block = enlist(ANCHOR, ANCHOR, { def })[1]
+    reached = nil
+end
+
+local function reach()
+    local far = not reached
+    for n, w in pairs(where) do
+        local r = reached and reached[n]
+        far = far or not r or max(abs(w[1] - r[1]), abs(w[2] - r[2])) * C > REACH / 2
+    end
+    if not far or not block then return end
+    local started = now()
+    reached = {}
+    for n, w in pairs(where) do reached[n] = { w[1], w[2] } end
+    local room = block:getRooms():get(0)
+    if room:getZ() > 0 then room = block:getRooms():get(1) end
+    room:getRects():clear()
+    for _, r in pairs(reached) do
+        room:getRects():add(RoomDef.RoomRect.new(r[1] * C - REACH, r[2] * C - REACH, 2 * REACH, 2 * REACH))
+    end
+    room:CalculateBounds()
+    block:CalculateBounds(ArrayList.new())
+    count("reach", started)
+end
+
+-- Makes the rooms of a brick. Whenever rooms are added to a cell, the ones that it already has get new numbers. So all
+-- of a cell must be there before the game loads the first square of it (unbuilt). Sheds and the like in a courtyard
+-- are buildings of their own
+local function build(mx, my)
+    local started = now()
+    built[key(mx, my)] = true
+    local cx, cy = floor(mx * M / CELL), floor(my * M / CELL)
+    cellAt(cx, cy)
+    if not block then found() end
+    local house, yard = BuildingDef.new(), BuildingDef.new()
+    copyRooms(house, mx, my, "hall")
+    copyRooms(house, mx, my, "east")
+    copyRooms(house, mx, my, "south")
+    copyRooms(yard, mx, my, "yard")
+    for _, def in ipairs(enlist(cx, cy, { house, yard })) do
+        if def:getX() == mx * M and def:getY() == my * M then
+            for j = 0, def:getRooms():size() - 1 do def:getRooms():get(j):setBuilding(block) end
         end
     end
     count("build", started)
@@ -319,7 +364,6 @@ end
 -- When
 -- ---------------------------------------------------------------------------------------
 local near, more, far = {}, {}, {}      -- pieces to do: those that have to be there, wishes, and to read into memory
-local where = {}                -- player -> { px, py, the direction of his last steps, which rows are done }
 local maps = {}                 -- player -> { from px, py, everything is loaded }
 
 -- Is the game's loader at rest? It is when no piece is missing around anybody. It gets new work only when somebody
@@ -523,6 +567,7 @@ local function tick()
         plan()
         park()
         count("plan", started)
+        reach()
     end
     if #near == 0 and #more == 0 and (#far == 0 or beat % 4 ~= 0) then return end
     local calm = resting()
@@ -604,7 +649,7 @@ local function begin()
     if not isOurs() then return end
     grid = getWorld():getMetaGrid()
     parts, cells, built, done, kept, where, maps, fresh = {}, {}, {}, {}, {}, {}, {}, {}
-    near, more, far, warm, cool, warmth, block = {}, {}, {}, {}, {}, 0, nil
+    near, more, far, warm, cool, warmth, block, reached = {}, {}, {}, {}, {}, 0, nil, nil
     local data, world = ModData.getOrCreate(DATA), getWorld()
     data.seed = data.seed or ZombRand(1, 60000000)
     Plan.reset(data.seed)
