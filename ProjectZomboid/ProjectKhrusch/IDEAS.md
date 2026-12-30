@@ -37,9 +37,9 @@ Pavel wants them to grow with strangeness and time, and to be at least as danger
 - Without zombies it goes looking for some.
 - Nothing hurts it while it leads zombies. Once they are dead, it can be smashed, and the things are back.
 - It freezes when somebody looks at it, but its zombies don't.
-- Three at most.
+- **Three at a time** are active. Further ones stand where the player died and look like any other mannequin. When one of the three is destroyed, the next one wakes up. (Pavel, 2026-12-30)
 
-**Multiplayer:** possible, but the game has to know what every player sees. The endless block only works in single player so far.
+**Multiplayer:** every mannequin belongs to one player, and only he freezes it by looking (Pavel, 2026-12-30). So one computer decides alone, his, and nobody has to ask what everybody else sees. The game does the same with zombies. The others may see it move, and have to warn him. To decide: who owns one that nobody has met yet (the nearest player?), and what it does when its owner leaves or sleeps. The endless block only works in single player so far.
 
 To test first: moving a zombie silently and only while unseen, cancelling the damage of blades, what the flicker costs.
 
