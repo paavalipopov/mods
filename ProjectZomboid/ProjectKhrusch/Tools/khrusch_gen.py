@@ -241,19 +241,19 @@ def hall(p, rng):
 
 def bathroom(p, rng):
     """Fit the 2 x 2 bathroom: a bath and a toilet, or a shower, a basin and a toilet (Pavel, Dec 23).
-    Its door is on the west side of (5, 4), which stays free to stand on."""
+    Its door is on the west side of (5, 4), which stays free to stand on. The toilet faces that way."""
     def wet(*sides):
         """The side to stand a bath or a shower against: vanilla's have water only by a west or
         north wall."""
         return next((s for s in sides if p.side(s) in "WN"), None)
 
     if rng.random() < 0.5:
-        p.furniture(kit.TOILET, "N", 6, 4)
+        p.furniture(kit.TOILET, "E", 6, 4)
         p.furniture(kit.BATHTUB, wet("W", "E"), 5, 5)
         return
     corner = wet("E", "S")
     if corner:
-        p.furniture(kit.TOILET, "N", 6, 4)
+        p.furniture(kit.TOILET, "E", 6, 4)
         p.furniture(kit.SHOWER_TRAY, corner, 6, 5)
     else:
         p.furniture(kit.SHOWER_TRAY, "N", 6, 4)
