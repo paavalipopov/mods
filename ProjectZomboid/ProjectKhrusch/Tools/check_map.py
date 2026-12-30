@@ -15,14 +15,16 @@ import khrusch_block as KB
 from check import check, edge_open
 
 
-def ways(b, lays):
+def ways(b, lays, origin):
     """Where the leader of a horde can't walk. ProjectKhrusch_Hordes.lua takes every wing with a room called
     "hall" at its 40th square for a corridor, and goes along its middle."""
     out, M, C = [], KB.MODULE, KB.CROSS
     for lv in range(len(b.floors)):
-        for y0 in range(0, b.h, M):
-            for x0 in range(0, b.w, M):
+        for y0 in range(origin[1] % M, b.h - C + 1, M):
+            for x0 in range(origin[0] % M, b.w - C + 1, M):
                 for dx, dy in ((1, 0), (0, 1)):
+                    if x0 + dx * M > b.w or y0 + dy * M > b.h:
+                        continue
                     line = [(x0 + (k if dx else 7), y0 + (k if dy else 7)) for k in range(C - 1, M)]
                     room = b.floors[lv].room_at(*line[41 - C])
                     if room is None or room.internal != "hall":
@@ -41,7 +43,7 @@ def one(job):
     if not any(f.objects for f in b.floors):
         return cx, cy, [], 0, 0
     problems, reached = check(b, ground=True, lays=lays, starts=starts)
-    return cx, cy, problems + ways(b, lays), reached, time.time() - t0
+    return cx, cy, problems + ways(b, lays, plan.origin), reached, time.time() - t0
 
 
 def main():
@@ -49,10 +51,11 @@ def main():
     ap.add_argument("--courts", type=int, default=KB.COURTS)
     ap.add_argument("--floors", type=int, default=6)
     ap.add_argument("--seed", default="khrusch")
+    ap.add_argument("--no-factory", action="store_true", help="match build_map.py --no-factory")
     ap.add_argument("--cells", nargs="*", help="only these, as x,y")
     ap.add_argument('--jobs', type=int, default=min(4, os.cpu_count() or 1))
     a = ap.parse_args()
-    plan = KB.standard(a.courts, a.floors, a.seed)
+    plan = KB.standard(a.courts, a.floors, a.seed, factory=not a.no_factory)
     cells = [tuple(map(int, c.split(","))) for c in a.cells] if a.cells else plan.cells()
     starts = defaultdict(list)                  # by cell. Not on the roof, which has no rooms
     for x, y, lv in chain(plan.spawns(), *plan.starts().values()):

@@ -102,7 +102,7 @@ end
 -- ---------------------------------------------------------------------------------------
 -- The block: crossings every 64 squares, corridors between them, stairs in every crossing
 -- ---------------------------------------------------------------------------------------
-local START, MODULE, CROSS = 64, 64, 15
+local START, MODULE, CROSS = ProjectKhruschOrigin or 64, 64, 15
 local STEP = { E = { 1, 0 }, S = { 0, 1 }, W = { -1, 0 }, N = { 0, -1 } }
 local GATE = { E = { 14, 7 }, S = { 7, 14 }, W = { 0, 7 }, N = { 7, 0 } }   -- a crossing's squares before them
 local WAYS = { "E", "S", "W", "N", "U", "D" }                                -- U and D: the stairs

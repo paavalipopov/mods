@@ -25,7 +25,7 @@ local WITH_KEYS, MOST = 20, 60  -- percent of the zombies that have a key, at po
                                 -- That comes to one to three of them in a corridor and its flats
 local NEW = 0.5                 -- hours: how long a character counts as a new one
 
-local START, MODULE, CROSSING = 64, 64, 15      -- squares: where the block begins, from crossing to crossing,
+local START, MODULE, CROSSING = ProjectKhruschOrigin or 64, 64, 15      -- squares: where the block begins, from crossing to crossing,
                                                 -- and how wide a crossing is
 local FLAT, PER_SIDE = 7, 7                     -- squares, and flats on each side of a corridor
 local MIDDLE = 7                                -- a corridor's middle row; its gates are there

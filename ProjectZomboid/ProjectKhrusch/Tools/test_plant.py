@@ -1,10 +1,30 @@
 """Regression checks for the power plant and its neighboring wings."""
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import khrusch_block as block
+import build_map
 
 
 class PlantPlan(unittest.TestCase):
+    def test_light_origins(self):
+        with TemporaryDirectory() as tmp:
+            shared = Path(tmp)
+            with patch.object(build_map, "TRANSLATIONS", str(shared / "Translate/EN")):
+                for courts in (7, 33, 3):
+                    plan = block.standard(courts)
+                    build_map.write_layout(plan)
+                    layout = (shared / "ProjectKhrusch_Layout.lua").read_text().splitlines()
+                    self.assertEqual(layout[-1], "ProjectKhruschOrigin = %d" % plan.origin[0])
+                    lines = layout[2:-2]
+                    starts = plan.starts().get("Power plant", [])
+                    self.assertEqual(lines, ["    {%d, %d}," % (x-32, y-48) for x,y,z in starts])
+                    for x,y,z in starts:
+                        for anchor, lamp in ((y-19, y-20), (y-25, y-28)):
+                            self.assertEqual(anchor // 8, lamp // 8)
+
     def test_lab_spawn(self):
         plan = block.standard(7)
         self.assertEqual(plan.starts()["Power plant"], [(224, 432, 1)])
@@ -13,6 +33,12 @@ class PlantPlan(unittest.TestCase):
     def test_small_fixture_has_no_plant(self):
         plan = block.standard(3)
         self.assertNotIn("Power plant", plan.starts())
+
+    def test_one_cell_plant(self):
+        plan = block.standard(3, factory=False)
+        self.assertEqual(plan.cells(), [(0, 0)])
+        self.assertEqual(plan.starts()["Power plant"], [(56, 200, 1)])
+        self.assertFalse(plan.parting())
 
     def test_large_block(self):
         plan = block.standard(33)

@@ -21,7 +21,7 @@ if isClient() then
     return
 end
 
-local START, SECTION = 64, 64               -- squares: where the block begins, a section's length
+local START, SECTION = ProjectKhruschOrigin or 64, 64               -- squares: where the block begins, a section's length
 -- One section in this many has an alarm, by the sandbox setting for house alarms (Never first)
 local ODDS = { false, 40, 20, 10, 6, 3 }
 local FRESH = 0.1                           -- hours: a new character doesn't start with an alarm

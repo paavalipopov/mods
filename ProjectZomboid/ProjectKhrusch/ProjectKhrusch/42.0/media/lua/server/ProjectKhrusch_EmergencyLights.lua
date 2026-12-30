@@ -59,4 +59,26 @@ for i, kind in ipairs(LAMPS) do
         end
     end, 5)
 end
+-- Third-floor boiler junction and stair landing. Each anchor and its light
+-- share a chunk, so the existing load queue also handles revisits.
+local landing = {{0.58, 0.38, 0.19}, 5}
+local function deckAnchor(sprite, dx, dy, lightY)
+    local sites = {}
+    for _, origin in ipairs(ProjectKhruschPlants or {}) do
+        sites[origin[1] + dx] = sites[origin[1] + dx] or {}
+        sites[origin[1] + dx][origin[2] + dy] = origin[2] + lightY
+    end
+    if not ProjectKhruschPlants or #ProjectKhruschPlants == 0 then return end
+    MapObjects.OnLoadWithSprite(sprite, function(obj)
+        local sq = obj:getSquare()
+        if not sq or sq:getZ() ~= 3 then return end
+        local column = sites[sq:getX()]
+        local y = column and column[sq:getY()]
+        if y then
+            waiting[#waiting + 1] = {x = sq:getX(), y = y, z = 3, kind = landing}
+        end
+    end, 5)
+end
+deckAnchor("fixtures_railings_01_36", 37, 29, 28)
+deckAnchor("khrusch_stairs_01_8", 27, 23, 20)
 Events.OnTick.Add(addLights)

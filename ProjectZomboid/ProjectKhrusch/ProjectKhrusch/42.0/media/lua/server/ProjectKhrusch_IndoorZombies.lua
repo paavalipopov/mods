@@ -26,7 +26,7 @@ local BUDGET = 3            -- milliseconds that this may take in one frame; the
 local CHUNK = 8             -- squares: the game loads the map in pieces this big
 local REACH = 10            -- chunks: nothing is loaded farther than this from every player
 local GRID = 64             -- rooms still to fill are kept by the 64 x 64 squares they begin in
-local START, MODULE, CROSSING = 64, 64, 15  -- squares: where the block begins, from crossing to crossing, and
+local START, MODULE, CROSSING = ProjectKhruschOrigin or 64, 64, 15  -- squares: where the block begins, from crossing to crossing, and
                             -- how wide a crossing is
 -- Expected zombies per square of floor, before the sandbox population multiplier
 local PER_SQUARE = {

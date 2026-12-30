@@ -2,3 +2,6 @@
 Tools/.cache/
 __pycache__/
 .pzeditor/
+
+# Lua coordinates generated with each map
+ProjectKhrusch/42.0/media/lua/shared/ProjectKhrusch_Layout.lua

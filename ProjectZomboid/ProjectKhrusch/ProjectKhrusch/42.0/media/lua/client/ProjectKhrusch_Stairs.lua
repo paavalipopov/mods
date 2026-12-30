@@ -22,7 +22,7 @@
 require "ISUI/ISModalRichText"
 require "TimedActions/WalkToTimedAction"
 
-local START, MODULE = 64, 64            -- squares: where the block begins, from crossing to crossing
+local START, MODULE = ProjectKhruschOrigin or 64, 64            -- squares: where the block begins, from crossing to crossing
 local COLUMN = { [0] = 6, [1] = 8 }     -- where flights are in a crossing, up from even and odd floors
 local WELL = 7                          -- the open well between them
 local FIRST_ROW, LAST_ROW = 6, 8
