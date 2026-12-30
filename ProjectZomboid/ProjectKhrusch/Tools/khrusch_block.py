@@ -23,6 +23,7 @@ around it, planned as a whole and built one 256 x 256 cell at a time.
 """
 import random
 from collections import Counter
+from itertools import chain
 
 import kit
 import khrusch_factory as F
@@ -30,6 +31,7 @@ import khrusch_farm
 import khrusch_odd as Odd
 import khrusch_places as P
 import khrusch_power as Power
+import khrusch_yard
 import tile_signs
 import khrusch_gen as G
 from khrusch_gen import CROSS, WING_L, FLAT_D, FLATS_PER_SIDE, PASSAGE
@@ -117,10 +119,15 @@ class Block:
         self.listing = []               # (place, wing or courtyard, lowest floor), in the order chosen
         if places:
             self._plan_places()
+        self.yards = {}                 # all other courtyards (i, j) -> khrusch_yard.Yard
         # Each wing and each crossing keeps one corridor paint on every floor
         self.paints = {w: self.rng(f"{wing_name(w)}/paint").randrange(len(kit.CORRIDOR_PAINTS))
                        for w in self.wings}
         self.alike = {}                 # (wing, floor) -> the number on all of its doors
+            for i in range(courts):
+                for j in range(courts):
+                    if (i, j) not in {*self.factories, *self.plants, *self.farms}:
+                        self.yards[i, j] = khrusch_yard.Yard(*self.court_at(i, j), f"{seed}/yard{i}.{j}")
         if places:
             rng = self.rng("alike")
             free = [(w, lv) for w in self.wings for lv in range(1, floors) if (w, lv) not in self.places]
@@ -301,7 +308,7 @@ class Block:
 
     def soil(self):
         """Squares of the world that are bare earth."""
-        return set().union(*(farm.soil() for farm in self.farms.values()))
+        return set().union(*(yard.soil() for yard in chain(self.farms.values(), self.yards.values())))
 
     def zones(self):
         """[(name, type, x, y, z, width, height)] for objects.lua: who the zombies of each place were, and
@@ -583,6 +590,9 @@ def entrance(b, floors, x, y, d, inner, wings):
     side = d if inner == (0, 0) else {"W": "E", "N": "S"}[d]
     if 0 <= ox < b.w and 0 <= oy < b.h:
         b.floors[0].furniture(kit.FOOT_GRATE, side, ox, oy)
+    for yard in plan.yards.values():
+        if here(yard.x0, yard.y0, WING_L, WING_L):
+            yard.draw(b.floors[0], dx, dy)
     if 0 <= ix < b.w and 0 <= iy < b.h:
         b.floors[0].furniture(kit.RAG_MAT, side, ix, iy)
     if inner != (0, 0):
