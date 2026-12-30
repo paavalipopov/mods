@@ -46,6 +46,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | **Look and words** | | |
 | 020 | Our own tiles | in use |
 | 021 | Dummies are flat pictures | in use |
+| 040 | Mannequins that move are still tiles | in use |
 | 003 | The layout of the power plant | in use |
 | 031 | How the plant's machines are drawn | in use |
 | 037 | Steel, concrete and less dirt | in use |
@@ -296,6 +297,14 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 - **Decided:** our dummies are tiles, cut from pictures of vanilla's mannequins. A script swaps the tile when nobody looks, so they turn.
 - **Instead of:** vanilla's mannequins. They show through walls and in the dark, and they are full of clothes.
+
+### 040 Mannequins that move are still tiles (Dec 30)
+
+- **Decided:** a mannequin that comes closer is the same tile as before. A script moves it from square to square while its owner can't see it (`ProjectKhrusch_Mannequins.lua`).
+- **Instead of:** a zombie with the skin of a mannequin. Codex tried both in the running game (`TASK_MANNEQUINS.md`). With 30 zombies it couldn't get a still pose, silence, or protection from blades.
+- **Speed** (main PC): 0.05 ms a frame for 30 of either kind.
+- **What counts as seen:** `isCanSee`, which needs light. `isCouldSee` ignores the dark. So in a dark room they may move in front of somebody.
+- **Costs:** every weapon needs a rule of its own. Blunt ones have one. Bullets, fire and explosions don't yet.
 
 ### 003 The layout of the power plant (Dec 25)
 
