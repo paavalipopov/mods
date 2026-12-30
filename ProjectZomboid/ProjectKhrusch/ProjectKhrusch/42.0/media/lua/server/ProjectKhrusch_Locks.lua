@@ -46,7 +46,7 @@ local function world()
     local data = ModData.getOrCreate(DATA)
     if not data.seed then
         data.seed = ZombRand(1, 60000000)
-        data.keys = ZombRand(1000000000, 2000000000)    -- the game's own keys have smaller numbers
+        data.keys = ZombRand(1000000000, 1800000000)    -- the game's own keys have smaller numbers
         data.given = {}                                 -- doors whose key somebody has or had
         data.open = {}                                  -- doors that stay open for a new character
     end
@@ -86,8 +86,9 @@ local function squareAt(wing, along, across)
 end
 
 -- Every floor of a wing has a number, and so has each flat on it
+local ROWS = ProjectKhruschBox and 1024 or 64       -- more than there are stair halls from north to south
 local function number(wing, n)
-    return (((wing.i * 64 + wing.j) * 2 + (wing.way == "S" and 1 or 0)) * 8 + wing.z) * 16 + (n or WING)
+    return (((wing.i * ROWS + wing.j) * 2 + (wing.way == "S" and 1 or 0)) * 8 + wing.z) * 16 + (n or WING)
 end
 
 local function exists(wing)
@@ -259,8 +260,12 @@ local rows, columns
 local function nameOf(wing)
     rows = rows or luautils.split(text("MapLabel_KhruschRows"), " ")
     columns = columns or luautils.split(text("MapLabel_KhruschColumns"), " ")
-    local east = wing.way == "E"
-    return tostring(rows[2 * wing.j + (east and 1 or 2)]) .. "-" .. tostring(columns[2 * wing.i + (east and 2 or 1)])
+    local east, i, j = wing.way == "E", wing.i, wing.j
+    if ProjectKhruschBox then           -- the name that is painted on that part (ProjectKhrusch_Plan.lua)
+        local x, y = ProjectKhruschPlan.boxOf(i * MODULE, j * MODULE)
+        i, j = x / MODULE - 1, y / MODULE - 1
+    end
+    return tostring(rows[2 * j + (east and 1 or 2)]) .. "-" .. tostring(columns[2 * i + (east and 2 or 1)])
 end
 
 local function floorOf(wing)
@@ -456,6 +461,7 @@ local function moveIn(player)
 end
 
 local function newcomers()
+    if ProjectKhruschMoving then return end             -- he isn't at home yet (ProjectKhrusch_Printer.lua)
     local online = isServer() and getOnlinePlayers()
     for i = 0, (online and online:size() or getNumActivePlayers()) - 1 do
         local player = online and online:get(i) or getSpecificPlayer(i)
@@ -478,6 +484,7 @@ end
 
 local check = guarded("handing out a key to a new character", newcomers)
 local function firstTick()
+    if ProjectKhruschMoving then return end
     Events.OnTick.Remove(firstTick)
     check()
 end

@@ -28,6 +28,7 @@ local FIRST = 24                    -- hours into a world before the first one s
 local AFTER = 48                    -- hours until the next one, once a horde is gone
 local START_SIZE = 8                -- zombies it sets out with
 local TAKEN = 0.7                   -- share of a corridor's zombies that go with it
+local FOUND = 13                    -- zombies in a corridor that nobody has been to, on average
 local LEFT = 3.6                    -- followers that a horde of that SIZE leaves behind in each of them;
                                     -- one twice as big leaves four times as many
 local WAITS_FOR = 0.67              -- followers the leader waits for, out of any number: a share of SIZE
@@ -109,6 +110,7 @@ local WAYS = { "E", "S", "W", "N", "U", "D" }                                -- 
 local BACK = { E = "W", W = "E", S = "N", N = "S", U = "D", D = "U" }
 
 local block                         -- { size, floors, corridors }: crossings in a row, floors, what exists
+local ENDLESS = 100000              -- crossings in a row of the block that never ends; what exists the plan says
 
 local function corner(i)
     return START + MODULE * i
@@ -126,6 +128,7 @@ local function roomAt(x, y, z)
 end
 
 local function readBlock()
+    if ProjectKhruschBox then return { size = ENDLESS, floors = ProjectKhruschBox.floors } end
     local size, floors, corridors, count = 0, 0, {}, 0
     local started = getTimestampMs()
     while roomAt(corner(size) + 5, START + 5, 0) == "stairwell" do
@@ -162,7 +165,9 @@ end
 local function leads(i, j, z, way)
     if way == "U" then return z + 1 < block.floors end
     if way == "D" then return z > 0 end
-    return block.corridors[link(i, j, z, way)] == true
+    if block.corridors then return block.corridors[link(i, j, z, way)] == true end
+    if way == "W" then i, way = i - 1, "E" elseif way == "N" then j, way = j - 1, "S" end
+    return ProjectKhruschPlan.corridor(i, j, z, way)
 end
 
 local function beyond(i, j, z, way)
@@ -257,7 +262,7 @@ local function nearest(x, y, z)
         end
     end
     local function along(i, j, way)
-        if block.corridors[i .. "/" .. j .. "/" .. z .. way] then
+        if leads(i, j, z, way) then
             local ax, ay = corner(i), corner(j)
             if way == "E" then
                 try(math.max(ax + CROSS, math.min(ax + MODULE - 1, x)), ay + 7)
@@ -272,12 +277,14 @@ end
 
 -- Which way to go from a crossing to get to the goal, by the fewest corridors and stairs. r.shut: links to
 -- leave out. r.dist: how far crossings are from the goal, kept until the goal or a shut link changes
+local TOO_FAR = 8000                -- places it looks at before it gives up: more than there are in the area that
+                                    -- hordes walk. In the block that never ends it would go on for ever
 local function wayTo(i, j, z, goal, r)
     local size, shut = block.size, r.shut
     local function id(a, b, c) return (c * size + b) * size + a end
     if r.distTo ~= goal or not r.dist[id(i, j, z)] then
         local dist, queue, k = { [id(goal.i, goal.j, goal.z)] = 0 }, { { goal.i, goal.j, goal.z } }, 1
-        while queue[k] and not dist[id(i, j, z)] do
+        while queue[k] and k < TOO_FAR and not dist[id(i, j, z)] do
             local a, b, c = queue[k][1], queue[k][2], queue[k][3]
             k = k + 1
             for _, way in ipairs(WAYS) do
@@ -410,8 +417,14 @@ end
 -- up to a limit, and leaves the followers behind that lose it
 local function trade(h, share, limit)
     local room = getWorld():getMetaGrid():getRoomAt(h.x, h.y, h.z)
-    if not room then return end
+    if not room and not ProjectKhruschBox then return end
     local lost = math.min(h.n, math.floor(LEFT * (h.n / usualSize()) ^ 2 + ZombRandFloat(0, 1)))
+    if not room then        -- in the block that never ends the game only knows the rooms near a player
+        local zc = SandboxVars and SandboxVars.ZombieConfig
+        local found = FOUND * (zc and tonumber(zc.PopulationMultiplier) or 1) * share * ZombRandFloat(0.2, 1.8)
+        h.n = h.n + math.min(limit, math.floor(found)) - lost
+        return
+    end
     h.n = h.n + ProjectKhruschTrade(room, share, limit, lost) - lost
 end
 

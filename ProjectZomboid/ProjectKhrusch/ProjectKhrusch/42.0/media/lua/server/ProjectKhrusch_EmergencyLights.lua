@@ -72,10 +72,11 @@ local function deckAnchor(sprite, dx, dy, lightY)
     MapObjects.OnLoadWithSprite(sprite, function(obj)
         local sq = obj:getSquare()
         if not sq or sq:getZ() ~= 3 then return end
-        local column = sites[sq:getX()]
-        local y = column and column[sq:getY()]
-        if y then
-            waiting[#waiting + 1] = {x = sq:getX(), y = y, z = 3, kind = landing}
+        local x, y = sq:getX(), sq:getY()
+        if ProjectKhruschPlan then x, y = ProjectKhruschPlan.boxOf(x, y) end
+        local light = sites[x] and sites[x][y]
+        if light then
+            waiting[#waiting + 1] = {x = sq:getX(), y = sq:getY() + light - y, z = 3, kind = landing}
         end
     end, 5)
 end

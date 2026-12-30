@@ -105,8 +105,10 @@ local function players()
 end
 
 -- Is a building part of the block? What stands in its courtyards isn't: it neither begins in a crossing or a
--- wing nor is it bigger than a courtyard. (The factory is one building with the wings around it.)
+-- wing nor is it bigger than a courtyard. (The factory is one building with the wings around it.) In the block that
+-- never ends all rooms are explored, so this script fills the sheds in the courtyards as well
 local function isOurs(building)
+    if ProjectKhruschBox then return true end
     local x, y, yard = building:getX() - START, building:getY() - START, MODULE - CROSSING
     return x >= 0 and y >= 0 and (x % MODULE < CROSSING or y % MODULE < CROSSING
         or building:getX2() - building:getX() > yard or building:getY2() - building:getY() > yard)
@@ -412,7 +414,7 @@ local function prepare(new)
     if not string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) then return end
     local started, buildings = getTimestampMs(), getWorld():getMetaGrid():getBuildings()
     local blocks, count = 0, 0
-    for b = 0, buildings:size() - 1 do
+    for b = 0, ProjectKhruschBox and -1 or buildings:size() - 1 do      -- or the printer does it with every new one
         local def = buildings:get(b)
         local rooms = def:getRooms()
         if isOurs(def) then
@@ -442,14 +444,15 @@ end
 local starting = false
 
 local function onTick()
-    if starting then                -- the first tick of a new character: the game has emptied the building by now
+    if starting and not ProjectKhruschMoving then   -- the first tick of a new character: the game has emptied the
+                                                    -- building by now, and he has been taken home (Printer.lua)
         starting = false
         local player = getSpecificPlayer(0)
         if player and not player:isDead() then
             local made = guarded("filling the start", work, math.huge, player)
             print("ProjectKhrusch: " .. (made or "no") .. " zombies placed around a new character")
         end
-    elseif first <= last or queue[at] or getTimestampMs() >= nextScan then
+    elseif not starting and (first <= last or queue[at] or getTimestampMs() >= nextScan) then
         guarded("filling rooms", work, getTimestampMs() + BUDGET)
     end
 end
