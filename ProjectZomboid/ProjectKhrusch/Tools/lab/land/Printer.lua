@@ -145,7 +145,10 @@ local function enlist(cx, cy, defs)
         grid:setCellData(x, y, IsoMetaCell.new(x, y))
     end
     for _, c in pairs(cells) do if not c.away then leave(c[1], c[2]) end end
-    if block then leave(ANCHOR, ANCHOR) end
+    if block then
+        leave(ANCHOR, ANCHOR)
+        grid:getBuildings():remove(block)
+    end
     BuildingRoomsEditor.Reset()
     local editor = BuildingRoomsEditor.getInstance()
     editor:init(cx * CELL + CELL / 2, cy * CELL + CELL / 2)
@@ -158,6 +161,7 @@ local function enlist(cx, cy, defs)
     editor:applyChanges(true)
     BuildingRoomsEditor.Reset()
     for _, c in ipairs(others) do grid:setCellData(c[1], c[2], c[3]) end
+    if block then grid:getBuildings():add(block) end
     -- They must not count as built by a player, or the game ends. And they are explored: our own script fills
     -- them with zombies
     local new, all = {}, grid:getBuildings()
@@ -176,7 +180,8 @@ end
 
 -- The game hides what is above somebody only where his building reaches. So all halls and wings belong to one
 -- building, the block. The game makes the rooms on a building's own list all at once, so there are just two on it,
--- in a cell where nobody goes. Where a building reaches goes by the size of its rooms: the lower one is as big as the
+-- in a cell where nobody goes. They have a common name, because the game looks up all of them when it makes loot.
+-- Where a building reaches goes by the size of its rooms: the lower one is as big as the
 -- land around the players (reach), the upper one is there because the block has a roof
 local where = {}                -- player -> { px, py, the direction of his last steps, which rows are done }
 local reached                   -- where they were when the size was set
@@ -192,9 +197,9 @@ local function found()
     grid:getCellOrCreate(ANCHOR - grid:getMinX(), ANCHOR - grid:getMinY())
     local def = BuildingDef.new()
     for _, room in ipairs({ low, high }) do
-        local copy = RoomDef.new(-1, "khruschblock")
+        local copy = RoomDef.new(-1, "hall")
         copy:copyFrom(room)
-        copy:setName("khruschblock")
+        copy:setName("hall")
         copy:getRects():clear()
         copy:getRects():add(RoomDef.RoomRect.new(ANCHOR * CELL + 8, ANCHOR * CELL + 8, 8, 8))
         copy:setBuilding(def)
@@ -226,24 +231,34 @@ local function reach()
     count("reach", started)
 end
 
--- Makes the rooms of a brick. Whenever rooms are added to a cell, the ones that it already has get new numbers. So all
--- of a cell must be there before the game loads the first square of it (unbuilt). Sheds and the like in a courtyard
--- are buildings of their own
+-- Makes the rooms of a brick. Whenever rooms are added to a cell, the ones that it already has are made anew, with other
+-- numbers. So all of a cell must be there before the game loads the first square of it (unbuilt), and they can join
+-- the block only then. Sheds and the like in a courtyard stay buildings of their own
+local MODULES = CELL / M
+
 local function build(mx, my)
     local started = now()
     built[key(mx, my)] = true
-    local cx, cy = floor(mx * M / CELL), floor(my * M / CELL)
-    cellAt(cx, cy)
+    local cx, cy = floor(mx / MODULES), floor(my / MODULES)
+    local cell = cellAt(cx, cy)
     if not block then found() end
     local house, yard = BuildingDef.new(), BuildingDef.new()
     copyRooms(house, mx, my, "hall")
     copyRooms(house, mx, my, "east")
     copyRooms(house, mx, my, "south")
     copyRooms(yard, mx, my, "yard")
-    for _, def in ipairs(enlist(cx, cy, { house, yard })) do
-        if def:getX() == mx * M and def:getY() == my * M then
-            for j = 0, def:getRooms():size() - 1 do def:getRooms():get(j):setBuilding(block) end
+    enlist(cx, cy, { house, yard })
+    cell.bricks = (cell.bricks or 0) + 1
+    if cell.bricks == MODULES * MODULES then
+        local all = grid:getBuildings()
+        for i = 0, all:size() - 1 do
+            local def = all:get(i)
+            local x, y = def:getX(), def:getY()
+            if floor(x / CELL) == cx and floor(y / CELL) == cy and x % M == 0 and y % M == 0 then
+                for j = 0, def:getRooms():size() - 1 do def:getRooms():get(j):setBuilding(block) end
+            end
         end
+        cell.whole = true
     end
     count("build", started)
 end
@@ -251,7 +266,6 @@ end
 S.test, S.cellAt = build, function(cx, cy) return cellAt(cx, cy) end
 
 -- The next module whose rooms are missing in the cell of this one, nil if all are there
-local MODULES = CELL / M
 local function unbuilt(mx, my)
     local k = key(floor(mx / MODULES), floor(my / MODULES))
     if cells[k] and cells[k].whole then return end
@@ -261,7 +275,6 @@ local function unbuilt(mx, my)
             if not built[key(x + dx, y + dy)] then return x + dx, y + dy end
         end
     end
-    cells[k].whole = true
 end
 
 -- ---------------------------------------------------------------------------------------
@@ -366,27 +379,51 @@ end
 local near, more, far = {}, {}, {}      -- pieces to do: those that have to be there, wishes, and to read into memory
 local maps = {}                 -- player -> { from px, py, everything is loaded }
 
--- Is the game's loader at rest? It is when no piece is missing around anybody. It gets new work only when somebody
--- comes to another piece, and that doesn't happen while a script runs
+-- Is this a piece of a courtyard? There is nothing above the ground
+local function isYard(px, py)
+    return px % PIECES >= 2 and py % PIECES >= 2
+end
+
+-- Has the loader read all pieces that the game wants? The last square that it makes of each has to be there. Pieces
+-- wait for a while then, until the game puts them into the world one by one
+local function allRead()
+    local list = ArrayList.new()
+    list:addAll(IsoChunkMap.SharedChunks:values())
+    for i = 0, list:size() - 1 do
+        local chunk = list:get(i)
+        local sq = chunk:getGridSquare(7, 7, 0)
+        if not sq then return false end
+        if not isYard(floor(sq:getX() / C), floor(sq:getY() / C)) and not chunk:getGridSquare(7, 7, 6) then return false end
+    end
+    return true
+end
+
+-- Is the game's loader at rest? It is when no piece is missing around anybody, or when it has read the missing ones
+-- since the last frame at the latest. It gets new work only when somebody comes to another piece, and that doesn't
+-- happen while a script runs
 local function resting()
+    local missing = false
     for n = 0, getNumActivePlayers() - 1 do
         local map = getCell():getChunkMap(n)
         local x, y, m = map:getWorldXMin(), map:getWorldYMin(), maps[n]
         if not m or m[1] ~= x or m[2] ~= y then
             m = { x, y, false }
-            maps[n] = m
+            maps[n], maps.read = m, 0
         end
         if not m[3] then
             local wide = floor(map:getWidthInTiles() / C)
+            m[3] = true
             for i = 0, wide - 1 do
                 for j = 0, wide - 1 do
-                    if not map:getChunk(i, j) then return false end
+                    if m[3] and not map:getChunk(i, j) then m[3] = false end
                 end
             end
-            m[3] = true
         end
+        missing = missing or not m[3]
     end
-    return true
+    if not missing then return true end
+    if maps.read < 2 then maps.read = allRead() and maps.read + 1 or 0 end
+    return maps.read >= 2
 end
 
 -- Calls f for the pieces on the rim of a square of 2 r + 1 pieces
@@ -591,9 +628,11 @@ local function onLoadChunk(chunk)
     if not active then return end
     local sq = chunk:getGridSquare(0, 0, 0)
     if not sq then return end
-    if chunk:isNewChunk() then
+    local px, py = floor(sq:getX() / C), floor(sq:getY() / C)
+    if not isYard(px, py) and chunk:getMaxLevel() < 5 then                  -- grass
         S.broken = S.broken + 1
-        log("the game was faster than the printer at %d, %d", sq:getX(), sq:getY())
+        log("the game was faster than the printer at %d, %d: written %s, there %s, levels to %d", sq:getX(), sq:getY(),
+            tostring(done[key(px, py)]), tostring(IsoChunk.FileExists(px, py)), chunk:getMaxLevel())
     end
     if sq:hasModData() and sq:getModData()[MARK] then fresh[#fresh + 1] = { sq:getX(), sq:getY() } end
 end

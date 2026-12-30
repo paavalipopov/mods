@@ -4,15 +4,41 @@ local DX, DY, LEN, SPEED = LAB.dx or 1, LAB.dy or 0, LAB.len or 200, LAB.speed o
 local S = ProjectKhruschPrinter
 local p = getPlayer()
 local Z = LAB.z or math.floor(p:getZ())
-local x, y = p:getX(), p:getY()
--- in the middle of a corridor
-local function mid(v) return math.floor(v / 64) * 64 + 7.5 end
-if DX ~= 0 then y = mid(y) else x = mid(x) end
+-- She begins in the middle of a corridor and goes past the holes in the stair halls: whoever falls into one dies
+local mx, my = math.floor(p:getX() / 64) * 64, math.floor(p:getY() / 64) * 64
+local x, y = mx + (DX ~= 0 and 30 or 7.9), my + (DX ~= 0 and 7.9 or 30)
+if LAB.from then x, y = LAB.from[1] * 64 + (DX ~= 0 and 30 or 7.9), LAB.from[2] * 64 + (DX ~= 0 and 7.9 or 30) end
+local function beside(v) v = v % 64 return v > 3.5 and v < 11 and 2.2 or 0 end
+ProjectKhruschPrintAround(x, y)
+LAB.go(math.floor(x), math.floor(y), Z)
+LAB.after(4000, function()
 local t0, last, all, worst, held, way = getTimestampMs(), getTimestampMs(), {}, {}, 0, 0
 for _, k in ipairs({ "build", "keep", "warm", "write", "open", "plan", "reach", "tick" }) do S[k] = nil end
-local broken = S.broken
+local broken, sweep = S.broken, 0
+-- Nobody may bite her: outside debug mode, no cheat helps against a crowd
+local function clear()
+    local list, n = getCell():getZombieList(), 0
+    for i = list:size() - 1, 0, -1 do
+        local z = list:get(i)
+        if math.abs(z:getX() - p:getX()) < 16 and math.abs(z:getY() - p:getY()) < 16 then
+            z:removeFromWorld()
+            z:removeFromSquare()
+            n = n + 1
+        end
+    end
+    return n
+end
 LAB.eachTick = function()
     local now = getTimestampMs()
+    if p:isDead() then
+        LAB.eachTick = nil
+        LAB.say("failed: she died after " .. math.floor(way) .. " squares")
+        return
+    end
+    if now > sweep then
+        sweep = now + 300
+        clear()
+    end
     local ms = now - last
     last = now
     all[#all + 1] = ms
@@ -26,7 +52,8 @@ LAB.eachTick = function()
         if went < step * 0.5 then held = held + ms end
         way = way + went
         x, y = nx, ny
-        LAB.put(x, y, Z)
+        -- put() adds half a square
+        LAB.put(x - 0.5 - (DY ~= 0 and beside(y) or 0), y - 0.5 - (DX ~= 0 and beside(x) or 0), Z)
         return
     end
     LAB.eachTick = nil
@@ -40,3 +67,4 @@ LAB.eachTick = function()
     LAB.where()
     LAB.say("over")
 end
+end)
