@@ -42,7 +42,7 @@ The scripts so far are in `Tools/lab/land/`.
 
 ## 5. Mannequins (planned, after the endless block)
 
-`IDEAS.md` has the design: one rule, four tiers, and what gives a strange place away. Pavel still has to say yes to tier 4.
+`IDEAS.md` has the design: one rule, four tiers, what gives a strange place away, and a mannequin in your clothes that leads a horde.
 
 ## 6. Checks still to run
 

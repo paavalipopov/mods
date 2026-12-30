@@ -8,29 +8,40 @@
 
 ## Mannequins • 2026-12-30
 
-Pavel wants them to grow with strangeness and time, and to be at least as dangerous as zombies. Planned after the endless block. Open: tier 4.
+Pavel wants them to grow with strangeness and time, and to be at least as dangerous as zombies. Planned after the endless block.
 
-**One rule:** a mannequin only moves while nobody can see it. So don't turn your back, keep the light on, close the door before you sleep. The dummies already turn to you when you look away.
+**One rule:** a mannequin only moves while nobody can see it. So don't turn your back, keep the light on, close the door before you sleep.
 
-| Place | Awake | When one reaches somebody who doesn't look |
+| Place | Awake | What the awake ones do |
 |---|---|---|
-| Normal | none, they only turn | nothing |
-| Strange | 1 in 10 | tier 1: panic, nausea, tiredness, a random mix |
+| Normal | a few | turn to you, nothing else |
+| Strange | 1 in 10 | follow you. A touch, tier 1: panic, nausea, tiredness, a random mix |
 | Stranger | 1 in 4 | tier 2: sickness or a broken bone as well |
 | Very strange | half | tier 3: moved far away as well, at once |
-| Strangest, no zombies | nearly all | tier 4, proposed: you die, and a mannequin in your clothes stands there with your things |
+| Strangest, no zombies | nearly all | tier 4: you die, and a mannequin in your clothes leads a horde |
 
-- **Sleeping and awake** ones look the same. How many are awake depends on how strange the place is, and on how often they got you lately. That fades over about a week and has a cap.
-- **After a touch** that one sleeps again.
+- **Sleeping and awake** ones have the same standard pose. A sleeping one never turns, an awake one faces you every time you look back. That is the only thing that gives it away.
+- **How many are awake** depends on how strange the place is, and on how often they got you lately. That fades over about a week and has a cap.
+- **After a touch** it shatters into a pile that can be searched for its clothes and things.
 - **Sound:** none at all.
-- **Pose:** sleeping ones stand like shop dummies, awake ones freeze in the middle of a step with their arms towards you. No T-pose, it looks like a broken model.
+- **T-pose:** only in the strangest places, and then all of them at once, in rows. A single one looks like a broken model.
 - **Doors:** they don't open or break them. They wait behind them, and wander off after a while. A frozen one can be shoved over.
 - **Weapons:** blunt ones work but are loud, bullets work slowly, explosions and fire work. Blades do nothing.
 - **No lost hours** when somebody is moved, for the sake of multiplayer.
-- **What gives a strange place away:** the red lamps are out. That also makes it dark, which is when they move. Maybe handwriting on the walls later.
+- **What gives a strange place away:** the red lamps flicker now and then, in stranger places they go out for longer. Slowly, and with an option to turn it off. Maybe handwriting on the walls later.
 - **Zombies** of places that stay unexplored for a long time could slowly be replaced by mannequins.
 
-To test first: freezing a zombie in the middle of a step, moving it silently, cancelling the damage of blades, and what other players see.
+**The leader** (Pavel's idea, tier 4): the mannequin in the dead player's clothes, with his things, leads a horde.
+
+- Our hordes already follow a point that walks the corridors (`DECISIONS.md`, 026). The mannequin is its body when somebody is near, so it costs one more figure.
+- Without zombies it goes looking for some.
+- Nothing hurts it while it leads zombies. Once they are dead, it can be smashed, and the things are back.
+- It freezes when somebody looks at it, but its zombies don't.
+- Three at most.
+
+**Multiplayer:** possible, but the game has to know what every player sees. The endless block only works in single player so far.
+
+To test first: moving a zombie silently and only while unseen, cancelling the damage of blades, what the flicker costs.
 
 The skin works (42.23): about a second after `createZombie`, `getHumanVisual():setSkinTextureName("M_Mannequin_White")` (or `F_`, `_Black`), no hair and beard, `removeBlood()`, `getBodyVisuals():clear()`, then `resetModel()`. Earlier, the game's own dressing undoes it.
 
