@@ -1,13 +1,13 @@
 # ProjectKhrusch
 
-A Project Zomboid Build 42 map set inside one endless Soviet apartment block (a khrushchyovka megastructure) with small inner courtyards. Work in progress. `IDEAS.md` is the design document.
+A Project Zomboid Build 42 map set inside one endless Soviet apartment block (a khrushchyovka megastructure) with small inner courtyards. Work in progress. `IDEAS.md` is the design document, and `DECISIONS.md` says why things are the way they are.
 
 This folder holds a playable test map, the BuildingEd templates for the megastructure's generic kit, and the Python tools that generate, check and preview them.
 
 ## The map
 
-- A world of its own on 9 × 9 cells of 256 × 256 squares: 33 × 33 courtyards, 6 floors and a flat roof, with grass and a road around it. A factory takes the courtyard in the middle. `Previews/map_places.png` shows the whole block and what is where; more pictures: `Previews/map_*.png` and `place_*.png`.
-- About 170,000 flats with stories: most are lived in, some poor (mattresses, boxes), empty (only the fittings) or abandoned (what was left behind, junk, darker grime). Some wings are poor on every floor, and some single floors are poor.
+- A world of its own on 9 × 9 cells of 256 × 256 squares: 33 × 33 courtyards, 6 floors and a flat roof, with grass and a road around it. A factory takes the courtyard in the middle, and there is a power plant in each quarter. `Previews/map_places.png` shows the whole block and what is where; more pictures: `Previews/map_*.png` and `place_*.png`.
+- About 153,000 flats with stories: most are lived in, some poor (mattresses, boxes), empty (only the fittings) or abandoned (what was left behind, junk, darker grime). Some wings are poor on every floor, and some single floors are poor.
 - One wing floor in six isn't ordinary flats, so there is about one such floor to a wing: some wings have none, some two or three. Half of them are places, the other half is strange or in ruins (`PLACES`, `STRANGE`, `RUINED` and `ALIKE` in `Tools/khrusch_block.py` say how many of each there are).
 - Places:
   - Whole wings: clinics, schools (with a gym two floors high and an assembly hall) and police stations. A station has the duty room and the passport office on А, detectives and the armoury on Б, a civil defense post on В with its shelter on Г (showers, bunks, filters, food and water), and a prison of two tiers of cells on Д and Е.
@@ -15,16 +15,18 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
   - Single floors: kindergartens, canteens, libraries, public baths with a laundry, housing offices, clubs, household services, post offices, dormitories.
   - Offices, also single floors: an administration (accounts, a cash desk, personnel, typists, a meeting hall, the director) and the bureau that designed the block, with a hall of drawing boards, a computer and a model of the block.
   - Better flats: a floor where each flat is two ordinary ones in one, with a salon, a study and a panelled hall. The two flats left over are for everybody: a laundry, a club or a reading room.
+  - Four combined heat and power plants (ТЭЦ, `Tools/khrusch_power.py`), each a courtyard and its four wings: boilers five floors high with gratings around them, a turbine hall, coal mills, pumps, switchgear, a control room, water treatment and workshops, and a yard with transformers, a chimney and a cooling tower.
   - In 30 courtyards, farms: soil beds, greenhouses where crops grow all year, a barn with cows, pigs or sheep, a hen house.
 - Strange floors (`Tools/khrusch_odd.py`), 60 of each kind. No official text mentions them, and they aren't on the map:
   - a street: houses with windows and doors, a pavement, a road, a kiosk, trees; a courtyard with grass and a playground, under a ceiling;
-  - kitchens that only lead into kitchens; a corridor with a door on every square, and a slice of some room behind each; one living room as big as the floor, for one person;
+  - kitchens that only lead into kitchens; a corridor with a door on every square, and a slice of some room behind each; one room as big as the floor, without windows, where one lamp never goes out and all chairs but one face the middle;
   - flats that are bare, because everything that was in them stands in the corridor, sorted; flats without doors, because all of them have been bricked up, and holes in the walls between them;
-  - flats where dummies live, in everyday clothes, who look at you when you come back;
+  - flats where dummies live, in everyday clothes, who look at you when you come back. One or two of them also stand in about one ordinary flat in 130;
   - flats that are all the same, down to the chairs, with the same number on every door. One of them has nothing in it but a chair.
 - Floors in ruins, 128 of each kind: overgrown with grass, creepers and small trees; burnt out; never finished, from flats without doors to bare concrete with bricks and a mixer; and one where survivors lived for a while, with a food store, a sickroom, a garden and graves, each in a flat.
 - The stairs go in circles: down from Б or up from Е one comes out on В, Г or Д, by chance. In one try out of five, on any staircase, they lead to the ground floor or the roof instead. From the ground floor and from the roof all stairs work as usual, and one can still climb out of a window on a rope. Somebody wrote about it on the duty roster ("ГРАФИК ДЕЖУРСТВ") in police stations and housing offices: right-click it.
 - The stairwell goes in circles too: whoever climbs over the railing (hold E facing it) falls past eight floors or more before he hits the ground. How badly he is hurt depends on the floor he jumped from: from Б lightly, from Д or Е he dies.
+- On the upper floors, whoever walks out of a stair hall at the edge of the block comes in at the opposite side, on the same floor. On the ground floor it is a choice in the right-click menu. Only for a single player, and zombies don't come along. `DECISIONS.md` (035) has a better way that isn't built yet: a block that never ends.
 - Places have walls of their own colour, their name on the corridor wall near both ends, and glazed gates (the police have steel ones). In the corridors around, painted notices say what there is nearby and the wing it is in ("ПОЛИКЛИНИКА / ХРУТ-385").
 - People in places wore their work clothes: patients and nurses, pupils, prisoners.
 - Life in the block was ordinary until the apocalypse, a short while ago. So whatever is official there, notices, plates and posters, is short and plain, as in any such building, and knows nothing of stairs that go in circles. Only now and then has somebody written about those on a wall by hand.
@@ -80,6 +82,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 | `khrusch_steel_01` | cabinets, pipes, vents, conduit, wall bars | `tile_steel.py` |
 | `khrusch_models_01` | what vanilla doesn't have: a drawing board, a typewriter, computer cabinets, a model of the block, a sandbox, a laundry line, a carpet frame, a street lamp | `tile_models.py` |
 | `khrusch_floors_02`, `khrusch_ruins_01`, `khrusch_burnt_01` | grass, soil, asphalt, slabs and ash inside a house; bricked-up doorways, holes in walls, soot over windows; vanilla's furniture after a fire | `tile_ruins.py` |
+| `khrusch_power_01`, `_02` | the machines of the power plant, drawn from 3D models and cut into squares and floors | `tile_power.py` |
 | `khrusch_dummies_01` | twelve mannequins in everyday clothes, looking north, east, south and west: pictures of vanilla's, taken in the game (`lab/dummies.lua`, `lab/cut_dummies.py`) | `pictures/dummies.png` |
 
 - Outer walls: seams along every floor and between panels, one panel per room (`layout.py` places the vertical seams; rooms over 5 squares get several panels).
@@ -102,7 +105,7 @@ Lua in `ProjectKhrusch/42.0/media/lua/`, in `server/` unless it says otherwise:
   - Around a new character it fills everything at once, except his flat and 12 squares around him. Densities are at the top of the file; the sandbox population multiplier applies. It logs a line for a world and one for a new character to `console.txt`.
   - Half of the zombies are women, except in prisons: what inmates and guards wear is for men only.
   - In worlds from before Dec 24, 2026, it doesn't fill flats.
-- `ProjectKhrusch_EmergencyLights.lua`: puts a weak red light at each emergency lamp when its square has loaded, a wider one on the factory's columns. The light isn't on the grid, so it stays on after the power goes out. Lamps that load one after the other light up together, because the game draws the place anew for each new light.
+- `ProjectKhrusch_EmergencyLights.lua`: puts a weak red light at each emergency lamp when its square has loaded, a wider one on the factory's columns, and two warm ones on the boiler deck of every power plant. The light isn't on the grid, so it stays on after the power goes out. Lamps that load one after the other light up together, because the game draws the place anew for each new light.
 - `ProjectKhrusch_Siren.lua`: the block's alarm. The game's own alarms, which ring in one building, are off. Instead, some sections (a courtyard with the wings north and west of it) have an air-raid siren: the first time somebody walks into one, it howls on the roof for 45 seconds and draws zombies from 100 squares around. The sandbox setting for house alarms decides how many sections have one, 1 in 10 by default. The sound is ours (`scripts/ProjectKhrusch_sounds.txt`, `sound/khrusch_siren.ogg`, made by `Tools/make_siren.py`); vanilla's house alarm stays as it is in other worlds.
 - `client/ProjectKhrusch_Stairs.lua`: the stairs that go in circles.
   - All stair halls look alike. So on the first step down from Б, the script moves the player up two to four floors onto a flight like the one he is on, and he walks on down to В, Г or Д. On the last step up from Е it moves him down as many. On Г the stairwell is on his other side, since flights change sides with every floor. A body he drags comes along.
@@ -126,7 +129,8 @@ Lua in `ProjectKhrusch/42.0/media/lua/`, in `server/` unless it says otherwise:
   - The game also puts keys in drawers, on key rings and in pockets. It cuts them for the building and names them after some room in it ("Movie Theatre"), so here they become keys to locked doors nearby too, or just "Key" if none is left.
   - A new character's flat and the gates of his corridor are open, and he has a "Home key", which also tells where he lives.
   - A server starts without the texts of mods, so the script loads them before it writes the first label. Not tried in multiplayer yet.
-- `client/ProjectKhrusch_Dummies.lua`: turns the dummies. One that a player hasn't been able to see for three seconds, on the same floor and within 14 squares, looks at him from then on. Each player's game does it for itself.
+- `client/ProjectKhrusch_Edges.lua`: connects the stair halls on opposite sides of the block. It takes the block's size from `shared/ProjectKhrusch_Layout.lua`, which `build_map.py` writes and git ignores.
+- `ProjectKhrusch_Dummies.lua`: turns the dummies. One that a player hasn't been able to see for three seconds, on the same floor and within 14 squares, looks at him from then on. Each player's game does it for itself.
 - `ProjectKhrusch_Cells.lua`: unlocks two thirds of the prison's barred doors, and leaves some of them open. The others need the cell key.
 - `shared/ProjectKhrusch_Crowds.lua`: what the zombies of a place wore: the map's `objects.lua` lays a zone over every floor of it, and over a few kinds of strange and ruined floors.
 - `ProjectKhrusch_Loot.lua`: what flats hold. Halls (`khruschhall`) have coats, shoes and small things by the door; rooms (`khruschroom`) have clothes, linen, books, tapes and dishes. Vanilla's own `hall` is a utility closet full of tools and scrap. Rooms of places have vanilla's names (`daycare`, `pharmacy`, `policelocker`), so vanilla fills them; this adds cloakrooms and greenhouses. Better flats, the stores of civil defense (gas masks, protective clothing, food, rescue tools, riot gear) and those of the survivors (mostly empty tins) have lists of their own. It also hangs suits instead of vanilla's dresses on the clothes rails of civil defense.
@@ -138,7 +142,7 @@ For the game the block is more than a thousand buildings: each crossing with the
 - The game makes all rooms of a building once somebody comes near one of them, and keeps them until it is closed, about 2.6 KB each. With one building in each cell, up to 10,800 rooms, 200 squares of new corridors had 63 to 73 frames of over 50 milliseconds, and with small buildings 26 to 42.
 - When it has loaded a chunk of 8 × 8 squares, it asks for the buildings one square to the west and north of it too. If its loading thread is making one of those at that moment, the main thread finds a room without a building, and the world ends in the main menu ("building" is null at `RandomizedBuildingBase.ChunkLoaded`). That happened once in about 40 long jumps, when each wing and each crossing was a building (Dec 24). So buildings may only meet inside a chunk. The west and north sides of a crossing are chunk borders, so the wings there belong to it; `check_map.py` tests the rule.
 - The game hides the upper floors only of the building you are in. So when you look out of a window, the wing across the courtyard has all of its floors.
-- Each time a row of chunks unloads, every 8 squares on the way, the game writes a list of all rooms of the map, and everything else waits. That is the one cost that grows with the map; the rest depends on what is loaded around the player. Vanilla's whole map has 91,000 rooms. With four rooms in a flat ours had 758,000, and each list took about 95 milliseconds on the test laptop. With two (`part_of`) it has 417,000, and a list takes 55 to 60. A block of 22 × 22 courtyards would have about 186,000, one of 17 × 17 about 111,000.
+- Each time a row of chunks unloads, every 8 squares on the way, the game writes a list of all rooms of the map, and everything else waits. That is the one cost that grows with the map; the rest depends on what is loaded around the player. Vanilla's whole map has 91,000 rooms. With four rooms in a flat ours had 758,000, and each list took about 95 milliseconds on the test laptop. With two (`part_of`) it has 405,000, and a list takes 45 to 60. Loading the next pieces of the map takes about eight times as long, though (`DECISIONS.md`, 036).
 
 ## Tile images for TileZed
 
@@ -154,17 +158,18 @@ For the game the block is more than a thousand buildings: each crossing with the
 - `khrusch_places.py`: floors and wings that are not flats: which rooms they have, and the ones laid out in their own way (market, gym, assembly hall, cells). `khrusch_rooms.py` furnishes about 130 kinds of room, with the furniture of `kit_places.py`.
 - `khrusch_rich.py`: the floor of better flats.
 - `khrusch_odd.py`: the floors that are strange or in ruins, one function each (`KINDS`).
+- `khrusch_power.py`: the power plant. `test_plant.py` checks its layout.
 - `khrusch_farm.py`: a farm in a courtyard. The game turns its tiles into real crops, troughs and hutches when they first load; the animals come from `Ranch` zones in `objects.lua`.
 - `draw_place.py`: checks and draws one place or strange floor without building the map (`python Tools/draw_place.py market market.png`).
 - `world_map.py`: writes the in-game map and the file with the names on it, `MapLabel.json`. `start_map.py`: the picture for the start screen, and `Previews/map_places.png`.
 - `switches.py`: puts a room's light switch on a wall we see, near the door and not behind furniture (tested with the real sprites).
 - `lotgen.py`: turns a building that covers a cell into the game's map files, as the TIS tools would (tile order, B42 ceilings, rooms, buildings, room objects, chunkdata).
-- `build_tiles.py` and `tile_*.py`: our own tiles (see above); `tilepack.py` reads and writes `.tiles` files and builds `.pack` files.
+- `build_tiles.py` and `tile_*.py`: our own tiles (see above); with `--reuse-tiles`, `build_map.py` keeps them while nothing they depend on has changed (`tile_cache.py`); `tilepack.py` reads and writes `.tiles` files and builds `.pack` files.
 - `lotfile.py`: reads and writes `.lotheader`, `.lotpack` and `chunkdata` (Build 42 formats; round-trips vanilla cells byte for byte).
 - `build_map.py`: builds the map cell by cell, several at once, with its `map.info`, spawn files and previews.
 - `Stage-Release.ps1`: copies the built mod into `Zomboid\mods`.
 - `server/`: the Linux dedicated server in Claude's device shell. With nobody connected it loads no squares, but it does read the headers and run the server Lua, so it can check rooms, buildings, zones and outfits (`check_rooms.py`) and let the hordes walk for hours (`test_hordes.lua`).
-- `lab/`: tests in the running game, started from outside it. `KhruschLab.lua` goes into a test copy of the mod; `run.sh` sends it a test: `start.lua` (from the main menu into a new world of the block), `runs.lua` (does it stutter while new corridors load?), `memory.lua`, `keys.lua` (does every key fit?), `loot.lua` (what do containers hold, and what do they cost?), `look.lua` (pictures of places), `dummies.lua` (pictures of mannequins, which `cut_dummies.py` makes tiles of). `KhruschTest.bat` starts the game without Steam. `profile.py` reads what Java's profiler recorded during `runs.lua`.
+- `lab/`: tests in the running game, started from outside it. `KhruschLab.lua` goes into a test copy of the mod; `run.sh` sends it a test: `start.lua` (from the main menu into a new world of the block), `runs.lua` (does it stutter while new corridors load?), `memory.lua`, `keys.lua` (does every key fit?), `loot.lua` (what do containers hold, and what do they cost?), `look.lua` (pictures of places), `dummies.lua` (pictures of mannequins, which `cut_dummies.py` makes tiles of), `edges.lua` (the way across the block's edge), `endless.lua` with `endless_walk.lua` and `endless_chase.lua` (a block that never ends). `KhruschTest.bat` starts the game without Steam. `profile.py` reads what Java's profiler recorded during `runs.lua`, `corridors.py` compares first visits with later ones.
 - `make_siren.py`: synthesizes the siren (needs numpy and ffmpeg). Its result is in git.
 - `tbx.py`: the `.tbx` model, writer and reader.
 - `layout.py`: BuildingEd's rules for walls, doors, windows, stairs and grime, used by the checks and previews.
