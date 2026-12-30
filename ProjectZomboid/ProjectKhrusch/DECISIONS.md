@@ -1,41 +1,335 @@
 # ProjectKhrusch decisions
 
-## 001 • Map packaging • Existing implementation
+Why things are the way they are: what was decided, what it was chosen over, and what was measured.
 
-Put generated map files under common/media/maps/ProjectKhrusch. Keep version-specific tiles and Lua under 42.0. The build documentation requires the shared map path for discovery. Revisit after testing discovery in a newer game version.
+- Add an entry when a decision is made, and when a test rules something out.
+- Numbers never change, because other files refer to them.
+- When a decision is replaced, keep its entry and name the new one.
+- Wishes go into `IDEAS.md`, checks for the game into `TESTING.md`.
 
-## 002 • Room count • Existing implementation
+Times come from the test laptop, pc-brick, unless an entry says otherwise. Its speed varies a lot, so only numbers from the same test compare.
 
-The original profiling work linked traversal pauses to the number of rooms. Joining a kitchen to the adjoining room and a bathroom to the hall reduces the count without removing visible partitions. The spaces now share lights. Compare traversal time, lighting and loot before separating them again.
+| | Decision | Status |
+|---|---|---|
+| **Map and generator** | | |
+| 010 | We write the map files ourselves | in use |
+| 011 | A grid of 64 squares | in use |
+| 012 | The same rules always give the same map | in use |
+| 013 | Big places take whole wings | in use |
+| 001 | Where the mod's files go | in use |
+| 034 | Generated files stay out of Git | in use |
+| 005 | At most two render workers | in use |
+| **Size and speed** | | |
+| 014 | One building per crossing | in use |
+| 002 | Two rooms per flat | in use |
+| 015 | 33 × 33 courtyards | in use, 035 would change it |
+| 017 | Loot lists cut into parts | in use |
+| 036 | The game keeps saving its list of rooms | in use, replaces 008 |
+| 008 | Saves and the regular pause | replaced by 036 |
+| **Edges** | | |
+| 035 | The building never ends | tested, waits for Pavel |
+| 009 | Opposite stair halls are connected | in use until 035 is built |
+| 006 | What happens at the edges | replaced by 035 |
+| 024 | The ground floor and the roof stay | in use |
+| **Zombies** | | |
+| 016 | Our script places all zombies | in use |
+| 026 | A horde's leader is a point | in use |
+| 027 | Hordes limit their own size | in use |
+| **Stairs, doors, light, weather** | | |
+| 022 | Stairs that go in circles | in use |
+| 023 | Falls that go in circles | in use |
+| 025 | Locks, and keys on zombies | in use |
+| 018 | A script lights the red lamps | in use |
+| 007 | Two warm lamps on the boiler deck | in use |
+| 019 | A script holds the fog | in use |
+| **Look and words** | | |
+| 020 | Our own tiles | in use |
+| 021 | Dummies are flat pictures | in use |
+| 003 | The layout of the power plant | in use |
+| 031 | How the plant's machines are drawn | in use |
+| 037 | Steel, concrete and less dirt | in use |
+| 028 | Names belong to the wings | in use |
+| 029 | Official texts know nothing of strange floors | in use |
+| 030 | No more systems than needed | in use |
+| **Tests** | | |
+| 004 | Tests run in a folder of their own | in use |
+| 032 | The game isn't decompiled | in use |
+| 033 | The test laptop keeps Windows | in use |
 
-## 003 • Plant layout • Recovered design
+## Map and generator
 
-The combined heat and power plant uses a courtyard and four adjacent wings. The user requested the facility. The generator chose a fixed orientation because equipment has a restricted set of rendered views. It places one plant when space permits, or up to four from 24 courtyards per side. The chimney needs nine levels, beyond the six occupied floors. Moving or rotating the site requires checking all entrances, machinery views and floor cuts.
+### 010 We write the map files ourselves (Dec 20)
 
-## 004 • Test isolation • Testing decision
+- **Decided:** `lotfile.py` and `lotgen.py` write the game's map files directly.
+- **Why:** there were no editor tools for Build 42. Those for Build 41 only know cells of 300 × 300, the game has 256 × 256.
+- **Instead of:** drawing buildings in BuildingEd and exporting them with WorldEd. The BuildingEd templates are only for looking at.
+- **Checked:** vanilla cells come out byte for byte the same after reading and writing them.
 
-A stale Lua command can run when a profile starts. Use a disposable cachedir and a fresh command ID. Build 42 cleared the mod list when the reset marker was absent. Confirm the new ID in the isolated console and check the actual player square before recording a gameplay pass.
+### 011 A grid of 64 squares (Dec 15 to 23)
 
-## 005 • Renderer memory • Recovery decision, 2026-12-29
+- **Decided:** flats are 7 × 6, corridors 3 wide, wings 49 × 15, crossings 15 × 15, courtyards 49 × 49.
+- **Why:** 64 divides the 256 of a cell. The block starts at (64, 64), so no wing or crossing lies across a cell border, and each cell can be written on its own.
+- **Instead of:** flats of 10 × 10, which felt too big.
+- **Look again when:** anything should cross a cell border. A building may do that, but it made loading slow (see 014).
 
-A worker per processor exhausted memory while drawing power machinery on Windows. Use at most two render workers. This costs time on larger machines. Cache the index before dispatching map checks because Python pool workers cannot launch their own pool. Revisit the limit after measuring peak memory on representative machines.
+### 012 The same rules always give the same map (Dec 19)
 
-## 006 • World boundaries • Open
+- **Decided:** everything random is seeded with its own name, such as the wing, floor and flat.
+- **Why:** a rebuild must not change a world that somebody plays in, and in multiplayer everybody needs the same map.
+- **Costs:** when the rules change, worlds made before don't fit any more.
 
-Partially superseded by 009 for single-player stair halls. The size and regeneration proposals remain open.
+### 013 Big places take whole wings (Dec 16 to 25)
 
-The user asked how to balance load times, variety and repetition. A finite block, a smaller block with connected opposite edges and regenerating unused floors remain alternatives. Measure transition time and persistence of players, bases, zombies and loot before choosing. Keep occupied areas intact.
+- **Decided:** a hospital, a school or the police take a whole wing over all floors. A factory or a power plant takes a courtyard and its four wings. Everything else takes single floors.
+- **Why:** Pavel wanted factory wings to be nothing but factory.
+- **Rule:** the corridor stays in line with the crossings, so players and hordes can pass on every floor. Corridors that don't lead straight through are called `hallway`, and hordes leave them out.
 
-## 007 • Plant lighting • 2026-12-29
+### 001 Where the mod's files go (Dec 20 to 23)
 
-Pavel requested a legible boiler deck. The development choice was two warm level-three lights at the stair and junction per plant. Uniform brightness would flatten the interior. A fixed coordinate prototype worked on only one map. The generator exports origins and the existing lamp queue handles load events. Both lights were present at noon and night at one full-map plant. Recheck after stair or rail sprite changes and on return after unloading.
+- **Decided:** the map, depth maps and `tileGeometry.txt` go into `common/media`, tiles and Lua into `42.0/media`.
+- **Why:** with the map only in `42.0`, the game skipped the choice of worlds. It ignored depth maps there, so things were drawn in the wrong order.
+- **Look again when:** a new game version finds maps differently.
 
-## 008 • Periodic movement stalls • 2026-12-29
+### 034 Generated files stay out of Git (Dec 20)
 
-Pavel requested an investigation of stalls every eight squares. Main-thread samples show ChunkSaveWorker calling IsoMetaGrid.saveToBufferMap and savePart. The median distance between sampled save groups was 7.4–8.3 squares per route. The development decision is to keep normal saves and the two logical rooms per flat. Fewer rooms could reduce serialization work at the cost of lighting and loot behavior. Test an isolated variant before changing the default. Revisit if a supported incremental room-save mechanism becomes available.
+- **Decided:** the map, the texture pack and the `.tiles` file are built, not committed.
+- **Why:** the full map is about 350 MB and takes 10 to 14 minutes to build. The rules that make it are in Git.
+- **Watch out:** a small test build also rewrites `MapLabel.json`. Build the full map before committing that file.
 
-## 009 • Opposite halls • 2026-12-30
+### 005 At most two render workers (Dec 29)
 
-Pavel asked for an apparently endless block. The implementation choice is straight horizontal wrapping on both axes. A mirrored seam would reverse the ordering of towers. Straight pairing preserves floor, direction of travel and cross-axis coordinates. A player crosses by stepping outward onto the central three tiles at an upper hall end. Ground-floor players can choose a context action or use the exterior door normally. Roof travel stays unchanged.
+- **Decided:** `tile_power.py` draws with two processes at most.
+- **Why:** with one per processor, drawing the plant's machines ran out of memory on Windows.
+- **Costs:** time on bigger computers.
+- **Also:** read the sprite index before starting the workers of a map check, because they can't start workers of their own.
 
-The underlying map is finite. A single-player transfer lands one tile inside the opposite hall. It moves the player only. Zombies, audio, sight lines and thrown objects do not cross. A loaded destination is checked for obstructions. Distant unloaded destinations cannot be checked this way. Revisit before release if construction blocks an arrival, pursuit breaks immersion or a networked version is planned. Do not discard distant player changes to implement wrapping.
+## Size and speed
+
+### 014 One building per crossing (Dec 24)
+
+- **Decided:** each crossing is one building for the game, with the wings to its west and north, about 700 rooms.
+- **Why:** the game makes all rooms of a building at once when its first square loads.
+
+| Buildings | What happened |
+|---|---|
+| the whole block as one | a new area took 11 s to load, worst frame 2 s |
+| one per cell | 63 to 73 frames over 50 ms in 200 squares |
+| one per wing | 26 to 42 such frames, but the game crashed once in about 40 long jumps |
+| one per crossing | about as fast, and no such crash since |
+
+- **Rule:** two buildings may only meet inside a piece of 8 × 8 squares. Otherwise two of the game's threads can trip over each other. `Block.parting` checks it.
+
+### 002 Two rooms per flat (Dec 24)
+
+- **Decided:** for the game, the kitchen is part of the living room and the bathroom part of the hall.
+- **Why:** the game writes a list of all rooms every 8 squares. This cut it from 757,799 rooms to 417,475.
+- **Costs:** the two share one light switch.
+- **Instead of:** one room per flat. It looks right too, but then the hall's cupboards couldn't have loot of their own.
+
+### 015 33 × 33 courtyards (Dec 24)
+
+- **Decided:** 33 × 33 courtyards on 9 × 9 cells, about 153,000 flats.
+- **Why:** Pavel wanted two or three times the 17 × 17 of the day before. At the start the game used 2.1 of its 3 GB with the first version, so there isn't room for much more.
+- **Costs:** about 350 MB, 45 to 110 s until a world is loaded, and the list of rooms (036).
+- **Look again when:** 035 is built. Then the map can be smaller.
+
+### 017 Loot lists cut into parts (Dec 24)
+
+- **Decided:** `ProjectKhrusch_Loot.lua` cuts long loot lists into parts, and each container rolls for one part.
+- **Why:** the game rolls for every item of a list, 877 times for a wardrobe and 3,378 times for a rubbish bag.
+- **Found:** a container took 0.73 ms before and takes 0.22 now, with the same loot on average.
+
+### 036 The game keeps saving its list of rooms (Dec 30)
+
+- **Decided:** leave it alone. This replaces 008.
+- **Measured**, walking through known corridors on the full map with 404,579 rooms:
+  - The list costs one slow frame every 8 squares, about 45 ms.
+  - The game also loads 13 new pieces of the map then, one per frame. Each frame takes about 30 ms longer than usual, because a piece has 448 squares: six floors and the roof. So the list is only about a ninth of the pause.
+  - It follows that another floor would cost more than another hundred courtyards. That is a conclusion, not measured.
+- **What would work:** `getCore():setNoSave(true)` between `OnRenderTick` and the next `OnTickEvenPaused`. The list isn't written then, but pieces of the map still are.
+- **Why not:** on one walk it saved a quarter of the frames over 40 ms, on two others nothing that could be told from chance. A game that ends while the switch is on saves nothing at all.
+- **What doesn't work:** `IsoMetaCell:removeRooms`. It leaves the list as it is.
+- **Look again when:** the map gets many more rooms.
+
+### 008 Saves and the regular pause (Dec 29, replaced by 036)
+
+- **Decided:** keep normal saves and two rooms per flat.
+- **Found:** `ChunkSaveWorker` writes all rooms on the main thread each time a row of pieces unloads, every 7.4 to 8.3 squares.
+
+## Edges
+
+### 035 The building never ends (Dec 30, tested, waits for Pavel)
+
+- **Proposed:** a script fills the empty land beyond the map with pieces of our own block, shortly before a player gets there.
+- **Why:** nobody ever jumps, so there is no loading moment, and zombies, sight and sound simply go on. The map can be small, which also makes the list of rooms short and a new world quick to load.
+
+| Instead of | Why not |
+|---|---|
+| a jump to the opposite edge | nothing to see for 0.2 to 0.4 s, and 1 to 2 s until all in sight is back; zombies have to be moved by a script |
+| paths for zombies across the edge | they only find ways over loaded squares, and the other side is 2,100 squares away |
+| new names for map files at run time | works, but only in debug mode (`MapFiles.infoFileNames` through `getClassFieldVal`) |
+
+- **Tested** in 42.23 without debug mode, with `Tools/lab/endless.lua`:
+  - 300 squares walked with rooms (650 pieces filled in) and 400 without, no errors. It stuttered about as much as new corridors on the map.
+  - Of six zombies, two noticed the player, and one followed him across the line between two such stretches. Our script's zombies, the red lamps and a siren were there too.
+  - The new land was still there after saving and loading, its rooms weren't.
+- **How it works:**
+  - `IsoChunk.new(cell)` and `chunk:LoadChunk(wx, wy, nil)` read any piece of our map files into a loose chunk, in about 10 ms.
+  - When the game makes a piece of wilderness (`LoadChunk` event), the squares of the loose chunk move into it, in 2 ms.
+  - `BuildingRoomsEditor` makes the rooms, for 4 × 4 courtyards at a time, in 230 to 470 ms.
+- **Traps:**
+  - Read pieces ahead, while the game isn't loading any. When both load at once, some pieces came out incomplete.
+  - Call `assignLoadID()` and `setMinMaxLevel(0, 7)` on the loose chunk first, or every piece logs an error.
+  - Make rooms with `copyExistingBuilding(def):setEdited(true)` and `applyChanges(true)`, then set `setUserDefined(false)` on the new buildings. Otherwise the game ends in `WorldRegionToMetaGrid`.
+  - Call `BuildingRoomsEditor.Reset()` before each stretch, and never make rooms where there are some.
+  - Give every square its room with `setRoomID`, also in pieces that come from the save.
+  - The game forgets these rooms when a world is loaded again. They have to be made anew before its first pieces load.
+  - Without rooms, roofs and upper floors cover the player.
+  - The time to make rooms grows with the list: 4 to 5 s with 404,579 rooms. So this needs a small map.
+  - Lua can't hold room numbers exactly in cells with y of 32 or more.
+- **Costs:** the block has no outside any more, and whoever walks on never comes back to his own flat from the other side. It rests on inner functions of the game, which an update may change.
+- **For Pavel to decide:** the same pieces again and again in the same order, or in an order of chance that is different in every new game.
+- **Open:** our own scripts beyond the edge (stairs, locks, hordes, names on the walls), the in-game map, multiplayer, memory over hours, and how big the map of pieces can be before making rooms is felt as a pause.
+
+### 009 Opposite stair halls are connected (Dec 30)
+
+- **Decided:** on the upper floors, whoever steps onto the outer end of a stair hall at the edge stands in the opposite one, on the same floor. On the ground floor it's a choice in the right-click menu. Single player only.
+- **Why straight and not mirrored:** a mirrored seam would turn the order of the wings around.
+- **Limits:** only the player moves. Zombies, sound and sight end there, and whether something stands in the way on the other side can only be checked when it is loaded. The outside and the roof stay as they are.
+- **Rule:** never throw away what a player has changed in order to connect the edges.
+
+### 006 What happens at the edges (Dec 29, replaced by 035)
+
+- **Open then:** a finite block, a smaller one with connected edges, or floors that are made anew when nobody is there.
+- **Rule that stays:** floors where somebody lives must not change.
+
+### 024 The ground floor and the roof stay (Dec 25)
+
+- **Decided:** players can still get to the ground floor and the roof.
+- **Why:** leaving them out would save only a sixth of the rooms. Four tries in five on the stairs already go in circles, and the sandbox option can close the rest.
+
+## Zombies
+
+### 016 Our script places all zombies (Dec 24)
+
+- **Decided:** every room counts as visited from the start, and `ProjectKhrusch_IndoorZombies.lua` fills corridors, halls and large rooms before anybody can see them.
+- **Why:** the game put up to 40 zombies into one corridor, and filled a whole building in front of the player.
+- **Speed:** at most 3 ms a frame, with `createZombie` (1 ms each) instead of `addZombiesInOutfit` (2.5 ms).
+
+### 026 A horde's leader is a point (Dec 24)
+
+- **Decided:** the leader is a position that walks from crossing to crossing and makes a noise only zombies hear.
+- **Instead of:** an invisible zombie. Zombies only exist near a player, it could be hit, and it would attack doors and players itself.
+- **Also:** its sight, hearing and memory are our own numbers, so bigger hordes can be cleverer.
+
+### 027 Hordes limit their own size (Dec 23)
+
+- **Decided:** a horde leaves 3.6 × (its size / 30)² zombies behind in every corridor.
+- **Why:** at about 30 that is as many as it finds, so it stays there without a fixed limit. In a model of the block, hordes ended up with 28 to 35.
+
+## Stairs, doors, light, weather
+
+### 022 Stairs that go in circles (Dec 24)
+
+- **Decided:** down from Б or up from Е, a script moves the player two to four floors, so he comes out on В, Г or Д. One try in five leads out.
+- **Why there:** on the first or last step the game changes floors anyway, so nothing flickers. Halfway down, one saw the ground floor first.
+- **Instead of:** a few staircases that are open on a given day. Pavel wanted the same chance everywhere.
+- **Detail:** it runs in `OnTick`. In `OnPlayerUpdate` the wrong floor showed for one frame.
+- **Limits:** zombies walk the real stairs, so a player who is moved shakes them off. Not tried in multiplayer.
+
+### 023 Falls that go in circles (Dec 24)
+
+- **Decided:** whoever jumps down a stairwell falls past at least eight floors and lands on А, hurt as by a straight fall from where he jumped.
+- **Why:** Pavel wanted jumping to stay possible, but to end on the first floor. Injuries depend only on the speed at the end, so the script holds the fall at 3.5 floors a second.
+
+### 025 Locks, and keys on zombies (Dec 24)
+
+- **Decided:** half of the flats and 15 percent of the corridors are locked. Keys are on zombies, in drawers and on key rings.
+- **Detail:** our doors need the tile property `forceLocked`. From inside a building the game opens any other door, locked or not.
+
+### 018 A script lights the red lamps (Dec 20 to 24)
+
+- **Decided:** `ProjectKhrusch_EmergencyLights.lua` adds the light of every emergency lamp.
+- **Why:** light that belongs to a tile needs power, and the block has none.
+- **Speed:** lamps light up together every 400 ms, because the game redraws the surroundings for every new light.
+
+### 007 Two warm lamps on the boiler deck (Dec 29)
+
+- **Decided:** every plant has two warm lamps on level 3, at the stairs and where the walkways meet.
+- **Why:** Pavel couldn't make out the deck. More light everywhere would have made the hall flat.
+- **Detail:** the generator writes where the plants are into `ProjectKhrusch_Layout.lua`, so the lamps are right on every map size.
+
+### 019 A script holds the fog (Dec 20)
+
+- **Decided:** `ProjectKhrusch_Weather.lua` keeps the fog and stops rain, snow and storms, in this world only.
+- **Why:** weather isn't part of the map files.
+
+## Look and words
+
+### 020 Our own tiles (Dec 20 to 25)
+
+- **Decided:** walls, windows, signs, lamps and machines that vanilla doesn't have are drawn by our tools, from vanilla's sprites or from small 3D models.
+- **Why:** no vanilla wall looks like a panel block, and no window is two squares wide.
+- **Watch out:** every tileset needs a depth map, or things are drawn in the wrong order. The number 2786 in `mod.info` must be unique among a player's mods.
+
+### 021 Dummies are flat pictures (Dec 24)
+
+- **Decided:** our dummies are tiles, cut from pictures of vanilla's mannequins. A script swaps the tile when nobody looks, so they turn.
+- **Instead of:** vanilla's mannequins. They show through walls and in the dark, and they are full of clothes.
+
+### 003 The layout of the power plant (Dec 25)
+
+- **Decided:** one plant makes both power and heat. It takes a courtyard and its four wings: boiler hall, rooms, turbine hall and an open yard, from north to south.
+- **Always the same way round,** because the machines are drawn from few sides. The chimney needs nine levels.
+- **How many:** one on small maps, four from 24 courtyards per side on.
+- **Look again when:** it should be moved or turned. Then all entrances, machines and floor cuts need a check.
+
+### 031 How the plant's machines are drawn (Dec 25)
+
+- **Decided:** `tile_power.py` draws each machine from a 3D model and cuts it into one tile per square and floor. Where a floor is cut, the top is black.
+- **Why:** the game hides all floors above the player, so a boiler five floors high has to look right from each of them.
+- **Also:** the chimney and the cooling tower have no rooms. Otherwise the game gives them a ceiling and indoor light.
+
+### 037 Steel, concrete and less dirt (Dec 23)
+
+- **Decided:** corridors have green oil paint under streaked whitewash, steel doors and railings, and stencilled white signs. Ordinary wings are fairly clean. Poor wings, poor floors and the factory keep the dirt.
+- **Why:** people lived here more or less all right until recently.
+- **Instead of:** brown flat doors, colourful floors and grime everywhere, as in the first versions.
+
+### 028 Names belong to the wings (Dec 24)
+
+- **Decided:** wings have names such as ХРУШ-375, painted at both ends of the corridor. Letters run from north to south, numbers from west to east.
+- **Instead of:** names for the crossings. A flat's address is its wing, and the keys need one.
+- **Detail:** Ё, Й, Ъ, Ы and Ь are left out as in real codes, Ю and Я because two rows would come close to swear words.
+
+### 029 Official texts know nothing of strange floors (Dec 24)
+
+- **Decided:** signs are short, plain and official. Only handwriting may mention the stairs, and only rarely.
+- **Why:** this is still Project Zomboid's world, where something terrible happened a short while ago. The strange things came with it.
+
+### 030 No more systems than needed (Dec 24)
+
+- **Decided:** impossible stairs, identical flats and a few strange floors are enough. No crews, no spores, no monsters in the courtyards.
+- **Why:** Pavel doesn't want to overload the mod with features. Hordes already move through the corridors.
+
+## Tests
+
+### 004 Tests run in a folder of their own (Dec 29)
+
+- **Decided:** a test game gets its own folder for mods, settings and saves with `-cachedir`, and `LAB.safe(true)` protects its character. `KhruschTest.bat` takes the folder from `khrusch_args.txt`.
+- **Why:** personal saves and the installed mod stay untouched.
+- **Watch out:**
+  - The folder needs `mods/reset-mods-42_00.txt`, or the game empties the list of mods.
+  - Give every test command a new number. An old one can run again when the game starts.
+  - Restart the game after about five worlds, because each one keeps some memory.
+
+### 032 The game isn't decompiled (Dec 24)
+
+- **Decided:** we use the published type stubs, the game's own Lua, Java's profiler and tests in the running game.
+- **Why:** Claude's safeguards don't allow it, and so far these sources were enough.
+- **Look again when:** the developers publish more.
+
+### 033 The test laptop keeps Windows (Dec 24)
+
+- **Decided:** no Ubuntu on it, which Pavel had asked about.
+- **Why:** the mod is played on Windows, and the tests already ran there.

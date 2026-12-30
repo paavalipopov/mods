@@ -2,11 +2,13 @@
 
 ## Resume here
 
-Read AGENTS.md, DECISIONS.md and TESTING.md before the older notes below. Check the current branch, status and recent commits first. The recovered source starts from e2a2ce6. The recovery patch is already present. No automatic publication. Ask Pavel before pushing this branch.
+Read AGENTS.md, DECISIONS.md and TESTING.md first, then check the branch, the status and the last commits.
 
-The most recent map change connects opposite stair halls in single-player. Read decision 009 and the edge checks in TESTING.md. Rebuild to generate ProjectKhrusch_Layout.lua before testing. Next check player-built obstacles, pursuit, save/reload and visual continuity. Preserve the exterior, roof and the two logical rooms in ordinary apartments. Do not regenerate occupied areas.
-
-The plant has two warm landing lights and a one-cell test map. The full-map corridor baseline confirmed periodic main-thread room saves. After map work, investigate incremental room persistence and loading only nearby metadata. Keep normal saves enabled. Check first-entry loot separately. Read IDEAS.md for lighting and stairwell sound proposals. Graphics parity and full release validation remain open.
+- `DECISIONS.md` says why things are the way they are. Look there before changing anything big, and add an entry for every new decision and for every test that rules something out, with what was measured.
+- Waiting for Pavel: decision 035, a building that never ends. `Tools/lab/endless.lua` shows how it works. Until then, `ProjectKhrusch_Edges.lua` connects opposite stair halls for a single player (009).
+- Not run yet: `check_map.py` for the whole map with its four power plants. The 7 × 7 map passed.
+- Not tried in multiplayer: stairs, locks, hordes, the script that places zombies, dummies, edges.
+- Keep normal saves, the two rooms per flat, and everything in places where somebody lives.
 
 Project Zomboid Build 42 map mod set inside one endless khrushchyovka megastructure. `README.md` describes the folders, tools and template rules; `IDEAS.md` is Pavel's design document.
 
@@ -16,12 +18,13 @@ Project Zomboid Build 42 map mod set inside one endless khrushchyovka megastruct
 - Game data comes from a copy of the game's media folder (`paths.py` lists where it looks). Item Merge keeps it, in the PC checkout at `~/mnt/mods/ProjectZomboid/ItemMerge/Tools/pz_media_src` (refreshed with Item Merge's `update_pz_media.cmd`); in the cloud workspace, stage what a step needs and point `KHRUSCH_MEDIA` at it.
 - TileZed on the main PC is the B41 build in `C:\Users\paava\Zomboid\Tools`. Its tile images come from `Tools/make_tilesheets.py` (already exported to `Zomboid\Tools\Tiles`).
 - `Tools/build_tiles.py` draws our own tilesets (README lists them) from vanilla sprites and writes `ProjectKhrusch/42.0/media/texturepacks/ProjectKhrusch.pack` and `ProjectKhrusch/42.0/media/ProjectKhrusch.tiles` (both ignored by git). `mod.info` loads them with `pack=ProjectKhrusch` and `tiledef=ProjectKhrusch 2786`; the number must stay unique among the mods a player runs. `build_map.py` runs it first.
-- `python Tools/build_map.py` builds the map into `ProjectKhrusch/common/media/maps/ProjectKhrusch/` (ignored by git; it must stay in `common/`, see README). All 81 cells take about 10 minutes in the cloud workspace, so run it in the background; the device shell (in the PC checkout, `~/mnt/mods/ProjectZomboid/ProjectKhrusch`) stops a command after 3 minutes, so build in the cloud and send the result. `--courts 3` builds one cell for a quick look, `--courts 7` nine cells with every kind of floor (2 minutes, 22 MB); `python Tools/draw_place.py` checks and draws one place in a few seconds.
+- `python Tools/build_map.py` builds the map into `ProjectKhrusch/common/media/maps/ProjectKhrusch/` (ignored by git; it must stay in `common/`, see README). All 81 cells take 10 to 14 minutes in the cloud workspace, so run it in the background; the device shell (in the PC checkout, `~/mnt/mods/ProjectZomboid/ProjectKhrusch`) stops a command after 3 minutes, so build in the cloud and send the result. `--courts 3` builds one cell for a quick look, `--courts 7` nine cells with every kind of floor (2 minutes, 22 MB); `python Tools/draw_place.py` checks and draws one place in a few seconds.
 - After changes to the generator, run `python Tools/check_map.py` too (all cells: about 45 minutes, in the background; `--cells 0,0 4,4 5,3 8,8` has most kinds of places): it walks every square and the corridors that hordes take.
 - The game loads a release copy from `C:\Users\paava\Zomboid\mods\ProjectKhrusch`. `Tools\Stage-Release.ps1` refreshes it; from Claude's device shell, with the game closed and delete permission on the Zomboid folder, `rsync -a --delete --exclude .gitignore --exclude build_info.json ProjectKhrusch/ ~/mnt/Zomboid/mods/ProjectKhrusch/` does the same.
 - The test server (`bash Tools/server/setup.sh`, then `bash Tools/server/start.sh <log name>`, as for Item Merge) starts in about 25 seconds. With nobody connected it loads no squares, so looks can only be checked in the game. But it reads all headers and runs the server Lua: set `TEST_LUA` to a test script, such as the one `Tools/server/check_rooms.py` writes or `Tools/server/test_hordes.lua`, and read its lines in `~/pzrun/<log name>.log`. `lotfile.py` round-trips vanilla cells byte for byte, which is what pins the formats down.
 - Tests in the running game: `Tools/lab/` (see `KhruschLab.lua`). Copy `KhruschLab.lua` into the installed mod's `42.0/media/lua/client/`, start a world, then `bash Tools/lab/run.sh ~/mnt/Zomboid Tools/lab/keys.lua`. Set `focusloss=false` in `Zomboid\options.ini` for that, or the game pauses in the background. Put both back afterwards. Never leave a test character unguarded (`LAB.safe(true)`).
 - Pavel's test laptop (the project notes say where things are) starts the game with `Tools/lab/KhruschTest.bat`, from the game's folder and without Steam. In the main menu, send `start.lua`: it makes a new world of the block. Keep the game in front until you are in the world, or its picture stays frozen for the whole session. "Click to Start" wants the mouse button held for a second. The display sleeps after four or five minutes without input, and the picture and screenshots freeze with it: move the mouse before each test. Its speed varies by a factor of four from one quarter of an hour to the next, so compare only runs made right after each other.
+- `Zomboid\Lua\khrusch_args.txt` gives the test game a folder of its own, such as `-cachedir=C:\Users\me\Zomboid\khrusch_tmp\lab1` (decision 004). Pass that folder to `run.sh` then.
 - What makes it stutter: record with Java's profiler while `runs.lua` walks, and read it with `Tools/lab/profile.py`. The game's jar isn't decompiled for this; the profiler names the methods.
 - The game empties `console.txt` now and then; `Zomboid\Logs` has the same lines with the time.
 - `TESTING.md` lists the in-game checks; the user's `Zomboid\console.txt` holds the errors of the last game.
@@ -29,5 +32,5 @@ Project Zomboid Build 42 map mod set inside one endless khrushchyovka megastruct
 
 ## Git
 
-- Follow the local recovery workflow in AGENTS.md.
+- One branch, `main`, as the repository's `CLAUDE.md` says. The recovery branch is part of it since Dec 30.
 - Never commit `Tools/.cache/`, `__pycache__/` or BuildingEd's `.pzeditor/` thumbnail folders.
