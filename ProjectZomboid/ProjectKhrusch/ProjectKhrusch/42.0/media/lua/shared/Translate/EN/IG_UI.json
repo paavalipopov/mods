@@ -8,5 +8,6 @@
     "IGUI_KhruschKey_Flat": "Key %1, %2",
     "IGUI_KhruschKey_Home": "Home key %1, %2",
     "IGUI_KhruschKey_Wing": "Gate key %1, %2",
-    "IGUI_KhruschKey_Cells": "Cell key, %1"
+    "IGUI_KhruschKey_Cells": "Cell key, %1",
+    "IGUI_KhruschMannequin": "Shattered mannequin"
 }

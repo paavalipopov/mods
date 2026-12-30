@@ -1,48 +1,41 @@
--- Discover existing tiles near local players, including after a chunk reload.
+-- ProjectKhrusch: finds the mannequins when their place loads, and lets those that are awake act.
+--
+-- They live on a floor here and there, and in some flats (Tools/khrusch_odd.py). What they do is in
+-- ProjectKhrusch_Mannequins.lua. Single player only so far.
+
 if isServer() or isClient() then return end
 
-local awake = {}
-local nextLook, nextSearch = 0, 0
+local TILES, COUNT = "khrusch_dummies_01_", 48
+local EVERY = 150                           -- milliseconds between two looks at them
 
-local function search(player)
-    local px, py, z = math.floor(player:getX()), math.floor(player:getY()), math.floor(player:getZ())
-    local cell, m = getCell(), KhruschMannequins
-    for x = px-14, px+14 do
-        for y = py-14, py+14 do
-            local q = cell:getGridSquare(x, y, z)
-            if q then
-                local objects = q:getObjects()
-                for i = 0, objects:size()-1 do
-                    local o = objects:get(i)
-                    if not awake[o] and m.tile(o) then
-                        local mode = m.mode(o)
-                        if mode ~= "sleep" then
-                            awake[o] = {object=o, mode=mode, nextStep=0}
-                        end
-                    end
-                end
-            end
-        end
-    end
+local awake = {}                            -- mannequin -> what it is doing
+local nextLook = 0
+
+for i = 0, COUNT - 1 do
+    MapObjects.OnLoadWithSprite(TILES .. i, function(object)
+        local mode = ProjectKhruschMannequins.mode(object)
+        if mode ~= "sleep" then awake[object] = { object = object, mode = mode, nextStep = 0 } end
+    end, 5)
 end
 
 local function look()
     local now = getTimestampMs()
     if now < nextLook then return end
-    nextLook = now + 150
-    if now >= nextSearch then
-        nextSearch = now + 3000
-        for n = 0, getNumActivePlayers()-1 do
-            local p = getSpecificPlayer(n)
-            if p and not p:isDead() then search(p) end
-        end
+    nextLook = now + EVERY
+    local gone = {}
+    for object, state in pairs(awake) do
+        if not ProjectKhruschMannequins.update(state, now) then gone[#gone + 1] = object end
     end
-    for o, state in pairs(awake) do
-        if not KhruschMannequins.update(state, now) then awake[o] = nil end
-    end
+    for _, object in ipairs(gone) do awake[object] = nil end
 end
 
-Events.OnTick.Add(look)
+Events.OnTick.Add(function()
+    local ok, err = pcall(look)
+    if not ok then
+        print("ProjectKhrusch: mannequins stopped: " .. tostring(err))
+        nextLook = math.huge
+    end
+end)
 Events.OnWeaponSwingHitPoint.Add(function(player, weapon)
-    KhruschMannequins.swing(player, weapon)
+    ProjectKhruschMannequins.swing(player, weapon)
 end)

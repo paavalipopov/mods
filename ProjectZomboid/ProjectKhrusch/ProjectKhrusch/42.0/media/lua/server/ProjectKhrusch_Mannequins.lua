@@ -1,14 +1,29 @@
--- Single-player tile behaviour. The map supplies all bodies.
+-- ProjectKhrusch: what mannequins do. IDEAS.md has the design, TASK_MANNEQUINS.md what was tried (written by Codex).
+--
+-- They are tiles, four of each: looking north, east, south and west. The map supplies them, and
+-- ProjectKhrusch_Dummies.lua finds them when their place loads. One rule: a mannequin only moves while its owner,
+-- the nearest player on its floor, can't see it. A dark square counts as one that he can't see.
+--
+--   - Most sleep and never turn. Some are awake: in ordinary places those turn to the player, on strange floors they
+--     come closer. Which ones is decided once and kept with the mannequin.
+--   - They don't open doors. They wait behind them, and after a while they wander about.
+--   - A touch gives a random mix of panic, nausea and tiredness. Then they shatter into a bag with their clothes.
+--   - Blunt weapons smash them, loudly. Blades do nothing.
+--
+-- Single player only so far.
+
 if isServer() or isClient() then return end
 local M = {}
-KhruschMannequins = M
+ProjectKhruschMannequins = M
 
+local FOLLOWS, TURNS = 10, 5            -- one in so many is awake on strange floors, and in ordinary places
 local prefix = "khrusch_dummies_01_"
 local offsets = {{1,0}, {-1,0}, {0,1}, {0,-1}}
 
+-- How strange a place is, from 0 to 1. For now only the floors where they live are
 local function strangeness(x, y, z)
     local zones = getWorld():getMetaGrid():getZonesAt(x, y, z)
-    for i = 0, zones:size() - 1 do
+    for i = 0, (zones and zones:size() or 0) - 1 do
         if zones:get(i):getName() == "KhruschDummies" then return 1 end
     end
     return 0
@@ -23,13 +38,14 @@ function M.tile(object)
     end
 end
 
+-- "sleep", "turn" or "follow"
 function M.mode(object)
     local data = object:getModData()
     if not data.khruschMode then
         local q = object:getSquare()
         local strange = strangeness(q:getX(), q:getY(), q:getZ()) > 0
         data.khruschMode = "sleep"
-        if ZombRand(strange and 10 or 40) == 0 then
+        if ZombRand(strange and FOLLOWS or TURNS) == 0 then
             data.khruschMode = strange and "follow" or "turn"
         end
     end
@@ -54,6 +70,7 @@ local function owner(q)
     return best, distance
 end
 
+-- Is there nothing between two squares next to each other? A shut door counts, and so does a window
 local function clear(q, target)
     if not target or q:getZ() ~= target:getZ() then return false end
     if q == target then return true end
@@ -78,6 +95,7 @@ local function vacant(q)
     return true
 end
 
+-- One square closer to the player, if he can't see that one either. Returns where it stands then
 local function step(state, q, p, now)
     local best, score
     local wandering = now < (state.wanderUntil or 0)
@@ -126,7 +144,7 @@ local outfits = {
 local function shatter(object, p, loud)
     local q = object:getSquare()
     local bag = instanceItem("Base.Bag_ClothSatchel_Cotton")
-    bag:setName("Shattered mannequin")
+    bag:setName(getText("IGUI_KhruschMannequin"))
     local outfit = outfits[1 + math.floor(M.tile(object) / 4)]
     for _, id in ipairs(outfit) do bag:getInventory():AddItem("Base." .. id) end
     q:RemoveTileObject(object)
@@ -149,12 +167,13 @@ local function touch(object, p)
     shatter(object, p, false)
 end
 
+-- Lets one of them act. Returns false when it isn't there any more
 function M.update(state, now)
     local o = state.object
     local q = o:getSquare()
     if not q or o:getObjectIndex() < 0 or not M.tile(o) then return false end
     local p, distance = owner(q)
-    if not p or distance > 16*16 then return false end
+    if not p or distance > 16*16 then return true end
     local follow = state.mode == "follow"
     if follow and distance <= 1.15*1.15 and clear(q, p:getSquare()) then
         touch(o, p)
@@ -173,6 +192,7 @@ function M.update(state, now)
     return true
 end
 
+-- Somebody hits out: the nearest one in front of him breaks
 function M.swing(p, weapon)
     if not p or not weapon then return end
     local item = weapon:getScriptItem()
