@@ -40,9 +40,9 @@ The scripts so far are in `Tools/lab/land/`.
 - Proposed numbers: 1 in 40 courtyards at the start near the factory, 5 percentage points more for every month and for every 10 courtyards of distance, up to half of them.
 - From outside, strange parts look like ordinary ones, so the in-game map and the signs stay right.
 
-## 5. Mannequins (planned, after the endless block)
+## 5. Mannequins (can be done in parallel)
 
-`IDEAS.md` has the design: one rule, four tiers, what gives a strange place away, and a mannequin in your clothes that leads a horde.
+`IDEAS.md` has the design: one rule, four tiers, what gives a strange place away, and a mannequin in your clothes that leads a horde. `TASK_MANNEQUINS.md` describes the first part as a job for a second developer, on the branch `mannequins`.
 
 ## 6. Courtyards (next)
 
