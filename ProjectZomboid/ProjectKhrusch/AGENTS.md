@@ -13,9 +13,9 @@ Read README.md for the generator and map format, IDEAS.md for design goals, DECI
 
 - Set KHRUSCH_MEDIA to a matching B42 media directory. Use Python with Pillow and NumPy. Build in a development copy because generation replaces map output.
 - Run python Tools/build_map.py --courts 7 --jobs 2 --no-previews for the plant fixture. Then run python Tools/check_map.py --courts 7 --jobs 2. Check the problem count. A full release requires its own build and checks.
-- BRICC owns development and Git. PC-BRICK runs isolated gameplay tests. Use a new profile, a fresh command file, the Build 42 reset marker, a verified copy of the mod and no personal saves. Choose a spawn from that build. Keep the game visible and the character protected with LAB.safe(true).
+- Development and testing now share the primary checkout. Use a new profile, a fresh command file, the Build 42 reset marker, a verified copy of the mod and no personal saves. Choose a spawn from that build. Keep the game visible and the character protected with LAB.safe(true).
 - Record the revision, build parameters, evidence, observed position and errors. Confirm the rendered scene. Close only the test instance. Keep machine-specific paths, exported history, logs and screenshots private.
 
 ## Git
 
-Stage explicit paths or hunks. Group dependent code and tests together. Split independent documentation work. Use short imperative subjects, ideally five words. Keep generated files and editor caches out of commits. Report unstaged work. Do not rewrite published history.
+Stage explicit paths or hunks. Group dependent code and tests together. Split independent documentation work. Use imperative subjects of five words or fewer, without bodies or trailers. Keep generated files and editor caches out of commits. Report unstaged work. Do not rewrite published history. Keep the recovery branch local until Pavel approves publication.

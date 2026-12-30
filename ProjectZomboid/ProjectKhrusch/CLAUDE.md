@@ -1,5 +1,11 @@
 # ProjectKhrusch
 
+## Resume here
+
+Read AGENTS.md, DECISIONS.md and TESTING.md before the older notes below. Check the current branch, status and recent commits first. The recovered source starts from e2a2ce6. The recovery patch is already present. No automatic publication. Ask Pavel before pushing this branch.
+
+The latest plant work adds two warm landing lights per plant and a one-cell test map. The full-map corridor baseline confirmed periodic main-thread room saves. The next performance test should isolate first-entry loot work and compare against revisits. Keep normal saving enabled. Read IDEAS.md for the lighting and stairwell sound proposals. The historical graphics discrepancies and full release validation are still open.
+
 Project Zomboid Build 42 map mod set inside one endless khrushchyovka megastructure. `README.md` describes the folders, tools and template rules; `IDEAS.md` is Pavel's design document.
 
 ## Working on it
@@ -21,5 +27,5 @@ Project Zomboid Build 42 map mod set inside one endless khrushchyovka megastruct
 
 ## Git
 
-- Follow the repository's rules in the root `CLAUDE.md`: commits split by purpose, explicit paths, short messages, push from Claude's clone, then `git pull --ff-only` in `C:\Users\paava\mods`.
+- Follow the local recovery workflow in AGENTS.md.
 - Never commit `Tools/.cache/`, `__pycache__/` or BuildingEd's `.pzeditor/` thumbnail folders.
