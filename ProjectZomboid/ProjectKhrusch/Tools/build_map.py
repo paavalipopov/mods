@@ -197,12 +197,17 @@ def main():
     ap.add_argument("--no-factory", action="store_true", help="leave the middle courtyard empty")
     ap.add_argument("--no-places", action="store_true", help="flats everywhere")
     ap.add_argument("--no-previews", action="store_true")
+    ap.add_argument("--reuse-tiles", action="store_true", help="cache verified tiles for --no-previews development builds")
     ap.add_argument("--jobs", type=int, default=os.cpu_count(), help="cells built at once")
     a = ap.parse_args()
 
     t0 = time.time()
     import build_tiles   # our own tiles first: the map uses them
-    build_tiles.build(preview=not a.no_previews)
+    if a.reuse_tiles and a.no_previews:
+        import tile_cache
+        tile_cache.build(build_tiles)
+    else:
+        build_tiles.build(preview=not a.no_previews)
     TileDefs()           # fill the cache once, before the cells need it
     middle = a.courts // 2
     plan = KB.standard(a.courts, a.floors, a.seed, not a.no_factory, not a.no_places)
