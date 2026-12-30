@@ -258,14 +258,16 @@ end
 -- What is painted on a wing's walls, "ХРУЧ-379". Letters and numbers count half courtyards (Tools/world_map.py)
 local rows, columns
 local function nameOf(wing)
+    if ProjectKhruschHall then          -- the stair halls at both ends: ХРУЩ 175-176, or ХРУЩ-ХРУЭ 175
+        local letters, number = ProjectKhruschHall(wing.i, wing.j)
+        local next, after = ProjectKhruschHall(wing.i + (wing.way == "E" and 1 or 0), wing.j + (wing.way == "S" and 1 or 0))
+        if wing.way == "E" then return letters .. " " .. number .. "-" .. after end
+        return letters .. "-" .. next .. " " .. number
+    end
     rows = rows or luautils.split(text("MapLabel_KhruschRows"), " ")
     columns = columns or luautils.split(text("MapLabel_KhruschColumns"), " ")
-    local east, i, j = wing.way == "E", wing.i, wing.j
-    if ProjectKhruschBox then           -- the name that is painted on that part (ProjectKhrusch_Plan.lua)
-        local x, y = ProjectKhruschPlan.boxOf(i * MODULE, j * MODULE)
-        i, j = x / MODULE - 1, y / MODULE - 1
-    end
-    return tostring(rows[2 * j + (east and 1 or 2)]) .. "-" .. tostring(columns[2 * i + (east and 2 or 1)])
+    local east = wing.way == "E"
+    return tostring(rows[2 * wing.j + (east and 1 or 2)]) .. "-" .. tostring(columns[2 * wing.i + (east and 2 or 1)])
 end
 
 local function floorOf(wing)

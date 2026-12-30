@@ -86,8 +86,10 @@ def draw(plan):
     for i, j in plan.crossings:
         x, y = plan.crossing_at(i, j)
         s.box(x, y, KB.CROSS, KB.CROSS, tuple(round(0.86 * c) for c in COLOURS["Residential"]))
+        for k, line in enumerate(plan.hall(i, j) if plan.endless else ()):
+            s.text(line, x + KB.CROSS / 2, y + KB.CROSS / 2 - 3 + 6 * k, 4.6, INK, most=KB.CROSS - 1.5)
     dark = {w for ij in (*plan.factories, *plan.plants) for w in KB.court_wings(*ij)}
-    for w in KB.wing_list(plan.courts):
+    for w in () if plan.endless else KB.wing_list(plan.courts):
         x, y = plan.wing_at(w)
         ink = PALE if w in dark else INK
         if w[2]:
@@ -115,15 +117,17 @@ def draw(plan):
 
 
 def legend(s, x, y, plan):
-    from_, to = ("-".join(plan.name(w)) for w in ((0, 0, False), (plan.courts - 1, plan.courts, False)))
+    from_, to = (" ".join(plan.hall(k, k)) for k in (1, plan.courts - 1)) if plan.endless else (
+        "-".join(plan.name(w)) for w in ((0, 0, False), (plan.courts - 1, plan.courts, False)))
     s.text("ЖИЛОЙ МАССИВ", x, y + 14, 28, align="left")
     s.text("ХРУЩ", x, y + 72, 58, RED, align="left", width=0.8)
     font = _font(21 * s.k)
 
     def small(text, y):
         s.d.text((x * s.k, y * s.k), text, fill=INK, font=font, anchor="ls")
-    small(f"{plan.courts} x {plan.courts} courtyards, {plan.floors} floors", y + 142)
-    small("wings named from", y + 178)
+    small("the middle of a block without end" if plan.endless else
+          f"{plan.courts} x {plan.courts} courtyards, {plan.floors} floors", y + 142)
+    small("here stair halls from" if plan.endless else "wings named from", y + 178)
     s.text(from_, x + 205, y + 171, 17, align="left")
     small("to", y + 206)
     s.text(to, x + 205, y + 199, 17, align="left")

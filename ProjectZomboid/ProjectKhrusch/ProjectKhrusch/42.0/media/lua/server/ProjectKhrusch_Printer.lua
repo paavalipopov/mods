@@ -720,7 +720,10 @@ local function openPiece()
         for z = 0, 7 do
             for k = 0, 63 do
                 local sq = getCell():getGridSquare(at[1] + k % 8, at[2] + floor(k / 8), z)
-                if sq then MapObjects.newGridSquare(sq) end
+                if sq then
+                    MapObjects.newGridSquare(sq)
+                    ProjectKhruschPaint(sq)
+                end
             end
         end
         count("open", started)

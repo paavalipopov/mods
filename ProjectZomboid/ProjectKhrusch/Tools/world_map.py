@@ -140,6 +140,7 @@ ANNOTATIONS = """-- The names of wings and places on the in-game map, written by
 -- The texts are in Translate/EN/MapLabel.json.
 local ORIGIN = { %g, %g }       -- the middle of the north-west crossing
 local HALF = %g                 -- squares from there to the middle of a wing
+local HALLS = %s
 local PLACES = {                -- what, first floor, last floor, x, y, scale, rotation, dark letters
 %s
 }
@@ -171,7 +172,14 @@ return function(mapUI)
 	end
 	local columns = luautils.split(getText("MapLabel_KhruschColumns"), " ")
 	for row, name in ipairs(luautils.split(getText("MapLabel_KhruschRows"), " ")) do
-		for column, number in ipairs(columns) do
+		if HALLS then                   -- only stair halls have names
+			for column, number in ipairs(columns) do
+				local x, y = ORIGIN[1] + 2 * HALF * (column - 1), ORIGIN[2] + 2 * HALF * (row - 1)
+				write(name, x, y - 3, %.3f, 0, 0.1, %.2f)
+				write(number, x, y + 3, %.3f, 0, 0.1, %.2f)
+			end
+		end
+		for column, number in ipairs(HALLS and {} or columns) do
 			local x, y = ORIGIN[1] + HALF * (column - 1), ORIGIN[2] + HALF * (row - 1)
 			if (row + column) %% 2 == 1 then     -- a wing. Its number is odd if it runs west to east
 				local scale, zoom, across = %.3f, %.2f, column %% 2 == 0
@@ -197,17 +205,23 @@ def annotations(plan, shift=0):
     rows = [f'\t{{ "{place}", {first}, {last}, {x + shift:.1f}, {y + shift:.1f}, {height / LINE:.3f}, {turn}, '
             f'{str(dark).lower()} }},' for place, first, last, x, y, height, turn, dark in labels(plan)]
     x, y = plan.origin[0] + shift, plan.origin[1] + shift
-    return ANNOTATIONS % (x + KB.CROSS / 2, y + KB.CROSS / 2, KB.MODULE / 2, "\n".join(rows),
-                          PLACE_ZOOM, NAME_H / LINE, WING_ZOOM, NAME_AT, NAME_AT)
+    return ANNOTATIONS % (x + KB.CROSS / 2, y + KB.CROSS / 2, KB.MODULE / 2, str(plan.endless).lower(), "\n".join(rows),
+                          PLACE_ZOOM, 0.9 * NAME_H / LINE, WING_ZOOM, 0.9 * NAME_H / LINE, WING_ZOOM,
+                          NAME_H / LINE, WING_ZOOM, NAME_AT, NAME_AT)
 
 
 def texts(plan):
     """The translation file. The names of wings are in two lists, from north to south and from west to east,
     one for every half courtyard. ProjectKhrusch_Locks.lua has them from here too."""
     n = range(2 * plan.courts + 1)
-    out = {"MapLabel_KhruschRows": " ".join(plan.name((0, k // 2, bool(k % 2)))[0] for k in n),
-           "MapLabel_KhruschColumns": " ".join(plan.name((k // 2, 0, not k % 2))[1] for k in n),
-           "MapLabel_KhruschFloors": T.FLOORS}
+    out = {"MapLabel_KhruschFloors": T.FLOORS, "MapLabel_KhruschAlphabet": T.ALPHABET}
+    if plan.endless:                    # one for every stair hall
+        n = range(plan.courts + 1)
+        out.update(MapLabel_KhruschRows=" ".join(plan.hall(0, k)[0] for k in n),
+                   MapLabel_KhruschColumns=" ".join(plan.hall(k, 0)[1] for k in n))
+    else:
+        out.update(MapLabel_KhruschRows=" ".join(plan.name((0, k // 2, bool(k % 2)))[0] for k in n),
+                   MapLabel_KhruschColumns=" ".join(plan.name((k // 2, 0, not k % 2))[1] for k in n))
     out.update((f"MapLabel_Khrusch_{place}", text) for place, text in T.WAYS_TO.items())
     return json.dumps(out, ensure_ascii=False, indent=4) + "\n"
 

@@ -271,11 +271,19 @@ class Block:
 
     def name(self, w):
         """The name of a wing: letters for how far south it is, a number for how far east, in half courtyards
-        from the crossing at the north-west corner of the middle courtyard."""
+        from the crossing at the north-west corner of the middle courtyard. In the block that never ends only
+        crossings have names (hall), and a script paints them."""
         i, j, vertical = w
+        if self.endless:
+            return tile_signs.LATER[vertical]
         middle = self.courts // 2
         return (tile_signs.row_name(2 * (j - middle) + vertical),
                 tile_signs.column_name(2 * (i - middle) + (not vertical)))
+
+    def hall(self, i, j):
+        """The name of a crossing in the block that never ends: one step per courtyard, and the same middle."""
+        middle = self.courts // 2
+        return tile_signs.row_name(j - middle), tile_signs.column_name(i - middle)
 
     def around(self, i, j):
         """{side: name} of the wings that meet at crossing (i, j)."""
@@ -303,6 +311,8 @@ class Block:
         rng = self.rng(f"{wing_name(w)}/{level}/pointer")
         if rng.random() > P_POINTER:
             return None
+        if self.endless:                    # what is near this part, the script finds out
+            return "hospital", tile_signs.LATER[False], 0
         i, j = w[0] + (0 if w[2] else 0.5), w[1] + (0.5 if w[2] else 0)
         places = [("factory", ij, 0) for ij in self.factories] + self.listing
         places += [("defense", at, P.DEFENSE) for place, at, _ in self.listing if place == "police"]
@@ -616,7 +626,7 @@ def entrance(b, floors, x, y, d, inner, wings):
         b.floors[0].furniture(kit.FOOT_GRATE, side, ox, oy)
     if 0 <= ix < b.w and 0 <= iy < b.h:
         b.floors[0].furniture(kit.RAG_MAT, side, ix, iy)
-    if inner != (0, 0):
+    if inner != (0, 0) and tile_signs.BLANK not in next(iter(wings.values())):
         right, left = ("E", "W") if d == "N" else ("N", "S")
         side = "right" if right in wings else "left"
         at = 2 if (side == "right") == (d == "N") else -3    # clear of the door

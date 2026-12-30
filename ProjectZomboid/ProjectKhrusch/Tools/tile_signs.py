@@ -512,10 +512,55 @@ def signs():
     return out
 
 
+# ---------------------------------------------------------------------------------------
+# In the block that never ends only stair halls have names, one step per courtyard, and they are put together from
+# single letters and digits. The map files have blank ones where they belong, and ProjectKhrusch_Names.lua paints
+# them. All of a name is on one square: letters over numbers. In corridors there is an arrow in place of the line that
+# is the same at both ends
+# ---------------------------------------------------------------------------------------
+BLANK = "*"
+LETTERS, DIGITS = ALPHABET + BLANK, "0123456789" + BLANK
+LATER = {False: (BLANK, "E"), True: (BLANK, "S")}       # in place of a wing's (row, column): the script knows it
+
+
+def _slot(ch, centre, bottom, height, width, widest, stroke):
+    """One letter in its own place. A wide one is squeezed and painted with a finer brush."""
+    if ch == BLANK:
+        return 1, lambda p: None
+    wide = WIDTHS.get(ch, 1)
+    fits, fine = min(width, widest / wide), stroke * (0.8 if wide > 1.15 else 1)
+    return 1, lambda p: p.text(ch, centre, bottom, height, fits, 0, fine)
+
+
+def halls():
+    """The big ones: 4 letters and 3 digits, each at its place, and arrows."""
+    out = {f"letter {k} {ch}": _slot(ch, 8.6 + 15.6 * k, CODE_T + CODE_H + CODE_GAP, CODE_H, 11.8, 14.6, 3.5)
+           for k in range(4) for ch in LETTERS}
+    out.update({f"digit {k} {ch}": _slot(ch, 13 + 19 * k, CODE_T, CODE_H, 15, 15, 4)
+                for k in range(3) for ch in DIGITS})
+    for line, t in (("low", CODE_T + CODE_H / 2), ("high", CODE_T + 1.5 * CODE_H + CODE_GAP)):
+        for side, a, k in (("left", 13, 9), ("right", 51, -9)):
+            out[f"way {side} {line}"] = 1, lambda p, a=a, k=k, t=t: (
+                p.shape([[(a + 4.2 * k, t), (a + 1.5 * k, t)]], 4.6),
+                p.shape([[(a + k, t + 9), (a, t), (a + k, t - 9)]], 4.6, [[(a - k, t), (a + 2 * k, t)]], 1.9))
+    return out
+
+
+def small_halls():
+    """Small ones for the pointers: the letters are on the first square, the number and the floor on the second."""
+    out = {f"small letter {k} {ch}": _slot(ch, 11 + 13 * k, ADDRESS_T, 15.5, 9.4, 12.2, 2.6)
+           for k in range(4) for ch in LETTERS}
+    out.update({f"small digit {k} {ch}": _slot(ch, 7 + 11.8 * k, ADDRESS_T, 15.5, 9.4, 9.4, 2.6)
+                for k in range(3) for ch in DIGITS})
+    out.update({f"small floor {ch}": _slot(ch, 50, ADDRESS_T, 15.5, 9.4, 11, 2.6) for ch in FLOORS + BLANK})
+    return out
+
+
 SHEETS = (("khrusch_signs_01", 14, signs), ("khrusch_signs_02", 16, plates), ("khrusch_signs_03", 19, more_plates),
           ("khrusch_names_01", 21, rows("left")), ("khrusch_names_02", 22, rows("right")),
           ("khrusch_names_03", 23, columns("left")), ("khrusch_names_04", 24, columns("right")),
-          ("khrusch_names_05", 25, addresses), ("khrusch_signs_04", 33, plant_plates))
+          ("khrusch_names_05", 25, addresses), ("khrusch_signs_04", 33, plant_plates),
+          ("khrusch_names_06", 34, halls), ("khrusch_names_07", 35, small_halls))
 COLOURS = dict.fromkeys(SCRAWLS, COAL)       # everything else is in PAINT
 
 

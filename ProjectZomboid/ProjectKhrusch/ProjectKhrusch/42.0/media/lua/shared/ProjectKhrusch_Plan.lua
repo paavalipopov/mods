@@ -140,3 +140,44 @@ function Plan.corridor(mx, my, z, way)
     local bx, by = Plan.brick(mx, my)
     return Plan.corridors[(by * Box.n + bx) * 16 + z * 2 + (way == "S" and 1 or 0)] == true
 end
+
+-- ---------------------------------------------------------------------------------------
+-- Names. Only stair halls have one: four letters that count from north to south and a number from west to east, one
+-- step per courtyard. The one north-west of the factory at home is the middle, the same as ever: ХРУШ 374
+-- ---------------------------------------------------------------------------------------
+-- -> the letters and the digits, each counted from 0 on (Tools/tile_signs.py has them in this order)
+function Plan.nameOf(mx, my)
+    local N = Box.names
+    local row, column = (N.row + my - N.at) % N.letters ^ 4, (N.column + mx - N.at) % 1000
+    local letters = {}
+    for k = 4, 1, -1 do
+        letters[k] = row % N.letters
+        row = floor(row / N.letters)
+    end
+    return letters, { floor(column / 100), floor(column / 10) % 10, column % 10 }
+end
+
+-- The places nearest to a module, for the signs in corridors: { kind, mx, my, floor or -1 }
+local kinds                     -- brick -> { kind, floor }
+local LOOK, CHOICE = 5, 4       -- how many modules away, and how many of the nearest it takes one from
+function Plan.placeNear(mx, my, salt)
+    if not kinds then
+        kinds = {}
+        for _, list in ipairs({ Box.big, Box.special }) do
+            for _, sort in ipairs(list) do
+                for k, brick in ipairs(sort.bricks) do kinds[brick] = { sort.kind, sort.floors[k] } end
+            end
+        end
+    end
+    local found = {}
+    for y = my - LOOK, my + LOOK do
+        for x = mx - LOOK, mx + LOOK do
+            local bx, by = Plan.brick(x, y)
+            local there = kinds[by * Box.n + bx]
+            local far = math.abs(x - mx) + math.abs(y - my)
+            if there and far > 0 then found[#found + 1] = { there[1], x, y, there[2], far * 100 + #found } end
+        end
+    end
+    table.sort(found, function(a, b) return a[5] < b[5] end)
+    return found[dice(mx, my, Plan.seed + salt)(math.min(CHOICE, #found)) + 1]
+end

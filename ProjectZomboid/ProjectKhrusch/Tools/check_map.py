@@ -56,10 +56,11 @@ def main():
     ap.add_argument("--floors", type=int, default=6)
     ap.add_argument("--seed", default="khrusch")
     ap.add_argument("--no-factory", action="store_true", help="match build_map.py --no-factory")
+    ap.add_argument("--endless", action="store_true", help="match build_map.py --endless")
     ap.add_argument("--cells", nargs="*", help="only these, as x,y")
     ap.add_argument('--jobs', type=int, default=min(4, os.cpu_count() or 1))
     a = ap.parse_args()
-    plan = KB.standard(a.courts, a.floors, a.seed, factory=not a.no_factory)
+    plan = KB.standard(a.courts, a.floors, a.seed, factory=not a.no_factory, endless=a.endless)
     cells = [tuple(map(int, c.split(","))) for c in a.cells] if a.cells else plan.cells()
     starts = defaultdict(list)                  # by cell. Not on the roof, which has no rooms
     for x, y, lv in chain(plan.spawns(), *plan.starts().values()):
