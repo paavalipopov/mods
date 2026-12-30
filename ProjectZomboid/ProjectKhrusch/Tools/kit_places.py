@@ -158,7 +158,7 @@ INSTRUMENTS = _item("instrument cabinet", _MED, W=(153, 152), N=(154, 155), E=(2
 MORGUE_DRAWERS = _item("morgue drawers", _MED, W=(66,), N=(67,), wall=True)
 AUTOPSY_TABLE = _item("autopsy table", _MED, W=(76, 77), N=(79, 78), deep=True, free=True)
 DENTIST_CHAIR = _item("dentist's chair", _MED, W=(114, 115), N=(113, 112), deep=True, free=True)
-DENTIST_UNIT = _item("dentist's unit", _MED, W=(116,), N=(119,), free=True)
+DENTIST_UNIT = _item("dentist's unit", _MED, W=(116, 117), N=(119, 118), deep=True, free=True)
 WAITING_SEATS = _item("row of seats", _MED, W=(57, 56), N=(58, 59), E=(61, 60), S=(62, 63))
 TROLLEY = _item("instrument trolley", _MED, W=(50,), N=(49,), E=(48,), S=(51,))
 STRETCHER = _item("stretcher", _MED, W=(74, 75), N=(73, 72), deep=True, free=True)

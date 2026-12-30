@@ -11,6 +11,7 @@ from collections import deque
 
 from layout import layout_floor
 from pzdata import TileDefs, norm
+from tbx import FurnitureTiles
 
 # Labels of small pieces that may stand on a table or a counter, and of what carries them
 ON_TOP = {"sink", "table lamp", "TV", "cash register", "microscope", "army radio", "black telephone",
@@ -23,6 +24,7 @@ CARRIES = {"counter", "steel counter", "glass counter", "bread case", "meat case
 OVER_HOLES = {"railing", "steel column", "boiler", "bridge crane", "crane rail"}
 OUTSIDE = {"chimney", "cooling tower", "conveyor", "steam vent", "skylight, west", "skylight, middle",
            "skylight, east", *(f"letter {k}" for k in range(7))}
+HALVED = {"single bed"}         # half of a double bed on purpose: it is cut along the middle and looks whole
 _td = None
 
 
@@ -32,6 +34,45 @@ def solid(tile):
         _td = TileDefs()
     p = _td.props(norm(tile)) or {}
     return "solid" in p or "solidtrans" in p
+
+
+def halves(modules):
+    """Furniture of these modules (kit.py...) that uses only some tiles of a bigger piece, or in the wrong places: a
+    mattress once was two heads side by side. The game says which tiles belong together: SpriteGridPos."""
+    td, whole, out = TileDefs(), {}, []
+
+    def piece(tile):
+        """-> (what the tile is part of, where in it), None if it stands alone"""
+        p = td.props(norm(tile)) or {}
+        if "SpriteGridPos" not in p:
+            return None
+        ts, n = norm(tile).rsplit("_", 1)
+        at = tuple(int(v) for v in p["SpriteGridPos"].split(","))
+        # The same piece in other colours has the same name, so its tiles are those with neighbouring numbers
+        return (ts, p.get("GroupName"), p.get("CustomName"), p.get("Facing")), at, int(n)
+    for ts, (_, _, tiles) in td.sets.items():
+        for tile in tiles:
+            found = piece(tile)
+            if found:
+                whole.setdefault(found[0], []).append((found[2], found[1]))
+    items = {id(item): item for module in modules for value in vars(module).values()
+             for item in (value.values() if isinstance(value, dict) else
+                          value if isinstance(value, (list, tuple)) else [value])
+             if isinstance(item, FurnitureTiles) and item.label not in HALVED}
+    for item in items.values():
+        for side, tiles in item.entries.items():
+            pieces = {}
+            for (x, y), tile in tiles.items():
+                found = piece(tile)
+                if found:
+                    pieces.setdefault(found[0], []).append((found[2], found[1], (x - found[1][0], y - found[1][1])))
+            for key, have in pieces.items():
+                if len({off for _, _, off in have}) > 1:
+                    out.append(f"{item.label} {side}: tiles in the wrong places")
+                near = {at for n, at in whole[key] if min(abs(n - m) for m, _, _ in have) < 4}
+                if near - {at for _, at, _ in have}:
+                    out.append(f"{item.label} {side}: only {len(have)} of {len(near)} tiles")
+    return out
 
 
 def edge_open(square, side):

@@ -1,9 +1,10 @@
 """Check the block as it goes into the map, cell by cell: python check_map.py [--courts 33] [--cells 0,0 1,2]
 
 Builds every cell like build_map.py, but writes nothing. Every free square of every room and every
-courtyard must be reachable on foot from a stair hall of the same cell, and furniture must not overlap or
-block a door (check.py). The middle of every corridor that hordes take must lead from crossing to crossing, the
-squares where characters start must be free, and buildings may only meet where the game bears it (Block.part)."""
+courtyard must be reachable on foot from a stair hall of the same cell, and furniture must not overlap,
+block a door or be half of a bigger piece (check.py). The middle of every corridor that hordes take must lead
+from crossing to crossing, the squares where characters start must be free, and buildings may only meet where the
+game bears it (Block.part)."""
 import argparse
 import multiprocessing
 import os
@@ -12,7 +13,10 @@ from collections import defaultdict
 from itertools import chain
 
 import khrusch_block as KB
-from check import check, edge_open
+import khrusch_farm
+import kit
+import kit_places
+from check import check, edge_open, halves
 
 
 def ways(b, lays, origin):
@@ -61,6 +65,8 @@ def main():
     for x, y, lv in chain(plan.spawns(), *plan.starts().values()):
         if lv < plan.floors:
             starts[x // KB.CELL, y // KB.CELL].append((x % KB.CELL, y % KB.CELL, lv))
+    for p in halves([kit, kit_places, khrusch_farm]):
+        print("half a piece of furniture:", p)
     total, bad = 0, len(plan.parting())
     if bad:
         print(f"{bad} chunks begin where one building ends and the next one starts, e.g. {plan.parting()[:3]}")

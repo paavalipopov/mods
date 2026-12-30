@@ -461,8 +461,7 @@ def rubbish(p, R, level=1):
     # Pile thrown-out furniture in the south-west corner
     p.furniture(kit.OLD_CHAIR, "W", 0, 3)
     p.furniture(kit.BOXES, "W", 1, 3)
-    p.furniture(kit.MATTRESS, "S", 0, 4)
-    p.furniture(kit.MATTRESS, "S", 1, 4)
+    p.furniture(kit.MATTRESS, "W", 0, 4)
     p.furniture(kit.DRESSER, "S", 2, 4)
     p.furniture(kit.BOXES, "S", 3, 4)
 
@@ -757,7 +756,10 @@ def prams(p, rng):
     """The pram store, long since full of what nobody could carry upstairs."""
     p.furniture(kit.METAL_SHELF, "E", 6, 0)
     p.furniture(kit.BOXES, "N", 3, 0)
-    p.furniture(rng.choice([kit.MATTRESS, kit.BOXES]), "E", 6, 3)
+    if rng.random() < 0.5:
+        p.furniture(kit.MATTRESS, "E", 5, 3)
+    else:
+        p.furniture(kit.BOXES, "E", 6, 3)
     p.furniture(kit.OLD_CHAIR, "S", 5, 5)
     p.furniture(rng.choice([kit.DRESSER, kit.BOXES]), "S", 6, 5)
     p.furniture(kit.LITTER, "N", 4, 2)
