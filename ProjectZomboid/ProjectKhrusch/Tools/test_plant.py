@@ -17,8 +17,10 @@ class PlantPlan(unittest.TestCase):
                     plan = block.standard(courts)
                     build_map.write_layout(plan)
                     layout = (shared / "ProjectKhrusch_Layout.lua").read_text().splitlines()
-                    self.assertEqual(layout[-1], "ProjectKhruschOrigin = %d" % plan.origin[0])
-                    lines = layout[2:-2]
+                    self.assertEqual(layout[-2], "ProjectKhruschOrigin = %d" % plan.origin[0])
+                    self.assertIn("last = %d," % (plan.crossing_at(courts, courts)[0] + 14), layout[-1])
+                    self.assertIn("floors = 6, step = 64, width = 15", layout[-1])
+                    lines = layout[2:-3]
                     starts = plan.starts().get("Power plant", [])
                     self.assertEqual(lines, ["    {%d, %d}," % (x-32, y-48) for x,y,z in starts])
                     for x,y,z in starts:
