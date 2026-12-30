@@ -265,6 +265,12 @@ end
 
 S.test, S.cellAt = build, function(cx, cy) return cellAt(cx, cy) end
 
+function S.size()
+    local n, on, buildings = 0, 0, grid:getBuildings():size()
+    for _, c in pairs(cells) do n, on = n + 1, on + (c.away and 0 or 1) end
+    return n .. " cells, " .. on .. " of them on the list, " .. buildings .. " buildings"
+end
+
 -- The next module whose rooms are missing in the cell of this one, nil if all are there
 local function unbuilt(mx, my)
     local k = key(floor(mx / MODULES), floor(my / MODULES))
@@ -281,6 +287,7 @@ end
 -- Pieces
 -- ---------------------------------------------------------------------------------------
 local done = {}                 -- pieces of the world that are in the save
+local ready = {}                -- those whose rooms are there as well
 local kept = {}                 -- pieces of the box that are, and when they got there
 local warm, cool = {}, {}       -- pieces of the box in memory, ready to be written. The cool ones go next
 local warmth = 0                -- how many are in the first
@@ -344,8 +351,10 @@ end
 
 local function isDone(px, py)
     local k = key(px, py)
+    if ready[k] then return true end
     if done[k] == nil then done[k] = IsoChunk.FileExists(px, py) end
-    return done[k] and not unbuilt(floor(px / PIECES), floor(py / PIECES))
+    ready[k] = done[k] and not unbuilt(floor(px / PIECES), floor(py / PIECES)) or nil
+    return ready[k]
 end
 
 -- One step towards a piece of the world, or, with `only`, towards having it in memory. Returns true when there is
@@ -377,6 +386,7 @@ end
 -- When
 -- ---------------------------------------------------------------------------------------
 local near, more, far = {}, {}, {}      -- pieces to do: those that have to be there, wishes, and to read into memory
+                                        -- (nil: not planned yet)
 local maps = {}                 -- player -> { from px, py, everything is loaded }
 
 -- Is this a piece of a courtyard? There is nothing above the ground
@@ -437,48 +447,57 @@ local function ring(w, r, f)
     end
 end
 
-local function plan()
-    near, more, far = {}, {}, {}
-    local seen = {}
-    local function want(list)
-        return function(px, py)
-            local k = key(px, py)
-            if not seen[k] then
-                seen[k] = true
-                if not isDone(px, py) then list[#list + 1] = { px, py } end
-            end
-        end
-    end
-    for r = 0, HALF + AHEAD do
-        for _, w in pairs(where) do ring(w, r, want(near)) end
-    end
-    local rim = HALF + AHEAD
-    for r = rim + 1, rim + WISH do
-        for _, w in pairs(where) do
-            for d = -rim, rim do
-                want(more)(w[1] + (w[3] ~= 0 and w[3] * r or d), w[2] + (w[3] ~= 0 and d or w[4] * r))
-            end
-        end
-    end
-    for r = rim + 1, rim + FAR do
-        for _, w in pairs(where) do ring(w, r, want(far)) end
+local seen = {}
+
+-- -> a function that puts pieces on a list, unless they are finished or on a list already
+local function want(list)
+    return function(px, py)
+        local k = key(px, py)
+        if ready[k] or seen[k] then return end
+        seen[k] = true
+        if not isDone(px, py) then list[#list + 1] = { px, py } end
     end
 end
 
--- Cells that nobody is near leave the game's list
+local function plan()
+    near, more, far, seen = {}, {}, nil, {}
+    local rim, add = HALF + AHEAD, want(near)
+    for r = 0, rim do
+        for _, w in pairs(where) do ring(w, r, add) end
+    end
+    add = want(more)
+    for r = rim + 1, rim + WISH do
+        for _, w in pairs(where) do
+            for d = -rim, rim do
+                add(w[1] + (w[3] ~= 0 and w[3] * r or d), w[2] + (w[3] ~= 0 and d or w[4] * r))
+            end
+        end
+    end
+end
+
+-- The rest can wait until there is nothing else to do
+local function planFar()
+    far = {}
+    local add = want(far)
+    for r = HALF + AHEAD + 1, HALF + AHEAD + FAR do
+        for _, w in pairs(where) do ring(w, r, add) end
+    end
+end
+
+-- Cells that nobody is near leave the game's list, and come back when somebody does
 local function park()
     for _, c in pairs(cells) do
-        if not c.away then
-            local close = false
-            for _, w in pairs(where) do
-                local d = max(c[1] * CELL - w[1] * C, w[1] * C - c[1] * CELL - CELL,
-                    c[2] * CELL - w[2] * C, w[2] * C - c[2] * CELL - CELL)
-                close = close or d < (HALF + AHEAD + FAR + 2) * C + M
-            end
-            if not close then
-                c.away = grid:getCellData(c[1], c[2])
-                grid:setCellData(c[1], c[2], IsoMetaCell.new(c[1], c[2]))
-            end
+        local close = false
+        for _, w in pairs(where) do
+            local d = max(c[1] * CELL - w[1] * C, w[1] * C - c[1] * CELL - CELL,
+                c[2] * CELL - w[2] * C, w[2] * C - c[2] * CELL - CELL)
+            close = close or d < (HALF + AHEAD + FAR + 2) * C + M
+        end
+        if close then
+            cellAt(c[1], c[2])
+        elseif not c.away then
+            c.away = grid:getCellData(c[1], c[2])
+            grid:setCellData(c[1], c[2], IsoMetaCell.new(c[1], c[2]))
         end
     end
 end
@@ -491,6 +510,7 @@ function ProjectKhruschPrintAround(x, y)
         for r = 0, HALF + AHEAD do
             ring(w, r, function(px, py)
                 if pass == 1 then
+                    cellAt(floor(px * C / CELL), floor(py * C / CELL))
                     local mx, my = unbuilt(floor(px / PIECES), floor(py / PIECES))
                     while mx do
                         build(mx, my)
@@ -606,7 +626,11 @@ local function tick()
         count("plan", started)
         reach()
     end
-    if #near == 0 and #more == 0 and (#far == 0 or beat % 4 ~= 0) then return end
+    if #near == 0 and #more == 0 then
+        if beat % 4 ~= 0 then return end
+        if not far then planFar() end
+        if #far == 0 then return end
+    end
     local calm = resting()
     if #near > 0 then
         near = work(near, calm, started + HASTE)
@@ -687,7 +711,7 @@ local function begin()
     active, target, ProjectKhruschMoving = false, nil, false
     if not isOurs() then return end
     grid = getWorld():getMetaGrid()
-    parts, cells, built, done, kept, where, maps, fresh = {}, {}, {}, {}, {}, {}, {}, {}
+    parts, cells, built, done, ready, kept, where, maps, fresh = {}, {}, {}, {}, {}, {}, {}, {}, {}
     near, more, far, warm, cool, warmth, block, reached = {}, {}, {}, {}, {}, 0, nil, nil
     local data, world = ModData.getOrCreate(DATA), getWorld()
     data.seed = data.seed or ZombRand(1, 60000000)
@@ -696,7 +720,7 @@ local function begin()
     local x, y, z = world:getLuaPosX(), world:getLuaPosY(), world:getLuaPosZ()
     log("%s world, start %s, %s, %s, last seen at %s", newWorld and "new" or "old", tostring(x), tostring(y), tostring(z),
         data.at and data.at[1] .. ", " .. data.at[2] or "nowhere")
-    if newWorld or not data.at then
+    if newWorld or not data.at or not checkSavePlayerExists() then
         local hx, hy = Plan.homeOf(x, y)
         target, ProjectKhruschMoving = { hx, hy, z }, true
         world:setLuaPosX(WAIT[1])
@@ -733,6 +757,23 @@ local function moveIn()
     target, active = nil, true
 end
 
+-- Whoever goes on with a new character in the running game chooses a place in the box as well. This time the script comes
+-- before the game loads it
+local function goOn()
+    if not isOurs() or not CoopCharacterCreation then return end
+    local accept = CoopCharacterCreation.accept1
+    function CoopCharacterCreation:accept1()
+        local ok, world = accept(self), getWorld()
+        if ok and active then
+            local x, y = Plan.homeOf(world:getLuaPosX(), world:getLuaPosY())
+            world:setLuaPosX(x)
+            world:setLuaPosY(y)
+            ProjectKhruschPrintAround(x, y)
+        end
+        return ok
+    end
+end
+
 local function guarded(what, f)
     return function(...)
         local ok, err = pcall(f, ...)
@@ -757,6 +798,7 @@ end
 Events.OnLoadedMapZones.Add(guarded("putting the block together", begin))
 Events.OnGameTimeLoaded.Add(guarded("printing the first pieces", printHome))
 Events.OnGameStart.Add(guarded("taking a new character home", moveIn))
+Events.OnGameStart.Add(guarded("being ready for the next one", goOn))
 Events.LoadChunk.Add(guarded("a new piece", onLoadChunk))
 Events.OnTick.Add(guarded("printing", tick))
 Events.OnTick.Add(guarded("opening a piece", openPiece))
