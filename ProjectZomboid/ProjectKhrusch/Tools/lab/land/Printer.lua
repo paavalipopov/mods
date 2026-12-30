@@ -130,17 +130,34 @@ local function cellAt(cx, cy)
     return cells[k]
 end
 
--- Makes the rooms of a stair hall and of the two wings that lead to it, and those in the courtyard. For the game
--- the first three are one building
+-- Is any square of a cell loaded, or about to be?
+local function isLoaded(c)
+    local map = getCell() and getCell():getChunkMap(0)
+    if not map or not getPlayer() then return false end
+    for n = 0, getNumActivePlayers() - 1 do
+        map = getCell():getChunkMap(n)
+        local x, y, wide = map:getWorldXMin() * C - C, map:getWorldYMin() * C - C, map:getWidthInTiles() + 2 * C
+        if x < c[1] * CELL + CELL and x + wide > c[1] * CELL and y < c[2] * CELL + CELL and y + wide > c[2] * CELL then
+            return true
+        end
+    end
+    return false
+end
+
+-- Makes the rooms of a brick. Whenever rooms are added to a cell, the ones that it already has get new numbers. So all
+-- of a cell must be there before the game loads the first square of it (unbuilt)
+local block                     -- the building that all halls and wings belong to, see below
+
 local function build(mx, my)
     local started = now()
     built[key(mx, my)] = true
-    local x1, y1 = floor((mx * M - M + HALL) / CELL), floor((my * M - M + HALL) / CELL)
-    local x2, y2 = floor((mx * M + M - 1) / CELL), floor((my * M + M - 1) / CELL)
-    for cx = x1, x2 do for cy = y1, y2 do cellAt(cx, cy) end end
+    local cx, cy = floor(mx * M / CELL), floor(my * M / CELL)
+    cellAt(cx, cy)
+    -- The editor looks at all rooms on the list, so the other cells leave it meanwhile. Not those with loaded
+    -- squares: their rooms would be thrown away
     local others = {}
     for _, c in pairs(cells) do
-        if not c.away and (c[1] < x1 or c[1] > x2 or c[2] < y1 or c[2] > y2) then
+        if not S.parkNone and not c.away and (c[1] ~= cx or c[2] ~= cy) and (S.parkAll or not isLoaded(c)) then
             others[#others + 1] = { c[1], c[2], grid:getCellData(c[1], c[2]) }
             grid:setCellData(c[1], c[2], IsoMetaCell.new(c[1], c[2]))
         end
@@ -150,8 +167,8 @@ local function build(mx, my)
     editor:init(mx * M, my * M)
     local house, yard = BuildingDef.new(), BuildingDef.new()
     copyRooms(house, mx, my, "hall")
-    copyRooms(house, mx - 1, my, "east")
-    copyRooms(house, mx, my - 1, "south")
+    copyRooms(house, mx, my, "east")
+    copyRooms(house, mx, my, "south")
     copyRooms(yard, mx, my, "yard")
     for _, def in ipairs({ house, yard }) do
         if def:getRooms():size() > 0 then
@@ -163,7 +180,9 @@ local function build(mx, my)
     BuildingRoomsEditor.Reset()
     for _, c in ipairs(others) do grid:setCellData(c[1], c[2], c[3]) end
     -- They must not count as built by a player, or the game ends. And they are explored: our own script fills
-    -- them with zombies
+    -- them with zombies.
+    -- The game hides what is above somebody only for the building he is in. So all halls and wings say that they
+    -- belong to the first one. It also makes a building's rooms all at once, but only those that are on its own list
     local all = grid:getBuildings()
     for i = all:size() - 1, 0, -1 do
         local def = all:get(i)
@@ -171,18 +190,33 @@ local function build(mx, my)
             def:setUserDefined(false)
             def:setAlarmed(false)
             def:setAllExplored(true)
-            for j = 0, def:getRooms():size() - 1 do def:getRooms():get(j):setExplored(true) end
+            local rooms = def:getRooms()
+            local ours = def:getX() == mx * M and def:getY() == my * M
+            if ours and not block then block = def end
+            for j = 0, rooms:size() - 1 do
+                local room = rooms:get(j)
+                room:setExplored(true)
+                if ours and def ~= block then room:setBuilding(block) end
+            end
         end
     end
     count("build", started)
 end
 
--- The next module whose rooms a brick needs: its own, and those to the east and south, because its wings belong to
--- them. nil if all are there
+S.test, S.cellAt = build, function(cx, cy) return cellAt(cx, cy) end
+
+-- The next module whose rooms are missing in the cell of this one, nil if all are there
+local MODULES = CELL / M
 local function unbuilt(mx, my)
-    if not built[key(mx, my)] then return mx, my end
-    if not built[key(mx + 1, my)] then return mx + 1, my end
-    if not built[key(mx, my + 1)] then return mx, my + 1 end
+    local k = key(floor(mx / MODULES), floor(my / MODULES))
+    if cells[k] and cells[k].whole then return end
+    local x, y = floor(mx / MODULES) * MODULES, floor(my / MODULES) * MODULES
+    for dx = 0, MODULES - 1 do
+        for dy = 0, MODULES - 1 do
+            if not built[key(x + dx, y + dy)] then return x + dx, y + dy end
+        end
+    end
+    cells[k].whole = true
 end
 
 -- ---------------------------------------------------------------------------------------
@@ -551,14 +585,26 @@ ProjectKhruschMoving = false    -- true until he is there (for the other scripts
 
 Events.OnInitGlobalModData.Add(function(isNewGame) newWorld = isNewGame end)
 
+local function isOurs()
+    return string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) ~= nil
+end
+
+-- When the first piece of a cell loads, the game lays paths for deer and rabbits through all of it and looks for trees
+-- in the map files. For our cells there are none, and the world would end
+local function noPaths()
+    if isOurs() then animals_path_config = {} end
+end
+Events.OnInitWorld.Add(noPaths)
+Events.OnLoadMapZones.Add(noPaths)
+
 -- By now the game has read the map files, and it doesn't load any piece yet. A new character has chosen a place in the
 -- box, because that is what the start screen shows
 local function begin()
     active, target, ProjectKhruschMoving = false, nil, false
-    if not string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) then return end
+    if not isOurs() then return end
     grid = getWorld():getMetaGrid()
     parts, cells, built, done, kept, where, maps, fresh = {}, {}, {}, {}, {}, {}, {}, {}
-    near, more, far, warm, cool, warmth = {}, {}, {}, {}, {}, 0
+    near, more, far, warm, cool, warmth, block = {}, {}, {}, {}, {}, 0, nil
     local data, world = ModData.getOrCreate(DATA), getWorld()
     data.seed = data.seed or ZombRand(1, 60000000)
     Plan.reset(data.seed)
