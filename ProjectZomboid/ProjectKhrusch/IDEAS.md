@@ -6,16 +6,37 @@
 - Try infrequent, subtle flickers in selected rooms, with a way to disable them. Avoid rapid flashes and repeated global lighting updates.
 - Let a loud event in a stair tower carry vertically to other landings. Fade it quickly into adjacent wings. Try a player-only cue first, then separately test zombie reactions, closed doors and the risk of attracting hordes to the wrong floor.
 
-## Mannequins that wake up • 2026-12-30
+## Mannequins • 2026-12-30
 
-Pavel's idea: zombies turn into mannequins and back, at night, or when the player sleeps in a room with them. Proposed rule, not agreed yet:
+Pavel wants them to grow with strangeness and time, and to be at least as dangerous as zombies. Planned after the endless block. Open: tier 4.
 
-- At night, a mannequin that nobody can see may wake up. Until morning it is a zombie with the skin of vanilla's mannequins, bald and clean.
-- At dawn it freezes again wherever it stands, when nobody looks. So one morning there is a new one in the corridor.
-- If somebody sleeps in a room with one, it can be standing at his bed when he wakes up.
-- One that was smashed during the day stays gone.
+**One rule:** a mannequin only moves while nobody can see it. So don't turn your back, keep the light on, close the door before you sleep. The dummies already turn to you when you look away.
+
+| Place | Awake | When one reaches somebody who doesn't look |
+|---|---|---|
+| Normal | none, they only turn | nothing |
+| Strange | 1 in 10 | tier 1: panic, nausea, tiredness, a random mix |
+| Stranger | 1 in 4 | tier 2: sickness or a broken bone as well |
+| Very strange | half | tier 3: moved far away as well, at once |
+| Strangest, no zombies | nearly all | tier 4, proposed: you die, and a mannequin in your clothes stands there with your things |
+
+- **Sleeping and awake** ones look the same. How many are awake depends on how strange the place is, and on how often they got you lately. That fades over about a week and has a cap.
+- **After a touch** that one sleeps again.
+- **Sound:** none at all.
+- **Pose:** sleeping ones stand like shop dummies, awake ones freeze in the middle of a step with their arms towards you. No T-pose, it looks like a broken model.
+- **Doors:** they don't open or break them. They wait behind them, and wander off after a while. A frozen one can be shoved over.
+- **Weapons:** blunt ones work but are loud, bullets work slowly, explosions and fire work. Blades do nothing.
+- **No lost hours** when somebody is moved, for the sake of multiplayer.
+- **What gives a strange place away:** the red lamps are out. That also makes it dark, which is when they move. Maybe handwriting on the walls later.
+- **Zombies** of places that stay unexplored for a long time could slowly be replaced by mannequins.
+
+To test first: freezing a zombie in the middle of a step, moving it silently, cancelling the damage of blades, and what other players see.
 
 The skin works (42.23): about a second after `createZombie`, `getHumanVisual():setSkinTextureName("M_Mannequin_White")` (or `F_`, `_Black`), no hair and beard, `removeBlood()`, `getBodyVisuals():clear()`, then `resetModel()`. Earlier, the game's own dressing undoes it.
+
+## Other factories • 2026-12-30
+
+For now the same factory stands in several places of the endless block, which is part of the spookiness. Later maybe a sewing factory (ШВЕЙНАЯ ФАБРИКА) and a bakery (ХЛЕБОЗАВОД), and the first one would stay the only one of its kind.
 
 ## Project Vision
 A Project Zomboid map mod featuring a self-contained industrial apartment complex with unique environmental challenges, resource scarcity mechanics, and floor-based survival progression.

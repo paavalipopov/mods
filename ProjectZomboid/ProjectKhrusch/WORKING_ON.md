@@ -7,12 +7,11 @@ Last changed: December 30, 2026. When something here is finished, it moves to `D
 - **Goal:** you can walk on in any direction for as long as you like. The game only ever holds what is near you.
 - **How:** the map files become a set of parts. One part is a stair hall, the wing to its east, the one to its south and the courtyard between them, 64 × 64 squares. All parts have their doors in the same places, so any part fits next to any other. A script writes copies of them into the save, a few rows of 8 × 8 squares ahead of you, and the game loads them like any other place. `DECISIONS.md`, 035, has the method and its traps.
 - **Which part goes where:** by chance, but special places come at fixed rates, like dealt cards (`Plan.lua`).
-- **Works in the test game:** a new character starts in a printed copy far away from the map files' original, and all squares have the right room.
-- **Being fixed:** the game loads the world in a second thread. While it does, the script must not read pieces, and it must not change the list of rooms near the player.
+- **Works in the test game:** a new character starts in a printed copy far away from the map files' original. Walks of 160 to 400 squares at up to 7 squares a second, the pace of a sprint: no crash, and every square has the right room.
 
 Next steps:
 
-1. Walk far in all directions, save and load, measure frames and memory.
+1. Save and load, walk farther, measure frames and memory.
 2. Paint names from single letters and digits (see 3).
 3. Teach the other scripts the new land: stairs, locks, hordes, siren, zombies, the in-game map, a new character after death.
 4. Build the full set of parts, about 20 × 20, with the factory and the power plants in it.
@@ -20,13 +19,12 @@ Next steps:
 
 The scripts so far are in `Tools/lab/land/`.
 
-## 2. Roofs and upper floors cover the stair hall next door (cause known, no fix yet)
+## 2. Roofs and upper floors cover the stair hall next door (solved in the endless block)
 
 - **What you see:** you stand in a corridor on the top floor, and the roof still covers the stair hall at its end. On lower floors the hall looks black, even through an open door. A zombie in there is invisible.
 - **Where:** at the doors from a stair hall to its east and south wings, on every floor. It has nothing to do with where you start.
 - **Why:** the game only hides what is above you in the building you are in. Each stair hall is one building with its west and north wings (`DECISIONS.md`, 014). The east and south wings belong to the next building.
-- **Tried:** letting a stair hall count as part of two buildings. From the wing it looks right then, but the hall itself goes black when you stand in some of its corners. `DECISIONS.md`, 038, has the details.
-- **Next try:** in the endless block, everything loaded around you is one building that grows while you walk.
+- **Solved:** in the endless block all halls and wings belong to one building. `DECISIONS.md`, 038, says how. The map without the endless block keeps the problem.
 
 ## 3. Names for stair halls only (decided, not built)
 
@@ -42,9 +40,9 @@ The scripts so far are in `Tools/lab/land/`.
 - Proposed numbers: 1 in 40 courtyards at the start near the factory, 5 percentage points more for every month and for every 10 courtyards of distance, up to half of them.
 - From outside, strange parts look like ordinary ones, so the in-game map and the signs stay right.
 
-## 5. Mannequins that wake up at night (proposed)
+## 5. Mannequins (planned, after the endless block)
 
-The rule is in `IDEAS.md`. It waits for Pavel's answer.
+`IDEAS.md` has the design: one rule, four tiers, and what gives a strange place away. Pavel still has to say yes to tier 4.
 
 ## 6. Checks still to run
 

@@ -25,7 +25,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 015 | 33 × 33 courtyards | in use, 035 would change it |
 | 017 | Loot lists cut into parts | in use |
 | 036 | The game keeps saving its list of rooms | in use, replaces 008 |
-| 038 | Upper floors cover the next building | open |
+| 038 | One building for the endless block | in use in 035 |
 | 008 | Saves and the regular pause | replaced by 036 |
 | **Edges** | | |
 | 035 | The building never ends | being built |
@@ -153,16 +153,16 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **What doesn't work:** `IsoMetaCell:removeRooms`. It leaves the list as it is.
 - **Look again when:** the map gets many more rooms.
 
-### 038 Upper floors cover the next building (Dec 30, open)
+### 038 One building for the endless block (Dec 30)
 
 - **Problem** (Pavel, Dec 30): from a corridor on the top floor, the roof covers the stair hall at its end. On lower floors the hall is black, also through an open door, and a zombie in it doesn't show although the game counts it as visible.
 - **Why:** the game hides what is above you only for the building you are in. With one building per crossing (014) that fails at the doors to its east and south wings, on every floor.
-- **Found** in 42.23, by changing `RoomDef:setBuilding` while the squares weren't loaded:
-  - Besides the building of its room, a square has an associated one: that of the lowest room over it, noted when the square loads (`grid:getAssociatedBuildingAt(x, y)`).
-  - Changing it for loaded squares does nothing. They have to load again.
-  - With the hall's squares associated with the east wing's building, everything looks right from that wing, on the top floor and lower down. But inside the hall, the west and south parts went black: the hall's own upper floors weren't hidden any more.
-- **So** two buildings can't share a hall this way.
-- **Next:** one building for everything that is loaded, growing while somebody walks. Only 035 can do that, because there a script makes the rooms. It would also cut the wings across a courtyard off at your own floor when you look out of a window; today they have all floors.
+- **Decided:** in 035 all halls and wings belong to one building.
+- **How:** the script makes the rooms anyway. It makes one small building with two rooms in a cell where nobody goes, one on the ground floor and one on the roof, and calls `room:setBuilding(block)` for the rooms of all halls and wings before their squares load.
+- **The trick:** the game hides floors only in pieces that the building reaches, and that goes by the size of the rooms on its own list (`overlapsChunk`). So the lower one of the two gets a new rectangle around the player every 96 squares: `room:getRects():add(RoomDef.RoomRect.new(x, y, w, h))`, then `CalculateBounds` for the room and the building. It takes about 7 µs per piece of 8 × 8 squares. One as big as the world freezes the game.
+- **Why not all rooms on its list:** the game makes them all at once (014).
+- **Tried before:** a hall that counts as part of two buildings. A square has the building of its room and an associated one, that of the lowest room over it, noted when the square loads (`grid:getAssociatedBuildingAt(x, y)`). With another one there, the hall looks right from the wing, but goes black in some of its own corners.
+- **Costs:** the wings across a courtyard are cut off at your own floor when you look out of a window. The map without 035 keeps the problem.
 
 ### 008 Saves and the regular pause (Dec 29, replaced by 036)
 
@@ -201,8 +201,13 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
   - Make rooms with `copyExistingBuilding(def):setEdited(true)` and `applyChanges(true)`, then `setUserDefined(false)` on the new buildings. Otherwise the game ends in `WorldRegionToMetaGrid`. Call `BuildingRoomsEditor.Reset()` before and after.
   - The game forgets these rooms when a world is loaded again. They have to be made anew before its first pieces load.
   - Without rooms, roofs and upper floors cover the player.
+  - Rooms that are added to a cell give all others in it new numbers, and loaded squares keep the old ones. So all rooms of a cell must be there before its first square loads.
+  - While rooms are made, all other cells must be off the list. Otherwise rooms at the rim of the loaded area get lost, and the game ends a few seconds later ("roomLight.room.def" is null). New buildings aren't always at the end of the list: look for `isUserDefined()`.
+  - The game loads pieces in a thread of its own. If a script reads one with `LoadChunk` or `LoadFromBuffer` at the same time, one of the two fails ("SANITY CHECK FAIL"). The loader is at rest when `getCell():getChunkMap(n):getChunk(i, j)` is there for the whole window. `SafeWrite` works at any time, and a buffer can be written again and again once `LoadFromBuffer` has moved it to its end.
+  - When the first piece of a cell loads, the game lays paths for deer and rabbits through the cell and looks at its map files. There are none, and the world ends. `animals_path_config = {}` in a Lua file that comes after vanilla's `AnimalsPathConfig.lua` prevents that.
+  - While a new character is being made, the loader already works. He starts in the wilderness, his place is printed at `OnGameTimeLoaded`, and he is moved at `OnGameStart`.
   - Lua rounds room numbers from cell y = 32 on, so `isSpawnedRoom` and the like can't tell some rooms apart.
-  - Containers in a printed piece already hold what was rolled in the box. They have to be emptied and set to not explored; then the game fills them when somebody opens them.
+  - Containers in a printed piece are empty and not explored as long as the rooms of the box are off the list. The game fills them when somebody opens them.
 - **Tested** in 42.23 without debug mode: 210 pieces at cell (100, 116), all 13,255 squares with a room had the right one; stairs, doors, lamps and our zombies were there.
 - **Costs:** the block has no outside any more, and whoever walks on never comes back to his own flat from the other side. It rests on inner functions of the game, which an update may change.
 
