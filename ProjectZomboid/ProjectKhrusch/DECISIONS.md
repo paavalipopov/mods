@@ -22,6 +22,8 @@ A worker per processor exhausted memory while drawing power machinery on Windows
 
 ## 006 • World boundaries • Open
 
+Partially superseded by 009 for single-player stair halls. The size and regeneration proposals remain open.
+
 The user asked how to balance load times, variety and repetition. A finite block, a smaller block with connected opposite edges and regenerating unused floors remain alternatives. Measure transition time and persistence of players, bases, zombies and loot before choosing. Keep occupied areas intact.
 
 ## 007 • Plant lighting • 2026-12-29
@@ -31,3 +33,9 @@ Pavel requested a legible boiler deck. The development choice was two warm level
 ## 008 • Periodic movement stalls • 2026-12-29
 
 Pavel requested an investigation of stalls every eight squares. Main-thread samples show ChunkSaveWorker calling IsoMetaGrid.saveToBufferMap and savePart. The median distance between sampled save groups was 7.4–8.3 squares per route. The development decision is to keep normal saves and the two logical rooms per flat. Fewer rooms could reduce serialization work at the cost of lighting and loot behavior. Test an isolated variant before changing the default. Revisit if a supported incremental room-save mechanism becomes available.
+
+## 009 • Opposite halls • 2026-12-30
+
+Pavel asked for an apparently endless block. The implementation choice is straight horizontal wrapping on both axes. A mirrored seam would reverse the ordering of towers. Straight pairing preserves floor, direction of travel and cross-axis coordinates. A player crosses by stepping outward onto the central three tiles at an upper hall end. Ground-floor players can choose a context action or use the exterior door normally. Roof travel stays unchanged.
+
+The underlying map is finite. A single-player transfer lands one tile inside the opposite hall. It moves the player only. Zombies, audio, sight lines and thrown objects do not cross. A loaded destination is checked for obstructions. Distant unloaded destinations cannot be checked this way. Revisit before release if construction blocks an arrival, pursuit breaks immersion or a networked version is planned. Do not discard distant player changes to implement wrapping.

@@ -4,7 +4,9 @@
 
 Read AGENTS.md, DECISIONS.md and TESTING.md before the older notes below. Check the current branch, status and recent commits first. The recovered source starts from e2a2ce6. The recovery patch is already present. No automatic publication. Ask Pavel before pushing this branch.
 
-The latest plant work adds two warm landing lights per plant and a one-cell test map. The full-map corridor baseline confirmed periodic main-thread room saves. The next performance test should isolate first-entry loot work and compare against revisits. Keep normal saving enabled. Read IDEAS.md for the lighting and stairwell sound proposals. The historical graphics discrepancies and full release validation are still open.
+The most recent map change connects opposite stair halls in single-player. Read decision 009 and the edge checks in TESTING.md. Rebuild to generate ProjectKhrusch_Layout.lua before testing. Next check player-built obstacles, pursuit, save/reload and visual continuity. Preserve the exterior, roof and the two logical rooms in ordinary apartments. Do not regenerate occupied areas.
+
+The plant has two warm landing lights and a one-cell test map. The full-map corridor baseline confirmed periodic main-thread room saves. After map work, investigate incremental room persistence and loading only nearby metadata. Keep normal saves enabled. Check first-entry loot separately. Read IDEAS.md for lighting and stairwell sound proposals. Graphics parity and full release validation remain open.
 
 Project Zomboid Build 42 map mod set inside one endless khrushchyovka megastructure. `README.md` describes the folders, tools and template rules; `IDEAS.md` is Pavel's design document.
 

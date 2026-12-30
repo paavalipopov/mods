@@ -135,3 +135,9 @@ Expect one cell, 3,720 rooms, 146,551 reachable squares, zero problems and spawn
 Use a fresh protected character on the 33×33 build. Prepend `LAB.corridorBaseline=true` to Tools/lab/runs.lua in the same command. All eight routes keep scripts enabled. Routes 5–8 revisit routes 1–4. Route 3 avoids the club, so compare paired routes within this test. Wait for the final over marker. Run Tools/lab/corridors.py with the console path and Tools/lab/profile.py with the matching Java recording and console. Verify the recording clock against elapsed wall time before correcting drift.
 
 On Build 42.23.0 with 404,579 rooms and a 3 GB heap, four 200-square routes at five squares per second gave 356 frames above 100 ms on fresh routes and 52 on revisits. Worst frames were 523 and 176 ms. Room saves accounted for 2.3–4.5% of main-thread samples. Sample shares cannot establish individual pause durations. Repeat in different orders before drawing conclusions about optimizations.
+
+### Opposite stair halls
+
+Use Tools/lab/edges.lua on an isolated full map with the generated layout. This test uses LAB.put to step onto thresholds. Wait for "edge checks complete" and inspect the five positions. West and east at y=263 on floor 2 should land at x=2189 and 65. North and south at x=263 on floor 4 should land at y=2189 and 65. The ground-floor west door should remain at (64,263,0).
+
+On Build 42.23.0 all four landings were stable after 3.5 seconds. A separate pathfinding walk from (68,263,3) to the west threshold reached the east hall on floor 3. At ground level, right-click on the exit mat and select "Continue through the block". The west-to-east round trip preserved an opened door in the same session. Still test saving and reopening, blocked landings, split-screen and zombies in pursuit. Multiplayer crossings are disabled.
