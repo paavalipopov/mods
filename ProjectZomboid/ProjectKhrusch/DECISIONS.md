@@ -23,3 +23,11 @@ A worker per processor exhausted memory while drawing power machinery on Windows
 ## 006 • World boundaries • Open
 
 The user asked how to balance load times, variety and repetition. A finite block, a smaller block with connected opposite edges and regenerating unused floors remain alternatives. Measure transition time and persistence of players, bases, zombies and loot before choosing. Keep occupied areas intact.
+
+## 007 • Plant lighting • 2026-12-29
+
+Pavel requested a legible boiler deck. The development choice was two warm level-three lights at the stair and junction per plant. Uniform brightness would flatten the interior. A fixed coordinate prototype worked on only one map. The generator exports origins and the existing lamp queue handles load events. Both lights were present at noon and night at one full-map plant. Recheck after stair or rail sprite changes and on return after unloading.
+
+## 008 • Periodic movement stalls • 2026-12-29
+
+Pavel requested an investigation of stalls every eight squares. Main-thread samples show ChunkSaveWorker calling IsoMetaGrid.saveToBufferMap and savePart. The median distance between sampled save groups was 7.4–8.3 squares per route. The development decision is to keep normal saves and the two logical rooms per flat. Fewer rooms could reduce serialization work at the cost of lighting and loot behavior. Test an isolated variant before changing the default. Revisit if a supported incremental room-save mechanism becomes available.

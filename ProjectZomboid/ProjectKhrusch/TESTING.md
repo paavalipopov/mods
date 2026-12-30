@@ -120,3 +120,18 @@ The fixture covers nine cells. Check for a zero problem count and the power plan
 Test the isolated copy with a protected character. Check the turbine gallery, boiler gratings, control room, switchgear, outside yard, upper roof and wing connections. Record room, floor and position at each stop. Reject black, stale or duplicate screenshots. A position match alone cannot establish visible lighting or correct depth ordering.
 
 Building a fixture also rewrites MapLabel.json for its dimensions. Generate the default map and its labels together before preparing a full release.
+
+### Fast plant checks
+
+Use a separate development copy. Run the following twice to check tile reuse. A change to Python inputs, game media, dependencies or tile outputs can trigger a rebuild. Use a normal build before release.
+
+    python Tools/build_map.py --courts 3 --no-factory --jobs 1 --no-previews --reuse-tiles
+    python Tools/check_map.py --courts 3 --no-factory --jobs 1
+
+Expect one cell, 3,720 rooms, 146,551 reachable squares, zero problems and spawn (56,200,1). Include the generated shared ProjectKhrusch_Layout.lua when staging. The regular three-courtyard fixture still has a factory. The small plant passed offline checks. Check in-game horde discovery at origin (24,24) separately.
+
+### Full-map movement baseline
+
+Use a fresh protected character on the 33×33 build. Prepend `LAB.corridorBaseline=true` to Tools/lab/runs.lua in the same command. All eight routes keep scripts enabled. Routes 5–8 revisit routes 1–4. Route 3 avoids the club, so compare paired routes within this test. Wait for the final over marker. Run Tools/lab/corridors.py with the console path and Tools/lab/profile.py with the matching Java recording and console. Verify the recording clock against elapsed wall time before correcting drift.
+
+On Build 42.23.0 with 404,579 rooms and a 3 GB heap, four 200-square routes at five squares per second gave 356 frames above 100 ms on fresh routes and 52 on revisits. Worst frames were 523 and 176 ms. Room saves accounted for 2.3–4.5% of main-thread samples. Sample shares cannot establish individual pause durations. Repeat in different orders before drawing conclusions about optimizations.
