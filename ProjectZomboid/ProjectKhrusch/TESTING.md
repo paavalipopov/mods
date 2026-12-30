@@ -105,3 +105,18 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    numbers are across from the painted ones), "Gate key Б, ..." the gates of that corridor, "Cell
    key, ..." the cells of the prison there. Your own flat is open, and your "Home key" says where it is.
    The sandbox page "Khrusch" sets how many are locked.
+
+## Combined heat and power plant
+
+Use the seven-courtyard fixture and the default seed for a plant at courtyard (2, 5). Run the following from the mod source directory.
+
+    python Tools/test_plant.py
+    python Tools/build_map.py --courts 7 --no-previews --jobs 2
+    python Tools/check_map.py --courts 7 --jobs 2
+    python Tools/draw_place.py "power plant" plant-interior.png --levels 0,1,2 --scale 0.35
+
+The fixture covers nine cells. Check for a zero problem count and the power plant spawn (224, 432, 1). The three-courtyard fixture lacks a plant. Its origin is (24, 24), while horde discovery currently assumes (64, 64).
+
+Test the isolated copy with a protected character. Check the turbine gallery, boiler gratings, control room, switchgear, outside yard, upper roof and wing connections. Record room, floor and position at each stop. Reject black, stale or duplicate screenshots. A position match alone cannot establish visible lighting or correct depth ordering.
+
+Building a fixture also rewrites MapLabel.json for its dimensions. Generate the default map and its labels together before preparing a full release.
