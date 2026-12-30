@@ -18,4 +18,4 @@ Read README.md for the generator and map format, IDEAS.md for design goals, DECI
 
 ## Git
 
-Stage explicit paths or hunks. Group dependent code and tests together. Split independent documentation work. Use imperative subjects of five words or fewer, without bodies or trailers. Keep generated files and editor caches out of commits. Report unstaged work. Do not rewrite published history. Keep the recovery branch local until Pavel approves publication.
+Stage explicit paths or hunks. Group dependent code and tests together. Split independent documentation work. Use imperative subjects of five words or fewer, without bodies or trailers. Keep generated files and editor caches out of commits. Report unstaged work. Do not rewrite published history. Pavel approved publication on December 30, 2026; `main` holds everything.

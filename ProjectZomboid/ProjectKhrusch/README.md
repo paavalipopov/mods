@@ -1,6 +1,6 @@
 # ProjectKhrusch
 
-A Project Zomboid Build 42 map set inside one endless Soviet apartment block (a khrushchyovka megastructure) with small inner courtyards. Work in progress. `IDEAS.md` is the design document, and `DECISIONS.md` says why things are the way they are.
+A Project Zomboid Build 42 map set inside one endless Soviet apartment block (a khrushchyovka megastructure) with small inner courtyards. Work in progress. `WORKING_ON.md` says what is being worked on right now, `IDEAS.md` is the design document, and `DECISIONS.md` says why things are the way they are.
 
 This folder holds a playable test map, the BuildingEd templates for the megastructure's generic kit, and the Python tools that generate, check and preview them.
 

@@ -25,6 +25,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 015 | 33 × 33 courtyards | in use, 035 would change it |
 | 017 | Loot lists cut into parts | in use |
 | 036 | The game keeps saving its list of rooms | in use, replaces 008 |
+| 038 | Upper floors cover the next building | open |
 | 008 | Saves and the regular pause | replaced by 036 |
 | **Edges** | | |
 | 035 | The building never ends | being built |
@@ -48,7 +49,8 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 003 | The layout of the power plant | in use |
 | 031 | How the plant's machines are drawn | in use |
 | 037 | Steel, concrete and less dirt | in use |
-| 028 | Names belong to the wings | in use |
+| 028 | Names belong to the wings | in use until 039 is built |
+| 039 | Names belong to the stair halls | decided, not built |
 | 029 | Official texts know nothing of strange floors | in use |
 | 030 | No more systems than needed | in use |
 | **Tests** | | |
@@ -150,6 +152,17 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Why not:** on one walk it saved a quarter of the frames over 40 ms, on two others nothing that could be told from chance. A game that ends while the switch is on saves nothing at all.
 - **What doesn't work:** `IsoMetaCell:removeRooms`. It leaves the list as it is.
 - **Look again when:** the map gets many more rooms.
+
+### 038 Upper floors cover the next building (Dec 30, open)
+
+- **Problem** (Pavel, Dec 30): from a corridor on the top floor, the roof covers the stair hall at its end. On lower floors the hall is black, also through an open door, and a zombie in it doesn't show although the game counts it as visible.
+- **Why:** the game hides what is above you only for the building you are in. With one building per crossing (014) that fails at the doors to its east and south wings, on every floor.
+- **Found** in 42.23, by changing `RoomDef:setBuilding` while the squares weren't loaded:
+  - Besides the building of its room, a square has an associated one: that of the lowest room over it, noted when the square loads (`grid:getAssociatedBuildingAt(x, y)`).
+  - Changing it for loaded squares does nothing. They have to load again.
+  - With the hall's squares associated with the east wing's building, everything looks right from that wing, on the top floor and lower down. But inside the hall, the west and south parts went black: the hall's own upper floors weren't hidden any more.
+- **So** two buildings can't share a hall this way.
+- **Next:** one building for everything that is loaded, growing while somebody walks. Only 035 can do that, because there a script makes the rooms. It would also cut the wings across a courtyard off at your own floor when you look out of a window; today they have all floors.
 
 ### 008 Saves and the regular pause (Dec 29, replaced by 036)
 
@@ -303,6 +316,14 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Decided:** wings have names such as ХРУШ-375, painted at both ends of the corridor. Letters run from north to south, numbers from west to east.
 - **Instead of:** names for the crossings. A flat's address is its wing, and the keys need one.
 - **Detail:** Ё, Й, Ъ, Ы and Ь are left out as in real codes, Ю and Я because two rows would come close to swear words.
+
+### 039 Names belong to the stair halls (Dec 30, decided, not built)
+
+- **Decided** (Pavel, Dec 30): only stair halls have a name, such as ХРФЦ 175: letters from north to south, numbers from west to east, one step per courtyard. The signs in a corridor show only the part that changes, "← 175" and "176 →" or "ХРФЦ →" and "← ХРФЧ". This replaces 028.
+- **Why:** with a name for every wing, four of them stand around each stair hall, and there are too many on the walls.
+- **Addresses:** the pair of stair halls around a wing, ХРФЦ 175–176, with floor and flat. Keys need them.
+- **Instead of:** "175 → 176" on every sign. The sign at each end already says what comes next.
+- **Fits 035:** a part of the endless block has exactly one stair hall, so it needs one name, which a script paints when it puts the part in place.
 
 ### 029 Official texts know nothing of strange floors (Dec 24)
 

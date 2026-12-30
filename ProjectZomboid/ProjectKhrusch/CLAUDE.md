@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Read AGENTS.md, DECISIONS.md and TESTING.md first, then check the branch, the status and the last commits.
+Read WORKING_ON.md first: it says what is being worked on, how far it is and what comes next. Then AGENTS.md, DECISIONS.md and TESTING.md, the branch, the status and the last commits.
 
 - `DECISIONS.md` says why things are the way they are. Look there before changing anything big, and add an entry for every new decision and for every test that rules something out, with what was measured.
 - Being built: decision 035, a building that never ends. Read it first; it has the method and its traps. Until it is done, `ProjectKhrusch_Edges.lua` connects opposite stair halls for a single player (009).
