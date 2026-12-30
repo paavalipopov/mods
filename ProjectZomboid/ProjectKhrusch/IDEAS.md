@@ -1,5 +1,11 @@
 # ProjectKhrusch - Design Document & Ideas
 
+## Atmosphere proposals • 2026-12-29
+
+- Give ordinary light bulbs a small seeded chance of starting broken. Preserve repairs across revisits and saves. Allow authored exceptions for eerie rooms and protect emergency wayfinding lights.
+- Try infrequent, subtle flickers in selected rooms, with a way to disable them. Avoid rapid flashes and repeated global lighting updates.
+- Let a loud event in a stair tower carry vertically to other landings. Fade it quickly into adjacent wings. Try a player-only cue first, then separately test zombie reactions, closed doors and the risk of attracting hordes to the wrong floor.
+
 ## Project Vision
 A Project Zomboid map mod featuring a self-contained industrial apartment complex with unique environmental challenges, resource scarcity mechanics, and floor-based survival progression.
 
