@@ -471,11 +471,11 @@ def storage(p, R, level=1):
     p.fill(R["storage"], 0, 0, 5, 5)
     p.door(4, 2, "E", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
     p.furniture(kit.METAL_SHELF, "N", 0, 0)
-    p.furniture(kit.METAL_SHELF, "N", 2, 0)
-    p.furniture(kit.LOCKER, "N", 4, 0)
+    p.furniture(kit.METAL_SHELF, "N", 2, 0)      # (4, 0) stays free for the light switch
     p.furniture(kit.METAL_SHELF, "W", 0, 2)
-    p.furniture(kit.BOXES, "S", 0, 4)
+    p.furniture(kit.LOCKER, "W", 0, 4)
     p.furniture(kit.BOXES, "S", 2, 4)
+    p.furniture(kit.BOXES, "S", 3, 4)
 
 
 def electrical(p, R, level=1):
