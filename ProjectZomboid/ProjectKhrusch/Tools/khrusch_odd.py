@@ -574,6 +574,32 @@ def plaster(o):
 
 
 # ---------------------------------------------------------------------------------------
+# On the floor of an ordinary corridor: what somebody has drawn or painted there. It means that a strange floor isn't far
+# ---------------------------------------------------------------------------------------
+MARKS = ("hopscotch", "footprints", "arrow", "here", "letter")
+
+
+def mark(f, x0, y0, vertical, kind, rng):
+    p = Place(f, x0, y0, WING_L, WING_D, swap=vertical)
+    bare = [x for x in range(10, WING_L - 10) if p.edge(x, FLAT_D, "N") not in f.openings]
+    if kind == "hopscotch":                     # from gate to gate, where children would have stopped at ten
+        for x in range(1, WING_L - 1):
+            p.furniture(K.MARKS[f"box {WING_L - 1 - x if vertical else x}"], "N", x, MIDDLE)
+    elif kind == "footprints":                  # somebody went up to a wall, and didn't come back
+        to, east = rng.choice(bare), rng.random() < 0.5
+        for x in range(0, to) if east else range(WING_L - 1, to, -1):
+            p.furniture(K.MARKS["walk"], "E" if east else "W", x, MIDDLE)
+        p.furniture(K.MARKS["walk"], "N", to, MIDDLE)
+        p.furniture(K.MARKS["stand"], "N", to, FLAT_D)
+    elif kind == "arrow":                       # to a bare wall
+        p.furniture(K.MARKS["arrow"], "N", rng.choice(bare), MIDDLE)
+    elif kind == "here":
+        p.furniture(K.MARKS["here"], "N", rng.choice(bare), MIDDLE)
+    else:                                       # that of a floor which the block doesn't have
+        p.furniture(K.MARKS["letter"], "N", rng.choice((2, WING_L - 3)), MIDDLE)
+
+
+# ---------------------------------------------------------------------------------------
 # Overgrown: grass in the corridor, creepers on the walls, here and there a tree. It is dark in there, and
 # nobody has watered them
 # ---------------------------------------------------------------------------------------

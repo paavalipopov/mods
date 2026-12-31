@@ -47,6 +47,7 @@ MIX_NORMAL = {"normal": 78, "poor": 8, "empty": 7, "abandoned": 7}
 MIX_POOR = {"poor": 80, "abandoned": 12, "empty": 8}
 SIDE_ROOMS = {"mailroom": 30, "watch": 35, "prams": 35}     # what stands beside a passage
 P_GUEST = 1 / 60                 # ordinary flats with a dummy in them (khrusch_odd.py)
+P_MARK = 1 / 80, 0.25, 0.4, 0    # ordinary corridors with something on the floor, by how strange the part is (Odd.mark)
 HALL = 2, 4                      # a square of every flat's hall that has no furniture
 P_POINTER, POINT_TO = 0.35, 5    # corridors that say where something is: one of the nearest so many places
 COURTS = 33                     # courtyards from west to east and from north to south on the map
@@ -154,6 +155,9 @@ class Block:
         rng = self.rng("guests")        # (wing, floor, side, number) of flats where a dummy stands
         self.guests = {(*at, *key) for at, flats in self.stories.items() if at[1] and at not in self.alike
                        for key, story in flats.items() if story == "normal" and rng.random() < P_GUEST}
+        rng = self.rng("marks")         # (wing, floor) -> what is drawn on the floor of an ordinary corridor
+        self.marks = {at: rng.choice(Odd.MARKS) for at in sorted(self.stories) if at[1] and at not in self.alike
+                      and rng.random() < P_MARK[self.strange.get(at[0][:2], 0)]}
         # A crossing where two or more poor wings meet is run down too
         self.run_down = {(i, j) for i, j in self.crossings
                          if sum(self.themes.get((w, 0)) == "poor wing" for w in (
@@ -654,6 +658,8 @@ def build_cell(plan, cx, cy, size=CELL):
                        seed=f"{plan.seed}/{name}", vertical=vertical, stories=stories, bars=lv == 0,
                        passages=passages, name=plan.name(w), pointer=plan.pointer(w, lv),
                        alike=plan.alike.get((w, lv)))
+                if (w, lv) in plan.marks:
+                    Odd.mark(f, *at, vertical, plan.marks[w, lv], plan.rng(f"{name}/{lv}/mark"))
                 for side, k in stories:
                     if (w, lv, side, k) in plan.guests:
                         Odd.guests(G.flat_place(f, *at, side, k, vertical), plan.guest_rng(w, lv, side, k))

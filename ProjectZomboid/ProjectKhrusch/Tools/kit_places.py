@@ -4,6 +4,7 @@ cells... Tiles are named like in kit.py; most groupings follow TileZed's Buildin
 Pieces that vanilla draws only for west and north walls stand against a wall we see; `free` ones look the
 same from behind, so they may turn any way."""
 import tile_growth
+import tile_marks
 import tile_school
 from kit import MODELS, WALL_PAINT, _e, _f
 
@@ -346,5 +347,10 @@ GROWTH = {kind: [_f("plaster growth", layer=WALL_PAINT, N=[(0, 0, _GROWS[kind, q
           for kind in tile_growth.WALLS}
 GROWTH_FLOOR = {kind: [_edges("plaster on the floor", tile_growth.ON_FLOORS, *(int(_GROWS[kind, q, None][-3:]),) * 4)
                        for q in range(tile_growth.FIELD ** 2)] for kind in tile_growth.FLOORS}
+# On the floor of a corridor (tile_marks.py): {name: item}. The boxes and the words go with N, the others look to a side
+_MARKED = {}
+for (_name, _side), _n in tile_marks.index().items():
+    _MARKED.setdefault(_name, {})[_side] = [(0, 0, f"khrusch_marks_01_{_n:03d}")]
+MARKS = {name: _f("marks on the floor", layer="FloorFurniture", **sides) for name, sides in _MARKED.items()}
 MOUNDS = [_f("mound of plaster", **{side: [(0, 0, _GROWS["mound", q, None])] for side in "WNES"})
           for q in range(tile_growth.MOUNDS)]

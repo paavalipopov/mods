@@ -63,6 +63,7 @@ import kit_places as K
 import paths
 import tile_chalk as chalk
 import tile_growth as growth
+import tile_marks as marks
 import tile_models as models
 import tile_posters as posters
 import tile_power as power
@@ -543,6 +544,12 @@ def plaster_growth(S):
               {"CustomName": "Plaster Growth", "attachedFloor": ""})
 
 
+def floor_marks(S):
+    ts = S.tileset("khrusch_marks_01", 47, len(marks.index()), lambda i: ("floors_rugs_01", 0))
+    for i, img in enumerate(marks.pictures()):
+        S.put(ts, i, img, {"CustomName": "Marks on the Floor", "attachedFloor": ""})
+
+
 def machines(S):
     """Those of the power plant, some of them several floors high."""
     pictures = power.pictures()
@@ -586,6 +593,7 @@ def build(preview=True):
     broken_plaster(S)
     halls(S)
     plaster_growth(S)
+    floor_marks(S)
     machines(S)
     tile_sewing.build(S)
     S.sets.sort(key=lambda ts: ts.id)
