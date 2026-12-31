@@ -239,6 +239,17 @@ local function reach()
     count("reach", started)
 end
 
+-- The clothes of zombies go by zones, and animals live in zones too. The map files have them for the box only
+local function mark(mx, my)
+    local bx, by = Plan.brick(mx, my)
+    for _, zone in ipairs(Box.zones[by * Box.n + bx] or {}) do
+        local x, y, z, there = mx * M + zone[3], my * M + zone[4], zone[5], false
+        local found = grid:getZonesAt(x + 1, y + 1, z)          -- from an earlier session
+        for i = 0, (found and found:size() or 0) - 1 do there = there or found:get(i):getName() == zone[1] end
+        if not there then getWorld():registerZone(zone[1], zone[2], x, y, z, zone[6], zone[7]) end
+    end
+end
+
 -- Makes the rooms of a brick. Whenever rooms are added to a cell, the ones that it already has are made anew, with other
 -- numbers. So all of a cell must be there before the game loads the first square of it (unbuilt), and they can join
 -- the block only then. Sheds and the like in a courtyard stay buildings of their own, but a factory is open to its wings
@@ -251,6 +262,7 @@ end
 local function build(mx, my)
     local started = now()
     built[key(mx, my)] = true
+    Plan.settle(mx, my, getGameTime():getWorldAgeHours())
     local cx, cy = floor(mx / MODULES), floor(my / MODULES)
     local cell = cellAt(cx, cy)
     if not block then found() end
@@ -276,17 +288,6 @@ local function build(mx, my)
         cell.whole = true
     end
     count("build", started)
-end
-
--- The clothes of zombies go by zones, and animals live in zones too. The map files have them for the box only
-local function mark(mx, my)
-    local bx, by = Plan.brick(mx, my)
-    for _, zone in ipairs(Box.zones[by * Box.n + bx] or {}) do
-        local x, y, z, there = mx * M + zone[3], my * M + zone[4], zone[5], false
-        local found = grid:getZonesAt(x + 1, y + 1, z)          -- from an earlier session
-        for i = 0, (found and found:size() or 0) - 1 do there = there or found:get(i):getName() == zone[1] end
-        if not there then getWorld():registerZone(zone[1], zone[2], x, y, z, zone[6], zone[7]) end
-    end
 end
 
 S.test, S.cellAt = build, function(cx, cy) return cellAt(cx, cy) end
@@ -725,21 +726,30 @@ local function haunt(x, y)
 end
 
 -- What the game does with new squares only: crops grow, doors get their locks... And the names go onto the walls
+local signed = {}               -- piece of the box -> its squares with names, once somebody has looked
 local function openPiece(at)
     local started = now()
     local first = getCell():getGridSquare(at[1], at[2], 0)
     if not first or not first:getModData()[MARK] then return end        -- it has unloaded again
     first:getModData()[MARK] = nil
+    local px, py = floor(at[1] / C), floor(at[2] / C)
+    local from = key(source(px, py))
+    local signs = signed[from]
+    signed[from] = signs or {}
     for z = 0, 7 do
         for k = 0, 63 do
             local sq = getCell():getGridSquare(at[1] + k % 8, at[2] + floor(k / 8), z)
             if sq then
                 MapObjects.newGridSquare(sq)
-                ProjectKhruschPaint(sq)
+                if signs then
+                    if signs[z * 64 + k] then ProjectKhruschPaint(sq) end
+                elseif ProjectKhruschPaint(sq) then
+                    signed[from][z * 64 + k] = true
+                end
             end
         end
     end
-    if isYard(floor(at[1] / C), floor(at[2] / C)) then haunt(at[1], at[2]) end
+    if isYard(px, py) then haunt(at[1], at[2]) end
     count("open", started)
 end
 
@@ -799,13 +809,15 @@ local function begin()
     near, more, far, warm, cool, warmth, block, reached = {}, {}, {}, {}, {}, 0, nil, nil
     local data, world = ModData.getOrCreate(DATA), getWorld()
     data.seed, data.key = data.seed or ZombRand(1, 60000000), data.key or ZombRand(1, 100000000)
-    Plan.reset(data.seed)
+    data.taken = data.taken or {}
+    Plan.reset(data.seed, data.taken)
     unpack()
     local x, y, z = world:getLuaPosX(), world:getLuaPosY(), world:getLuaPosZ()
     log("%s world, start %s, %s, %s, last seen at %s", newWorld and "new" or "old", tostring(x), tostring(y), tostring(z),
         data.at and data.at[1] .. ", " .. data.at[2] or "nowhere")
     if newWorld or not data.at or not checkSavePlayerExists() then
         local hx, hy = Plan.homeOf(x, y)
+        Plan.start(hx, hy)
         target, ProjectKhruschMoving = { hx, hy, z }, true
         world:setLuaPosX(WAIT[1])
         world:setLuaPosY(WAIT[2])
@@ -850,6 +862,7 @@ local function goOn()
         local ok, world = accept(self), getWorld()
         if ok and active then
             local x, y = Plan.homeOf(world:getLuaPosX(), world:getLuaPosY())
+            Plan.start(x, y)
             world:setLuaPosX(x)
             world:setLuaPosY(y)
             ProjectKhruschPrintAround(x, y)

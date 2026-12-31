@@ -16,15 +16,17 @@ if isServer() or isClient() then return end
 local M = {}
 ProjectKhruschMannequins = M
 
-local FOLLOWS, TURNS = 10, 5            -- one in so many is awake on strange floors, and in ordinary places
+-- The share that is awake, by how strange the place is: in ordinary places they only turn
+local AWAKE = { { 0.9, 0.5 }, { 0.5, 0.25 }, { 0.01, 0.1 }, { 0, 0.2 } }
 local prefix = "khrusch_dummies_01_"
 local offsets = {{1,0}, {-1,0}, {0,1}, {0,-1}}
 
--- How strange a place is, from 0 to 1. For now only the floors where they live are
+-- How strange a place is, from 0 to 1. On the map without the endless block only the floors where they live are
 local function strangeness(x, y, z)
+    if ProjectKhruschPlan then return ProjectKhruschPlan.strangeness(math.floor(x / 64), math.floor(y / 64)) end
     local zones = getWorld():getMetaGrid():getZonesAt(x, y, z)
     for i = 0, (zones and zones:size() or 0) - 1 do
-        if zones:get(i):getName() == "KhruschDummies" then return 1 end
+        if zones:get(i):getName() == "KhruschDummies" then return 0.3 end
     end
     return 0
 end
@@ -43,10 +45,13 @@ function M.mode(object)
     local data = object:getModData()
     if not data.khruschMode then
         local q = object:getSquare()
-        local strange = strangeness(q:getX(), q:getY(), q:getZ()) > 0
+        local strange, share = strangeness(q:getX(), q:getY(), q:getZ()), 0
+        for i = #AWAKE, 1, -1 do
+            if strange >= AWAKE[i][1] then share = AWAKE[i][2] end
+        end
         data.khruschMode = "sleep"
-        if ZombRand(strange and FOLLOWS or TURNS) == 0 then
-            data.khruschMode = strange and "follow" or "turn"
+        if ZombRandFloat(0, 1) < share then
+            data.khruschMode = strange > 0 and "follow" or "turn"
         end
     end
     return data.khruschMode

@@ -11,7 +11,10 @@
 --     share of clinics, markets and so on, and ordinary ones fill it up. The place and a number that the world
 --     gets when it begins decide which. Nothing has to be stored, and everybody gets the same.
 --   - What is on the list of parts is in ProjectKhrusch_Layout.lua: big places of two by two bricks, special ones,
---     each with how many of a kind a district gets, and plain ones.
+--     each with how many of a kind a district gets, plain ones, and strange ones.
+--   - The block gets stranger with time, and the farther one goes from the factory at home. A strange brick takes the
+--     place of a plain one by chance, and that is decided when somebody comes near for the first time (settle). From
+--     then on it is kept, one number for each module that somebody has seen.
 --
 -- Places are counted in modules here: mx = math.floor(x / 64).
 
@@ -104,21 +107,83 @@ local function deal(dx, dy)
     return out
 end
 
-local districts = {}
-function Plan.reset(seed)
-    Plan.seed, districts = seed, {}
+-- ---------------------------------------------------------------------------------------
+-- Strange bricks come in three steps: with one strange floor, with some, and with nothing else
+-- ---------------------------------------------------------------------------------------
+local FIRST, MONTHLY, FARTHER = 0.025, 0.05, 0.005      -- the chance at home in the first days, and how much more it
+                                                        -- is for every month and for every courtyard from the middle
+local MOST = 0.5                                        -- never more than this
+local steps, isPlain = {}, {}                           -- brick -> its step; bricks that a strange one can replace
+for step, bricks in ipairs(Box.strange) do
+    for _, brick in ipairs(bricks) do steps[brick] = step end
+end
+for _, brick in ipairs(Box.plain) do isPlain[brick] = true end
+local PLAIN = 1                                         -- the share of plain ones among all cards
+for _, big in ipairs(Box.big) do PLAIN = PLAIN - 4 * big.share / Box.district ^ 2 end
+for _, sort in ipairs(Box.special) do PLAIN = PLAIN - sort.share / Box.district ^ 2 end
+local LEAVE = 0.2                                       -- so many plain ones stay, however strange it gets
+
+local districts, taken = {}, {}         -- taken: module -> the brick that stands there for good
+local function key(mx, my) return mx * 100000 + my end
+
+-- kept: the table in the world's mod data that remembers them
+function Plan.reset(seed, kept)
+    Plan.seed, districts, taken = seed, {}, kept or {}
+end
+
+-- What the cards say. At home everything stands as in the box, but for the strange bricks
+local function dealt(mx, my)
+    local bx, by = mx - Box.home, my - Box.home
+    if bx >= 0 and by >= 0 and bx < Box.n and by < Box.n then
+        local brick = by * Box.n + bx
+        return steps[brick] and Box.plain[dice(mx, my, Plan.seed + 7)(#Box.plain) + 1] or brick
+    end
+    local D = Box.district
+    local dx, dy = floor(bx / D), floor(by / D)
+    local k = key(dx, dy)
+    districts[k] = districts[k] or deal(dx, dy)
+    return districts[k][(by - dy * D) * D + bx - dx * D]
 end
 
 -- Which brick of the box stands at a place: its column and row
 function Plan.brick(mx, my)
-    local bx, by = mx - Box.home, my - Box.home
-    if bx >= 0 and by >= 0 and bx < Box.n and by < Box.n then return bx, by end
-    local D = Box.district
-    local dx, dy = floor(bx / D), floor(by / D)
-    local key = dx * 10000 + dy
-    districts[key] = districts[key] or deal(dx, dy)
-    local brick = districts[key][(by - dy * D) * D + bx - dx * D]
+    local brick = taken[key(mx, my)] or dealt(mx, my)
     return brick % Box.n, floor(brick / Box.n)
+end
+
+-- The share of strange ones among all bricks around a place
+function Plan.chance(mx, my, hours)
+    local far = math.max(math.abs(mx - Box.names.at), math.abs(my - Box.names.at))
+    return math.min(MOST, FIRST + MONTHLY * hours / 720 + FARTHER * far)
+end
+
+-- Decides what stands at a place, once. hours: how old the world is
+function Plan.settle(mx, my, hours)
+    local k = key(mx, my)
+    if taken[k] then return end
+    local brick = dealt(mx, my)
+    if isPlain[brick] then
+        local throw, chance = dice(mx, my, Plan.seed + 3), Plan.chance(mx, my, hours)
+        if throw(10000) < math.min(1 - LEAVE, chance / PLAIN) * 10000 then
+            local much, step = chance / MOST, 1
+            if throw(1000) < much * 1000 then step = 2 end
+            if throw(1000) < much * much * 500 then step = 3 end
+            brick = Box.strange[step][throw(#Box.strange[step]) + 1]
+        end
+    end
+    taken[k] = brick
+end
+
+-- Somebody starts in the home region, in a brick that he has chosen: it stands there, strange or not
+function Plan.start(x, y)
+    local mx, my = floor(x / M), floor(y / M)
+    local bx, by = mx - Box.home, my - Box.home
+    if Plan.isHome(mx, my) and not taken[key(mx, my)] then taken[key(mx, my)] = by * Box.n + bx end
+end
+
+-- How strange a place is, from 0 to 1
+function Plan.strangeness(mx, my)
+    return (steps[taken[key(mx, my)] or -1] or 0) / #Box.strange
 end
 
 -- From a square of the box, as the start screen and the map files have it, to the same one in the home region

@@ -77,16 +77,22 @@ local function newName(name, x, y, z)
     end
 end
 
+-- Paints the names on one square. Returns whether there are any
 function ProjectKhruschPaint(sq)
-    for i = 0, sq:getObjects():size() - 1 do
-        local object = sq:getObjects():get(i)
-        local signs = object:getAttachedAnimSprite()        -- what is on a wall is part of it
+    local any = false
+    for side = 1, 2 do
+        local wall = sq:getWall(side == 1)                      -- what is on a wall is part of it
+        local signs = wall and wall:getAttachedAnimSprite()
         for k = 0, (signs and signs:size() or 0) - 1 do
             local sprite = signs:get(k):getParentSprite()
             local new = sprite and sprite:getName() and newName(sprite:getName(), sq:getX(), sq:getY(), sq:getZ())
-            if new then signs:set(k, getSprite(new):newInstance()) end
+            if new then
+                signs:set(k, getSprite(new):newInstance())
+                any = true
+            end
         end
     end
+    return any
 end
 
 -- The names in words, for labels on keys
