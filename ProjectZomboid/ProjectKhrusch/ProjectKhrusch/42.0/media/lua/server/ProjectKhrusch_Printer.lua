@@ -868,15 +868,21 @@ local function tellOutdated()
 end
 
 -- Whoever goes on with a new character in the running game chooses a place in the box as well. This time the script comes
--- before the game loads it
+-- before the game loads it. If he hasn't chosen any, he starts where the last one was
 local function goOn()
     if not isOurs() or not CoopCharacterCreation then return end
     local accept = CoopCharacterCreation.accept1
     function CoopCharacterCreation:accept1()
         local ok, world = accept(self), getWorld()
         if ok and active then
-            local x, y = Plan.homeOf(world:getLuaPosX(), world:getLuaPosY())
-            Plan.start(x, y)
+            local x, y = world:getLuaPosX() - Box.x, world:getLuaPosY() - Box.y
+            if x >= 0 and y >= 0 and x < Box.n * M and y < Box.n * M then
+                x, y = Plan.homeOf(x + Box.x, y + Box.y)
+                Plan.start(x, y)
+            else
+                local at = ModData.getOrCreate(DATA).at
+                x, y = at[1], at[2]
+            end
             world:setLuaPosX(x)
             world:setLuaPosY(y)
             ProjectKhruschPrintAround(x, y)
