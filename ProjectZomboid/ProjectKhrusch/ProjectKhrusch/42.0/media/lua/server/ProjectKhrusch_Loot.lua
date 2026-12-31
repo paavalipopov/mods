@@ -319,6 +319,15 @@ goods("KhruschMeatFridge", 2, {
     "MuttonChop", 5,
 })
 
+-- The upper part of the same fridges. Vanilla would put ice cream there
+goods("KhruschMeatFreezer", 1, {
+    "MincedMeat", 9,
+    "PorkChop", 9,
+    "Steak", 5,
+    "Chicken", 5,
+    "MuttonChop", 4,
+})
+
 goods("KhruschMeatTable", 2, {
     "DishCloth", 10,
     "Apron_White", 8,
@@ -477,11 +486,13 @@ table.insert(Distributions, {
     },
     khruschmeat = {
         fridge = lists("KhruschMeatFridge", 100),
+        freezer = lists("KhruschMeatFreezer", 100),
         counter = lists("KhruschMeatTable", 100),
         crate = lists("KhruschFreight", 100),
     },
     khruschsausage = {
         fridge = lists("KhruschSausageFridge", 100),
+        freezer = lists("KhruschMeatFreezer", 100),
         counter = lists("KhruschMeatTable", 100),
         crate = lists("KhruschFreight", 100),
     },
