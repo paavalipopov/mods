@@ -126,7 +126,7 @@ def hall(p):
                 for y in range(top + 2, top + 19, 3):
                     for dx in range(0, 8, 2):
                         p.furniture(MACHINE, "N", x + dx, y)
-                        p.furniture(kit.FOLDING_CHAIR, "S", x + dx, y + 1)
+                        p.furniture(kit_places.CHAIR_PLAIN, "S", x + dx, y + 1)
                 for dx in (0, 3, 6):
                     p.furniture(IRON, "N", x + dx, top + 20)
             # These locker sprites select TailoringTools in tailoringworkshop.

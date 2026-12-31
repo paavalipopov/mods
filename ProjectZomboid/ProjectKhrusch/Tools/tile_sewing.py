@@ -1,6 +1,7 @@
 """Workstations for the sewing factory. Each model occupies one square."""
 import tile_models as models
 
+DARK_WOOD = (78, 43, 27)
 STEEL = (84, 99, 94)
 BLACK = (42, 45, 43)
 ENAMEL = (182, 194, 166)
@@ -16,7 +17,7 @@ def sewing_machine():
         m.box(x, .18, 0, x + .05, .8, 3, STEEL)
     m.box(.13, .31, 9, .87, .36, 15, STEEL)
     m.box(.36, .51, 3, .59, .72, 7, BLACK)
-    m.box(.03, .17, 54, .97, .82, 58, models.WOOD, models.PALE_WOOD)
+    m.box(.03, .17, 54, .97, .82, 58, DARK_WOOD)
 
     # Fabric under the presser foot, hanging over the front edge.
     m.box(.17, .29, 58, .42, .83, 59, CLOTH)
