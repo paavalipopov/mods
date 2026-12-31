@@ -109,6 +109,8 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 | `khrusch_pool_01` | the tiles of a swimming pool: its bottom, lanes, a drain, the deck and its edges | `tile_pool.py` |
 | `khrusch_blind_01` | windows that are only painted on an outer wall | `tile_windows.py` |
 | `khrusch_chalk_01` | broken plaster, and the puff before | `tile_chalk.py` |
+| `khrusch_frost_01`, `_02` | cracked ice and puddles (52), rime and icicles on walls (53) | `tile_frost.py` |
+| `khrusch_steam_01`, `_02` | steam jets (54), blistered and peeling paint and water streaks (55) | `tile_steam.py` |
 | `khrusch_dummies_01` | twelve mannequins in everyday clothes, looking north, east, south and west: pictures of vanilla's, taken in the game (`lab/dummies.lua`, `lab/cut_dummies.py`) | `pictures/dummies.png` |
 
 - Outer walls: seams along every floor and between panels, one panel per room (`layout.py` places the vertical seams; rooms over 5 squares get several panels).
