@@ -80,6 +80,18 @@ local function look()
     end
 end
 
+-- The game reads the movements of zombies that crawl, some 125 small files, when the first one moves. That can take a
+-- second, in the middle of a walk. So one moves behind the loading screen
+local function meetCrawler(x, y)
+    local started, zombie = getTimestampMs(), createZombie(x + 0.5, y + 0.5, 0, nil, 0, IsoDirections.N)
+    if not zombie then return end
+    zombie:setCrawler(true)
+    zombie:update()
+    zombie:removeFromWorld()
+    zombie:removeFromSquare()
+    print("ProjectKhrusch: has seen a zombie crawl in " .. getTimestampMs() - started .. " ms")
+end
+
 -- The game reads the model of an animal when it needs the first one of its kind, and everything stands still for up to
 -- 0.7 seconds. With a ewe, a ram and a lamb in one yard that was a second and a half in the middle of a walk. So one of
 -- each kind that the block has is made behind the loading screen, and taken away again
@@ -107,6 +119,7 @@ local function meet()
         end
     end
     print("ProjectKhrusch: has seen " .. n .. " kinds of animals in " .. getTimestampMs() - started .. " ms")
+    if getCell():getGridSquare(x, y, 0) then meetCrawler(x, y) end
 end
 
 Events.OnGameTimeLoaded.Add(function()
