@@ -14,6 +14,7 @@
 --     hordes (ProjectKhrusch_Hordes.lua) take some along and leave others there. So the mod data grows with
 --     what people have seen, not with the map.
 --   - Around a new character it fills everything at once, except his own flat.
+--   - In the strangest parts of the block there are no zombies. Mannequins stand there instead.
 
 if isClient() then return end
 
@@ -26,6 +27,7 @@ local BUDGET = 3            -- milliseconds that this may take in one frame; the
 local CHUNK = 8             -- squares: the game loads the map in pieces this big
 local REACH = 10            -- chunks: nothing is loaded farther than this from every player
 local GRID = 64             -- rooms still to fill are kept by the 64 x 64 squares they begin in
+local INSTEAD = 2           -- in the strangest places, so many zombies make one mannequin
 local START, MODULE, CROSSING = ProjectKhruschOrigin or 64, 64, 15  -- squares: where the block begins, from crossing to crossing, and
                             -- how wide a crossing is
 -- Expected zombies per square of floor, before the sandbox population multiplier
@@ -182,6 +184,16 @@ function ProjectKhruschZombie(x, y, z)
     return zombie
 end
 
+-- Him, or in the strangest places a mannequin instead of some
+local function someone(x, y, z)
+    local Plan = ProjectKhruschPlan
+    if not Plan or Plan.strangeness(math.floor(x / 64), math.floor(y / 64)) <= 1 then
+        ProjectKhruschZombie(x, y, z)
+    elseif ZombRand(INSTEAD) == 0 and ProjectKhruschMannequins then
+        ProjectKhruschMannequins.new(x, y, z)
+    end
+end
+
 -- Zombies still to make, some of them for one part of a room each time: { p, z, name, count }. Making one takes
 -- the game about a millisecond, so they come one by one
 local births, first, last = {}, 1, 0
@@ -207,7 +219,7 @@ local function birth(people)
         local sq = getCell():getGridSquare(x, y, z)
         local room = sq and sq:getRoom()
         if room and room:getRoomDef():getName() == one.name and sq:isFree(false) and safe(x, y, people) then
-            ProjectKhruschZombie(x, y, z)
+            someone(x, y, z)
             return 1
         end
     end

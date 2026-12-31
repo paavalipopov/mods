@@ -11,12 +11,12 @@ local EVERY = 150                           -- milliseconds between two looks at
 local awake = {}                            -- mannequin -> what it is doing
 local nextLook = 0
 
-for i = 0, COUNT - 1 do
-    MapObjects.OnLoadWithSprite(TILES .. i, function(object)
-        local mode = ProjectKhruschMannequins.mode(object)
-        if mode ~= "sleep" then awake[object] = { object = object, mode = mode, nextStep = 0 } end
-    end, 5)
+local function watch(object)
+    local mode = ProjectKhruschMannequins.mode(object)
+    if mode ~= "sleep" then awake[object] = { object = object, mode = mode, nextStep = 0 } end
 end
+for i = 0, COUNT - 1 do MapObjects.OnLoadWithSprite(TILES .. i, watch, 5) end
+Events.OnGameStart.Add(function() ProjectKhruschMannequins.watch = watch end)
 
 local function look()
     local now = getTimestampMs()

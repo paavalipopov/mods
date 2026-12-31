@@ -185,9 +185,30 @@ function Plan.start(x, y)
     return taken[k] == brick
 end
 
--- How strange a place is, from 0 to 1
+-- How strange a place is, from 0 to 1. Of those with nothing but strange floors, some that are far from home are
+-- stranger still: there is no zombie in them, and nearly all mannequins are awake
+local FARTHEST, CERTAIN = 15, 100       -- courtyards from the middle: from here on there are some, and half of them this
+                                        -- much farther
+local function isStrangest(mx, my)
+    local far = math.max(math.abs(mx - Box.names.at), math.abs(my - Box.names.at)) - FARTHEST
+    return dice(mx, my, Plan.seed + 13)(2 * CERTAIN) < math.min(far, CERTAIN)
+end
 function Plan.strangeness(mx, my)
-    return (steps[taken[key(mx, my)] or -1] or 0) / #Box.strange
+    local step = steps[taken[key(mx, my)] or -1] or 0
+    if step == #Box.strange and isStrangest(mx, my) then step = step + 1 end
+    return step / #Box.strange
+end
+
+-- For the test window: a square in the next one of these, east of home. It becomes one now, so nobody was there before
+function Plan.strangest()
+    for mx = Box.names.at + 2 * FARTHEST, Box.names.at + 2 * FARTHEST + 1000 do
+        local my = Box.names.at
+        if not taken[key(mx, my)] and isPlain[dealt(mx, my)] and isStrangest(mx, my) then
+            local all = Box.strange[#Box.strange]
+            taken[key(mx, my)] = all[dice(mx, my, Plan.seed + 17)(#all) + 1]
+            return mx * M + 2, my * M + 7
+        end
+    end
 end
 
 -- From a square of the box, as the start screen and the map files have it, to the same one in the home region

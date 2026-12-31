@@ -29,7 +29,7 @@ local nextLook, hour, said = 0, nil, {}
 
 -- Which floor of a part it is, if any: { z, "E" or "S", "hot" or "cold" }
 function Plan.air(mx, my)
-    local step = math.floor(Plan.strangeness(mx, my) * #CHANCE + 0.5)
+    local step = math.min(#CHANCE, math.floor(Plan.strangeness(mx, my) * #CHANCE + 0.5))
     if step == 0 then return end
     local throw = Plan.dice(mx, my, Plan.seed + 11)
     if throw(100) >= CHANCE[step] then return end
