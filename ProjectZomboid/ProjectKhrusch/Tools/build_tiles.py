@@ -55,6 +55,7 @@ import tile_posters as posters
 import tile_power as power
 import tile_props as P
 import tile_ruins as ruins
+import tile_sewing
 import tile_signs as signs
 import tile_steel as steel
 import tilepack as T
@@ -497,6 +498,7 @@ def build(preview=True):
     furniture(S)
     dummies(S)
     machines(S)
+    tile_sewing.build(S)
     S.sets.sort(key=lambda ts: ts.id)
 
     os.makedirs(os.path.join(MEDIA, "texturepacks"), exist_ok=True)
