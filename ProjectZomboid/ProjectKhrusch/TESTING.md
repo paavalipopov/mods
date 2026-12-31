@@ -130,8 +130,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    - The laid table: the whole floor is one hall with a table for forty. The candles burn, and one plate is empty.
    - The red lamps: in a part with strange floors, and beside one, a few of them flicker every few minutes, and in the
      strangest parts they go out for up to 20 seconds. The test window has buttons for both. Is it too much?
-   - Hot and cold floors: you say so when you come in, and after a minute you feel it. Undress or dress up, or
-     leave. There is ice on the floor and rime on the walls, or peeling paint and pipes with steam.
+   - Hot and cold floors: there is ice on the floor and rime on the walls, or peeling paint and pipes with steam. In
+     ordinary clothes a moodle comes after about ten seconds. Undress or dress up, or leave.
    - The strangest places, far from home: no zombies, only mannequins, nearly all of them awake. A touch kills. The test
      window takes you to one ("Strangest of all: no zombies"). Can one get through at all?
    - Marks on the floor of ordinary corridors (a hopscotch, footprints that end, a letter): they are rare, and more
@@ -180,7 +180,7 @@ Use Tools/lab/edges.lua on an isolated full map with the generated layout. This 
 
 On Build 42.23.0 all four landings were stable after 3.5 seconds. A separate pathfinding walk from (68,263,3) to the west threshold reached the east hall on floor 3. At ground level, right-click on the exit mat and select "Continue through the block". The west-to-east round trip preserved an opened door in the same session. Still test saving and reopening, blocked landings, split-screen and zombies in pursuit. Multiplayer crossings are disabled.
 21. Bars: some gates have a steel bar across. From its side the gate opens and the bar falls off. From the
-   other side it doesn't open and he says so. Right-click lays the bar across or takes it off. It is still
+   other side it doesn't open, and a note over your head says why. Right-click lays the bar across or takes it off. It is still
    there after loading. With a crowbar, a locked door has "Force the lock" in its menu: some 20 seconds of
    banging, and it is open for good.
 22. Mannequins: a blunt weapon makes one burst into a puff of dust, with a sound, and a heap of plaster with

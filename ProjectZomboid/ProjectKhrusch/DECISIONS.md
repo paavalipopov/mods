@@ -76,6 +76,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 046 | Windows that are only painted | in use |
 | 029 | Official texts know nothing of strange floors | in use |
 | 030 | No more systems than needed | in use, but for the yards (067) |
+| 068 | The player doesn't comment on what happens | in use |
 | 048 | Two strange floors in place of the one with all the doors | in use |
 | 050 | A floor full of rats | in use |
 | 051 | Plaster that grows | in use |
@@ -483,7 +484,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 ### 057 Hot and cold floors (Dec 31)
 
 - **Wanted** (Pavel, Dec 30): extreme temperatures as another effect of strangeness.
-- **Decided:** in 15, 30 or 50 percent of the parts with strange floors (by the three steps of 042; since 064 it creeps in), one floor of one wing is hot or freezing. The player says so once when he comes in. Since 062 he also sees it.
+- **Decided:** in 15, 30 or 50 percent of the parts with strange floors (by the three steps of 042; since 064 it creeps in), one floor of one wing is hot or freezing. One sees it (062), and soon the game's own moodles say so. Where it is strongest, somebody in a T-shirt and jeans gets "Chilly" after 8 seconds, or "Unpleasantly Hot" after 13.
 - **Hot:** a heat source of 60 degrees makes 53 degrees in its room, and nothing in the next one. So the script moves one along with the player.
 - **Cold:** a heat source can't cool, and the game keeps every room at 22 degrees as long as there is power, whatever the weather is. So the script lowers the temperature of the player's body instead (`CharacterStat.TEMPERATURE`; the game takes over what one sets there), the less the better he is dressed. After a minute somebody naked has 33.5 degrees, in a T-shirt 35, in warm clothes 36, and in winter clothes nothing happens.
 - **Instead of:** switching the power off while he is on such a floor. That works too, but then it is off in the whole world.
@@ -506,7 +507,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | A mannequin hunts him, faster than he walks. Its touch breaks a bone and leaves him in the middle | looking at it, running, a blunt weapon |
 
 - **How deadly:** somebody in a T-shirt who stands in the middle is sick after 20 seconds, has a fever after 30 and is dead after 100. To walk straight across takes 25.
-- **How one learns it:** he says so himself, the second time that the fog takes him back: "I should stay close to the walls." The mannequin whispers.
+- **How one learns it:** by trying. The mannequin whispers when it is near. At first he said it himself, "I should stay close to the walls", until 068.
 - **Clean air:** on farms, or nobody could keep animals, on the roof, and where a factory, a power plant or the like takes the place of a yard.
 - **Not the neck:** a burn there costs 3.5 of 100 health a second, on an arm 0.3. With it he was dead after 49 seconds, before anything else could happen.
 - **Instead of:** crowds of 20 or 30 zombies in the fog. They would cost more time in every frame than all the rest.
@@ -612,6 +613,14 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 - **Decided:** impossible stairs, identical flats and a few strange floors are enough. No crews, no spores, no monsters in the courtyards.
 - **Why:** Pavel doesn't want to overload the mod with features. Hordes already move through the corridors.
+
+### 068 The player doesn't comment on what happens (Dec 31)
+
+- **Wanted** (Pavel, Dec 31): no exclamations such as "Why is it so hot in here?", or "Wait... I was going down" on the stairs. One should see what happens, and later feel it by the moodles and his state.
+- **Decided:** he says nothing any more. Three lines on the stairs, two on hot and cold floors and five in the yards are gone.
+- **Coughing in the yards** stays, because zombies hear it, but without "Cough!" or "Ah-choo!" over his head. The game writes that whenever it lets him cough (`TriggerSneezeCough`), so the script plays the voice and the movement itself. If he catches a cold there, the game does it its own way again.
+- **Kept:** the note "It's barred from the other side" when he tries such a door. The game has the same kind of note for barricaded doors. From the south or the east the bar is hidden behind the door, and he would look for a key that doesn't exist.
+- **Costs:** nothing tells him now that the fog doesn't take him back along the walls.
 
 ### 048 Two strange floors in place of the one with all the doors (Dec 30)
 
