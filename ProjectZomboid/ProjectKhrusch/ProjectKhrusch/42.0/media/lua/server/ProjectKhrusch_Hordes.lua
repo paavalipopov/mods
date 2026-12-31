@@ -66,6 +66,7 @@ local TURN = 8                      -- somebody who works on a door this far fro
 local FIRST_TRY, NEXT_TRY = 0.15, 0.2   -- the chance to break the first one it tries, and how much more with each other one
 local LOUD_TRY = 0.6                -- the first chance when it goes to a sound, or when a double leads it
 local TRIES = 10                    -- seconds that they hit one that they don't break
+local TURNS = 15                    -- seconds until they have all turned away from it
 local LEAVES = 1800                 -- seconds until it tries the same corridor again
 
 local DATA = "ProjectKhrusch_Hordes"
@@ -626,9 +627,10 @@ local function sees(h, r, p)
     return tostring(line) ~= "Blocked"
 end
 
--- Turns followers that are only a number into zombies, a few at a time and out of sight
+-- Turns followers that are only a number into zombies, a few at a time and out of sight, in the hall or the corridor where
+-- the leader is: beyond a shut gate they couldn't follow it
 local function place(h, r, people)
-    local _, _, lx, ly = locate(h.x, h.y)
+    local i, j, lx, ly = locate(h.x, h.y)
     local across = ly < CROSS and 1 or 0
     for _ = 1, math.min(h.n, 4) do
         local a, b = ZombRand(-8, 9), ZombRand(-1, 2)
@@ -637,7 +639,9 @@ local function place(h, r, people)
         local room = sq and sq:getRoom()
         local name = room and room:getRoomDef():getName()
         local _, distance = closestPlayer(people, x, y)
-        if (name == "hall" or name == "stairwell") and sq:isFree(false) and distance > 20 then
+        local pi, pj, px, py = locate(x, y)
+        local beside = pi == i and pj == j and (px < CROSS) == (lx < CROSS) and (py < CROSS) == (ly < CROSS)
+        if beside and (name == "hall" or name == "stairwell") and sq:isFree(false) and distance > 20 then
             local made = ProjectKhruschZombie(x, y, h.z)
             if made then r.member[made] = 0 end
             h.n = h.n - 1
@@ -702,8 +706,7 @@ local function atBarrier(h, r, now, bar, working, people)
             or not b.breaks and now > (b.till or b.since + 2 * TRIES) then
         log("%s the gate at %d, %d, %d", b.breaks and "gives up on" or "leaves", h.x, h.y, h.z)
         if b.breaks then h.goal = nil end
-        r.bar = nil
-        letGo(r)
+        r.bar, r.turns = nil, now + TURNS
         leave(h, now)
     end
 end
@@ -735,6 +738,10 @@ local function walkNear(h, r, now, dt, people, data)
         local _, key = gateBetween({ h.x, h.y, h.z }, s)
         if key then data.gates[key] = true end
         r.bar = nil
+    end
+    if r.turns then                                 -- or they would hit the gate that it has left until it breaks
+        letGo(r)
+        if now > r.turns then r.turns = nil end
     end
     -- On when enough of them are close, or when the others don't come
     r.last = r.last or now
@@ -842,9 +849,10 @@ local function saved()
 end
 
 local function describe(h)
-    local r = runtime(h)
-    return string.format("at %d, %d, %d: %d zombies and %d not placed, %s", h.x, h.y, h.z, r.count, h.n,
-        r.hunt and "hunting" or r.bar and "at a gate" or r.near and "near" or "far")
+    local r, now = runtime(h), clock()
+    return string.format("at %d, %d, %d: %d zombies and %d not placed, %s, way %s, step %d of %d, rests %d s, stands for %d s, left %d gates",
+        h.x, h.y, h.z, r.count, h.n, r.hunt and "hunting" or r.bar and "at a gate" or r.near and "near" or "far", tostring(h.way),
+        r.k or 0, r.path and #r.path or 0, math.max(0, (r.restTill or 0) - now), r.last and now - r.last or 0, h.tries or 0)
 end
 
 -- A crossing away from players, but in their part of the block
