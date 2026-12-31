@@ -1,8 +1,14 @@
-# The land that never ends, unfinished
+# Tests for the block that never ends
 
-Scripts for decision 035, not part of the mod yet. They run in a test copy that has the 7 × 7 map (`build_map.py --courts 7`):
+They run in a test copy of the mod with `KhruschLab.lua` in it (`../run.sh` sends them). Copy this folder and `run.sh` into the test game's folder as `tests/`, because `again.sh` and `menu.sh` look for the game's `console.txt` one level up.
 
-- `Plan.lua` goes to `42.0/media/lua/shared/ProjectKhrusch_Plan.lua`, `Layout_7.lua` replaces `ProjectKhrusch_Layout.lua` there, and `Printer.lua` goes to `42.0/media/lua/server/ProjectKhrusch_Printer.lua`, and `Animals.lua` to `42.0/media/lua/server/metazones/ProjectKhrusch_Animals.lua`. Remove `ProjectKhrusch_Edges.lua`.
-- `start.lua`, sent from the main menu, makes a new world. `state.lua` checks the squares around the character: rooms, containers, zombies, memory. `walk.lua` moves him through the block (`LAB.dx`, `LAB.dy`, `LAB.speed`, `LAB.len`) and says how long each step of the printer took. `view.lua` takes pictures in a stair hall and its wings after the floors above have been seen (`LAB.hall`, `LAB.floor`): nothing may be covered. Before a jump, call `ProjectKhruschPrintAround(x, y)`.
+- `menu.sh` waits for the main menu. `start.lua` makes a new world there, with the character at a square of the box, and `continue.lua` goes on with the latest one. `again.sh` goes back to the menu and does either, without starting the game anew. Start it anew after five or six worlds, because each one keeps some memory.
+- `state.lua`: rooms, containers and zombies on all squares around the character, and what the printer has done.
+- `walk.lua`: moves her through the block (`LAB.dx`, `LAB.dy`, `LAB.speed`, `LAB.len`, `LAB.z`) and says how long she was held, how long the frames took and what each step of the printer cost.
+- `memory.lua` and `lists.lua`: what stays in memory, and how long the game's own lists are.
+- `places.lua`: pictures of places (`LAB.stops`). `view.lua`: pictures in a stair hall and its wings after the floors above have been seen; nothing may be covered.
+- `signs.lua`: are any names still blank?
+- `herds.lua`: animals on farms. `mannequins.lua`: what mannequins around her do for half a minute.
+- `die.lua` ends her life. After "Continue with new character" and a click on a place, `accept.lua` makes the next one.
 
-Next: walk in all directions, save and load; then names from single letters and digits; then teach stairs, locks, hordes, siren and zombies the new land.
+Before a jump, call `ProjectKhruschPrintAround(x, y)`.

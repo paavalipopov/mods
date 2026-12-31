@@ -52,6 +52,8 @@ LAB.eachTick = function()
         if went < step * 0.5 then held = held + ms end
         way = way + went
         x, y = nx, ny
+        pcall(function() p:setFallTime(0) end)
+        if p.setLastFallSpeed then pcall(function() p:setLastFallSpeed(0) end) end
         -- put() adds half a square
         LAB.put(x - 0.5 - (DY ~= 0 and beside(y) or 0), y - 0.5 - (DX ~= 0 and beside(x) or 0), Z)
         return

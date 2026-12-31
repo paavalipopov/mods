@@ -1,7 +1,7 @@
 -- In the main menu of a game started with debug mode (KhruschTest.bat does that): makes a new Apocalypse world of the
 -- block and goes in, without the menus. The character starts at PLACE. When "Click to Start" appears, it still takes
 -- a click, which nothing but a mouse can give.
-local PLACE = { posX = 232, posY = 199, posZ = 3 }
+local PLACE = { posX = 1034, posY = 794, posZ = 4 }      -- in the box: a square of spawnpoints*.lua
 Events.OnGameStart.Add(function() LAB.safe(true) LAB.say("SAFE") LAB.where() end)
 
 local main, worlds, found = MainScreen.instance, WorldSelect.instance, nil

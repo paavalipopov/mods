@@ -1,0 +1,10 @@
+local c = CoopCharacterCreation.instance
+c.charCreationMain:setVisible(true)
+c:accept()
+LAB.say("starts at " .. getWorld():getLuaPosX() .. ", " .. getWorld():getLuaPosY() .. ", " .. getWorld():getLuaPosZ())
+LAB.after(8000, function()
+    local p = getPlayer()
+    LAB.say("dead: " .. tostring(p:isDead()) .. ", moving " .. tostring(ProjectKhruschMoving))
+    LAB.where()
+    LAB.say("over")
+end)
