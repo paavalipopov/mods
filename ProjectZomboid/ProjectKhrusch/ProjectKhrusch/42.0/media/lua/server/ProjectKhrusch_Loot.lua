@@ -88,6 +88,23 @@ goods("KhruschHallShoes", 3, {
     "Shoes_Sandals", 3,
 })
 
+goods("KhruschChildLocker", 2, {
+    "Hat_WoolyHat", 10,
+    "Shoes_Random", 8,
+    "Gloves_WhiteTINT", 8,
+    "Scarf_StripeBlueWhite", 6,
+    "ToyBear", 6,
+    "ToyCar", 6,
+    "Doll", 5,
+    "Bricktoys", 5,
+    "Crayons", 6,
+    "SheetPaper2", 6,
+    "Tissue", 5,
+    "ChildsPictureBook", 4,
+    "Apple", 3,
+    "Yoyo", 2,
+})
+
 goods("KhruschSchoolDesk", 2, {
     "SheetPaper2", 25,
     "Pencil", 20,
@@ -389,9 +406,6 @@ table.insert(Distributions, {
     changeroom = {          -- cloakrooms
         clothingrack = lists("KhruschHallCoats", 70, "KhruschHallShoes", 30),
     },
-    secondaryclassroom = { desk = lists("KhruschSchoolDesk", 100) },            -- vanilla has an empty list for them
-    elementaryclassroom = { desk = lists("KhruschSchoolDesk", 100) },
-    classroom = { desk = lists("KhruschSchoolDesk", 100) },
     greenhouse = {
         metal_shelves = lists("CrateGardening", 60, "CrateFertilizer", 30, "ToolStoreFarming", 30),
         toolcabinet = lists("ToolCabinetFarming", 100),
@@ -491,6 +505,36 @@ local function sample(list)
         ignoreZombieDensity = list.ignoreZombieDensity }
 end
 
+-- Containers that vanilla has an empty list for in such a room, or one that doesn't exist. Vanilla's rooms are merged
+-- after ours and would win, so these are put in when all is merged
+local INSTEAD = {
+    secondaryclassroom = { desk = lists("KhruschSchoolDesk", 100) },
+    elementaryclassroom = { desk = lists("KhruschSchoolDesk", 100) },
+    classroom = { desk = lists("KhruschSchoolDesk", 100) },
+    daycare = { locker = lists("KhruschChildLocker", 100), freezer = lists("FreezerIceCream", 100) },
+    breakroom = { freezer = lists("FreezerGeneric", 60, "FreezerIceCream", 40) },
+    bar = { freezer = lists("FreezerIceCream", 60, "FreezerFrozenFood", 40) },
+    conveniencestore = { freezer = lists("FreezerIceCream", 60, "FreezerFrozenFood", 40) },
+    grocery = { freezer = lists("FreezerFrozenFood", 70, "FreezerIceCream", 30) },
+    cafeteriakitchen = { stove = lists("StoveGeneric", 100) },
+    laboratory = { freezer = lists("FridgeMedical", 100) },
+    medicalstorage = { freezer = lists("FridgeMedical", 100) },
+    office = {
+        freezer = lists("FreezerIceCream", 100),
+        dishescabinet = lists("DishCabinetLiquor", 70, "DishCabinetGeneric", 30),       -- the director's
+    },
+    photoroom = { counter = lists("CameraStoreShelves", 60, "CratePhotos", 40) },
+    pawnshop = { cardboardbox = lists("CrateRandomJunk", 60, "CrateBooks", 40) },
+}
+
+local function fillGaps()
+    local rooms = SuburbsDistributions
+    for room, kinds in pairs(INSTEAD) do
+        rooms[room] = rooms[room] or {}
+        for kind, from in pairs(kinds) do rooms[room][kind] = from end
+    end
+end
+
 -- For the game the kitchen of a flat is part of its room (Tools/kit.py, flat_rooms). And there are floors of
 -- kitchens that only lead into kitchens, whose name tells ProjectKhrusch_IndoorZombies.lua to be sparing
 local function addKitchens()
@@ -521,6 +565,7 @@ Events.OnPostDistributionMerge.Add(function()
     addKitchens()
     if not string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) then return end
     local started = getTimestampMs()
+    fillGaps()
     local ok, err = pcall(shorten)
     print("ProjectKhrusch: " .. (ok and "made lists of loot shorter in " .. getTimestampMs() - started .. " ms"
         or "making lists of loot shorter failed: " .. tostring(err)))
