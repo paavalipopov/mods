@@ -28,7 +28,7 @@ Pavel wants them to grow with strangeness and time, and to be at least as danger
 - **Doors:** they don't open or break them. They wait behind them, and wander off after a while. A frozen one can be shoved over.
 - **Weapons:** blunt ones work but are loud, bullets work slowly, explosions and fire work. Blades do nothing.
 - **No lost hours** when somebody is moved, for the sake of multiplayer.
-- **What gives a strange place away:** the red lamps flicker now and then, in stranger places they go out for longer. Slowly, and with an option to turn it off. Maybe handwriting on the walls later.
+- **What gives a strange place away:** the red lamps flicker now and then, in stranger places they go out for longer. Slowly, and with an option to turn it off. Maybe handwriting on the walls later. Built on December 31 (`DECISIONS.md`, 056).
 - **Zombies** of places that stay unexplored for a long time could slowly be replaced by mannequins.
 
 **The leader** (Pavel's idea, tier 4): the mannequin in the dead player's clothes, with his things, leads a horde.
@@ -47,11 +47,11 @@ The skin works (42.23): about a second after `createZombie`, `getHumanVisual():s
 
 ## More for strange floors • 2026-12-30
 
-- **Rats** (Pavel): a floor full of them, with gnawed furniture and droppings. The game has real rats. Cockroaches would only be pictures on the floor.
-- **Plaster growth** (Pavel asked for something like meat moss; this is Claude's proposal): grey-white, like lime on a damp wall, with a dull pink of skin where it is cracked. Mannequins grow out of it. Three steps with strangeness: patches in corners; a crust on walls and floors, with a hand or half a face; whole walls, and mannequins that are only half finished. The more of it, the more of them are awake. Broken, it puffs like they do.
-- **Extreme temperatures** (Pavel): a floor that is freezing or hot. To check: heat sources can warm a place; whether one can be colder than its surroundings isn't known.
-- **Labels on the floor** (Pavel), neutral or harmful: a hopscotch that doesn't stop at 10; footprints before a door, facing it; an arrow like all others that leads to a bare wall; another floor's letter; chalk outlines of chairs where none stand; "СТОЯТЬ ЗДЕСЬ" in front of nothing.
-- **A long table** laid for forty in one room.
+- **Rats** (Pavel): built on December 31 (`DECISIONS.md`, 050). Later perhaps gnawed furniture and droppings. Cockroaches would only be pictures on the floor.
+- **Plaster growth** (Pavel asked for something like meat moss; this is Claude's proposal): grey-white, like lime on a damp wall, with a dull pink of skin where it is cracked. Mannequins grow out of it. Three steps with strangeness: patches in corners; a crust on walls and floors, with a hand or half a face; whole walls, and mannequins that are only half finished. The more of it, the more of them are awake. Broken, it puffs like they do. The first two steps are built as a floor of its own (`DECISIONS.md`, 051).
+- **Extreme temperatures** (Pavel): built on December 31 (`DECISIONS.md`, 057). Later perhaps something one can see: frost on the walls, or steam.
+- **Labels on the floor** (Pavel), neutral or harmful: a hopscotch that doesn't stop at 10; footprints before a door, facing it; an arrow like all others that leads to a bare wall; another floor's letter; chalk outlines of chairs where none stand; "СТОЯТЬ ЗДЕСЬ" in front of nothing. Built on December 31 (`DECISIONS.md`, 052), without the chalk outlines.
+- **A long table** laid for forty in one room. Built on December 31.
 
 ## Other factories • 2026-12-30
 
