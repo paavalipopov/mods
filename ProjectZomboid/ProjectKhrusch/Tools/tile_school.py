@@ -3,8 +3,10 @@ straight or tied back to one side. They hang in the middle of a room, on the nor
 has to walk around them. The screen of a cinema and the barre of a dance hall: a left end, a middle that repeats, a right
 end.
 
-They go to khrusch_school_01, W and N for each of PIECES."""
+They go to khrusch_school_01, W and N for each of PIECES. After them come the children's drawings for a west wall, which
+vanilla only has for a north one."""
 import numpy as np
+from PIL import Image
 
 import tile_signs as T
 from tile_base import WALL_FACES, WALL_PLANES, noise, seeded, smooth
@@ -15,6 +17,7 @@ DRAPES = ("full", "left", "right")              # right: tied back to the right,
 SCREEN = ("screen, left", "screen", "screen, right")
 BARRE = ("barre, left", "barre", "barre, right")
 PIECES = DRAPES + SCREEN + BARRE
+DRAWINGS = [f"location_community_school_01_{n:03d}" for n in (61, 62, 63)]      # vanilla's, west to east
 TOP, HEM = 187, 5                               # pixels over the floor
 WAIST, BAND = 74, 5                             # where the rope is, and half its height
 VELVET, GOLD = np.array((132, 26, 32), np.float32), np.array((186, 146, 62), np.float32)
@@ -94,6 +97,13 @@ def barre(name):
 
 def picture(name):
     return (drape if name in DRAPES else screen if name in SCREEN else barre)(name)
+
+
+def turned(picture):
+    """A thing on a north wall, for a west one: the other way round, and as dark as things there are."""
+    a = np.asarray(picture.convert("RGBA")).astype(np.float32)[:, ::-1].copy()
+    a[..., :3] *= 0.80 / 0.90
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
 
 
 def depth(facing):

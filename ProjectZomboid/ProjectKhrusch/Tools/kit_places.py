@@ -195,7 +195,9 @@ XRAY_MACHINE = _f("x-ray machine", W=[(0, 1, f"{_MED}_141"), (1, 1, f"{_MED}_142
 _POL = "location_community_police_01"
 CELL_BED = _item("cell bunk", _POL, W=(25, 24), N=(26, 27), E=(31, 30), S=(28, 29))
 CELL_SEAT = _item("cell bench", _POL, W=(33,), N=(34,), E=(35,), S=(32,))
-KID_DRAWINGS = _item("children's drawings", "location_community_school_01", N=(61, 62, 63), wall=True)
+KID_DRAWINGS = _f("children's drawings", layer="WallFurniture", N=[(k, 0, t) for k, t in enumerate(tile_school.DRAWINGS)],
+                  W=[(0, k, f"khrusch_school_01_{2 * len(tile_school.PIECES) + k:03d}")
+                     for k in range(len(tile_school.DRAWINGS))])
 
 # Civil defense
 _ARMY, _OFFICE2, _MACHINES = "location_military_generic_01", "location_business_office_generic_02", "industry_02"

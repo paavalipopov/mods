@@ -42,7 +42,8 @@ The drawing is in the tile_*.py files. Tilesets (8 columns each):
   khrusch_chalk_01     what is left of a mannequin, three heaps of plaster (0-2), and the puff before (8-14)
   khrusch_blind_01     windows that are only painted on an outer wall, 4 for each of A, B, C: closed curtains (W, N),
                        curtains drawn back (W, N)
-  khrusch_school_01    drapes for a stage, a cinema's screen, a barre, W and N of each (tile_school.PIECES)
+  khrusch_school_01    drapes for a stage, a cinema's screen, a barre, W and N of each (tile_school.PIECES), and children's
+                       drawings for W walls
   khrusch_models_01    furniture vanilla doesn't have, W, N, E, S of each (tile_models.MODELS)
   khrusch_power_01...  the machines of the power plant, a tile for each square and floor (tile_power.PIECES)
 """
@@ -497,12 +498,16 @@ def broken_plaster(S):
 
 def halls(S):
     """Drapes stand on an edge of a square; the screen and the barre are part of the wall, like signs."""
-    ts = S.tileset("khrusch_school_01", 45, 2 * len(school.PIECES), lambda i: school.depth("WN"[i % 2]),
-                   lambda i: (WALL_BOXES[i % 2], SHEER))
+    first = 2 * len(school.PIECES)
+    ts = S.tileset("khrusch_school_01", 45, first + len(school.DRAWINGS),
+                   lambda i: school.depth("WN"[i % 2 if i < first else 0]),
+                   lambda i: (WALL_BOXES[i % 2 if i < first else 0], SHEER))
     for k, name in enumerate(school.PIECES):
         for f, facing in enumerate("WN"):
             S.put(ts, 2 * k + f, school.on_wall(school.picture(name), facing),
                   {"CustomName": "Drape", "MaterialType": "Fabric"} if name in school.DRAPES else signs.sign_props(facing))
+    for k, tile in enumerate(school.DRAWINGS):
+        S.put(ts, first + k, school.turned(S.picture(tile)), dict(S.props(tile), Facing="E"))
 
 
 def machines(S):
