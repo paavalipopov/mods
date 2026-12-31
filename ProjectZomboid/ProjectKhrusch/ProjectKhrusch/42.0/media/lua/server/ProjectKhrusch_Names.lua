@@ -5,6 +5,7 @@
 -- their places. They are pictures on the wall like all signs, so the game keeps them.
 --
 --   - In a stair hall, and on the booth above it: its own name, letters over the number.
+--   - Beside the gates of a stair hall: what is behind them on this floor, if it isn't flats.
 --   - At both ends of a corridor: the stair hall there, but only the part that changes along it, with an arrow. From
 --     west to east that is the number, from north to south the letters.
 --   - Here and there in a corridor: a place nearby, the stair hall that its wing begins at, and the floor.
@@ -15,6 +16,7 @@ local Plan, Box = ProjectKhruschPlan, ProjectKhruschBox
 local M, HALL, MIDDLE = 64, 15, 39              -- squares: a module, a stair hall, the middle of a wing
 local BIG, SMALL, TITLES = "khrusch_names_06_", "khrusch_names_07_", "khrusch_signs_02_"
 local LETTERS, DIGITS = Box.names.letters + 1, 11       -- the last one of each is the blank
+local GATES = "khrusch_signs_05_"               -- its first four tiles are the blank sign
 local FLOORS = 9
 local floor = math.floor
 
@@ -31,20 +33,22 @@ local function numberIn(name, sheet)
 end
 
 -- What belongs in place of a blank tile, or nil. Tiles come in pairs, for west and north walls: for each of the four
--- places of a letter all letters, then for each of the three places of a digit all digits
-local function filled(n, letters, digits, on)
+-- places of a letter all letters, then for each place of a digit all digits. places: which digit stands at each. A big
+-- name is in the middle of two squares, so half of its second digit is on either
+local PLACES_BIG, PLACES_SMALL = { 1, 2, 2, 3 }, { 1, 2, 3 }
+local function filled(n, letters, digits, places, on)
     local wall, sign = n % 2, floor(n / 2)
     if sign < 4 * LETTERS then
         local slot = floor(sign / LETTERS)
         return sign % LETTERS == LETTERS - 1 and (slot * LETTERS + letters[slot + 1]) * 2 + wall or nil
     end
     sign = sign - 4 * LETTERS
-    if sign < 3 * DIGITS then
+    if sign < #places * DIGITS then
         local slot = floor(sign / DIGITS)
-        return sign % DIGITS == DIGITS - 1 and (4 * LETTERS + slot * DIGITS + digits[slot + 1]) * 2 + wall or nil
+        return sign % DIGITS == DIGITS - 1 and (4 * LETTERS + slot * DIGITS + digits[places[slot + 1]]) * 2 + wall or nil
     end
-    sign = sign - 3 * DIGITS
-    if on and sign == FLOORS - 1 then return (4 * LETTERS + 3 * DIGITS + on) * 2 + wall end
+    sign = sign - #places * DIGITS
+    if on and sign == FLOORS - 1 then return (4 * LETTERS + #places * DIGITS + on) * 2 + wall end
 end
 
 local pointers = {}                             -- corridor -> what its sign says
@@ -56,10 +60,24 @@ local function pointerAt(x, y, z)
     return pointers[key]
 end
 
+-- What is behind the gate that a sign is beside: the first tile of its sign, or nil. Every wing belongs to the stair hall
+-- in its west or north
+local function behindGate(x, y, z)
+    local mx, my, u, v, south = floor(x / M), floor(y / M), x % M, y % M, 0
+    if u < 5 then mx = mx - 1
+    elseif v < 5 then my, south = my - 1, 1
+    elseif u < 10 then south = 1 end
+    local bx, by = Plan.brick(mx, my)
+    local floors = Box.gates[(by * Box.n + bx) * 2 + south]
+    local tile = floors and floors[z + 1] or 0
+    return tile > 0 and tile or nil
+end
+
 local function newName(name, x, y, z)
     local n = numberIn(name, BIG)
     if n then
-        local tile = filled(n, Plan.nameOf(hallAt(x, y)))
+        local letters, digits = Plan.nameOf(hallAt(x, y))
+        local tile = filled(n, letters, digits, PLACES_BIG)
         return tile and BIG .. tile
     end
     n = numberIn(name, SMALL)
@@ -67,8 +85,13 @@ local function newName(name, x, y, z)
         local to = pointerAt(x, y, z)
         if not to then return nil end
         local letters, digits = Plan.nameOf(to[2], to[3])
-        local tile = filled(n, letters, digits, to[4] >= 0 and to[4] or FLOORS - 1)
+        local tile = filled(n, letters, digits, PLACES_SMALL, to[4] >= 0 and to[4] or FLOORS - 1)
         return tile and SMALL .. tile
+    end
+    n = numberIn(name, GATES)
+    if n and n < 4 then
+        local first = behindGate(x, y, z)
+        return first and GATES .. first + n
     end
     n = numberIn(name, TITLES)
     if n and n >= Box.titles.hospital and n < Box.titles.hospital + 4 then      -- what every such sign says at first

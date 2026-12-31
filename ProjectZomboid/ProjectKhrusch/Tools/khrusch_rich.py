@@ -123,8 +123,6 @@ def corridor(s, shared):
         p.furniture(kit.SIGNS[f"flat on {G.floor_letter(s.level)}"], "N", at, y)
     p.furniture(kit.SIGNS[shared], "N", FLAT_W * left + 3, y)
     p.furniture(kit.SIGNS["attendant"], "N", 2, y)
-    for x in (9, 33):
-        p.furniture(kit.SIGNS["title rich"], "N", x, y)
     for x, item in zip((21, 24, 38, 44), rng.sample(K.PICTURES, 4)):
         p.furniture(item, "N", x, y)
     for x in (4, 14, 20, 30, 39, 45):

@@ -222,7 +222,9 @@ def bay(p, level, floors, R, rng):
         steel_door(p, 0, SETS - 1, "S")
     steel_door(p, 6, 24, "E")
     sign(p, "boilers", "N", 1, BAY)
-    sign(p, ("mills", "switchroom", "control", "deaerators", "coal", "filters")[level], "N", 4, BAY)
+    behind = ("mills", None, "control", None, "coal", "filters")[level]
+    if behind:
+        sign(p, behind, "N", 4, BAY)
     p.furniture(kit.EMERGENCY_LAMP, "N", 3, BAY)
     p.furniture(kit.EMERGENCY_LAMP, "W", 0, 21)
     p.furniture(kit.LIGHT_SWITCH, "W", 0, 24)
@@ -246,8 +248,6 @@ def mills(p, level, R, rng):
         p.furniture(kit.power("pump"), "N", x, y)
     machine(p, 0, "heap of coal, small", 14, 23)
     lamps(p, (10, 18, 24, 31))
-    sign(p, "boilers", "N", 14, BAY)
-    sign(p, "boilers", "N", 28, BAY)
     switches.place_in(p, 7, BAY, 28, 6, (7, 24))
 
 
@@ -318,7 +318,6 @@ def boiler_water(p, level, R, rng):
     for x in (9, 12, 24, 27):
         p.furniture(kit.power("pump"), "N", x, 24)
     lamps(p, (10, 18, 26, 33))
-    sign(p, "boilers", "N", 23, BAY)
     switches.place_in(p, 7, BAY, 28, 6, (7, 24))
 
 
@@ -334,7 +333,6 @@ def coal_belts(p, level, R, rng):
     p.furniture(kit.TOOL_CABINET, "W", 7, 21)
     p.furniture(kit.TALL_LOCKER, "W", 7, 22)
     lamps(p, (10, 17, 25, 31))
-    sign(p, "boilers", "N", 23, BAY)
     switches.place_in(p, 7, BAY, 28, 6, (7, 24))
 
 
@@ -348,7 +346,6 @@ def dust_fans(p, level, R, rng):
     for x in (21, 24, 32, 33):
         p.furniture(rng.choice([kit.CRATE, kit.BARREL]), "S", x, 25)
     lamps(p, (10, 18, 25, 32))
-    sign(p, "boilers", "N", 23, BAY)
     switches.place_in(p, 7, BAY, 28, 6, (7, 24))
 
 
@@ -374,7 +371,6 @@ def turbine_hall(p, level, R, rng):
             p.furniture(rng.choice([kit.BARREL, kit.CRATE]), "N", x, y)
         lamps(p, (4, 10, 17, 24, 30), SETS)
         sign(p, "turbines", "N", 1, SETS)
-        sign(p, "mills", "N", 21, SETS)
         for y in (31, 35):                      # clear of the windows of the wing behind
             p.furniture(kit.EMERGENCY_LAMP, "W", 0, y)
         switches.place_in(p, 0, SETS, W, h, (0, SETS))
@@ -395,7 +391,6 @@ def turbine_hall(p, level, R, rng):
         p.furniture(kit.WORKBENCH, "S", 11, DEPTH - 1)
         p.furniture(K.CLOCK, "N", 19, SETS)
         sign(p, "turbines", "N", 1, SETS)
-        sign(p, "switchroom", "N", 16, SETS)
         sign(p, "relayroom", "N", 30, SETS)
         lamps(p, (6, 12, 20, 27, 33), SETS)
         for y in (31, 38):
@@ -439,7 +434,6 @@ def yard(p, level):
             machine(p, level, name, *at)
     if level:
         return
-    sign(p, "title plant", "W", 0, 41)
     machine(p, 0, "flue", *FLUE)
     machine(p, 0, "hopper", *HOPPER)
     for y in range(26, 48):

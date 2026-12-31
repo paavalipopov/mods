@@ -7,7 +7,8 @@
     python draw_place.py "power plant" plant.png            # the same with a power plant, from outside
     python draw_place.py "power plant" turbines.png --levels 0,1       # its inside, up to some floor
 
-Prints what check.py finds. Outer walls that we would see from outside are cut low, except with --walls."""
+Prints what check.py finds. Outer walls that we would see from outside are cut low, except with --walls. Names are
+painted as in the block that never ends, everywhere the same one."""
 import argparse
 
 from PIL import Image
@@ -22,12 +23,39 @@ from check import check
 from khrusch_gen import CROSS, FLAT_D, FLATS_PER_SIDE, WING_D, WING_L
 
 
+def paint_names(b, letters="ХРУШ", digits="374"):
+    """Fill the blank signs, as ProjectKhrusch_Names.lua does in the game."""
+    blanks = {}
+    for size, places in (("", "0112"), ("small ", "012")):
+        for k in range(4):
+            blanks[f"sign: {size}letter {k} {tile_signs.BLANK}"] = f"{size}letter {k} {letters[k]}"
+        for k, which in enumerate(places):
+            blanks[f"sign: {size}digit {k} {tile_signs.BLANK}"] = f"{size}digit {k} {digits[int(which)]}"
+    for f in b.floors:
+        for o in f.objects:
+            if o.kind == "furniture" and o.ftiles.label in blanks:
+                o.ftiles = kit.SIGNS[blanks[o.ftiles.label]]
+
+
+def paint_gates(b, place, own, vertical):
+    """The signs in the stair halls beside the two gates of a place, by what the game does with them."""
+    if place not in P.WINGS and place not in P.FLOORS and place != "market":
+        return
+    end = 1 + CROSS + WING_L
+    at = {(6, 14), (6, end)} if vertical else {(14, 6), (end, 6)}       # the first square of either sign
+    for lv in own:
+        title = P.stories(place, len(b.floors))[lv - own[0]].get("title", place)
+        for o in b.floors[lv].objects:
+            if o.kind == "furniture" and o.ftiles.label == f"sign: gate {tile_signs.BLANK}" and (o.x, o.y) in at:
+                o.ftiles = kit.SIGNS[f"gate {title}"]
+
+
 def wing(place, vertical, floors, first, seed):
     """-> (a building with the place between two crossings, its floors). first: the lowest one of a place
     that isn't a whole wing."""
     long = WING_L + 2 * CROSS
     b = G.new_building(*((WING_D + 2, long + 2) if vertical else (long + 2, WING_D + 2)), floors)
-    name = tile_signs.row_name(vertical), tile_signs.column_name(not vertical)
+    name = tile_signs.LATER[vertical]
     own = (range(first, first + 1) if place in Odd.KINDS else range(floors) if place in P.WINGS else
            range(first, first + len(P.stories(place, floors))))
     shared, x0, y0 = kit.rooms(), *((1, 1 + CROSS) if vertical else (1 + CROSS, 1))
@@ -102,6 +130,8 @@ def main():
         else:
             b, own = wing(a.place, a.vertical, a.floors, a.first, a.seed)
             problems = check(b)[0]
+            paint_gates(b, a.place, own, a.vertical)
+        paint_names(b)
         pictures = [render.iso(b, [lv], None, cut=not a.walls and (lambda s: s.exterior), scale=a.scale)
                     for lv in levels or own]
         img = Image.new("RGB", (max(p.width for p in pictures), sum(p.height for p in pictures)), (30, 32, 36))

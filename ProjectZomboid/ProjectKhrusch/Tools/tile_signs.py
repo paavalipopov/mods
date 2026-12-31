@@ -228,13 +228,10 @@ NOTICES = {                      # name -> lines, two squares wide. "smoking" ha
     "quiet": ("СОБЛЮДАЙТЕ", "ТИШИНУ"),
     "smoking": None,
     "litter": ("НЕ МУСОРИТЬ",),
-    "clean": ("СОБЛЮДАЙТЕ", "ЧИСТОТУ"),
     "feet": ("ВЫТИРАЙТЕ", "НОГИ"),
     "no entry": ("НЕ ВХОДИТЬ",),
     "laundry": ("ПРАЧЕЧНАЯ",),
-    "rubbish": ("МУСОРО-", "ПРОВОД"),
-    "electrical": ("ЭЛЕКТРО-", "ЩИТОВАЯ"),
-    "storage": ("СКЛАДСКИЕ", "ПОМЕЩЕНИЯ"),
+    "electrical": ("ЩИТОВАЯ",),
 }
 MAIL = "ПОЧТОВЫЕ ЯЩИКИ"          # over the mailboxes, four squares wide
 # By hand, with a piece of coal, two squares wide
@@ -244,75 +241,70 @@ SCRAWLS, COAL = {
     "scrawl bricks": ("ТАМ КТО-ТО", "ЕСТЬ"),            # beside doorways that were bricked up
 }, (34, 31, 30)
 # The second tileset, khrusch_signs_02. What places are called: name -> (squares, lines)
-TITLES = {
-    "market": (4, "ТОРГОВЫЙ РЯД"), "kindergarten": (3, "ДЕТСКИЙ САД"), "canteen": (3, "СТОЛОВАЯ"),
-    "library": (3, "БИБЛИОТЕКА"), "baths": (2, "БАНЯ"), "housing": (2, "ЖЭК"), "club": (4, "ДОМ КУЛЬТУРЫ"),
-    "services": (3, "ДОМ БЫТА"), "post": (2, "ПОЧТА"), "dormitory": (3, "ОБЩЕЖИТИЕ"),
-    "hospital": (4, "ПОЛИКЛИНИКА"), "school": (2, "ШКОЛА"), "police": (3, "ОТДЕЛЕНИЕ", "МИЛИЦИИ"),
-    "farm": (4, "АГРОКОМПЛЕКС"),
-}
+TITLES = {"farm": (2, "ФЕРМА")}
 # Beside doors, two squares wide: name -> lines
 PLATES = {
     "grocery": ("ГАСТРОНОМ",), "bakery": ("ХЛЕБ",), "butcher": ("МЯСО",), "produce": ("ОВОЩИ,", "ФРУКТЫ"),
-    "clothes": ("ОДЕЖДА",), "shoes": ("ОБУВЬ",), "household": ("ХОЗЯЙСТВЕН-", "НЫЕ ТОВАРЫ"),
+    "clothes": ("ОДЕЖДА",), "shoes": ("ОБУВЬ",), "household": ("ХОЗТОВАРЫ",),
     "tools": ("ИНСТРУМЕНТЫ",), "pharmacy": ("АПТЕКА",), "books": ("КНИГИ",), "toys": ("ИГРУШКИ",),
-    "electronics": ("ЭЛЕКТРО-", "ТОВАРЫ"), "fabrics": ("ТКАНИ",), "sport": ("СПОРТИВНЫЕ", "ТОВАРЫ"),
+    "electronics": ("ЭЛЕКТРО-", "ТОВАРЫ"), "fabrics": ("ТКАНИ",), "sport": ("СПОРТТОВАРЫ",),
     "cafe": ("БУФЕТ",), "commission": ("КОМИССИОН-", "НЫЙ МАГАЗИН"), "florist": ("ЦВЕТЫ",),
     "music": ("КУЛЬТТОВАРЫ",), "tobacco": ("ТАБАК",),
     "tailor": ("АТЕЛЬЕ",), "barber": ("ПАРИК-", "МАХЕРСКАЯ"), "cobbler": ("РЕМОНТ", "ОБУВИ"),
     "watches": ("РЕМОНТ", "ЧАСОВ"), "tvrepair": ("РЕМОНТ", "ТЕЛЕВИЗОРОВ"), "photo": ("ФОТОАТЕЛЬЕ",),
-    "bank": ("СБЕРЕГАТЕЛЬ-", "НАЯ КАССА"), "postoffice": ("ПОЧТА,", "ТЕЛЕГРАФ"),
+    "bank": ("СБЕРКАССА",), "postoffice": ("ПОЧТА,", "ТЕЛЕГРАФ"),
     "reception": ("РЕГИСТРАТУРА",), "emergency": ("ПРИЕМНЫЙ", "ПОКОЙ"), "xray": ("РЕНТГЕН",),
-    "laboratory": ("ЛАБОРАТОРИЯ",), "dentist": ("СТОМАТОЛОГ",), "surgery": ("ОПЕРАЦИОН-", "НАЯ"),
-    "morgue": ("МОРГ",), "treatment": ("ПРОЦЕДУР-", "НАЯ"), "doctor": ("ВРАЧ",), "ward": ("ПАЛАТА",),
-    "principal": ("ДИРЕКТОР",), "teachers": ("УЧИТЕЛЬСКАЯ",), "gym": ("СПОРТИВНЫЙ", "ЗАЛ"),
+    "laboratory": ("ЛАБОРАТОРИЯ",), "surgery": ("ОПЕРАЦИОН-", "НАЯ"),
+    "principal": ("ДИРЕКТОР",), "teachers": ("УЧИТЕЛЬСКАЯ",), "gym": ("СПОРТЗАЛ",),
     "assembly": ("АКТОВЫЙ", "ЗАЛ"), "chemistry": ("КАБИНЕТ", "ХИМИИ"), "workshop": ("МАСТЕРСКАЯ",),
     "cloakroom": ("ГАРДЕРОБ",), "duty": ("ДЕЖУРНАЯ", "ЧАСТЬ"), "detective": ("УГОЛОВНЫЙ", "РОЗЫСК"),
-    "armoury": ("ОРУЖЕЙНАЯ",), "cells": ("КАМЕРЫ",), "archive": ("АРХИВ",), "wc": ("ТУАЛЕТ",),
-    "kitchen": ("КУХНЯ",), "store": ("СКЛАД",), "staff": ("СЛУЖЕБНОЕ", "ПОМЕЩЕНИЕ"),
-    "passports": ("ПАСПОРТНЫЙ", "СТОЛ"), "chief": ("НАЧАЛЬНИК",), "briefing": ("КОМНАТА", "ИНСТРУКТАЖА"),
+    "armoury": ("ОРУЖЕЙНАЯ",), "cells": ("КАМЕРЫ",), "archive": ("АРХИВ",), "store": ("СКЛАД",),
+    "passports": ("ПАСПОРТНЫЙ", "СТОЛ"), "chief": ("НАЧАЛЬНИК",),
 }
 # The third one, khrusch_signs_03: a tileset holds no more than 512 tiles. The names of wings have tilesets of
 # their own
-MORE_TITLES = {
-    "defense": (4, "ПУНКТ ГРАЖДАНСКОЙ", "ОБОРОНЫ"), "rich": (4, "СПЕЦЖИЛФОНД"),
-    "offices": (3, "УПРАВЛЕНИЕ"), "bureau": (4, "ПРОЕКТНОЕ БЮРО"),
-}
 MORE_PLATES = {
-    "gasmasks": ("ВЫДАЧА", "ПРОТИВОГАЗОВ"), "suits": ("ЗАЩИТНАЯ", "ОДЕЖДА"),
-    "decon": ("САНИТАРНЫЙ", "ПРОПУСКНИК"), "medpost": ("МЕДПУНКТ",), "command": ("ШТАБ",),
-    "sirens": ("ПУЛЬТ", "ОПОВЕЩЕНИЯ"), "radioroom": ("УЗЕЛ СВЯЗИ",), "cdclass": ("УЧЕБНЫЙ", "КЛАСС"),
-    "dosimetry": ("ПОСТ", "ДОЗИМЕТРИИ"), "shelter": ("УБЕЖИЩЕ",), "waterstore": ("ЗАПАС", "ВОДЫ"),
-    "rations": ("СКЛАД ПРО-", "ДОВОЛЬСТВИЯ"), "filters": ("ВЕНТИЛЯ-", "ЦИОННАЯ"),
-    "generator": ("ДИЗЕЛЬНАЯ",), "rescue": ("АВАРИЙНОЕ", "ИМУЩЕСТВО"), "riotgear": ("СПЕЦ-", "СРЕДСТВА"),
+    "decon": ("САНПРО-", "ПУСКНИК"), "medpost": ("МЕДПУНКТ",), "command": ("ШТАБ",),
+    "sirens": ("СИРЕНА",), "radioroom": ("РАДИО",), "shelter": ("УБЕЖИЩЕ",), "filters": ("ВЕНТИЛЯЦИЯ",),
     "homeclub": ("КЛУБ", "ЖИЛЬЦОВ"), "redcorner": ("КРАСНЫЙ", "УГОЛОК"), "attendant": ("ДЕЖУРНАЯ", "ПО ЭТАЖУ"),
     "accounts": ("БУХГАЛТЕРИЯ",), "cashdesk": ("КАССА",), "personnel": ("ОТДЕЛ", "КАДРОВ"), "typists": ("МАШБЮРО",),
     "secretary": ("ПРИЕМНАЯ",), "meetings": ("ЗАЛ", "ЗАСЕДАНИЙ"), "drawingoffice": ("ЧЕРТЕЖНЫЙ", "ЗАЛ"),
     "engineer": ("ГЛАВНЫЙ", "ИНЖЕНЕР"), "copying": ("СВЕТОКОПИЯ",), "computing": ("МАШИННЫЙ", "ЗАЛ"),
-    "drawings": ("АРХИВ", "ЧЕРТЕЖЕЙ"), "models": ("МАКЕТНАЯ",), "street": ("УЛИЦА", "МИРА"),
+    "models": ("МАКЕТНАЯ",), "street": ("УЛИЦА", "МИРА"),
 }
 
 
-# The fourth, khrusch_signs_04: the power plant
-PLANT_TITLES = {"plant": (2, "ТЭЦ")}
-PLANT_PLATES = {
-    "boilers": ("КОТЕЛЬНЫЙ", "ЦЕХ"), "turbines": ("ТУРБИННЫЙ", "ЦЕХ"), "control": ("ЩИТ", "УПРАВЛЕНИЯ"),
-    "mills": ("УГОЛЬНЫЕ", "МЕЛЬНИЦЫ"), "coal": ("ТОПЛИВО-", "ПОДАЧА"), "deaerators": ("ДЕАЭРА-", "ТОРНАЯ"),
-    "switchroom": ("РАСПРЕД-", "УСТРОЙСТВО"), "relayroom": ("РЕЛЕЙНАЯ",), "batteryroom": ("АККУМУЛЯ-", "ТОРНАЯ"),
-    "machineshop": ("МЕХАНИЧЕСКАЯ", "МАСТЕРСКАЯ"), "weldshop": ("СВАРОЧНАЯ",), "compressors": ("КОМПРЕС-", "СОРНАЯ"),
-    "pumproom": ("НАСОСНАЯ",), "heaters": ("БОЙЛЕРНАЯ",), "instruments": ("РЕМОНТ", "ПРИБОРОВ"),
-    "chemfilters": ("ВОДО-", "ПОДГОТОВКА"), "reagents": ("СКЛАД", "РЕАГЕНТОВ"), "cablestore": ("СКЛАД", "КАБЕЛЯ"),
-    "dispatcher": ("ДИСПЕТЧЕР",), "shift": ("НАЧАЛЬНИК", "СМЕНЫ"), "danger": ("НЕ ВЛЕЗАЙ,", "УБЬЕТ"),
-    "helmet": ("РАБОТАТЬ", "В КАСКЕ"),
+# The fourth, khrusch_signs_04: the power plant and the sewing factory. Words that people there use themselves: they
+# work "в закройном", and what comes last is "утюжка"
+WORKS_PLATES = {
+    "boilers": ("КОТЛЫ",), "turbines": ("ТУРБИНЫ",), "control": ("ГЛАВНЫЙ", "ЩИТ"), "mills": ("МЕЛЬНИЦЫ",),
+    "coal": ("УГОЛЬ",), "relayroom": ("РЕЛЕЙНАЯ",), "batteryroom": ("АККУМУЛЯ-", "ТОРНАЯ"),
+    "weldshop": ("СВАРКА",), "compressors": ("КОМПРЕС-", "СОРНАЯ"), "pumproom": ("НАСОСНАЯ",),
+    "heaters": ("БОЙЛЕРНАЯ",), "dispatcher": ("ДИСПЕТЧЕР",), "shift": ("НАЧАЛЬНИК", "СМЕНЫ"),
+    "danger": ("НЕ ВЛЕЗАЙ,", "УБЬЕТ"), "helmet": ("НАДЕНЬ", "КАСКУ"),
+    "sewinghall": ("ШВЕЙНЫЙ", "ЦЕХ"), "cutting": ("ЗАКРОЙНЫЙ", "ЦЕХ"), "ironing": ("УТЮЖКА",),
+    "patterns": ("ЛЕКАЛЬНАЯ",), "goods": ("СКЛАД", "ПРОДУКЦИИ"), "dispatch": ("ЭКСПЕДИЦИЯ",),
+    "showroom": ("ЗАЛ", "ОБРАЗЦОВ"), "changing": ("РАЗДЕВАЛКА",), "dining": ("СТОЛОВАЯ",),
+    "management": ("ДИРЕКЦИЯ",), "keep clear": ("ПРОХОД НЕ", "ЗАГРОМОЖДАТЬ"), "iron off": ("УХОДЯ,", "ВЫКЛЮЧИ УТЮГ"),
 }
 
 
+# In stair halls, beside the gate of a wing: what is behind it on this floor. Not inside, where people know (Pavel,
+# Dec 30). Two squares wide, over the light switches
+GATES = {
+    "hospital": ("ПОЛИКЛИНИКА",), "school": ("ШКОЛА",), "police": ("МИЛИЦИЯ",), "defense": ("ПУНКТ ГО",),
+    "market": ("ТОРГОВЫЙ", "РЯД"), "kindergarten": ("ДЕТСКИЙ", "САД"), "canteen": ("СТОЛОВАЯ",),
+    "library": ("БИБЛИОТЕКА",), "baths": ("БАНЯ",), "housing": ("ЖЭК",), "club": ("ДОМ", "КУЛЬТУРЫ"),
+    "services": ("ДОМ БЫТА",), "post": ("ПОЧТА",), "dormitory": ("ОБЩЕЖИТИЕ",), "rich": ("СПЕЦЖИЛФОНД",),
+    "offices": ("УПРАВЛЕНИЕ",), "bureau": ("ПРОЕКТНОЕ", "БЮРО"), "factory": ("ЗАВОД",),
+    "sewing": ("ШВЕЙНАЯ", "ФАБРИКА"), "plant": ("ТЭЦ",),
+}
 # On maps and on the walls of corridors elsewhere: what there is, and in which wing (_pointers)
 WAYS_TO = {
     "hospital": "ПОЛИКЛИНИКА", "police": "МИЛИЦИЯ", "defense": "ПУНКТ ГО", "school": "ШКОЛА",
     "market": "ТОРГОВЫЙ РЯД", "kindergarten": "ДЕТСКИЙ САД", "canteen": "СТОЛОВАЯ", "library": "БИБЛИОТЕКА",
     "baths": "БАНЯ", "housing": "ЖЭК", "club": "ДОМ КУЛЬТУРЫ", "services": "ДОМ БЫТА", "post": "ПОЧТА",
-    "dormitory": "ОБЩЕЖИТИЕ", "farm": "АГРОКОМПЛЕКС", "factory": "ЗАВОД", "sewing": "ШВЕЙНАЯ ФАБРИКА",
+    "dormitory": "ОБЩЕЖИТИЕ", "farm": "ФЕРМА", "factory": "ЗАВОД", "sewing": "ШВЕЙНАЯ ФАБРИКА",
     "rich": "СПЕЦЖИЛФОНД", "offices": "УПРАВЛЕНИЕ", "bureau": "ПРОЕКТНОЕ БЮРО", "plant": "ТЭЦ",
 }
 
@@ -362,12 +354,15 @@ def _floor(letter):
                                28 / max(1, WIDTHS.get(letter, 1)), 0, 8.4, fit=True)
 
 
+ROOM = 12                        # pixels between words and the edges of their squares
+
+
 def _notice(lines, squares=2, top=121, height=14.5, step=19, width=10.5, stroke=2.9):
     top += 8 * (len(lines) > 2)
 
     def paint(p):
         gap = 0.83 * stroke
-        w = min(width, min((SPAN * squares - 10 - gap * (len(line) - 1)) / text_width(line, 1, 0)
+        w = min(width, min((SPAN * squares - 2 * ROOM - gap * (len(line) - 1)) / text_width(line, 1, 0)
                            for line in lines))
         for i, line in enumerate(lines):
             p.text(line, SPAN * squares / 2, top - step * i, height, w, gap, stroke)
@@ -432,6 +427,13 @@ def _title(squares, *lines):
     return _notice(lines, squares, top=108, height=30, width=22, stroke=5)
 
 
+def _gate(*lines):
+    """What is behind a gate, higher on the wall than a light switch."""
+    if len(lines) > 1:
+        return _notice(lines, top=157, height=17, step=22.5, width=13, stroke=3.2)
+    return _notice(lines, top=138, height=24, width=17, stroke=4)
+
+
 def _plates(titles, plates):
     out = {f"title {name}": _title(*spec) for name, spec in titles.items()}
     out.update((name, _notice(lines, height=16.5, step=22, width=12.5)) for name, lines in plates.items())
@@ -443,24 +445,24 @@ def plates():
     return {**_plates(TITLES, PLATES), **_pointers()}
 
 
-def plant_plates():
-    return _plates(PLANT_TITLES, PLANT_PLATES)
+def works_plates():
+    return _plates({}, WORKS_PLATES)
 
 
 def more_plates():
     """... of the third."""
-    return _plates(MORE_TITLES, MORE_PLATES)
+    return _plates({}, MORE_PLATES)
 
 
-# A pointer is put together on two squares: what there is over the address, "ХРУС-380 В". The letters of
-# the address are on its first square, the number and the floor on the second
+# A pointer is put together on two squares: what there is over the address, "ХРУС 380 В", both in the middle. The
+# letters of the address are on its first square, the number and the floor on the second
 POINTER_T, ADDRESS_T, POINTER_AT = 127, 104, 6
 
 
 def _pointer_painters():
     def words(text):
-        size = min(12.5, (2 * SPAN - 12 - 2.6 * (len(text) - 1)) / text_width(text, 1, 0))
-        return lambda p: p.text(text, POINTER_AT, POINTER_T, 16.5, size, 2.6, 3.1, align="left")
+        size = min(12.5, (2 * SPAN - 1.5 * ROOM - 2.6 * (len(text) - 1)) / text_width(text, 1, 0))
+        return lambda p: p.text(text, SPAN, POINTER_T, 16.5, size, 2.6, 3.1)
 
     def address(text, at):
         return lambda p: p.text(text, at, ADDRESS_T, 15.5, 9.4, 2.4, 2.8, align="left")
@@ -502,6 +504,8 @@ def signs():
         out[f"flat {n}"] = 1, lambda p, n=n: p.text(f"{n:02d}", 25.5, 118, 19, 12, 2.8, 3.4)
     for ch in FLOORS:
         out[f"floor {ch}"] = _floor(ch)
+        out[f"wide floor {ch}"] = 2, lambda p, ch=ch: p.text(ch, SPAN, CODE_T, 2 * CODE_H + CODE_GAP,
+                                                             30 / max(1, WIDTHS.get(ch, 1)), 0, 8.8, fit=True)
         out[f"flat on {ch}"] = 1, lambda p, ch=ch: p.text(ch, 51, 118, 19, 12, 0, 3.4)
     for side in ("left", "right"):
         out[f"arrow {side}"] = _arrow(side)
@@ -515,8 +519,8 @@ def signs():
 # ---------------------------------------------------------------------------------------
 # In the block that never ends only stair halls have names, one step per courtyard, and they are put together from
 # single letters and digits. The map files have blank ones where they belong, and ProjectKhrusch_Names.lua paints
-# them. All of a name is on one square: letters over numbers. In corridors there is an arrow in place of the line that
-# is the same at both ends
+# them. A name is in the middle of two squares: letters over numbers. In corridors there is an arrow in place of the
+# line that is the same at both ends
 # ---------------------------------------------------------------------------------------
 BLANK = "*"
 LETTERS, DIGITS = ALPHABET + BLANK, "0123456789" + BLANK
@@ -533,16 +537,22 @@ def _slot(ch, centre, bottom, height, width, widest, stroke):
 
 
 def halls():
-    """The big ones: 4 letters and 3 digits, each at its place, and arrows."""
-    out = {f"letter {k} {ch}": _slot(ch, 8.6 + 15.6 * k, CODE_T + CODE_H + CODE_GAP, CODE_H, 11.8, 14.6, 3.5)
+    """The big ones: 4 letters and 3 digits, each at its place, and arrows. They stand in the middle of two squares, so
+    the second digit and the arrows lie half on either. Letters 0 and 1 are on the left square, 2 and 3 on the right
+    one, and so are the digits' places: the first digit, the second, again the second, the third."""
+    apart = 23
+    out = {f"letter {k} {ch}": _slot(ch, SPAN + (k - 1.5) * apart - SPAN * (k // 2), CODE_T + CODE_H + CODE_GAP, CODE_H,
+                                     16.2, 21, 4.4)
            for k in range(4) for ch in LETTERS}
-    out.update({f"digit {k} {ch}": _slot(ch, 13 + 19 * k, CODE_T, CODE_H, 15, 15, 4)
-                for k in range(3) for ch in DIGITS})
+    out.update({f"digit {k} {ch}": _slot(ch, SPAN + (at - 1) * apart - SPAN * (k // 2), CODE_T, CODE_H, 17, 17, 4.6)
+                for k, at in enumerate((0, 1, 1, 2)) for ch in DIGITS})
     for line, t in (("low", CODE_T + CODE_H / 2), ("high", CODE_T + 1.5 * CODE_H + CODE_GAP)):
-        for side, a, k in (("left", 13, 9), ("right", 51, -9)):
-            out[f"way {side} {line}"] = 1, lambda p, a=a, k=k, t=t: (
-                p.shape([[(a + 4.2 * k, t), (a + 1.5 * k, t)]], 4.6),
-                p.shape([[(a + k, t + 9), (a, t), (a + k, t - 9)]], 4.6, [[(a - k, t), (a + 2 * k, t)]], 1.9))
+        for side, tip, k in (("left", SPAN - 23, 10), ("right", SPAN + 23, -10)):
+            for q in (0, 1):
+                a = tip - SPAN * q
+                out[f"way {side} {line} {q}"] = 1, lambda p, a=a, k=k, t=t: (
+                    p.shape([[(a + 4.6 * k, t), (a + 1.5 * k, t)]], 5),
+                    p.shape([[(a + k, t + 10), (a, t), (a + k, t - 10)]], 5, [[(a - k, t), (a + 2 * k, t)]], 2.1))
     return out
 
 
@@ -556,11 +566,16 @@ def small_halls():
     return out
 
 
+def gates():
+    """First the blank one that the map files have. ProjectKhrusch_Names.lua knows what belongs there."""
+    return {f"gate {BLANK}": (2, lambda p: None), **{f"gate {name}": _gate(*lines) for name, lines in GATES.items()}}
+
+
 SHEETS = (("khrusch_signs_01", 14, signs), ("khrusch_signs_02", 16, plates), ("khrusch_signs_03", 19, more_plates),
           ("khrusch_names_01", 21, rows("left")), ("khrusch_names_02", 22, rows("right")),
           ("khrusch_names_03", 23, columns("left")), ("khrusch_names_04", 24, columns("right")),
-          ("khrusch_names_05", 25, addresses), ("khrusch_signs_04", 33, plant_plates),
-          ("khrusch_names_06", 34, halls), ("khrusch_names_07", 35, small_halls))
+          ("khrusch_names_05", 25, addresses), ("khrusch_signs_04", 33, works_plates),
+          ("khrusch_names_06", 34, halls), ("khrusch_names_07", 35, small_halls), ("khrusch_signs_05", 44, gates))
 COLOURS = dict.fromkeys(SCRAWLS, COAL)       # everything else is in PAINT
 
 

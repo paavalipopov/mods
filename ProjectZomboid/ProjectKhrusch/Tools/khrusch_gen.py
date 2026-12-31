@@ -408,9 +408,9 @@ def roof_booth(f, level, x0, y0, R, wings=None):
     f.fill(R["booth"], hx, hy, 5, 5)
     stair_core(f, level, level, hx, hy, R)
     f.door(hx + 2, hy + 5, "N", tile=kit.DOOR_SERVICE, frame=kit.FRAME_DARK)
-    f.furniture(kit.EMERGENCY_LAMP, "W", hx, hy + 3)
+    f.furniture(kit.EMERGENCY_LAMP, "W", hx, hy + 1)
     f.furniture(kit.EMERGENCY_LAMP, "N", hx + 3, hy)
-    f.furniture(kit.LIGHT_SWITCH, "W", hx, hy + 4)
+    f.furniture(kit.LIGHT_SWITCH, "W", hx, hy + 3)
     f.furniture(kit.FOOT_GRATE, "S", hx + 2, hy + 4)
     f.furniture(kit.SIGNS["no entry"], "N", hx + 1, hy)
     for way, side, wall, x, y in (("W", "left", "N", hx, hy + 5), ("E", "right", "N", hx + 3, hy + 5),
@@ -418,8 +418,8 @@ def roof_booth(f, level, x0, y0, R, wings=None):
         if wings and wings.get(way) and BLANK not in wings[way]:
             way_sign(lambda item, sq: f.furniture(item, wall, *sq), (x, y), wings[way], side)
     if wings and any(BLANK in name for name in wings.values()):
-        for wall, at in (("N", (hx, hy + 5)), ("W", (hx + 5, hy + 4))):
-            hall_name(lambda item, sq: f.furniture(item, wall, *sq), at)
+        hall_name(f, "N", hx, hy + 5)
+        hall_name(f, "W", hx + 5, hy + 3)
 
 
 def crossing_hall(f, x0, y0, R):
@@ -499,7 +499,7 @@ SERVICES = {"laundry": laundry, "rubbish": rubbish, "storage": storage,
 # and a light switch on the wall we see
 HALL_LAMPS = ((5, 4, "W"), (9, 0, "E"), (2, 5, "N"), (4, 9, "S"),
               (12, 5, "N"), (10, 9, "S"), (5, 10, "W"), (9, 13, "E"))
-HALL_SWITCHES = ((6, 0, "N"), (1, 5, "N"), (14, 5, "N"), (5, 14, "W"))
+HALL_SWITCHES = ((6, 0, "N"), (1, 5, "N"), (13, 5, "N"), (5, 13, "W"))
 
 
 # What is painted on those walls: in every arm the name of the wing behind its gate (the north-west one of its
@@ -507,7 +507,12 @@ HALL_SWITCHES = ((6, 0, "N"), (1, 5, "N"), (14, 5, "N"), (5, 14, "W"))
 # the doors in the north and south arms
 HALL_NAMES = {"N": (5, 0, "W", "left"), "W": (3, 5, "N", "left"), "E": (10, 5, "N", "left"),
               "S": (5, 13, "W", "right")}
-OWN_NAMES = "NW"                                # the arms with the name of the stair hall itself, if it has one
+# If the stair hall itself has a name (in the block that never ends), it is in these arms, and the floor's letter in
+# this one
+OWN_NAMES, FLOOR_AT = "NW", "E"
+# And beside every gate it says what is behind it, over the light switches if there are any. Two squares, from
+# the north-west one on. The map files have a blank sign there: only the game knows which wings meet at a stair hall
+GATE_SIGNS = ((0, 5, "W"), (5, 0, "N"), (13, 5, "N"), (5, 13, "W"))
 HALL_LABELS = ((0, 5, 3), (2, 5, 10))            # corner (0 NW, 2 SW) and the square of its label
 
 
@@ -531,18 +536,25 @@ def crossing(f, level, top_level, x0, y0, R,
             (5, k, "W") for k in (*range(5), *range(10, 15))]:
         f.furniture(kit.STEELWORK["conduit to a lamp" if (lx, ly) in lamps else "conduit"], d,
                     x0 + lx, y0 + ly)
-    if rng and level == 1 and rng.random() < P_HALL_SCRAWL:
-        f.furniture(kit.SIGNS["scrawl"], "N", x0 + 13, y0 + 5)      # right of the lamp
+    if rng and level == 1 and rng.random() < P_HALL_SCRAWL:         # beside the gate in the west
+        f.furniture(kit.SIGNS["scrawl"], "W", x0, y0 + 8)
     elif rng and rng.random() < P_HALL_POSTER:
-        f.furniture(kit.POSTERS["poster shelter"], "N", x0 + 13, y0 + 5)
+        f.furniture(kit.POSTERS["poster shelter"], "W", x0, y0 + 8)
     for corner, lx, ly in HALL_LABELS:
-        f.furniture(kit.SIGNS[corners[corner]], "W", x0 + lx, y0 + ly)
-    if wings is not None:
+        if corners[corner] in kit.SIGNS:
+            f.furniture(kit.SIGNS[corners[corner]], "W", x0 + lx, y0 + ly)
+    if wings and any(BLANK in name for name in wings.values()):
+        for lx, ly, d in GATE_SIGNS:
+            f.furniture(kit.SIGNS[f"gate {BLANK}"], d, x0 + lx, y0 + ly)
+        for way in OWN_NAMES + FLOOR_AT:
+            lx, ly, d, _ = HALL_NAMES[way]
+            if way in OWN_NAMES:
+                hall_name(f, d, x0 + lx, y0 + ly)
+            else:
+                f.furniture(kit.SIGNS[f"wide floor {floor_letter(level)}"], d, x0 + lx, y0 + ly)
+    elif wings is not None:
         for way, (lx, ly, d, side) in HALL_NAMES.items():
-            if BLANK in (wings.get(way) or ()):
-                if way in OWN_NAMES:
-                    hall_name(lambda item, sq: f.furniture(item, d, *sq), (x0 + lx, y0 + ly + (d == "W")))
-            elif wings.get(way):
+            if wings.get(way):
                 wing_name(lambda item, sq: f.furniture(item, d, *sq), (x0 + lx, y0 + ly), wings[way], side)
             if side == "left":                       # the square on the right: east or north
                 f.furniture(kit.SIGNS[f"floor {floor_letter(level)}"], d, x0 + lx + (d == "N"),
@@ -577,11 +589,11 @@ SWITCHES = (1, 15, 33, 46)       # light switches along a corridor, on the wall 
 # same place on every floor; notices, two squares wide, change from floor to floor
 PIPES, CABINETS, VENTS = (5, 19, 34, 42), (13, 28, 40), (9, 21, 37)
 NOTICES, POSTERS = (7, 26, 35), (6, 14, 20, 29, 41, 43)
-SAYINGS = ("doors", "quiet", "smoking", "litter", "clean")
-P_FEET = 0.5                     # how often the ground floor asks to wipe one's feet
+SAYINGS, P_SAYING = ("doors", "quiet", "smoking", "litter"), 0.4       # one of them now and then
+P_FEET = 0.25                    # how often the ground floor asks to wipe one's feet
 # On floor Б, where the stairs no longer lead down, somebody has left a word here and there
 P_SCRAWL, P_HALL_SCRAWL = 0.05, 0.12
-P_POSTER, P_HALL_POSTER = 0.08, 0.15        # the poster about the shelter, in a corridor and in a stair hall
+P_POSTER, P_HALL_POSTER = 0.05, 0.1         # the poster about the shelter, in a corridor and in a stair hall
 
 
 def wing(f, level, x0, y0, R, flat_rooms, seed="wing", vertical=False, stories=None, bars=False,
@@ -665,7 +677,7 @@ def corridor_wall(w, level, seed, has_passage, pointer=None, alike=None):
             put(kit.SIGNS[f"to column {column}"], second)
             if floor is not None:
                 put(kit.SIGNS[f"to floor {floor_letter(floor)}"], second)
-    says = rng.sample(SAYINGS, rng.choice((0, 1, 1, 2)))
+    says = rng.sample(SAYINGS, int(rng.random() < P_SAYING))
     if level == 0 and rng.random() < P_FEET:
         says.insert(0, "feet")
     elif level == 1 and rng.random() < P_SCRAWL:
@@ -685,20 +697,18 @@ def corridor_names(p, y, name, level, against="N", inset=0):
 def corridor_name(p, y, name, level, x, against="N"):
     """... at one of them, on the two squares from local (x, y) on. With the floor's letter, but not at the end
     that local x counts from: a light switch is there. Local x has to run east or south.
-    In the block that never ends (tile_signs.LATER) the name of the stair hall at this end instead, on the square
-    nearest to it: only the part that changes along the corridor, with an arrow."""
+    In the block that never ends (tile_signs.LATER) the name of the stair hall at this end instead: only the part that
+    changes along the corridor, with an arrow. The numbers of the flats have the floor's letter."""
     west, far = p.side(against) == "W", x > p.w / 2
 
     def put(item, at):
         p.furniture(item, against, at, y)
     if BLANK in name:
-        at = x + far
-        for k in range(4 if west else 3):
-            put(kit.SIGNS[f"{'letter' if west else 'digit'} {k} {BLANK}"], at)
-        # North is to the right on a west wall
-        put(kit.SIGNS[f"way {'right' if far != west else 'left'} {'low' if west else 'high'}"], at)
-        if far:
-            put(kit.SIGNS[f"floor {floor_letter(level)}"], x)
+        # The left square of a west wall is the southern one, and north is to the right
+        for q, at in enumerate((x + 1, x) if west else (x, x + 1)):
+            for k in (2 * q, 2 * q + 1):
+                put(kit.SIGNS[f"{'letter' if west else 'digit'} {k} {BLANK}"], at)
+            put(kit.SIGNS[f"way {'right' if far != west else 'left'} {'low' if west else 'high'} {q}"], at)
         return
     # The left end of a north wall is in the west, and that of a west wall in the south
     wing_name(put, x, name, "right" if west and not far else "left")
@@ -718,10 +728,13 @@ def wing_name(put, at, name, side="left"):
     put(kit.SIGNS[f"column {column} {side}"], at)
 
 
-def hall_name(put, at):
-    """Where the name of a stair hall goes in the block that never ends, on one square."""
-    for sign in [f"letter {k}" for k in range(4)] + [f"digit {k}" for k in range(3)]:
-        put(kit.SIGNS[f"{sign} {BLANK}"], at)
+def hall_name(f, wall, x, y):
+    """Where the name of a stair hall goes in the block that never ends: on two squares of a north or west wall, from
+    their north-west one on."""
+    for q, at in enumerate(((x, y), (x + 1, y)) if wall == "N" else ((x, y + 1), (x, y))):
+        for k in (2 * q, 2 * q + 1):
+            for sign in ("letter", "digit"):
+                f.furniture(kit.SIGNS[f"{sign} {k} {BLANK}"], wall, *at)
 
 
 def way_sign(put, at, name, side):
