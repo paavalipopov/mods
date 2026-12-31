@@ -1,8 +1,8 @@
 -- ProjectKhrusch: a small window for trying things out, as long as the mod is being made.
 --
 -- It lists every kind of place in the block. A click goes to one of them, the next click to the next one. "Back" goes
--- to where the first jump began. There are boxes to tick, and buttons for gear, lamps, zombies and for what a
--- mannequin's touch does. Left alone, the window folds up to its title. The sandbox option TestWindow takes it away.
+-- to where the first jump began. There are boxes to tick, and buttons for gear, lamps, zombies, hot and cold floors, and
+-- for what a mannequin's touch does. Left alone, the window folds up to its title. The sandbox option TestWindow takes it away.
 --
 -- The game has cheats of its own, but it ignores them unless it was started with -debug. So this heals the player all
 -- the time, and it makes the zombies around him "useless", which is what the game calls those that do nothing at all.
@@ -292,7 +292,7 @@ local function open()
     for _, start in ipairs(ProjectKhruschBox and ProjectKhruschBox.starts or {}) do
         w = math.max(w, getTextManager():MeasureStringX(FONT, start.name .. ", 88 of 88") + 48)
     end
-    window = ISKhruschTest:new(90, 12, w, 520)
+    window = ISKhruschTest:new(90, 12, w, math.min(660, getCore():getScreenHeight() - 24))
     window:initialise()
     window:addToUIManager()
     window:setTitle(getText("IGUI_KhruschTest_Title"))
