@@ -41,6 +41,7 @@ local NAMES = 62                -- and that of one room of every kind, while a w
 local REACH = 192               -- squares: how far the block reaches around everybody, at least half of that
 local DATA = "ProjectKhrusch_Land"
 local MARK = "KhruschNew"       -- on the first square of a piece where nobody has been yet
+local THERE = "there"
 local CORNER = (math.floor((math.max(Box.x, Box.y) + Box.n * M) / CELL) + 9) * CELL / C      -- the first piece printed,
                                 -- from west to east and from north to south: eight cells beyond the box. In a cell
                                 -- close to the box, the game looks for the trees of the box, and stops with an error
@@ -53,7 +54,7 @@ local function key(a, b) return a * 100000 + b end
 local function log(text, ...) print("ProjectKhrusch: " .. string.format(text, ...)) end
 
 -- What it did, and the milliseconds of each kind of step (for tests)
-ProjectKhruschPrinter = { held = 0, broken = 0, opened = 0 }
+ProjectKhruschPrinter = { held = 0, broken = 0, opened = 0, clashes = 0, mended = 0 }
 local S = ProjectKhruschPrinter
 local function count(what, started)
     local t = S[what] or { n = 0, ms = 0, worst = 0 }
@@ -69,7 +70,8 @@ function S.text()
             list[#list + 1] = string.format("%s %d (%.1f ms, worst %d)", what, t.n, t.ms / max(1, t.n), t.worst)
         end
     end
-    return table.concat(list, ", ") .. "; held " .. S.held .. ", broken " .. S.broken
+    return table.concat(list, ", ") .. "; held " .. S.held .. ", broken " .. S.broken .. ", clashes " .. S.clashes
+        .. ", mended " .. S.mended
 end
 
 -- ---------------------------------------------------------------------------------------
@@ -357,7 +359,7 @@ end
 -- ---------------------------------------------------------------------------------------
 -- Pieces
 -- ---------------------------------------------------------------------------------------
-local done = {}                 -- pieces of the world that are in the save
+local done = {}                 -- pieces of the world that are in the save. THERE: from an earlier session, not looked at yet
 local ready = {}                -- those whose rooms are there as well
 local kept = {}                 -- pieces of the box that are, and when they got there
 local warm, cool = {}, {}       -- pieces of the box in memory, ready to be written. The cool ones go next
@@ -372,6 +374,16 @@ end
 local isTall = {}               -- modules of the map files with a chimney
 for _, at in ipairs(ProjectKhruschPlants) do isTall[floor(at[1] / M) * 1000 + floor(at[2] / M)] = true end
 
+-- If the game reads a piece at the same time after all, there is nothing in this one. The game writes the error to
+-- console.txt, and the script goes on. So look before using it
+local function clashed(chunk)
+    if chunk:getGridSquare(0, 0, 0) then return false end
+    S.clashes = S.clashes + 1
+    local till = now() + 5                      -- let the game finish
+    while now() < till do end
+    return true
+end
+
 -- Reads a piece of the box from the map files and keeps it in the save. Its containers are empty and unexplored:
 -- the game fills them when somebody opens one
 local function keep(sx, sy)
@@ -384,6 +396,7 @@ local function keep(sx, sy)
     chunk:assignLoadID()
     chunk:setMinMaxLevel(0, isTall[floor(sx * C / M) * 1000 + floor(sy * C / M)] and Box.tallest - 1 or 7)
     chunk:LoadChunk(sx, sy, nil)
+    if clashed(chunk) then return end
     chunk:getGridSquare(0, 0, 0):getModData()[MARK] = true
     chunk:Save(false)
     kept[key(sx, sy)] = now()
@@ -412,6 +425,7 @@ local function heat(sx, sy)
     local chunk = IsoChunk.new(getCell())
     chunk:assignLoadID()
     chunk:LoadFromBuffer(sx, sy, data)              -- after that it stands at its end, as writing needs it
+    if clashed(chunk) then return end
     remember(key(sx, sy), data)
     count("warm", started)
 end
@@ -426,9 +440,19 @@ end
 local function isDone(px, py)
     local k = key(px, py)
     if ready[k] then return true end
-    if done[k] == nil then done[k] = IsoChunk.FileExists(px, py) end
-    ready[k] = done[k] and not unbuilt(floor(px / PIECES), floor(py / PIECES)) or nil
+    if done[k] == nil then done[k] = IsoChunk.FileExists(px, py) and THERE end
+    ready[k] = done[k] == true and not unbuilt(floor(px / PIECES), floor(py / PIECES)) or nil
     return ready[k]
+end
+
+-- Until version 0.5, clashes left empty files. The game can't read them, and there would be a hole in the building
+local function check(px, py)
+    local good = IsoChunk.validateByteBufferHeader(IsoChunk.SafeRead(px, py, nil)) == true
+    done[key(px, py)] = good
+    if not good then
+        S.mended = S.mended + 1
+        log("the piece at %d, %d was empty and is made again", px * C, py * C)
+    end
 end
 
 -- One step towards a piece of the world. Returns true when there is nothing left to do, false when it has to wait.
@@ -441,6 +465,7 @@ local function step(px, py, calm, hurry)
         return
     end
     if isDone(px, py) then return true end
+    if done[key(px, py)] == THERE then return check(px, py) end
     local sx, sy = source(px, py)
     local k = key(sx, sy)
     local data = recall(k)
@@ -482,18 +507,24 @@ local function allRead()
     return true
 end
 
--- Is the game's loader at rest? It is when no piece is missing around anybody, or when it has read the missing ones
--- since the last frame at the latest. It gets new work only when somebody comes to another piece, and that doesn't
--- happen while a script runs
-local function resting()
-    local missing = false
+-- Has the area moved that the game loads around somebody? This has to be asked in every frame: whoever steps over the
+-- line between two pieces and right back again leaves the area as it was, but the game reads two rows for it
+local function watch()
     for n = 0, getNumActivePlayers() - 1 do
         local map = getCell():getChunkMap(n)
         local x, y, m = map:getWorldXMin(), map:getWorldYMin(), maps[n]
-        if not m or m[1] ~= x or m[2] ~= y then
-            m = { x, y, false }
-            maps[n], maps.read = m, 0
-        end
+        if not m or m[1] ~= x or m[2] ~= y then maps[n], maps.read = { x, y, false }, 0 end
+    end
+end
+
+-- Is the game's loader at rest? It is when no piece is missing around anybody, or when it has read the missing ones
+-- since the last frame at the latest. It gets new work only when the area moves, and that doesn't happen while a script
+-- runs
+local function resting()
+    if getNumActivePlayers() == 0 then return allRead() end
+    local missing = false
+    for n = 0, getNumActivePlayers() - 1 do
+        local map, m = getCell():getChunkMap(n), maps[n]
         if not m[3] then
             local wide = floor(map:getWidthInTiles() / C)
             m[3] = true
@@ -606,6 +637,7 @@ end
 -- virus scanner is through with the first
 function ProjectKhruschPrintAround(x, y)
     local started, w, calm = now(), { floor(x / C), floor(y / C) }, true
+    while active and not allRead() and now() - started < 5000 do end    -- the game may be reading something just now
     for pass = 1, 2 do
         for r = 0, HALF + AHEAD do
             ring(w, r, function(px, py)
@@ -616,6 +648,7 @@ function ProjectKhruschPrintAround(x, y)
                         mx, my = unbuilt(floor(px / PIECES), floor(py / PIECES))
                     end
                     local sx, sy = source(px, py)
+                    if not isDone(px, py) and done[key(px, py)] == THERE then check(px, py) end
                     if not isDone(px, py) and not kept[key(sx, sy)] then keep(sx, sy) end
                 else
                     while not step(px, py, calm, true) do end
@@ -684,7 +717,33 @@ local function keepInside(player)
     end
 end
 
--- Goes through a list until the time is up. Returns true if nothing on it is left to do
+-- A piece that the game couldn't read is missing for good. It is written again, for the next time that somebody comes
+-- near. Pieces that have been read aren't in the world at once, so it has to be missing three times in a row
+local holes = {}                -- piece -> how often
+local function mend()
+    local found, read = {}, allRead()
+    for n = 0, getNumActivePlayers() - 1 do
+        local map, m = getCell():getChunkMap(n), maps[n]
+        local wide = read and not m[3] and floor(map:getWidthInTiles() / C) or 0
+        for i = 0, wide - 1 do
+            for j = 0, wide - 1 do
+                if not map:getChunk(i, j) then
+                    local px, py = m[1] + i, m[2] + j
+                    local k = key(px, py)
+                    found[k] = (holes[k] or 0) + 1
+                    if found[k] == 3 then
+                        done[k], ready[k], S.broken = false, nil, S.broken + 1
+                        near[#near + 1] = { px, py }
+                        log("the game couldn't read the piece at %d, %d. It is made again", px * C, py * C)
+                    end
+                end
+            end
+        end
+    end
+    holes = found
+end
+
+-- Goes through a list until the time is up. Returns what is left of it
 local function work(list, calm, until_, hurry)
     local left = 0
     for i = 1, #list do
@@ -732,7 +791,9 @@ local beat = 0
 local function tick()
     if not active then return end
     local started = now()
+    watch()
     beat = beat + 1
+    if beat % 300 == 0 then mend() end
     if guest and #near == 0 then
         local f = guest
         guest = nil
