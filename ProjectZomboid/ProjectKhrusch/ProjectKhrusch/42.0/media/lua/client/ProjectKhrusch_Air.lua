@@ -16,7 +16,7 @@ local M, HALL = 64, 15                  -- squares: a part of the block, and its
 
 local CHANCE = { 15, 30, 50 }           -- percent of the parts with one strange floor, with some, with nothing else
 local HEAT, REACH, STEP = 60, 20, 5     -- the heat source: how hot, how far it reaches, and when it follows him
-local COLDEST, CLOTHES = 24, 6          -- what draws at a naked body, and how much each step of insulation helps
+local COLDEST, CLOTHES = 20, 7          -- what draws at a naked body, and how much each step of insulation helps
 local DRAW = 0.02 / 24                  -- the share of the difference that goes in a second of the game's time
 local AGAIN = 300000                    -- milliseconds until he says it again
 

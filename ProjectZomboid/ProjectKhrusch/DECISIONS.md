@@ -184,7 +184,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 ### 054 How much memory the block takes (Dec 31)
 
 - **Measured** on a walk of 4,000 squares: 1,624 MB at the start, 1,774 after 1,000 squares, 1,928 after 2,000, then no more (1,948 and 1,926). So nothing piles up.
-- **But** the game may only use 3,072 MB by default. The rest fills up with what is thrown away again, 81 to 91 % while one walks, and Java cleans up all the time: 2 seconds for a small round, 10 for a big one. The game goes on meanwhile, but if the memory runs out before a round is done, everything stops. That didn't happen on the walk; the long pauses had another cause (055).
+- **But** the game may only use 3,072 MB by default. The rest fills up with what is thrown away again, 81 to 91 % while one walks, and Java cleans up all the time: 2 seconds for a small round, 10 for a big one. The game goes on meanwhile, but if the memory runs out before a round is done, everything stops. That didn't happen on any walk. On the laptop, though, frames of 0.25 to 0.5 s come in a row when a big round begins. The longest pauses had another cause (055).
 - **For players** with 16 GB or more: in `ProjectZomboid64.json`, beside the game's exe, change `-Xmx3072m` to `-Xmx6144m`.
 
 ### 055 One animal of each kind behind the loading screen (Dec 31)
@@ -375,7 +375,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Wanted** (Pavel, Dec 30): extreme temperatures as another effect of strangeness.
 - **Decided:** in 15, 30 or 50 percent of the parts with strange floors (by the three steps of 042), one floor of one wing is hot or freezing. The player says so once when he comes in, and nothing on the walls shows it.
 - **Hot:** a heat source of 60 degrees makes 53 degrees in its room, and nothing in the next one. So the script moves one along with the player.
-- **Cold:** a heat source can't cool, and the game keeps every room at 22 degrees as long as there is power, whatever the weather is. So the script lowers the temperature of the player's body instead (`CharacterStat.TEMPERATURE`; the game takes over what one sets there), the less the better he is dressed.
+- **Cold:** a heat source can't cool, and the game keeps every room at 22 degrees as long as there is power, whatever the weather is. So the script lowers the temperature of the player's body instead (`CharacterStat.TEMPERATURE`; the game takes over what one sets there), the less the better he is dressed. After a minute somebody naked has 33.5 degrees, in a T-shirt 35, in warm clothes 36, and in winter clothes nothing happens.
 - **Instead of:** switching the power off while he is on such a floor. That works too, but then it is off in the whole world.
 
 ### 019 A script holds the fog (Dec 20)
