@@ -2,7 +2,8 @@
 --
 -- They are real animals of the game, and there are some 80 of them. They sit in rings around a dummy under a lamp and
 -- look at it. Whoever comes near breaks it up: the closest one runs first, and the others when the news gets to them, so
--- it goes through the rings like a wave. Once they are out of sight they are gone, but for a few.
+-- it goes through the rings like a wave. Once they are out of sight they are gone, but for a few, so that they don't
+-- fill the block with young ones.
 --
 -- The map lays a zone over such a floor (khrusch_odd.py). When a player gets to the floor, from the stairs or from the
 -- next wing, one rat a frame is put in its place, before he can open a gate. If he leaves without having disturbed them,
@@ -22,6 +23,7 @@ local WAVE = 110                        -- milliseconds for each square that the
 local OUT_OF_SIGHT = 3500               -- milliseconds that one runs before it can be gone
 local REMAIN = 6                        -- how many are never gone
 local EVERY = 100                       -- milliseconds between two looks
+local SETTLED = 3000                    -- milliseconds: after that a new one is in the world for sure
 
 local floor                             -- where they sit now: key, x, y, z, next, rats
 local nextLook = 0
@@ -81,6 +83,7 @@ end
 local function sitDown()
     local k, spot = floor.next, floor.spots[floor.next]
     floor.next = k + 1
+    if done()[floor.key] == "ran" then return end
     local x, y = math.floor(spot[1]), math.floor(spot[2])
     local sq = getCell():getGridSquare(x, y, floor.z)
     if not sq or not sq:isFree(false) then return end
@@ -90,8 +93,20 @@ local function sitDown()
     rat:setX(spot[1]) rat:setY(spot[2])
     rat:faceLocationF(floor.x, floor.y)
     rat:getBehavior():setBlockMovement(true)
-    floor.rats[#floor.rats + 1] = { animal = rat, x = spot[1], y = spot[2] }
+    floor.rats[#floor.rats + 1] = { animal = rat, x = spot[1], y = spot[2], born = getTimestampMs() }
     floor.here = floor.here + 1
+end
+
+-- Telling an animal to stay lasts a second or two. So they are stopped in every frame, which costs less than 1 ms. (Taken
+-- off the cell's list of moving things they would sit still too, but the game doesn't draw them then.)
+local function hold()
+    for _, rat in ipairs(floor.rats) do
+        local animal = rat.animal
+        if not rat.runs and not animal:isDead() then
+            animal:stopAllMovementNow()
+            if animal:getX() ~= rat.x or animal:getY() ~= rat.y then animal:setX(rat.x) animal:setY(rat.y) end
+        end
+    end
 end
 
 -- One has seen somebody. The rest runs when the news gets there
@@ -111,7 +126,8 @@ local function watch(p, now)
     for k = #floor.rats, 1, -1 do
         local rat = floor.rats[k]
         local animal = rat.animal
-        if animal:isDead() or not animal:isExistInTheWorld() then
+        if animal:isDead() or now - rat.born > SETTLED and not animal:isExistInTheWorld() then
+            if not rat.at then startle(rat, now) end
             table.remove(floor.rats, k)
             floor.here = floor.here - 1
         elseif rat.at and now >= rat.at and not rat.runs then
@@ -131,17 +147,21 @@ local function watch(p, now)
 end
 
 local function leave()
-    if done()[floor.key] == "sit" then
-        for _, rat in ipairs(floor.rats) do remove(rat.animal) end
-        done()[floor.key] = nil
+    local sat = done()[floor.key] == "sit"
+    for k, rat in ipairs(floor.rats) do
+        if sat or k > REMAIN then remove(rat.animal) end
     end
+    if sat then done()[floor.key] = nil end
     floor = nil
 end
 
 local function look()
     local p = getPlayer()
     if not p or p:isDead() or ProjectKhruschMoving then return end
-    if floor and floor.spots[floor.next] then sitDown() return end
+    if floor then
+        if floor.spots[floor.next] then sitDown() end
+        hold()
+    end
     local now = getTimestampMs()
     if now < nextLook then return end
     nextLook = now + EVERY
