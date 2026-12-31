@@ -7,6 +7,8 @@
 -- doors do, because their tiles say so ("forceLocked", tile_props.py).
 --
 --   - A key opens one flat, or both gates of one floor of a wing. Its label says which.
+--   - Other corridors have no lock, but one of their gates has a steel bar across (ProjectKhrusch_Bars.lua). Mostly it
+--     is on the inside: one gets in at the other end and opens the short way from there.
 --   - Zombies carry them. Whoever dies in a corridor or a stair hall may have the key to a door nearby. The
 --     fewer zombies there are in the world, the more of them have one.
 --   - Others lie in drawers and on key rings. The game cuts the keys it puts there for the whole building, so
@@ -20,7 +22,8 @@
 
 if isClient() then return end
 
-local FLATS_LOCKED, WINGS_LOCKED = 50, 15       -- percent; sandbox options too
+local FLATS_LOCKED, WINGS_LOCKED, WINGS_BARRED = 50, 15, 12     -- percent; sandbox options too
+local INSIDE = 70               -- percent of the bars that are on a corridor's own side of its gate
 local WITH_KEYS, MOST = 20, 60  -- percent of the zombies that have a key, at population 1, and at the most.
                                 -- That comes to one to three of them in a corridor and its flats
 local NEW = 0.5                 -- hours: how long a character counts as a new one
@@ -129,19 +132,27 @@ end
 -- ---------------------------------------------------------------------------------------
 -- Doors
 -- ---------------------------------------------------------------------------------------
--- By chance, but always the same for one door in one world
-local function locked(n, percent)
-    local data = world()
-    if data.open[n] then return false end
+-- By chance, 0 to 100, but always the same for one door in one world. salt: another number for the same door
+local function roll(n, salt)
+    local seed = world().seed + (salt or 0) * 15485863
     local prime = 67108859                      -- its square is as big as Lua's numbers get without rounding
-    local h = (n * 7919 + data.seed) % prime
+    local h = (n * 7919 + seed) % prime
     h = (h * h + n) % prime
-    h = (h * h + data.seed) % prime
-    return h / prime * 100 < percent
+    h = (h * h + seed) % prime
+    return h / prime * 100
 end
+
+local function locked(n, percent) return not world().open[n] and roll(n) < percent end
 
 local function flatLocked(n) return locked(n, option("LockedFlats", FLATS_LOCKED)) end
 local function wingLocked(n) return locked(n, option("LockedWings", WINGS_LOCKED)) end
+
+-- The gate of a wing that has a bar across: 1 where the corridor begins, 2 where it ends, nil if none. And is the bar
+-- on the corridor's side of it?
+local function barredGate(n)
+    if world().open[n] or wingLocked(n) or roll(n, 1) >= option("BarredWings", WINGS_BARRED) then return end
+    return roll(n, 2) < 50 and 1 or 2, roll(n, 3) < INSIDE
+end
 
 -- The flat that a door belongs to: its number, or nil for a room that everybody shares
 local function flatBehind(door, sq)
@@ -154,7 +165,8 @@ local function flatBehind(door, sq)
     end
 end
 
--- The wing that a gate belongs to: its number, or nil for a way into the block and the like
+-- The wing that a gate belongs to: its number, or nil for a way into the block and the like. And is it the one where
+-- the corridor begins, 1, or where it ends, 2?
 local function wingBehind(door, sq)
     local way = door:getNorth() and "S" or "E"
     local i, j, along, across = locate(sq:getX(), sq:getY())
@@ -164,8 +176,17 @@ local function wingBehind(door, sq)
             i, j = i - (way == "E" and 1 or 0), j - (way == "S" and 1 or 0)
         end
         local wing = { i = i, j = j, way = way, z = sq:getZ() }
-        return exists(wing) and number(wing) or nil
+        return exists(wing) and number(wing) or nil, along == 0 and 2 or 1
     end
+end
+
+-- On some strange floors everybody has left the door open. The hall behind it goes by another name there
+-- (Tools/khrusch_odd.py)
+local function standsOpen(door, sq)
+    local wing, along, across = wingAt(sq:getX(), sq:getY(), sq:getZ())
+    if not wing or door:getNorth() ~= (wing.way == "E") or across ~= NEAR and across ~= FAR then return false end
+    local room = roomAt(wing, along, across == NEAR and NEAR - 1 or FAR)
+    return room ~= nil and room:getName() == "khruschroom"
 end
 
 local function setLock(door, on)
@@ -177,11 +198,17 @@ end
 local function onNewDoor(door)
     if not instanceof(door, "IsoDoor") then return end
     local sq = door:getSquare()
-    local flat, wing = flatBehind(door, sq), wingBehind(door, sq)
+    local flat, wing, which = flatBehind(door, sq), wingBehind(door, sq)
     if flat or wing then
         door:setKeyId(world().keys + (flat or wing))
     end
     setLock(door, flat and flatLocked(flat) or wing and wingLocked(wing) or false)
+    if wing and ProjectKhruschBars then
+        local gate, inside = barredGate(wing)
+        if gate == which then ProjectKhruschBars.set(door, (which == 1) == inside and "Near" or "Far", true) end
+    elseif not flat and standsOpen(door, sq) and not door:IsOpen() then
+        door:ToggleDoorSilent()
+    end
 end
 
 MapObjects.OnNewWithSprite(DOORS, onNewDoor, 5)
@@ -255,14 +282,22 @@ local function text(name, ...)
     return getText(name, ...)
 end
 
--- What is painted on a wing's walls, "ХРУЧ-379". Letters and numbers count half courtyards (Tools/world_map.py)
+-- The part of a name that differs from the one before it: "6" after "175", "80" after "179"
+local function change(before, after)
+    local k = 1
+    while k < #after and string.sub(before, k, k) == string.sub(after, k, k) do k = k + 1 end
+    return string.sub(after, k)
+end
+
+-- Where a wing is: by the stair halls at both its ends, "ХРУЩ 175-6" or "ХРУЩ-Э 175". On the map without the endless
+-- block, what is painted on its walls, "ХРУЧ-379": letters and numbers count half courtyards (Tools/world_map.py)
 local rows, columns
 local function nameOf(wing)
-    if ProjectKhruschHall then          -- the stair halls at both ends: ХРУЩ 175-176, or ХРУЩ-ХРУЭ 175
+    if ProjectKhruschHall then
         local letters, number = ProjectKhruschHall(wing.i, wing.j)
         local next, after = ProjectKhruschHall(wing.i + (wing.way == "E" and 1 or 0), wing.j + (wing.way == "S" and 1 or 0))
-        if wing.way == "E" then return letters .. " " .. number .. "-" .. after end
-        return letters .. "-" .. next .. " " .. number
+        if wing.way == "E" then return letters .. " " .. number .. "-" .. change(number, after) end
+        return letters .. "-" .. change(letters, next) .. " " .. number
     end
     rows = rows or luautils.split(text("MapLabel_KhruschRows"), " ")
     columns = columns or luautils.split(text("MapLabel_KhruschColumns"), " ")
@@ -278,9 +313,9 @@ end
 local function cut(item, wing, n, label)
     if n then
         label = text(label or "IGUI_KhruschKey_Flat",
-            string.format("%02d", paintedNumber(wing) or n + 1) .. floorOf(wing), nameOf(wing))
+            nameOf(wing), string.format("%02d", paintedNumber(wing) or n + 1) .. floorOf(wing))
     else
-        label = text("IGUI_KhruschKey_Wing", floorOf(wing), nameOf(wing))
+        label = text("IGUI_KhruschKey_Wing", nameOf(wing), floorOf(wing))
     end
     item:setKeyId(world().keys + number(wing, n))
     item:setName(label)
@@ -432,7 +467,10 @@ local function moveIn(player)
     if not wing or not exists(wing) then return end
     local data, home = world(), nil
     data.open[number(wing)] = true
-    for _, gate in ipairs(gatesOf(wing)) do unlock(gate) end
+    for _, gate in ipairs(gatesOf(wing)) do
+        if ProjectKhruschBars then ProjectKhruschBars.set(gate, nil, false) end
+        unlock(gate)
+    end
     if across < NEAR or across >= FAR then
         local at = 2 * math.floor((along - CROSSING) / FLAT) + (across < NEAR and 0 or 1)
         for n = at % 2, at, 2 do

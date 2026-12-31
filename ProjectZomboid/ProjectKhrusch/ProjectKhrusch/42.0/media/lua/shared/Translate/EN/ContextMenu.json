@@ -1,4 +1,8 @@
 {
     "ContextMenu_KhruschRoster": "Read the duty roster",
-    "ContextMenu_KhruschContinue": "Continue through the block"
+    "ContextMenu_KhruschContinue": "Continue through the block",
+    "ContextMenu_KhruschBar": "Bar the door",
+    "ContextMenu_KhruschUnbar": "Take the bar off",
+    "ContextMenu_KhruschBarred": "Barred from the other side",
+    "ContextMenu_KhruschForce": "Force the lock"
 }

@@ -77,8 +77,10 @@ def lamp_props(facing):
 DOOR_SOURCE = ("fixtures_doors_01", 52)         # closed W and N, open W and N
 DOOR_W, DOOR_H = 50, 153
 DOORS = {"brown": (88, 62, 48), "green": (62, 76, 62), "primer": (100, 62, 52),
-         "grey": (104, 104, 100), "gate": (76, 82, 80), "service": (94, 97, 92),
+         "grey": (104, 104, 100), "gate": (84, 88, 82), "service": (94, 97, 92),
          "yard": (80, 87, 84)}
+# The gate again, with its bar across (ProjectKhrusch_Bars.lua). They come after all other doors
+BARRED = ("gate barred",)
 # One more, the door of better flats, is vanilla's own picture: dark red panels, closed W and N, open W and N
 RICH_DOOR = ("fixtures_doors_01", 12)
 # These stay shut without their key from either side. Others open from inside a building, and all of the block
@@ -91,9 +93,14 @@ DOOR_RUST = (98, 58, 36)
 LEAVES = ((8, True, 0.84), (69, False, 1.0), (54, False, 1.0), (22, True, 0.84))
 
 
+def _kind(style):
+    return "gate" if style in BARRED else style
+
+
 def _door_leaf(style, ss=6):
     """The flat texture of one door, (DOOR_H, DOOR_W, 4), v up."""
-    rng = seeded(f"door/{style}")
+    kind = _kind(style)
+    rng = seeded(f"door/{kind}")
     v, u = (g.astype(np.float32) for g in np.mgrid[0:DOOR_H, 0:DOOR_W])
 
     def n(scale_v, scale_u):
@@ -122,6 +129,40 @@ def _door_leaf(style, ss=6):
         line(x0, y0, x1, y0, low, width)
         line(x1, y0, x1, y1, low, width)
 
+    def bar(across):
+        """The gate's bar, across the door in its hook, or hanging down from its bolt."""
+        hook = 43, 47.6, 90, 97.5
+        rect(*hook, (66, 67, 63, 255))
+        box(*hook, 0.8)
+        x0, x1, y0, y1 = (2.6, 50, 93.6, 99.4) if across else (3.6, 9.2, 50, 100)
+        rect(*((4, 50, 90, 93.6) if across else (9.2, 11.2, 50, 97)), (0, 0, 0, 90))            # its shadow
+        rect(x0, x1, y0, y1, (120, 116, 107, 255))
+        for _ in range(7):                      # scratches
+            at, on, much = rng.uniform(0.1, 0.9), rng.uniform(0.2, 0.8), rng.uniform(1.5, 5)
+            if across:
+                x, y = x0 + (x1 - x0) * at, y0 + (y1 - y0) * on
+                line(x, y, x + much, y, (160, 155, 145, 200), 0.6)
+            else:
+                x, y = x0 + (x1 - x0) * on, y1 - (y1 - y0) * at
+                line(x, y, x, y - much, (160, 155, 145, 200), 0.6)
+        if across:
+            line(x0, y1 - 0.5, x1, y1 - 0.5, (186, 182, 171, 255), 0.9)
+            line(x0, y0 + 0.4, x1, y0 + 0.4, (66, 63, 58, 255), 0.9)
+            for x in (43, 46.4):                # the hook in front of it
+                rect(x, x + 1.2, 90, 102.4, (62, 63, 60, 255))
+        else:
+            line(x0 + 0.5, y0, x0 + 0.5, y1, (180, 176, 165, 255), 0.8)
+            line(x1 - 0.4, y0, x1 - 0.4, y1, (70, 67, 62, 255), 0.8)
+            line(x0, y0 + 0.4, x1, y0 + 0.4, (66, 63, 58, 255), 0.8)
+        disc(6.4, 96.6, 2.8, black)
+        disc(6.4, 97, 1.7, (170, 167, 158, 255))
+
+    def finished():
+        return np.asarray(img.resize((DOOR_W, DOOR_H), Image.LANCZOS)).astype(np.float32)[::-1]
+
+    if style == "bar":                          # nothing else
+        bar(True)
+        return finished()
     if style == "brown":                        # two pressed panels
         for y0, y1 in ((12, 62), (74, 140)):
             box(8, 41, y0, y1)
@@ -140,24 +181,21 @@ def _door_leaf(style, ss=6):
             line(4, y0 + 1.1, 46, y1 + 1.1, (255, 240, 225, 42), 0.9)
         rect(4, 46, 72.5, 77.5, (0, 0, 0, 22))
         box(4, 46, 72.5, 77.5, 0.8)
-    elif style == "gate":                       # between corridors: ribs, a wheel, bolts all round
-        box(2.5, 47.5, 3, 150, 1.2, raised=False)
-        for y in (24, 50, 112, 138):
-            rect(4, 46, y - 3, y + 3, (255, 255, 255, 20))
-            box(4, 46, y - 3, y + 3, 1.0)
-        for y in (37, 125):                     # levers that press it into the frame
-            line(36, y, 46.5, y, black, 4.2)
-            line(36, y + 0.7, 46.5, y + 0.7, steel, 2.0)
-            disc(37, y, 2.6, steel)
-            disc(37, y, 1.0, black)
-        for r, colour, width in ((11.5, black, 3.6), (11.2, steel, 2.0)):
-            ring = [(25 + r * np.cos(a), 81 + r * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 41)]
-            for (x0, y0), (x1, y1) in zip(ring, ring[1:]):
-                line(x0, y0, x1, y1, colour, width)
-            for a in (0.5, 2.07, 3.64, 5.21):
-                line(25, 81, 25 + r * np.cos(a), 81 + r * np.sin(a), colour, width * 0.8)
-        disc(25, 81, 3.6, black)
-        disc(25, 81.5, 2.5, bright)
+    elif kind == "gate":                        # between corridors: thick sheet steel, angle iron all round
+        for x0, x1, y0, y1 in ((0, 5, 0, DOOR_H), (45, 50, 0, DOOR_H), (5, 45, 0, 6), (5, 45, 147, DOOR_H)):
+            rect(x0, x1, y0, y1, (255, 255, 255, 15))
+        box(0.6, 49.4, 0.8, 152.2, 1.0)
+        box(5, 45, 6, 147, 1.0, raised=False)
+        for x, y in ((2.6, 3.4), (47.4, 3.4), (2.6, 149.6), (47.4, 149.6)):     # weld seams in the corners
+            line(x - 2, y - 2, x + 2, y + 2, (0, 0, 0, 90), 1.0)
+        for y in (43, 116):                     # it is made of three sheets
+            line(5.6, y, 44.4, y, dark, 0.7)
+            line(5.6, y + 0.8, 44.4, y + 0.8, lit, 0.7)
+        for y in (24, 129):                     # hinges
+            rect(0, 2.6, y - 6, y + 6, (58, 60, 57, 255))
+            box(0, 2.6, y - 6, y + 6, 0.6)
+            line(0, y, 2.6, y, black, 0.6)
+        bar(style in BARRED)
     elif style == "yard":                       # out to a courtyard: wired glass behind two bars
         box(3, 47, 3.5, 149.5, 1.1, raised=False)
         u0, u1, v0, v1 = PANE
@@ -197,26 +235,26 @@ def _door_leaf(style, ss=6):
         rect(20, 30, 113, 118, (196, 184, 140, 255) if style == "brown" else (178, 176, 168, 255))
         for x in (22, 25.4):
             rect(x, x + 2.2, 114, 117, (40, 36, 30, 255))
-    if style != "gate":                         # the lock, a second one above
-        rect(41, 45.5, 60, 74, steel)
-        box(41, 45.5, 60, 74, 0.6)
-        disc(43.2, 63.5, 0.9, black)
-        if style != "yard":
-            disc(43.2, 92 if style == "grey" else 84, 1.9, steel)
-            disc(43.2, 92 if style == "grey" else 84, 0.8, black)
-    if style in ("green", "primer"):            # the handle: a bent bar, or a lever
-        line(38.5, 56, 38.5, 80, black, 2.2)
-        line(38.1, 56, 38.1, 80, bright, 1.0)
+    rect(41, 45.5, 60, 74, steel)               # the lock, a second one above
+    box(41, 45.5, 60, 74, 0.6)
+    disc(43.2, 63.5, 0.9, black)
+    if kind not in ("yard", "gate"):
+        disc(43.2, 92 if style == "grey" else 84, 1.9, steel)
+        disc(43.2, 92 if style == "grey" else 84, 0.8, black)
+    if kind in ("green", "primer", "gate"):     # the handle: a bent bar, or a lever
+        thick = 1.5 if kind == "gate" else 1
+        line(38.5, 56, 38.5, 80, black, 2.2 * thick)
+        line(38.1, 56, 38.1, 80, bright, 1.0 * thick)
         for y in (56, 80):
-            disc(38.5, y, 1.7, black)
-    elif style != "gate":
+            disc(38.5, y, 1.7 * thick, black)
+    else:
         line(43, 69.5, 34, 69.5, black, 2.4)
         line(43, 70, 34, 70, bright, 1.2)
 
-    o = np.asarray(img.resize((DOOR_W, DOOR_H), Image.LANCZOS)).astype(np.float32)[::-1]
+    o = finished()
     k = np.clip(o[..., 3:] / 255, 0, 1)
     paint = k[..., 0] <= 0.75                   # not the fittings
-    a = np.ones((DOOR_H, DOOR_W, 3), np.float32) * np.array(DOORS[style], np.float32)
+    a = np.ones((DOOR_H, DOOR_W, 3), np.float32) * np.array(DOORS[kind], np.float32)
     a *= (1 + 0.05 * n(14, 10) + 0.03 * n(18, 1.0) + 0.02 * n(1, 1))[..., None]
     a = a * (1 - k) + o[..., :3] * k
     # Hands around the lock, boots at the bottom, rust where the paint is gone
@@ -242,7 +280,7 @@ def _door_leaf(style, ss=6):
 
 
 def steel_door(sprites, style, k):
-    """Picture k (closed W, closed N, open W, open N) of a steel door."""
+    """Picture k (closed W, closed N, open W, open N) of a steel door. Of the style "bar", nothing but the bar."""
     tileset, base = DOOR_SOURCE
     van = np.asarray(frame(sprites, f"{tileset}_{base + k}")).astype(np.float32)
     vis = van[..., 3] > 0
@@ -251,8 +289,8 @@ def steel_door(sprites, style, k):
     out = np.zeros_like(van)
     # The edges of the leaf keep vanilla's shading
     shade = 0.35 + 0.75 * van[..., :3].mean(axis=2) / 128
-    out[..., :3] = np.clip(np.array(DOORS[style], np.float32) * shade[..., None], 0, 255)
-    out[..., 3] = 255
+    out[..., :3] = np.clip(np.array(DOORS.get(_kind(style), (0, 0, 0)), np.float32) * shade[..., None], 0, 255)
+    out[..., 3] = 0 if style == "bar" else 255
     for i in range(DOOR_W):
         x = first + i
         ys = np.nonzero(vis[:, x])[0]
@@ -265,6 +303,19 @@ def steel_door(sprites, style, k):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
 
 
+def bar_behind(sprites, k):
+    """The bar on the side of a gate that turns away from us, for the square behind it. One sees it when one stands
+    there, because then the door is nearly transparent. k: 0 behind a W door, on the E edge of that square; 1 behind
+    a N door, on the S edge."""
+    img = Image.new("RGBA", (T.FRAME_W, T.FRAME_H), (0, 0, 0, 0))
+    img.paste(steel_door(sprites, "bar", k), ((64, 32), (-64, 32))[k])
+    return img
+
+
+def bar_props(k):
+    return {"CustomName": "Steel Bar", "attached" + "ES"[k]: ""}
+
+
 def door_props(props, style):
     """A vanilla door's properties, for ours. One with a window can be seen through."""
     props = dict(props)
@@ -272,7 +323,7 @@ def door_props(props, style):
         props["MaterialType"] = "Metal_Solid"
     if style == "yard":
         props.update(Material3="Glass", doorTrans="")
-    if style in WITH_LOCKS:
+    if _kind(style) in WITH_LOCKS:
         props["forceLocked"] = ""
     return props
 
