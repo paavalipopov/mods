@@ -17,6 +17,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 - Places:
   - Factories (ЗАВОД), a courtyard and its four wings each. The one in the middle of the home region has a hall that is open up to the roof, with galleries around it (`Tools/khrusch_factory.py`).
   - Sewing factories (ШВЕЙНАЯ ФАБРИКА, `Tools/khrusch_sewing.py`): six halls on top of each other with 192 sewing machines in each, all alike, and stores, pattern rooms, sample rooms, a canteen and offices around them. The one at home is five courtyards south of the factory. Mostly women worked there.
+  - Swimming pools (БАССЕЙН, `Tools/khrusch_pool.py`), a courtyard and its four wings: a dry basin as deep as a floor, with eight lanes and windows for the coaches in its walls, among pumps and filters on А; a deck with benches, springboards and a paddling pool on Б; a diving tower with platforms on В, Г and Д; and around them changing rooms, showers, a steam bath, halls for weights, wrestling and dance, and an athletes' hostel.
   - Whole wings: clinics, schools (with a gym two floors high and an assembly hall) and police stations. A station has the duty room and the passport office on А, detectives and the armoury on Б, a civil defense post on В with its shelter on Г (showers, bunks, filters, food and water), and a prison of two tiers of cells on Д and Е.
   - Markets on two floors: an aisle open to the floor above, with kiosks in it, shops on both sides, and more shops along galleries.
   - Single floors: kindergartens, canteens, libraries, public baths with a laundry, housing offices, clubs, household services, post offices, dormitories.
@@ -31,7 +32,11 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
   - flats that all stand open, with a chair in each hall that faces the corridor; flats whose curtains hang on bare walls;
   - flats that are bare, because everything that was in them stands in the corridor, sorted; flats without doors, because all of them have been bricked up, and holes in the walls between them;
   - flats where mannequins live, in everyday clothes. One or two of them also stand in about one ordinary flat in 130. Most never move. The others turn to you when you don't look, and on the strange floors some come closer (`ProjectKhrusch_Mannequins.lua`, `TASK_MANNEQUINS.md`);
-  - flats that are all the same, down to the chairs, with the same number on every door. One of them has nothing in it but a chair.
+  - flats that are all the same, down to the chairs, with the same number on every door. One of them has nothing in it but a chair;
+  - a white tiled hall where some 80 rats sit in rings around a mannequin and look at it, until somebody comes too close (`ProjectKhrusch_Rats.lua`);
+  - a floor of flats where plaster grows out of walls and floors, with hands in it;
+  - a table laid for forty, with candles that burn. Only one has eaten.
+- Marks on the floor of ordinary corridors, drawn by hand, are a hint that strange floors are near: hopscotch up to 49, footprints that end, "СТОЯТЬ ЗДЕСЬ", the letter Ё.
 - Floors in ruins: overgrown with grass, creepers and small trees; burnt out; never finished, from flats without doors to bare concrete with bricks and a mixer; and one where survivors lived for a while, with a food store, a sickroom, a garden and graves, each in a flat.
 - The stairs go in circles: down from Б or up from Е one comes out on В, Г or Д, by chance. In one try out of five, on any staircase, they lead to the ground floor or the roof instead. From the ground floor and from the roof all stairs work as usual, and one can still climb out of a window on a rope. Somebody wrote about it on the duty roster ("ГРАФИК ДЕЖУРСТВ") in police stations and housing offices: right-click it.
 - The stairwell goes in circles too: whoever climbs over the railing (hold E facing it) falls past eight floors or more before he hits the ground. How badly he is hurt depends on the floor he jumped from: from Б lightly, from Д or Е he dies.
@@ -93,12 +98,15 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 | `khrusch_names_01` to `_05` | the letters and numbers in the names of wings, enough for 50 × 50 courtyards (`REACH`), for the block that ends | `tile_signs.py` |
 | `khrusch_names_06`, `_07` | single letters, digits and arrows for the names of stair halls, big and small, with a blank for each place | `tile_signs.py` |
 | `khrusch_posters_01` | the gas mask, the way to the shelter, a plan of the block, the duty roster | `tile_posters.py` |
-| `khrusch_steel_01` | cabinets, pipes, vents, conduit, wall bars | `tile_steel.py` |
-| `khrusch_models_01` | what vanilla doesn't have: a drawing board, a typewriter, computer cabinets, a model of the block, a sandbox, a laundry line, a carpet frame, a street lamp | `tile_models.py` |
+| `khrusch_steel_01` | cabinets, pipes, vents, conduit, wall bars, a lifebelt | `tile_steel.py` |
+| `khrusch_models_01` | what vanilla doesn't have: a drawing board, a typewriter, computer cabinets, a model of the block, a sandbox, a laundry line, a carpet frame, a street lamp, a chess board, a table laid for many, what stands around a swimming pool | `tile_models.py`, `tile_pool.py` |
 | `khrusch_floors_02`, `khrusch_ruins_01`, `khrusch_burnt_01` | grass, soil, asphalt, slabs and ash inside a house; bricked-up doorways, holes in walls, soot over windows; vanilla's furniture after a fire | `tile_ruins.py` |
 | `khrusch_power_01`, `_02` | the machines of the power plant, drawn from 3D models and cut into squares and floors | `tile_power.py` |
 | `khrusch_sewing_01` | a sewing machine on its table, an ironing board | `tile_sewing.py` |
-| `khrusch_school_01` | red drapes for a stage | `tile_school.py` |
+| `khrusch_school_01`, `_02` | red drapes for a stage; the screen of a cinema, a barre, children's drawings for west walls | `tile_school.py` |
+| `khrusch_growth_01`, `_02` | plaster that grows on floors, with mounds, and on walls | `tile_growth.py` |
+| `khrusch_marks_01` | what somebody drew on the floor of a corridor | `tile_marks.py` |
+| `khrusch_pool_01` | the tiles of a swimming pool: its bottom, lanes, a drain, the deck and its edges | `tile_pool.py` |
 | `khrusch_blind_01` | windows that are only painted on an outer wall | `tile_windows.py` |
 | `khrusch_chalk_01` | broken plaster, and the puff before | `tile_chalk.py` |
 | `khrusch_dummies_01` | twelve mannequins in everyday clothes, looking north, east, south and west: pictures of vanilla's, taken in the game (`lab/dummies.lua`, `lab/cut_dummies.py`) | `pictures/dummies.png` |
@@ -106,7 +114,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 - Outer walls: seams along every floor and between panels, one panel per room (`layout.py` places the vertical seams; rooms over 5 squares get several panels).
 - Wear: `VARIANTS` in `kit.py` lists tiles that take turns on the map, picked by place. All variants of a wall or floor share their edges, so any two can stand side by side. Walls with a sign get no peeling paint and no scrawls.
 - Dirt: `TIDY` and `DIRTY` in `tile_base.py` set how strong the streaks, stains and grime are. Rooms of the common space come in both kinds (`dirty=` in `kit.py`); `khrusch_block.py` decides where.
-- Signs and steelwork are `WallOverlay` tiles: the game makes them part of the wall, and any number can share a square. They only work on north and west walls, the ones we see from inside. The letters are strokes of our own, so the build needs no font.
+- Signs, steelwork, a cinema's screen and plaster on walls are `WallOverlay` tiles: the game makes them part of the wall, and any number can share a square. They only work on north and west walls, the ones we see from inside, and only in a tileset without a depth map; with one, the game hides them behind the wall. The letters are strokes of our own, so the build needs no font.
 - Nothing that lies on the wall may share a pixel with a window: they are at the same depth, and the game mixes them in a dotted pattern. So the reveal stops where the frame starts, wall grime has its own pieces (`WIDE_GRIME`), and the grilles are drawn into the window itself.
 - Barred windows carry the property of vanilla's jail windows, `makeWindowInvincible`.
 - Vanilla's grass and asphalt tell the game that a square is out of doors, so floors of a house use our own.
@@ -184,6 +192,7 @@ On the map that ends, the block is more than a thousand buildings for the game: 
 - `khrusch_gen.py`: the templates, flat stories, and `Place`, which moves, mirrors and turns a template.
 - `khrusch_factory.py`: the factory module: a courtyard as a hall open to the roof, its four wings with rooms, galleries and offices. Run it to check the module and draw `Previews/factory_*.png`.
 - `khrusch_sewing.py`: the sewing factory, in the same outline. `python Tools/draw_place.py sewing out.png` checks and draws it (`Previews/sewing_floor_*.png`). `WORKS` in `khrusch_block.py` lists all kinds of factory.
+- `khrusch_pool.py`: the swimming pool, in the same outline (`python Tools/draw_place.py pool out.png`).
 - `khrusch_block.py`: the block: `Block` plans crossings, wings and their names, services, stories, places and spawn points for the whole map; `build_cell` builds what stands in one cell.
 - `khrusch_places.py`: floors and wings that are not flats: which rooms they have, and the ones laid out in their own way (market, gym, assembly hall, cells). `khrusch_rooms.py` furnishes about 130 kinds of room, with the furniture of `kit_places.py`.
 - `khrusch_rich.py`: the floor of better flats.

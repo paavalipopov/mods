@@ -26,6 +26,8 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 015 | 33 × 33 courtyards | replaced by 041 |
 | 041 | 22 × 22 parts for the endless block | in use |
 | 017 | Loot lists cut into parts | in use |
+| 053 | No container is empty by mistake | in use |
+| 054 | How much memory the block takes | in use |
 | 036 | The game keeps saving its list of rooms | in use, replaces 008 |
 | 038 | One building for the endless block | in use in 035 |
 | 008 | Saves and the regular pause | replaced by 036 |
@@ -62,6 +64,9 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 029 | Official texts know nothing of strange floors | in use |
 | 030 | No more systems than needed | in use |
 | 048 | Two strange floors in place of the one with all the doors | in use |
+| 050 | A floor full of rats | in use |
+| 051 | Plaster that grows | in use |
+| 052 | Marks on the floor | in use |
 | **Tests** | | |
 | 004 | Tests run in a folder of their own | in use |
 | 032 | The game isn't decompiled | in use |
@@ -101,7 +106,8 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Wanted** (Pavel, Dec 30): the same factory in several places is part of the spookiness, but there should be other kinds later.
 - **Decided:** every kind has the same outline, a courtyard with its four wings, and its own function. `WORKS` in `khrusch_block.py` lists them, `SHARES` in `build_map.py` says how often each comes in a district: 0.3 for the factory, 0.3 for the sewing factory.
 - **The sewing factory** (Codex) has six closed halls instead of one that is open to the roof, so each floor can have doors to the stair halls.
-- **At home** it stands 5 to 7 courtyards from the middle, by chance, but not where a wing would lie across a cell border.
+- **The swimming pool** (Dec 31) has the same outline too, so it is in `WORKS` although nothing is made there. Its basin is as deep as a floor: the bottom is on А, the deck on Б, and the platforms of its tower are on В, Г and Д. The edge of the basin has no railing, and stairs in this game only climb north or west, so there are steps at its north edge alone. Zombies fall in, and so does whoever doesn't look.
+- **At home** (`BIG`): three of each kind, on a loose grid around the factory in the middle, but not where a wing would lie across a cell border.
 
 ### 001 Where the mod's files go (Dec 20 to 23)
 
@@ -165,6 +171,18 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Decided:** `ProjectKhrusch_Loot.lua` cuts long loot lists into parts, and each container rolls for one part.
 - **Why:** the game rolls for every item of a list, 877 times for a wardrobe and 3,378 times for a rubbish bag.
 - **Found:** a container took 0.73 ms before and takes 0.22 now, with the same loot on average.
+
+### 053 No container is empty by mistake (Dec 31)
+
+- **Found** with a test that opens every kind of container in every kind of place (`Tools/lab/loot.lua`): 342 kinds, of which nine were always empty. Some have an empty list in vanilla or none for that room, and the desk of a classroom points to a list that doesn't exist.
+- **Decided:** `ProjectKhrusch_Loot.lua` fills those gaps after vanilla has put all lists together (`OnPostDistributionMerge`). Before that, vanilla's own lists win.
+- **Empty on purpose:** furniture that is for sale, composters, and what the strange floor with the moved furniture has in its corridor.
+
+### 054 How much memory the block takes (Dec 31)
+
+- **Measured** on a walk of 4,000 squares: 1,624 MB at the start, 1,774 after 1,000 squares, 1,928 after 2,000, then no more (1,948 and 1,926). So nothing piles up.
+- **But** the game may only use 3,072 MB by default. The rest fills up with what is thrown away again, 81 to 91 % while one walks, and Java cleans up all the time: 2 seconds for a small round, 10 for a big one. The game goes on meanwhile, but if the memory runs out before a round is done, everything stops. That is the likely cause of Pavel's stutter of more than a second.
+- **For players** with 16 GB or more: in `ProjectZomboid64.json`, beside the game's exe, change `-Xmx3072m` to `-Xmx6144m`.
 
 ### 036 The game keeps saving its list of rooms (Dec 30)
 
@@ -428,6 +446,28 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 - **Decided:** the corridor with a door on every square is gone. Pavel didn't find it eerie, and one could tell it from outside.
 - **Instead:** a floor where every flat stands open and a chair in each hall faces the corridor, and one where curtains hang on bare walls.
+
+### 050 A floor full of rats (Dec 31)
+
+- **Wanted** (Pavel, Dec 30): rats or cockroaches, a lot of them, in strange places.
+- **Decided:** 76 rats sit in rings around a mannequin under a lamp and look at it. When somebody comes near they run, the closest first, and the rest as the news travels through the rings.
+- **Real animals:** 76 of them cost next to nothing (19 ms a frame on the laptop, 18 without them), but creating one takes up to 18 ms, so one is made in each frame while the player is still at the gate.
+- **Found:** telling an animal to stay (`setBlockMovement`) doesn't hold it for even a second. So the script stops each of them in every frame, which takes 0.8 ms. Taken off the cell's list of moving things they do sit still, but the game doesn't draw them.
+- **They vanish** out of sight, all but six. Otherwise they would stay in the save, 76 for each such floor, and multiply.
+- **White tiles:** on a dark floor one can hardly see them.
+
+### 051 Plaster that grows (Dec 31)
+
+- **Wanted** (Pavel, Dec 30): something like flesh or moss that grows on walls. "What color could it be? Red, gray, maybe like somehow related to mannequins, but how?"
+- **Decided:** it is plaster, as white and grey as what a mannequin leaves when it shatters. It comes out of walls and floors in knobs, and here and there a hand sticks out of a mound. So nobody has to explain where mannequins come from.
+- **Instead of** red flesh, which belongs to other games.
+- **Found:** what is part of a wall (`WallOverlay`) must not have a depth map. With one, the game hides it behind the wall. So the same drawings are split into two tilesets, one for floors and one for walls. The screen of the cinema and the barre had the same mistake.
+
+### 052 Marks on the floor (Dec 31)
+
+- **Wanted** (Pavel, Dec 30): labels on the floor that show how strange a place is.
+- **Decided:** they are drawn by hand or with a stencil, on the floor of ordinary corridors: hopscotch that goes on to 49, footprints that end, "СТОЯТЬ ЗДЕСЬ", the letter Ё, which no floor has. One corridor in 80 has one, one in four next to a single strange floor and four in ten where a part has several (`P_MARK`).
+- **Why few:** whoever has learned what they mean should be glad to see one.
 
 ## Tests
 

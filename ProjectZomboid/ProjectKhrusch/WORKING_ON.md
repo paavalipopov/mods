@@ -1,20 +1,18 @@
 # What is being worked on
 
-Last changed: December 30, 2026. When something here is finished, it moves to `DECISIONS.md` and `README.md`.
+Last changed: December 31, 2026. When something here is finished, it moves to `DECISIONS.md` and `README.md`.
 
-## 1. Version 0.4 (goes out on December 30)
+## 1. Version 0.5 (goes out on the morning of December 31)
 
-New in it: gates of plain steel, some with a bar that opens from one side (044); a crowbar forces locks; fewer and simpler words, names in the middle of two squares, places named only outside (045); three factories, sewing factories and power plants around home, and more farms; two new strange floors (048) and painted windows (046); mannequins that shatter into plaster, three tiers of what their touch does, and a curse on the eyes (047); toilet stalls, a fuller school; a test window (049). It needs a new world.
+New in it: a style pass over every kind of place (counters across from the door, desks one can sit at, screens and curtains, fuller halls, at most two words in a corridor); loot in the containers that were always empty (053); a swimming pool (043), three of them around home; three new strange floors: rats (050), plaster that grows (051), a table laid for forty; marks on the floor that hint at strange floors (052). It needs a new world.
 
 ## 2. Next, in this order
 
-1. **Style pass:** look at every kind of place in pictures, the way Pavel looked at the school: big empty rooms, furniture that blocks other furniture, things without privacy, too many words.
-2. **Loot:** find every container that is always empty because the game's own list for such a room has nothing in it. The desks of classrooms were like that.
-3. **Speed:** a long walk with version 0.4, looking for single frames that take longer than 0.2 s. Pavel had a stutter of one to one and a half seconds in 0.3; the log lines of 035 may have been the cause.
-4. **Rats:** a strange floor full of them.
-5. **Plaster growth:** see `IDEAS.md`.
-6. **More whole-block buildings:** a swimming pool (Claude), a bakery (`TASK_BAKERY.md`, for a second developer).
-7. **Zones** for clothes stay on the game's list when a cell is forgotten. Harmless so far, but the list grows.
+1. **Pavel's stutter** of one to one and a half seconds: most likely the game's memory limit (054). Ask whether more memory helped.
+2. **Mannequins:** the tier where one in your clothes leads a horde (below).
+3. **A bakery** (`TASK_BAKERY.md`, for a second developer).
+4. **Hot and cold floors** as another effect of strangeness.
+5. **Zones** for clothes stay on the game's list when a cell is forgotten. Harmless so far, but the list grows.
 
 ## 3. Mannequins (can be done in parallel)
 
