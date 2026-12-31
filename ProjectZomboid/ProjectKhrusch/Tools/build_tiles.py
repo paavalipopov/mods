@@ -74,6 +74,8 @@ import tile_power as power
 import tile_props as P
 import tile_ruins as ruins
 import tile_school as school
+import tile_bakery
+import tile_food
 import tile_sewing
 import tile_signs as signs
 import tile_steam
@@ -614,6 +616,8 @@ def build(preview=True):
     floor_marks(S)
     machines(S)
     tile_sewing.build(S)
+    tile_bakery.build(S)
+    tile_food.build(S)
     S.sets.sort(key=lambda ts: ts.id)
 
     os.makedirs(os.path.join(MEDIA, "texturepacks"), exist_ok=True)
