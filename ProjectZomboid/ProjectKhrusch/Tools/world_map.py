@@ -20,7 +20,7 @@ import tile_signs as T
 CELL, XML_CELL = 256, 300
 KINDS = {"hospital": "Medical", "market": "RetailAndCommercial", "services": "RetailAndCommercial",
          "canteen": "RestaurantsAndEntertainment", "club": "RestaurantsAndEntertainment",
-         "dormitory": "Hospitality", "rich": "Hospitality", "factory": "Industrial",
+         "dormitory": "Hospitality", "rich": "Hospitality", **dict.fromkeys(KB.WORKS, "Industrial"),
          **{place: "Industrial" for place in P.WINGS if place.startswith("plant")}}
 PUBLIC, FLATS = "CommunityServices", "Residential"      # every other place; flats and crossings
 # In a wing with a place the line of its title and that of its name, in squares from the middle of the wing
@@ -124,11 +124,11 @@ def labels(plan):
         across, along = KB.CROSS / 2 + (-TITLE_AT if w[2] else TITLE_AT), KB.WING_L / 2
         out.append((place, first, last, x + (across if w[2] else along), y + (along if w[2] else across),
                     min(7, 80 / len(title(place, on))), 90 if w[2] else 0, True))
-    for kind, courts in (("factory", plan.factories), ("farm", plan.farms)):
-        for ij in courts:
-            x, y = plan.crossing_at(*ij)
-            middle = KB.CROSS + khrusch_farm.YARD / 2
-            out.append((kind, -1, -1, x + middle, y + middle, 9, 0, kind != "factory"))
+    for ij, kind in (*plan.factories.items(), *dict.fromkeys(plan.farms, "farm").items()):
+        x, y = plan.crossing_at(*ij)
+        middle = KB.CROSS + khrusch_farm.YARD / 2
+        size = min(9, 80 / len(T.WAYS_TO[kind]))
+        out.append((kind, -1, -1, x + middle, y + middle, size, 0, kind not in KB.WORKS))
     for x, y in (plan.court_at(*ij) for ij in plan.plants):
         out.append(("plant", -1, -1, x + Power.W / 2, y + Power.DEPTH / 2, 9, 0, False))
     return out

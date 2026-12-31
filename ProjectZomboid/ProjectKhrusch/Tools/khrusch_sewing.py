@@ -1,4 +1,4 @@
-"""Six stacked sewing halls, with access from the crossings on levels 0 and 3."""
+"""Six stacked sewing halls. Unlike in the other factory, there are doors to the crossings on every floor."""
 import random
 
 import khrusch_factory as F
@@ -69,6 +69,8 @@ def room(p, kind, width, rng, tag):
     elif kind == "showroom":
         for x in (1, 4, 8, 11):
             p.furniture(RACK, "N", x, 0)
+        for x in rng.sample((5, 6, 9, 12), 3):          # mannequins with samples
+            p.furniture(rng.choice(kit_places.DUMMIES), "S", x, 2)
         p.furniture(kit.DESK, "N", 2, 3)
         p.furniture(kit.FOLDING_CHAIR, "N", 2, 2)
         p.furniture(kit.BENCH_SEAT, "N", 10, 3)
@@ -93,19 +95,18 @@ def wing(f, side, hx, hy, level, rooms, seed, name):
         x += width
     assert x == WING_L
 
-    if level in F.ENTRANCE_FLOORS:
-        for x, end in ((0, "W"), (WING_L - 1, "E")):
-            p.door(x, 7, end, tile=kit.DOOR_SECTION, frame=kit.FRAME_DARK)
-        if name:
-            north = p.side("N") in "NW"
-            G.corridor_names(p, 6 if north else 8, name, level, against="N" if north else "S", inset=1)
+    for x, end in ((0, "W"), (WING_L - 1, "E")):
+        p.door(x, 7, end, tile=kit.DOOR_SECTION, frame=kit.FRAME_DARK)
+    if name:
+        north = p.side("N") in "NW"
+        G.corridor_names(p, 6 if north else 8, name, level, against="N" if north else "S", inset=1)
 
     for x in (10, 24, 38):
         p.door(x, 9, "N", tile=kit.DOOR_SECTION, frame=kit.FRAME_DARK)
     for x in range(0, WING_L, 7):
         p.furniture(kit.EMERGENCY_LAMP, "N", x, 6)
         if not F.in_core(side, x):
-            p.furniture(kit.COLUMN_LAMP, "N", x + 3, 14)
+            p.furniture(kit.COLUMN if x % 14 else kit.COLUMN_LAMP, "N", x + 3, 14)
             for y in (10, 12):
                 p.furniture(kit.METAL_SHELF if side in "NW" else RACK, "N", x + 1, y)
                 p.furniture(kit.STEEL_BENCH, "N", x + 4, y)
@@ -133,7 +134,7 @@ def hall(p):
             for dy in (5, 14):
                 p.furniture(kit.TALL_LOCKER, "N", left + 9, top + dy)
             for dy in (2, 10, 18):
-                p.furniture(kit.COLUMN, "N", left + 9, top + dy)
+                p.furniture(kit.COLUMN_LAMP, "N", left + 9, top + dy)
 
 
 def factory(b, hx, hy, floors, seed="sewing", names=None):

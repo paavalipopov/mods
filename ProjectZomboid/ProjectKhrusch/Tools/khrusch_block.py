@@ -13,8 +13,8 @@ around it, planned as a whole and built one 256 x 256 cell at a time.
     and some floors of a wing are poor. On a few floors all flats are the same, with the same number,
     but for one with nothing in it except a chair. Everything is seeded by name, so rebuilding gives the
     same block, whatever cells are built.
-  - A courtyard can be a factory instead, with its four wings (khrusch_factory.py), a power plant with the four
-    wings that serve it (khrusch_power.py), or a farm (khrusch_farm.py).
+  - A courtyard can be a factory instead, with its four wings (khrusch_factory.py, khrusch_sewing.py), a power
+    plant with the four wings that serve it (khrusch_power.py), or a farm (khrusch_farm.py).
   - Whole wings are clinics, schools and police stations; some floors of others are markets, kindergartens,
     canteens and so on (khrusch_places.py). Block.places says which.
   - In about every second wing one floor is strange or in ruins (khrusch_odd.py). Block.odd says which.
@@ -31,6 +31,7 @@ import khrusch_farm
 import khrusch_odd as Odd
 import khrusch_places as P
 import khrusch_power as Power
+import khrusch_sewing
 import khrusch_yard
 import tile_signs
 import khrusch_gen as G
@@ -55,6 +56,8 @@ FARMS = 8
 PLACES = {"hospital": 5, "police": 5, "school": 8, "market": 16, "kindergarten": 16, "canteen": 14,
           "library": 8, "baths": 10, "housing": 14, "club": 8, "services": 12, "post": 10, "dormitory": 16,
           "rich": 12, "offices": 16, "bureau": 12}
+WORKS = {"factory": F.factory, "sewing": khrusch_sewing.factory}         # what builds each kind of factory
+SEWING_FROM, SEWING_TO = 5, 7    # courtyards from the middle to the sewing factory of the endless block
 PLANT_COURTS = 24                # a block this wide has a power plant in each quarter, a smaller one has one
 STRANGE, RUINED = 16, 34         # floors of each kind in khrusch_odd.py, one in a wing at the most
 ALIKE = 16                       # floors where every flat is the same, but for one
@@ -101,12 +104,12 @@ class Block:
 
     def __init__(self, courts=COURTS, floors=6, origin=(64, 64), seed="khrusch", factories=(), places=True,
                  endless=False):
-        """factories: courtyards (i, j) that become factories. places: with farms, hospitals, shops...
+        """factories: {courtyard (i, j): kind of factory, from WORKS}. places: with farms, hospitals, shops...
         endless: this is the set of parts for the block that never ends (ProjectKhrusch_Plan.lua). A part is a
         crossing, the wings east and south of it and the courtyard between them. Those of the outermost crossings
         have doors to the outside, so they aren't used, and no place stands there."""
         self.courts, self.floors, self.origin, self.seed = courts, floors, origin, seed
-        self.factories, self.endless = list(factories), endless
+        self.factories, self.endless = dict(factories), endless
         self.extent = block_size(courts)
         n = courts + 1
         self.crossings = {}
@@ -350,14 +353,14 @@ class Block:
         if self.endless:                    # what is near this part, the script finds out
             return "hospital", tile_signs.LATER[False], 0
         i, j = w[0] + (0 if w[2] else 0.5), w[1] + (0.5 if w[2] else 0)
-        places = [("factory", ij, 0) for ij in self.factories] + self.listing
+        places = [(kind, ij, 0) for ij, kind in self.factories.items()] + self.listing
         places += [("defense", at, P.DEFENSE) for place, at, _ in self.listing if place == "police"]
         places = [p for p in places if p[1] != w]
         near = sorted(places, key=lambda p: abs(p[1][0] - i) + abs(p[1][1] - j))[:POINT_TO]
         if not near:
             return None
         place, at, first = rng.choice(near)
-        whole = place in P.WINGS or place in ("farm", "plant", "factory")
+        whole = place in P.WINGS or place in ("farm", "plant", *WORKS)
         return place, self.name(at if len(at) == 3 else (*at, False)), None if whole else first
 
     def soil(self):
@@ -377,10 +380,10 @@ class Block:
         for (w, lv), kind in sorted(self.odd.items()):
             if Odd.KINDS[kind].crowd:
                 whole(w, lv, Odd.KINDS[kind].crowd)
-        for i, j in self.factories:
+        for (i, j), kind in self.factories.items():
             x, y = self.crossing_at(i, j)
-            out += [("Factory", "ZombiesType", x, y, lv, MODULE + CROSS, MODULE + CROSS)
-                    for lv in range(self.floors)]
+            crowd = {"factory": "Factory", "sewing": "KhruschSewing"}[kind]
+            out += [(crowd, "ZombiesType", x, y, lv, MODULE + CROSS, MODULE + CROSS) for lv in range(self.floors)]
         for i, j in self.plants:
             x, y = self.court_at(i, j)
             out += [("KhruschPlant", "ZombiesType", x, y, lv, WING_L, WING_L) for lv in range(self.floors)]
@@ -447,7 +450,7 @@ class Block:
     def spawns(self, near=None):
         """[(x, y, level)] in the halls of normal flats, two per wing and floor. Not on the ground floor:
         the way there is something to find (ProjectKhrusch_Stairs.lua). near: only wings with an end
-        within this many squares of the first factory's hall."""
+        within this many squares of the hall of the factory in the middle."""
         out = []
         for w in self.wings:
             if not self.used(*w[:2]) or near is not None and not self._near_factory(w, near):
@@ -478,7 +481,8 @@ class Block:
         def yard(i, j):
             x, y = self.crossing_at(i, j)
             return x + CROSS + WING_L // 2, y + CROSS + WING_L // 2, 0
-        out = {"Factory": [yard(i, j) for i, j in self.factories],
+        out = {**{name: [yard(*ij) for ij, kind in self.factories.items() if kind == what]
+                  for name, what in (("Factory", "factory"), ("Sewing factory", "sewing"))},
                "Power plant": [(x + a, y + b, lv) for x, y in (self.court_at(*ij) for ij in self.plants)
                                for a, b, lv in [Power.START]]}
         for name, place, part in STARTS:
@@ -513,7 +517,7 @@ class Block:
         return out
 
     def _near_factory(self, w, near):
-        i, j = self.factories[0]
+        i, j = next(iter(self.factories))
         x, y = self.crossing_at(i, j)
         x, y = x + CROSS, y + CROSS                      # the hall, 49 x 49
         wx, wy = self.wing_at(w)
@@ -529,7 +533,13 @@ def standard(courts=COURTS, floors=6, seed="khrusch", factory=True, places=True,
     starts on a multiple of 64, so nothing lies across a cell border."""
     middle = courts // 2
     origin = (64, 64) if courts > 3 else (24, 24) if courts == 3 else (40, 40)
-    return Block(courts, floors, origin, seed, [(middle, middle)] if factory else [], places, endless)
+    works = {(middle, middle): "factory"} if factory else {}
+    if factory and endless:                 # not where a wing would lie across a cell border
+        free = [(i, j) for j in range(1, courts - 1) for i in range(1, courts - 1) if i % 4 != 2 != j % 4 and
+                SEWING_FROM <= max(abs(i - middle), abs(j - middle)) <= SEWING_TO]
+        if free:
+            works[random.Random(f"{seed}/sewing").choice(free)] = "sewing"
+    return Block(courts, floors, origin, seed, works, places, endless)
 
 
 def build_cell(plan, cx, cy, size=CELL):
@@ -550,12 +560,12 @@ def build_cell(plan, cx, cy, size=CELL):
             raise ValueError("a wing or crossing lies across a cell border")
         return x, y
 
-    for i, j in plan.factories:
+    for (i, j), kind in plan.factories.items():
         x, y = plan.crossing_at(i, j)
         at = here(x, y, MODULE + CROSS, MODULE + CROSS)
         if at:
-            F.factory(b, at[0] + CROSS, at[1] + CROSS, plan.floors, seed=f"{plan.seed}/factory{i}.{j}",
-                      names={side: plan.name(w) for side, w in zip("NSWE", court_wings(i, j))})
+            WORKS[kind](b, at[0] + CROSS, at[1] + CROSS, plan.floors, seed=f"{plan.seed}/factory{i}.{j}",
+                        names={side: plan.name(w) for side, w in zip("NSWE", court_wings(i, j))})
 
     for (i, j), (kinds, paint) in plan.crossings.items():
         at = here(*plan.crossing_at(i, j), CROSS, CROSS)

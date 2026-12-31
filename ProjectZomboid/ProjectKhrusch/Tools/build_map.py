@@ -139,7 +139,8 @@ def write_spawns(name, spawns, middle):
 # sees those, and moved by whole cells
 HOME = 120 * KB.CELL
 DISTRICT = 11                   # parts along a side of a district, which gets its share of each kind of place
-SHARES = {"factory": 0.5, "plant": 0.35}    # places of 2 x 2 parts in a district. Others are as common as at home
+# Places of 2 x 2 parts in a district. Others are as common as at home
+SHARES = {"factory": 0.3, "sewing": 0.3, "plant": 0.35}
 
 
 def write_parts(plan):
@@ -152,7 +153,8 @@ def write_parts(plan):
     def number(i, j):
         return (j - 1) * n + i - 1
     big, taken = [], set()
-    for kind, courts in (("factory", plan.factories), ("plant", plan.plants)):
+    works = {kind: [ij for ij, what in plan.factories.items() if what == kind] for kind in KB.WORKS}
+    for kind, courts in (*works.items(), ("plant", plan.plants)):
         big.append((kind, SHARES[kind], [number(i, j) for i, j in courts]))
         taken |= {(i + a, j + b) for i, j in courts for a in (0, 1) for b in (0, 1)}
     first = {(kind, at[:2]): -1 if kind in P.WINGS or kind in ("farm", "plant") else lv for kind, at, lv in plan.listing}
@@ -334,7 +336,7 @@ def main():
     names = sum((i.pop("room_names") for i in infos), Counter())
     summary = {
         "courts": a.courts, "floors": a.floors, "seed": a.seed, "origin": plan.origin,
-        "factories": plan.factories, "plants": plan.plants, "rooms": sum(i["rooms"] for i in infos),
+        "factories": [(*ij, kind) for ij, kind in plan.factories.items()], "plants": plan.plants, "rooms": sum(i["rooms"] for i in infos),
         "squares": sum(i["squares"] for i in infos), "room_names": dict(names.most_common()),
         "flat_stories": dict(KB.flat_stories(plan)),
         "wing_floor_themes": dict(Counter(plan.themes.values())),
