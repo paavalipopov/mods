@@ -35,6 +35,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | **Edges** | | |
 | 035 | The building never ends | in use |
 | 042 | The block gets stranger by chance, once for each place | in use |
+| 058 | The printer and the game never read at the same time | in use in 035 |
 | 009 | Opposite stair halls are connected | in use without 035 |
 | 006 | What happens at the edges | replaced by 035 |
 | 024 | The ground floor and the roof stay | in use |
@@ -42,6 +43,8 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 016 | Our script places all zombies | in use |
 | 026 | A horde's leader is a point | in use |
 | 027 | Hordes limit their own size | in use |
+| 059 | A mannequin in your clothes leads a horde | in use |
+| 061 | The strangest places have mannequins instead of zombies | in use |
 | **Stairs, doors, light, weather** | | |
 | 022 | Stairs that go in circles | in use |
 | 023 | Falls that go in circles | in use |
@@ -57,6 +60,8 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 021 | Dummies are flat pictures | in use |
 | 040 | Mannequins that move are still tiles | in use |
 | 047 | Mannequins shatter into plaster, and can darken one's sight | in use |
+| 060 | Mannequins stand beside you all at once | in use |
+| 062 | Ice and steam show what a floor is like | in use in 035 |
 | 003 | The layout of the power plant | in use |
 | 031 | How the plant's machines are drawn | in use |
 | 037 | Steel, concrete and less dirt | in use |
@@ -258,7 +263,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
   - Without rooms, roofs and upper floors cover the player.
   - Rooms that are added to a cell give all others in it new numbers, and loaded squares keep the old ones. So all rooms of a cell must be there before its first square loads.
   - While rooms are made, all other cells must be off the list. Otherwise rooms at the rim of the loaded area get lost, and the game ends a few seconds later ("roomLight.room.def" is null). New buildings aren't always at the end of the list: look for `isUserDefined()`.
-  - The game loads pieces in a thread of its own. If a script reads one with `LoadChunk` or `LoadFromBuffer` at the same time, one of the two fails ("SANITY CHECK FAIL"). The loader is at rest when `getCell():getChunkMap(n):getChunk(i, j)` is there for the whole window. `SafeWrite` works at any time, and a buffer can be written again and again once `LoadFromBuffer` has moved it to its end.
+  - The game loads pieces in a thread of its own. If a script reads one with `LoadChunk` or `LoadFromBuffer` at the same time, one of the two fails ("SANITY CHECK FAIL"). The loader is at rest when `getCell():getChunkMap(n):getChunk(i, j)` is there for the whole window, but see 058. `SafeWrite` works at any time, and a buffer can be written again and again once `LoadFromBuffer` has moved it to its end.
   - When the first piece of a cell loads, the game lays paths for deer and rabbits through the cell and looks at its map files. There are none, and the world ends. `animals_path_config = {}` in a Lua file that comes after vanilla's `AnimalsPathConfig.lua` prevents that.
   - While a new character is being made, the loader already works. He starts in the wilderness, his place is printed at `OnGameTimeLoaded`, and he is moved at `OnGameStart`.
   - Lua rounds room numbers from cell y = 32 on, so `isSpawnedRoom` and the like can't tell some rooms apart.
@@ -276,6 +281,21 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **The corner of the world:** some 27,000 squares north or west of home the block ends, eight cells before the box. One cell closer isn't enough: in a cell near the box, the game looks for the box's trees, finds no map file, and the world ends (`ZoneGenerator.PlaceLot`).
 - **Quiet log:** the game writes "ItemPickInfo -> cannot get ID for room" for every container in a room whose name it doesn't know from the map files. A walk made 28,413 such lines, up to 1,354 in a second, and single frames of 0.2 to 0.4 s, eight of them in a row. The names are on the game's list if one room of each kind is there while a world loads, so the printer puts one of each into cell 62, 62 for that moment (`callRooms`). Now there is no such line.
 - **Costs:** the block has no outside any more, and whoever walks on never comes back to his own flat from the other side. It rests on inner functions of the game, which an update may change.
+
+### 058 The printer and the game never read at the same time (Dec 31)
+
+- **Problem** (from Pavel's log, version 0.3): "SANITY CHECK FAIL! ... trying to load while already loading", three times in 70 minutes.
+- **Why:** the printer asked whether the loaded area had moved only when it had something to do. Whoever steps over the line between two pieces and back again within a frame or two leaves the area as it was, but the game reads two rows for it. The printer saw nothing missing and read a piece as well.
+- **What it broke:** the game only writes the error to its log, and the script goes on.
+  - When the printer lost, it kept an empty copy in memory and wrote an empty file for every place with that piece. An empty file is a hole of 8 × 8 squares through all floors.
+  - When the game lost, that piece was missing until somebody came back.
+- **Decided:**
+  1. The printer looks in every frame whether the area has moved.
+  2. It looks whether a piece has any squares before it uses it.
+  3. It checks every file from an earlier session before the game gets to it (0.7 ms), and makes empty ones again. So worlds of version 0.5 heal by themselves.
+  4. A piece that the game hasn't read after a while is written again, for the next visit.
+- **Tested** (`Tools/lab/race.lua`): 40 steps over the line made 11 errors and 11 empty files before. Now 120 steps and 670 random ones over a corner of four pieces made none, and the printer still got its work done.
+- **For other scripts** that read pieces: `ProjectKhruschPrinter.atRest(f)` calls f when nothing is loading.
 
 ### 042 The block gets stranger by chance, once for each place (Dec 30)
 
@@ -321,6 +341,32 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 - **Decided:** a horde leaves 3.6 × (its size / 30)² zombies behind in every corridor.
 - **Why:** at about 30 that is as many as it finds, so it stays there without a fixed limit. In a model of the block, hordes ended up with 28 to 35.
+
+### 059 A mannequin in your clothes leads a horde (Dec 31)
+
+- **Wanted** (Pavel, Dec 30): when a mannequin kills somebody, one in his clothes and with his things leads a horde. Nothing hurts it before its zombies are dead, and at most three are active. On Dec 31 he added: also when it only takes him away, because many people don't go on in a world after they have died.
+- **Decided:** a mannequin that touches somebody where it is strange enough turns into his double.
+  - Tier 3: it has copies of his clothes and his real backpack.
+  - Tier 4: it has everything, and he is dead.
+  - Whoever dies in the block of anything else gets one as well, with copies of his clothes and a passport. It walks in the same world or in the next one that is begun, until somebody breaks it.
+- **Its horde** (026) is one that has no leader, or a new one. It goes to players in 80 instead of 50 percent of its walks, and it is never left behind.
+- **The body** is vanilla's mannequin after all (against 021), because it can wear clothes. It takes 15 ms to make and 1 ms to move, and it doesn't show through walls. The game draws it as bright as by day, whatever the light. `setHighlighted` with the colour of the light on its square darkens it, every frame, for 0.07 ms.
+- **The things** are in a store: a loose piece of the world, one for each double, that a script saves where nobody ever goes, with a mannequin in it that wears and holds all of it. Bodies in the world hold nothing. So nothing gets lost or is there twice, whenever somebody quits or a place is unloaded.
+
+| Instead of | Why not |
+|---|---|
+| the things in the world's mod data | it can only hold numbers and words. Condition, holes, and what is in a bag would be gone |
+| the body holds them, and goes back into the world at every save | gone after a crash |
+| the body stays where it was seen last | the horde would walk on without it |
+
+- **Tested:** death, a new character, saving and loading with the double in sight, and the way back of all 11 things with their contents. A walk of 1,600 squares with two of them: no errors, 0.015 ms a frame.
+
+### 061 The strangest places have mannequins instead of zombies (Dec 31)
+
+- **Wanted** (Pavel, Dec 30): a last tier for the strangest places, without zombies, where nearly all mannequins are awake and a touch kills.
+- **Decided:** it is one of the parts with nothing but strange floors (042), at least 15 courtyards from the factory at home. The farther out, the more of them are like this, half of them from 115 courtyards on. For every two zombies that would stand there, one mannequin does, and 9 in 10 are awake.
+- **How one can tell:** it is silent, nobody walks there, and the lamps go out more often and for longer.
+- **A sandbox option** turns the deadly touch into tier 3.
 
 ## Stairs, doors, light, weather
 
@@ -373,7 +419,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 ### 057 Hot and cold floors (Dec 31)
 
 - **Wanted** (Pavel, Dec 30): extreme temperatures as another effect of strangeness.
-- **Decided:** in 15, 30 or 50 percent of the parts with strange floors (by the three steps of 042), one floor of one wing is hot or freezing. The player says so once when he comes in, and nothing on the walls shows it.
+- **Decided:** in 15, 30 or 50 percent of the parts with strange floors (by the three steps of 042), one floor of one wing is hot or freezing. The player says so once when he comes in. Since 062 he also sees it.
 - **Hot:** a heat source of 60 degrees makes 53 degrees in its room, and nothing in the next one. So the script moves one along with the player.
 - **Cold:** a heat source can't cool, and the game keeps every room at 22 degrees as long as there is power, whatever the weather is. So the script lowers the temperature of the player's body instead (`CharacterStat.TEMPERATURE`; the game takes over what one sets there), the less the better he is dressed. After a minute somebody naked has 33.5 degrees, in a T-shirt 35, in warm clothes 36, and in winter clothes nothing happens.
 - **Instead of:** switching the power off while he is on such a floor. That works too, but then it is off in the whole world.
@@ -394,7 +440,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 ### 021 Dummies are flat pictures (Dec 24)
 
 - **Decided:** our dummies are tiles, cut from pictures of vanilla's mannequins. A script swaps the tile when nobody looks, so they turn.
-- **Instead of:** vanilla's mannequins. They show through walls and in the dark, and they are full of clothes.
+- **Instead of:** vanilla's mannequins. They show in the dark, and they are full of clothes. For doubles (059) a script darkens them.
 
 ### 040 Mannequins that move are still tiles (Dec 30)
 
@@ -410,6 +456,22 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **The puff** is a tile whose picture changes every 80 ms. If the game closes in the middle of it, the tile goes when the place loads again.
 - **The curse on the eyes** (Pavel's idea): everything goes dim but for a circle of 1.5 squares, which opens again over about two minutes. It is the circle of the game's search mode with other numbers, so nobody can search for things meanwhile.
 - **Tier 3** takes the player away. The printer makes his new place first, some 20 seconds while the game goes on, and by then he can hardly see.
+
+### 060 Mannequins stand beside you all at once (Dec 31)
+
+- **Found:** in the light, and red lamps are light enough, the game shows a player everything within three squares, even behind his back. So a mannequin that moves only unseen stopped at four squares, and a touch only happened in the dark.
+- **Decided:** when one has stood within 4.7 squares for two and a half seconds, unseen and with no wall, door or window in between, it is beside him. Whoever turns around in time is safe.
+- **Instead of:** letting it walk the last three squares. The player would see it move, and that breaks the one rule they have.
+
+### 062 Ice and steam show what a floor is like (Dec 31)
+
+- **Wanted** (Pavel, Dec 31): hot and cold floors (057) should look like it. A second developer drew the pictures (`TASK_FROST.md`).
+- **Decided:** when a piece of such a floor loads for the first time, a script lays them onto its walls and its floor, as the game does with cracks and moss. They are saved with the world.
+  - Cold: ice on the floor of the corridor, thick rime on its wall, icicles; in flats rime around the windows, and now and then a frozen puddle.
+  - Hot: peeling paint, blisters or streaks of water along the corridor, a pipe with steam on one square in 11; in rooms only some streaks.
+- **Instead of** parts of the map that have ice in them: any ordinary floor can be one of these by chance, so each would need two more copies.
+- **Steam** moves because a script changes the picture of its pipe nine times a second, within 22 squares of the player, for 0.03 ms a frame.
+- **Tested:** both kinds in both directions, a floor of kitchens without a corridor, and saving and loading. A floor takes 44 ms to dress and gets about 300 pictures.
 
 ### 003 The layout of the power plant (Dec 25)
 
