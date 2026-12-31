@@ -363,6 +363,30 @@ def one_room(o):
 
 
 # ---------------------------------------------------------------------------------------
+# Rats: a hall tiled in white, with nothing in it but a dummy under some lamps. The game puts the rats there, real
+# ones: they sit around it in rings and look at it, until somebody comes (ProjectKhrusch_Rats.lua)
+# ---------------------------------------------------------------------------------------
+RATS = "khruschrats"            # what the room is called
+
+
+def rats(o):
+    p, rng, mid = o.p, o.rng, WING_L // 2
+    o.fill("Hall", RATS, kit.BATH_TILES[1], rooms.F_WHITE, 0, 0, WING_L, WING_D, (220, 225, 225),
+           grime_floor=kit.GRIME_FLOOR_DARK)
+    p.furniture(rng.choice(K.DUMMIES), rng.choice("EW"), mid, MIDDLE)
+    for x, y in ((mid - 1, MIDDLE - 1), (mid - 9, 2), (mid + 9, 2), (mid - 9, WING_D - 3), (mid + 9, WING_D - 3)):
+        p.furniture(kit.LAMP_BURNING, "N", x, y)
+    for side, x in (("W", 0), ("E", WING_L - 1)):
+        p.furniture(kit.EMERGENCY_LAMP, side, x, MIDDLE + 2)
+    for x in (4, 44):
+        p.furniture(kit.EMERGENCY_LAMP, "N", x, 0)
+    for x in (1, WING_L - 3):                       # what they had to eat
+        for y in (1, WING_D - 2):
+            p.furniture(rng.choice((kit.LITTER, kit.BOXES)), "N", x, y)
+    blind_front(o)
+
+
+# ---------------------------------------------------------------------------------------
 # Everything that was in the flats stands in the corridor, in order. The flats are bare
 # ---------------------------------------------------------------------------------------
 # What stands against each side of the corridor: (from, to) along it, and pieces that take turns. Doors are at
@@ -464,6 +488,89 @@ def dummies(o):
     for i in rng.sample(range(FLATS_PER_SIDE), 3):          # in the corridor, before somebody's door
         side = rng.choice("NS")
         p.furniture(rng.choice(K.DUMMIES), side, G.flat_door(i) + rng.choice((-1, 1)), FLAT_D if side == "N" else LOW)
+
+
+# ---------------------------------------------------------------------------------------
+# Plaster that grows, the stuff that dummies are made of. At the gates there is only a little of it at the foot of a wall.
+# Towards one place on the floor it covers more and more, until the walls are gone under it, and hands, faces and whole
+# figures come out
+# ---------------------------------------------------------------------------------------
+GROWS = 25                              # squares from its middle to where it ends
+HALVES = {id(tile): f"window {half}" for half, tile in (("A", kit.WINDOW_WIDE["A"]), ("B", kit.WINDOW_WIDE["B"]),
+                                                        ("C", kit.WINDOW))}
+
+
+def plaster(o):
+    p, f, rng = o.p, o.f, o.rng
+    first = len(f.objects)
+    o.wing(o.stories({"normal": 70, "abandoned": 30}))
+    source = rng.randrange(16, WING_L - 16)
+    openings = {(w.x, w.y, w.dir): "door" if w.kind == "door" else HALVES.get(id(w.tile)) for w in f.objects[first:]
+                if w.kind in ("door", "window")}
+
+    def much(x):                                # 1 in the middle, 0 at its edge
+        return 1 - abs(x - source) / GROWS
+
+    def there(x, y, side):
+        """What is on this edge: "wall", an opening, or None"""
+        if not (0 <= x < WING_L and 0 <= y < WING_D):
+            return None
+        return openings.get(p.edge(x, y, side)) or ("wall" if o.wall(x, y, side) else None)
+
+    def line(side, spots, step):
+        """The crust on the walls along a line: 1 patches, 2 halfway up, 3 all over."""
+        walls = [there(x, y, side) for x, y in spots]
+        slow, drift = 0.0, []
+        for _ in spots:                         # it doesn't end at the same place everywhere
+            slow = 0.8 * slow + rng.uniform(-0.045, 0.045)
+            drift.append(slow)
+        far = [max(0, abs(y - MIDDLE) - 2) * 0.02 for _, y in spots]
+        level = [0 if wall is None else sum(much(x) + d - e > least for least in (0.05, 0.28, 0.5))
+                 for (x, _), wall, d, e in zip(spots, walls, drift, far)]
+        for k, ((x, y), wall, have) in enumerate(zip(spots, walls, level)):
+            if not have:
+                continue
+            q = (x if side == "N" else y) % 4
+            before, after = (level[k + d] if 0 <= k + d < len(spots) and walls[k + d] else 3 for d in (-1, 1))
+            if wall != "wall":
+                kinds = [wall] if have == 3 and min(before, after) == 3 else []
+            elif have == 1:
+                kinds = ["patches"] if rng.random() < 0.75 else []
+            else:
+                name = "low" if have == 2 else "high"
+                kinds = [f"{name}, left end" if before < have else f"{name}, right end" if after < have else name]
+                if have == 3 and kinds == ["high"] and rng.random() < 1.5 * much(x) - 0.75:
+                    kinds = ["alive"]
+                if have == 3 and min(before, after) < 3:                # the lower crust goes on under its end
+                    kinds.insert(0, "low")
+            if side == "W":                     # its left end, as one looks at it, is the southern one
+                turn = {"left end": "right end", "right end": "left end"}
+                kinds = [f"{a}, {turn[b]}" if b else a for a, _, b in (kind.partition(", ") for kind in kinds)]
+            for kind in kinds:
+                p.furniture(K.GROWTH[kind][q], side, x, y)
+    for y in range(WING_D):
+        reach = range(WING_L) if y == FLAT_D else range(max(0, source - 15), min(WING_L, source + 16))
+        line("N", [(x, y) for x in reach], 1)   # farther away the flats are clean
+    for x in range(max(1, source - 14), min(WING_L, source + 15)):
+        for y0, y1 in ((0, FLAT_D), (SOUTH, WING_D)):
+            line("W", [(x, y) for y in range(y0, y1)], 1)
+    for y in range(WING_D):
+        inside = FLAT_D <= y < SOUTH
+        for x in range(WING_L):
+            a = much(x) - (0 if inside else 0.2) + rng.uniform(-0.05, 0.05)
+            if a > 0.16:
+                kind, (gx, gy) = "thick" if a > 0.58 else "thin", p.sq(x, y)
+                p.furniture(K.GROWTH_FLOOR[kind][3 * (gy % 3) + gx % 3], "N", x, y)
+    for x in range(1, WING_L - 1):              # beside the way
+        for y in (FLAT_D, LOW):
+            doorway = there(x, y, "N") == "door" if y == FLAT_D else there(x, SOUTH, "N") == "door"
+            if not doorway and rng.random() < 0.55 * much(x) - 0.22 and o.free(x, y):
+                p.furniture(rng.choice(K.MOUNDS), "N", x, y)
+    for side, i in sorted(FLATS, key=lambda at: abs(FLAT_W * at[1] + 3 - source))[:6]:
+        q = o.flat(side, i)
+        for x, y, look in poses(rng):
+            if not any(it.ftiles.layer == "Furniture" for it, _ in f.pieces.get(q.sq(x, y), ())):
+                q.furniture(rng.choice(K.DUMMIES), look, x, y)
 
 
 # ---------------------------------------------------------------------------------------
@@ -734,9 +841,11 @@ KINDS = {
     "open": Kind(open_doors, "Strange: open doors"),
     "curtains": Kind(curtains, "Strange: curtains"),
     "one room": Kind(one_room, "Strange: one room", at=10),
+    "rats": Kind(rats, "Strange: rats", "KhruschRats", at=3),
     "moved": Kind(moved, "Strange: moved furniture"),
     "bricked": Kind(bricked, "Strange: bricked up"),
     "dummies": Kind(dummies, "Strange: dummies", "KhruschDummies"),
+    "plaster": Kind(plaster, "Strange: plaster", "KhruschDummies"),
     "overgrown": Kind(overgrown, "Ruined: overgrown"),
     "burnt": Kind(burnt, "Ruined: burnt out"),
     "unfinished": Kind(unfinished, "Ruined: never finished", "KhruschBuilders"),

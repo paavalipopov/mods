@@ -50,6 +50,7 @@ local KINDS = { stairwell = "stairwell", prisoncells = "cell", khruschroom = "fl
     laundry = "service", garbage = "service", storageunit = "service", janitor = "service", post = "service",
     lobby = "service", construction = "yard", khruschkitchens = "closet",
     khruschlone = "lone",
+    khruschrats = false,    -- the rats have it to themselves
     empty = false }         -- open space above a hall: no floor
 local MEN_ONLY, WOMEN = "KhruschPrison", "KhruschSewing"        -- zones of ProjectKhrusch_Crowds.lua
 local MEN_THERE = 10        -- percent of men where mostly women work
