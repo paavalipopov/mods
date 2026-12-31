@@ -37,9 +37,13 @@ local WARM = 400                -- pieces in memory, 64 KB each: between this ma
 local EDGE = 0.4                -- squares: how close to an unfinished row somebody can get
 local NIGH = 3                  -- squares: from here on there is no time to wait for the virus scanner
 local ANCHOR = 60               -- the cell of the two rooms that the block has of its own
+local NAMES = 62                -- and that of one room of every kind, while a world is loading (callRooms)
 local REACH = 192               -- squares: how far the block reaches around everybody, at least half of that
 local DATA = "ProjectKhrusch_Land"
 local MARK = "KhruschNew"       -- on the first square of a piece where nobody has been yet
+local CORNER = (math.floor((math.max(Box.x, Box.y) + Box.n * M) / CELL) + 9) * CELL / C      -- the first piece printed,
+                                -- from west to east and from north to south: eight cells beyond the box. In a cell
+                                -- close to the box, the game looks for the trees of the box, and stops with an error
 
 local floor, now, max, abs = math.floor, getTimestampMs, math.max, math.abs
 local grid
@@ -217,6 +221,44 @@ local function found()
     block = enlist(ANCHOR, ANCHOR, { def })[1]
     block:setKeyId(ModData.getOrCreate(DATA).key)       -- doors of prison cells and their keys have it
     reached = nil
+end
+
+-- While a world loads, the game notes the names of all rooms on its list. It picks loot by them, and later it writes a
+-- line to console.txt for every container in a room that it doesn't know. By then the rooms of the box are off the list,
+-- so there is one small room with every name in a cell of its own, until the world is loaded
+local function callRooms()
+    local def, seen, n = BuildingDef.new(), {}, 0
+    for _, part in pairs(parts) do
+        for _, rooms in pairs(part) do
+            for _, room in ipairs(rooms) do
+                local name = room:getName()
+                if not seen[name] then
+                    seen[name] = true
+                    local copy = RoomDef.new(-1, name)
+                    copy:copyFrom(room)
+                    copy:setName(name)
+                    copy:getRects():clear()
+                    copy:getRects():add(RoomDef.RoomRect.new(NAMES * CELL + 8 + n % 30 * 8, NAMES * CELL + 8 + floor(n / 30) * 8, 4, 4))
+                    copy:setBuilding(def)
+                    copy:CalculateBounds()
+                    def:getRooms():add(copy)
+                    n = n + 1
+                end
+            end
+        end
+    end
+    grid:getCellOrCreate(NAMES - grid:getMinX(), NAMES - grid:getMinY())
+    enlist(NAMES, NAMES, { def })
+end
+
+local function dismissRooms()
+    if not grid then return end
+    local all = grid:getBuildings()
+    for i = all:size() - 1, 0, -1 do
+        local def = all:get(i)
+        if floor(def:getX() / CELL) == NAMES and floor(def:getY() / CELL) == NAMES then all:remove(def) end
+    end
+    grid:setCellData(NAMES, NAMES, IsoMetaCell.new(NAMES, NAMES))
 end
 
 local function reach()
@@ -485,7 +527,7 @@ local seen = {}
 local function want(list)
     return function(px, py)
         local k = key(px, py)
-        if ready[k] or seen[k] then return end
+        if ready[k] or seen[k] or px < CORNER or py < CORNER then return end
         seen[k] = true
         if not isDone(px, py) then list[#list + 1] = { px, py } end
     end
@@ -603,11 +645,13 @@ local function look()
     return moved
 end
 
--- Is everything there that the game loads when somebody comes to the next piece in this direction?
+-- Is everything there that the game loads when somebody comes to the next piece in this direction? Some 27,000 squares
+-- north or west of the home region he comes to the end of the world after all, before the box
 local function open(w, dx, dy)
     local d = dx * 2 + dy
     if not w[5][d] then
         local rim = HALF + AHEAD
+        if w[1] + math.min(0, dx) * (rim + 1) < CORNER or w[2] + math.min(0, dy) * (rim + 1) < CORNER then return false end
         for i = -rim, rim do
             if not isDone(w[1] + (dx ~= 0 and dx * rim or i), w[2] + (dy ~= 0 and dy * rim or i)) then return false end
         end
@@ -663,8 +707,9 @@ end
 
 -- Is somebody about to run against the wall?
 local function pressed()
-    for n, w in pairs(where) do
-        local p = getSpecificPlayer(n)
+    for n = 0, getNumActivePlayers() - 1 do
+        local p, w = getSpecificPlayer(n), where[n]
+        if not p or not w then return false end
         local x, y = p:getX() - w[1] * C, p:getY() - w[2] * C
         if x < NIGH and not open(w, -1, 0) or x > C - NIGH and not open(w, 1, 0)
             or y < NIGH and not open(w, 0, -1) or y > C - NIGH and not open(w, 0, 1) then return true end
@@ -672,11 +717,28 @@ local function pressed()
     return false
 end
 
+-- Makes what is around a place while the game goes on, some 15 seconds, and then calls f. For somebody who is taken
+-- there. Returns false if that can't be
+local guest
+function S.prepare(x, y, f)
+    local px, py = floor(x / C), floor(y / C)
+    if not active or guest or math.min(px, py) < CORNER + HALF + AHEAD + 2 then return false end
+    guest, where.guest = f, { px, py, 1, 0, {} }
+    plan()
+    return true
+end
+
 local beat = 0
 local function tick()
     if not active then return end
     local started = now()
     beat = beat + 1
+    if guest and #near == 0 then
+        local f = guest
+        guest = nil
+        f()
+        where.guest = nil
+    end
     if look() then
         plan()
         park()
@@ -809,6 +871,7 @@ local function begin()
     if not isOurs() then return end
     grid = getWorld():getMetaGrid()
     parts, cells, built, done, ready, kept, where, maps, fresh = {}, {}, {}, {}, {}, {}, {}, {}, {}
+    guest = nil
     near, more, far, warm, cool, warmth, block, reached = {}, {}, {}, {}, {}, 0, nil, nil
     local data, world = ModData.getOrCreate(DATA), getWorld()
     if newWorld then data.version = Box.version end
@@ -845,10 +908,13 @@ local function begin()
         log("made %d buildings again in %d ms", n, now() - started)
         active = true
     end
+    callRooms()
 end
 
 -- Behind the loading screen, once the game has loaded the place where he waits
 local function printHome()
+    if not isOurs() or outdated then return end
+    dismissRooms()
     if target then ProjectKhruschPrintAround(target[1], target[2]) end
 end
 
