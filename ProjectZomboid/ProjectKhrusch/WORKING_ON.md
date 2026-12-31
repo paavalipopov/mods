@@ -12,7 +12,7 @@ Next steps:
 
 1. **Memory:** a very long walk, 5,000 squares and more, to see that it stays the same (035).
 2. **Waiting:** at 5.5 squares a second, whoever runs through places that are new in this world is held for a moment now and then. Most of the time goes into reading a piece of the box for the first time (9 ms) and into memory (12 ms).
-3. **More kinds of factory:** there are two now, the one in the middle and a sewing factory. A bakery could be next.
+3. **More kinds of factory:** there are two now, the one in the middle and a sewing factory. A bakery is next (`TASK_BAKERY.md`).
 4. **Zones** for clothes stay on the game's list when a cell is forgotten. Harmless so far, but the list grows.
 5. **The corner of the world:** about 29,000 squares north or west of home, the printer would run into the box. It needs a stop there.
 
@@ -20,7 +20,7 @@ Next steps:
 
 `IDEAS.md` has the design: one rule, four tiers, what gives a strange place away, and a mannequin in your clothes that leads a horde. The first version is in the mod: they turn, they come closer, they shatter. `TASK_MANNEQUINS.md` has the results and the next steps. The biggest one: when a mannequin kills you, one in your clothes leads a horde, at most three of them at a time.
 
-Another job for a second developer: `TASK_LAMPS.md` (red lamps that flicker). The sewing factory is done; its texts for the walls wait for Pavel's review (`TASK_SEWING_FACTORY.md`).
+Other jobs for a second developer: `TASK_BAKERY.md` (a third kind of factory, doesn't need the game) and `TASK_LAMPS.md` (red lamps that flicker).
 
 ## 3. Light switches
 
