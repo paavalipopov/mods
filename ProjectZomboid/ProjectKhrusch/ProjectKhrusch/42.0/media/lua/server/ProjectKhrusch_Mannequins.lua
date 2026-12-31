@@ -15,6 +15,8 @@
 --   - After that they shatter: a puff of dust, and a heap of broken plaster on the floor with their clothes in it. But
 --     after tier 3 and 4 they turn into a double of him (ProjectKhrusch_Doubles.lua).
 --   - Blunt weapons smash them, loudly. Blades do nothing.
+--   - One of them hunts whoever is out in a yard (client/ProjectKhrusch_Yards.lua): it is faster, and in the fog he only
+--     sees it when it is near. That script says what its touch does.
 --
 -- Single player only so far.
 
@@ -49,10 +51,11 @@ function M.tile(object)
     end
 end
 
--- A new one, like those on the map
-function M.new(x, y, z)
+-- A new one, like those on the map. hunter: one that hunts in a yard
+function M.new(x, y, z, hunter)
     local q = getCell():getGridSquare(x, y, z)
     local object = IsoObject.new(getCell(), q, prefix .. ZombRand(COUNT))
+    if hunter then object:getModData().khruschHunter = true end
     q:AddTileObject(object)
     M.watch(object)
     return object
@@ -61,6 +64,7 @@ end
 -- "sleep", "turn" or "follow"
 function M.mode(object)
     local data, q = object:getModData(), object:getSquare()
+    if data.khruschHunter then return "follow" end
     data.khruschOwn = data.khruschOwn or ZombRandFloat(0, 1)
     local strange, share = strangeness(q:getX(), q:getY(), q:getZ()), 0
     for i = #AWAKE, 1, -1 do
@@ -75,6 +79,11 @@ local function delta(q, player)
     local dx = player:getX() - q:getX() - 0.5
     local dy = player:getY() - q:getY() - 0.5
     return dx*dx + dy*dy, dx, dy
+end
+
+-- Does he see a square? sight: in the fog, no farther than that
+local function visible(q, p, sight)
+    return q:isCanSee(p:getPlayerNum()) and (not sight or delta(q, p) < sight * sight)
 end
 
 function M.owner(q)
@@ -132,7 +141,7 @@ function M.step(state, q, p, now)
     local distance = delta(q, p)
     for _, offset in ipairs(offsets) do
         local t = getCell():getGridSquare(q:getX()+offset[1], q:getY()+offset[2], q:getZ())
-        if t and clear(q, t) and not t:isCanSee(p:getPlayerNum()) and vacant(t) then
+        if t and clear(q, t) and not visible(t, p, state.sight) and vacant(t) then
             local d = delta(t, p)
             if wandering then d = ZombRand(1000) end
             if (wandering or d < distance) and (not score or d < score) then
@@ -183,12 +192,12 @@ function M.reaches(state, q, p, distance, now)
     if ProjectKhruschTicked and ProjectKhruschTicked("unseen") then return false end
     if distance <= TOUCH * TOUCH and clear(q, p:getSquare()) then return true end
     local n = p:getPlayerNum()
-    if distance > LUNGE * LUNGE or q:isCanSee(n) or not q:isCouldSee(n) then
+    if distance > LUNGE * LUNGE or visible(q, p, state.sight) or not q:isCouldSee(n) then
         state.lurks = nil
         return false
     end
     state.lurks = state.lurks or now
-    if now - state.lurks < LURK then return false end
+    if now - state.lurks < (state.lurk or LURK) then return false end
     state.lurks = nil
     local to = straight(q, p:getSquare()) and beside(p, q)
     if not to then return false end
@@ -270,6 +279,15 @@ end
 
 local tiers = { 0.5, 0.9, 1.1 }         -- how strange a place is where the second, the third and the fourth begin
 local bones = { "Hand_L", "Hand_R", "ForeArm_L", "ForeArm_R", "UpperArm_L", "UpperArm_R" }
+
+-- One of these bones breaks, or one in a hand or an arm
+function M.breakBone(p, list)
+    list = list or bones
+    local part = p:getBodyDamage():getBodyPart(BodyPartType[list[ZombRand(#list) + 1]])
+    part:setFractureTime(math.max(part:getFractureTime(), 20 + ZombRand(20)))
+    p:playerVoiceSound("PainFromFallHigh")
+end
+
 local near, far = 4, 9                  -- how many courtyards away he wakes up
 
 local function takeAway(p)
@@ -300,12 +318,7 @@ function M.punish(p, tier)
     if tier >= 2 then
         if ZombRand(2) == 0 then
             raise(CharacterStat.FOOD_SICKNESS, 40, 100)
-        else
-            local bone = bones[ZombRand(#bones) + 1]
-            local part = p:getBodyDamage():getBodyPart(BodyPartType[bone])
-            part:setFractureTime(math.max(part:getFractureTime(), 20 + ZombRand(20)))
-            p:playerVoiceSound("PainFromFallHigh")
-        end
+        else M.breakBone(p) end
     end
     if tier == 3 then takeAway(p) end
 end
@@ -337,16 +350,21 @@ function M.update(state, now)
     local q = o:getSquare()
     if not q or o:getObjectIndex() < 0 or not M.tile(o) then return false end
     local p, distance = owner(q)
-    if not p or distance > 16*16 then return true end
+    local hunt = o == ProjectKhruschHunter and ProjectKhruschHunt or nil        -- { pace, sight, lurk, touch, step }
+    local far = hunt and 40 or 16
+    if not p or distance > far * far then return true end
+    state.sight, state.lurk = hunt and hunt.sight, hunt and hunt.lurk
     local follow = state.mode == "follow"
     if follow and M.reaches(state, q, p, distance, now) then
-        touch(o, p)
+        (hunt and hunt.touch or touch)(o, p)
         return false
     end
-    if q:isCanSee(p:getPlayerNum()) then return true end
+    if visible(q, p, state.sight) then return true end
     if follow and now >= state.nextStep then
-        state.nextStep = now + 1000
+        state.nextStep = now + (hunt and hunt.pace or 1000)
+        local from = q
         q = M.step(state, q, p, now)
+        if hunt and q ~= from then hunt.step(q, p) end
     end
     local _, dx, dy = delta(q, p)
     local direction = dy > 0 and 2 or 0

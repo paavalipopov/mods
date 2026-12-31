@@ -5,6 +5,9 @@
 --
 -- It is the circle of the game's search mode, with other numbers. So nobody can search for things while it lasts. The
 -- end of the curse is kept with the player, in hours of the world: it goes on after loading, and faster in his sleep.
+--
+-- ProjectKhruschDim is for other scripts that make the eyes worse: player number -> { radius, how soft its edge is, how
+-- dark, how grey and how blurred it is outside }. The curse goes before that.
 
 if isServer() then return end
 
@@ -16,6 +19,7 @@ local DARK, GREY, BLUR = 0.86, 0.5, 0.15
 local KEY = "KhruschCurse"
 
 local running = {}                      -- player number -> true while his circle is there
+ProjectKhruschDim = {}
 
 local function circle(n, radius, soft, dark, grey, blur)
     local mode = getSearchMode()
@@ -50,6 +54,10 @@ local function onTick()
             local open = math.max(0, math.min(1, (WHOLE - left - SMALL) / (WHOLE - SMALL)))
             local shut = 1 - open * open
             circle(n, FROM + (TO - FROM) * open ^ 1.6, SOFT + 6 * open, DARK * shut, GREY * shut, BLUR * shut)
+        elseif ProjectKhruschDim[n] and player and not player:isDead() then
+            running[n] = true
+            local d = ProjectKhruschDim[n]
+            circle(n, d[1], d[2], d[3], d[4], d[5])
         elseif running[n] then
             if player then player:getModData()[KEY] = nil end
             over(n)
@@ -64,7 +72,7 @@ end
 
 local added = false
 Events.OnGameStart.Add(function()
-    running = {}
+    running, ProjectKhruschDim = {}, {}
     if added then return end
     added = true
     Events.OnTick.Add(function()

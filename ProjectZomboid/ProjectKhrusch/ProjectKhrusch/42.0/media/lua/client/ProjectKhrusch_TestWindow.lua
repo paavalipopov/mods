@@ -15,7 +15,7 @@ require "ISUI/ISTickBox"
 require "ISUI/ISButton"
 require "ISUI/ISLayoutManager"
 
-local TICKS = { "god", "unseen", "stairs", "doors" }
+local TICKS = { "god", "unseen", "stairs", "doors", "yards" }
 local STILL, FREE = 30, 36              -- squares: zombies closer than that stop, those farther away walk again
 local AWAY, LAMPS = 40, 25              -- squares: how far the buttons for zombies and lamps reach
 local EVERY = 200                       -- milliseconds

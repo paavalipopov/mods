@@ -228,9 +228,12 @@ local function figures(at, z, way, from, to)
     end
 end
 
--- Those that have crept in go again when the place is calm. For ProjectKhrusch_Dummies.lua
+-- Those that have crept in go again when the place is calm, and one that hunted in a yard when it doesn't any more. For
+-- ProjectKhrusch_Dummies.lua
 function ProjectKhruschOverstays(object)
-    if not object:getModData()[FIGURE] then return false end
+    local data = object:getModData()
+    if data.khruschHunter then return object ~= ProjectKhruschHunter end
+    if not data[FIGURE] then return false end
     local sq = object:getSquare()
     local u, v = sq:getX() % M, sq:getY() % M
     return Plan.symptom(floor(sq:getX() / M), floor(sq:getY() / M), sq:getZ(), v < HALL and u >= HALL and "E" or "S") ~= "figures"

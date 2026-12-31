@@ -24,6 +24,8 @@
     "Sandbox_ProjectKhrusch_StrangePeak_tooltip": "How many places are strange on the peak day and after it. Places you have seen get stranger as well. Where you live it stays calm, and when you leave, that fades within two weeks.",
     "Sandbox_ProjectKhrusch_StrangePeakDay": "Peak day of the strange places",
     "Sandbox_ProjectKhrusch_StrangePeakDay_tooltip": "From the first day to this one, the number of strange places grows evenly.",
+    "Sandbox_ProjectKhrusch_DeadlyYards": "Deadly yards",
+    "Sandbox_ProjectKhrusch_DeadlyYards_tooltip": "The fog in the yards burns bare skin and makes you ill, unless you wear a gas mask with a filter. It takes you back to the middle when you try to leave, but not along the walls. And something hunts you in it. Farms have clean air.",
     "Sandbox_ProjectKhrusch_TestWindow": "Test window",
     "Sandbox_ProjectKhrusch_TestWindow_tooltip": "A small window with every kind of place in the block, to jump there, and with God mode and invisibility. It is there as long as the mod is being made."
 }
