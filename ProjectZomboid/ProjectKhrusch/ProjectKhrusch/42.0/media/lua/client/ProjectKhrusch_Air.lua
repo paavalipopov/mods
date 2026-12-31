@@ -1,7 +1,8 @@
 -- ProjectKhrusch: floors that are far too hot, or freezing.
 --
 -- Where the block gets strange, heat or cold creeps into some corridors and the flats along them (Plan.symptom). At first
--- one only sees it (server/ProjectKhrusch_Creep.lua). From the second step on the player feels it, and says so.
+-- one only sees it (server/ProjectKhrusch_Creep.lua). From the second step on the player feels it as well, and the game's own
+-- moodles say so.
 --
 --   - Hot, 50 degrees: a heat source, as a campfire is one. It only warms the room it stands in, so it goes where he
 --     goes. Clothes off, and something to drink.
@@ -17,13 +18,12 @@ local M, HALL = 64, 15                  -- squares: a part of the block, and its
 local HEAT, REACH, STEP = 60, 20, 5     -- the heat source: how hot, how far it reaches, and when it follows him
 local COLDEST, CLOTHES = 20, 7          -- what draws at a naked body, and how much each step of insulation helps
 local DRAW = 0.02 / 24                  -- the share of the difference that goes in a second of the game's time
-local AGAIN = 300000                    -- milliseconds until he says it again
 
 local PARTS = { "Head", "Neck", "Torso_Upper", "Torso_Lower", "Groin", "UpperArm_L", "UpperArm_R", "ForeArm_L", "ForeArm_R",
     "Hand_L", "Hand_R", "UpperLeg_L", "UpperLeg_R", "LowerLeg_L", "LowerLeg_R", "Foot_L", "Foot_R" }
 
 local here, source, at                  -- the floor he is on, if it is one of them; the heat source and its square
-local nextLook, hour, said = 0, nil, {}
+local nextLook, hour = 0, nil
 
 -- The floor of a wing that he is on, if he isn't in a stair hall or in a courtyard
 local function floorOf(p)
@@ -41,13 +41,6 @@ end
 local function leave()
     if source then getCell():removeHeatSource(source) end
     here, source, at, hour = nil, nil, nil, nil
-end
-
-local function enter(p, name, kind)
-    here = name
-    local now = getTimestampMs()
-    if now >= (said[here] or 0) then p:Say(getText("IGUI_KhruschAir_" .. kind)) end
-    said[here] = now + AGAIN
 end
 
 local function warm(p)
@@ -83,25 +76,24 @@ local function tick()
     local kind = key and airOf(mx, my, z, way)
     if here and (not kind or here ~= key .. kind) then leave() end
     if not kind then return end
-    if not here then enter(p, key .. kind, kind) end
+    here = key .. kind
     if kind == "cold" then chill(p) else warm(p) end
 end
 
--- For the test window: the floor he is on gets something strange, as far as it can go, or what belongs there
+-- For the test window: is he on a floor that can get something strange?
+function ProjectKhruschCanForce() return floorOf(getSpecificPlayer(0)) ~= nil end
+
+-- It gets that, as far as it can go, or what belongs there
 function ProjectKhruschForce(what)
-    local p = getSpecificPlayer(0)
-    if not p then return end
-    local _, mx, my, z, way = floorOf(p)
-    if not way then return p:Say(getText("IGUI_KhruschTest_NoWing")) end
-    local key = mx .. "/" .. my .. "/" .. z .. way
+    local key = floorOf(getSpecificPlayer(0))
+    if not key then return end
     local now = Plan.forced[key]
     Plan.forced[key] = not (now and now[1] == what) and { what, 1 } or nil
     ProjectKhruschCreepNow()
-    said = {}
 end
 
 Events.OnGameStart.Add(function()
-    here, source, at, nextLook, hour, said = nil, nil, nil, 0, nil, {}
+    here, source, at, nextLook, hour = nil, nil, nil, 0, nil
     Plan.forced = {}
     if not string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) then return end
     Events.OnTick.Remove(tick)

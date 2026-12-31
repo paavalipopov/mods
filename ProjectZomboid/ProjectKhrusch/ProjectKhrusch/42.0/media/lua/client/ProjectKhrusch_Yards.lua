@@ -42,7 +42,7 @@ local SIGHT = 7                         -- squares that he can see in the fog
 local LEFT = 20                         -- seconds inside after which it all begins from the start
 local EVERY = 250                       -- milliseconds
 local BREATHS = 5                       -- how often the filter is asked each time, so that it lasts about ten minutes
-local AGAIN = 240                       -- seconds until he says something again
+local HEARD = 35                        -- squares: how far zombies hear him cough
 
 local FOG, CLEAR, HIGH = { 1, 0.62, 0.64, 0.45 }, { 0.35, 0.9, 0.9, 0.95 }, { 0.7, 0.9, 0.9, 0.95 }     -- how thick, and its colour
 local KEY = "KhruschBreath"             -- in the player's mod data
@@ -68,7 +68,7 @@ local since, left                       -- when he came into the fog, and when h
 local armed, times                      -- was he deep in the yard? how often did he come out of the middle?
 local carried                           -- { when the fog closed in, where it takes him, is he there }
 local nextSkin, nextCough, nextHunt, nextPsst = 0, 0, 0, 0
-local nextLook, last, said = 0, nil, {}
+local nextLook, last = 0, nil
 local shown = { HIGH[1], HIGH[2], HIGH[3], HIGH[4] }
 
 local function clock()
@@ -79,12 +79,6 @@ end
 local function wanted()
     local page = SandboxVars and SandboxVars.ProjectKhrusch
     return (not page or page.DeadlyYards ~= false) and not (ProjectKhruschTicked and ProjectKhruschTicked("yards"))
-end
-
-local function say(p, what, now)
-    if now < (said[what] or 0) then return end
-    said[what] = now + AGAIN
-    p:Say(getText("IGUI_KhruschYard_" .. what))
 end
 
 -- How far he is from the nearest wall of a yard with fog, and which one it is; nil anywhere else
@@ -113,7 +107,7 @@ local function over(p, name)
     end
 end
 
-local function skin(p, now)
+local function skin(p)
     local name = PARTS[ZombRand(#PARTS) + 1]
     local item = over(p, name)
     if item then
@@ -126,7 +120,14 @@ local function skin(p, now)
     part:setBurnTime(min(WORST, max(BURN, part:getBurnTime() + WORSE)))
     if part:getBurnTime() >= WASH then part:setNeedBurnWash(true) end
     p:playerVoiceSound("PainFromScratch")
-    say(p, "burns", now)
+end
+
+-- The game's own way (body:TriggerSneezeCough) writes "Cough!" or "Ah-choo!" over his head
+local function cough(p, masked)
+    p:playerVoiceSound(masked and "MuffledCough" or "Cough")
+    p:setVariable("Ext", "Cough")                       -- the movement, if he stands still
+    p:reportEvent("EventDoExt")
+    addSound(p, floor(p:getX()), floor(p:getY()), floor(p:getZ()), HEARD, HEARD)
 end
 
 local function lungs(p, dt, now, inFog)
@@ -141,8 +142,7 @@ local function lungs(p, dt, now, inFog)
     local body, stats = p:getBodyDamage(), p:getStats()
     if now >= nextCough then
         nextCough = now + (13 - 8 * breath / 100) * ZombRandFloat(0.7, 1.3)
-        body:TriggerSneezeCough()                       -- the game makes the noise for zombies as well
-        if inFog then say(p, "breath", now) end
+        cough(p, inFog and safe)
     end
     if safe then return breath end
     if breath >= SICK then
@@ -234,7 +234,6 @@ local function hunt(p, mx, my, now)
         if far < 15 then                                                -- and panic makes the view narrower
             local stats = p:getStats()
             stats:set(CharacterStat.PANIC, max(stats:get(CharacterStat.PANIC), 85))
-            say(p, "hunter", now)
         end
         return
     elseif hunter then                                                  -- somebody has broken it
@@ -287,15 +286,12 @@ local function look(p, dt, now, deadly)
     end
     if now >= nextSkin then
         nextSkin = now + SKIN
-        skin(p, now)
+        skin(p)
     end
     if d >= DEEP then armed = true
     elseif armed and d < EDGE and not carried then
         armed, times = false, times + 1
-        if ZombRandFloat(0, 1) < (BACK[times] or 0) then
-            carry(p, mx, my)
-            say(p, times == 1 and "where" or "walls", now)
-        end
+        if ZombRandFloat(0, 1) < (BACK[times] or 0) then carry(p, mx, my) end
     end
     hunt(p, mx, my, now)
     return breath
@@ -323,7 +319,7 @@ end
 
 local ours = false
 Events.OnGameStart.Add(function()
-    since, left, armed, times, carried, last, said = nil, nil, false, 0, nil, nil, {}
+    since, left, armed, times, carried, last = nil, nil, false, 0, nil, nil
     nextSkin, nextCough, nextHunt, nextPsst, nextLook, breathed, lastTick = 0, 0, 0, 0, 0, 0, getTimestampMs()
     shown, ProjectKhruschHunter = { HIGH[1], HIGH[2], HIGH[3], HIGH[4] }, nil
     ours = string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) ~= nil

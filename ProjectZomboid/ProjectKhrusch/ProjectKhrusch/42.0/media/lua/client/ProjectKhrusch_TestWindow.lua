@@ -231,7 +231,8 @@ function ISKhruschTest:onZombies() noZombies(getSpecificPlayer(0)) end
 function ISKhruschTest:onFlicker() ProjectKhruschFlicker(false) end
 function ISKhruschTest:onOutage() ProjectKhruschFlicker(true) end
 -- Something strange on this floor, and how strange this part of the block is
-for button, what in pairs({ Cold = "cold", Hot = "hot", Plaster = "plaster", Figures = "figures", Marks = "marks" }) do
+local CREEP = { Cold = "cold", Hot = "hot", Plaster = "plaster", Figures = "figures", Marks = "marks" }
+for button, what in pairs(CREEP) do
     ISKhruschTest["on" .. button] = function() ProjectKhruschForce(what) end
 end
 local function here()
@@ -275,6 +276,13 @@ function ISKhruschTest:prerender()
     local mine = data(player)
     for k, name in ipairs(TICKS) do self.ticks:setSelected(k, mine[name] == true) end
     self.Back:setEnable(mine.from ~= nil and not self.goal)
+    local can = ProjectKhruschCanForce ~= nil and ProjectKhruschCanForce()
+    if can == self.can then return end
+    self.can = can
+    for button in pairs(CREEP) do
+        self[button]:setEnable(can)
+        self[button]:setTooltip(not can and getText("IGUI_KhruschTest_NoWing") or nil)
+    end
 end
 
 function ISKhruschTest:render()

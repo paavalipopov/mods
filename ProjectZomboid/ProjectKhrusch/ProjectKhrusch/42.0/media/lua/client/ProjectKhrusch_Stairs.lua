@@ -30,8 +30,6 @@ local LAST = 5                          -- the last floor under the roof; the gr
 local OUT = { 2, 3, 4 }                 -- floors where stairs that go in circles let people out
 local CHANCE = 20                       -- percent of the tries that lead out; a sandbox option too
 
-local remarks = {}                      -- player number -> what he will say when he stands on a floor
-
 local function chance()
     if ProjectKhruschTicked and ProjectKhruschTicked("stairs") then return 100 end      -- the test window
     local page = SandboxVars and SandboxVars.ProjectKhrusch
@@ -51,13 +49,6 @@ local function move(player, columns, floors)
     player:setLastZ(z)
     player:setCurrent(getCell():getGridSquare(math.floor(x), math.floor(y), math.floor(z)))
     return { x = x, y = y, z = math.floor(z) }
-end
-
-local function wonder(player, remark)           -- he wonders about it once
-    if not player:getModData()[remark] then
-        player:getModData()[remark] = true
-        remarks[player:getPlayerNum()] = remark
-    end
 end
 
 -- ---------------------------------------------------------------------------------------
@@ -103,7 +94,6 @@ local function onStairs(player, n, sq)
             if loops(sq) then
                 local out = OUT[ZombRand(#OUT) + 1]
                 moveOnStairs(player, n, column(out) - column(floor), out - floor)
-                wonder(player, "IGUI_KhruschStairs_Down")
             end
         end
         under[n] = floor == LAST and from[n] == LAST and sq or nil
@@ -112,7 +102,6 @@ local function onStairs(player, n, sq)
     if under[n] and floor == LAST + 1 and loops(under[n]) then      -- the last step up
         local out = OUT[ZombRand(#OUT) + 1]
         moveOnStairs(player, n, column(out - 1) - column(LAST), out - floor)
-        wonder(player, "IGUI_KhruschStairs_Up")
         floor = out
     end
     from[n], under[n] = floor, nil
@@ -149,7 +138,6 @@ local function onFall(player, n)
         local up = ZombRand(UP[1], UP[2] + 1)
         fall.left = fall.left - up
         move(player, 0, up)
-        wonder(player, "IGUI_KhruschStairs_Fall")
     elseif z < 0.3 and fall.left <= 0 then      -- the ground: as fast as straight from where he jumped
         speed = math.sqrt(2 * GRAVITY * math.max(0, fall.height - z))
         player:setLastFallSpeed(speed)
@@ -165,10 +153,6 @@ local function update(player, n)
     local sq = player:getCurrentSquare()
     if onFall(player, n) or not sq then
         return
-    end
-    if remarks[n] and not sq:HasStairs() then
-        player:Say(getText(remarks[n]))
-        remarks[n] = nil
     end
     onStairs(player, n, sq)
 end
