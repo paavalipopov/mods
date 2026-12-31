@@ -64,6 +64,7 @@ import kit
 import kit_places as K
 import paths
 import tile_chalk as chalk
+import tile_frost
 import tile_growth as growth
 import tile_marks as marks
 import tile_models as models
@@ -75,6 +76,7 @@ import tile_ruins as ruins
 import tile_school as school
 import tile_sewing
 import tile_signs as signs
+import tile_steam
 import tile_steel as steel
 import tilepack as T
 from pzdata import norm
@@ -555,6 +557,7 @@ def plaster_growth(S):
         S.put(sets[tileset], i, img, signs.sign_props(facing) if facing else
               {"CustomName": "Plaster Growth", "BlocksPlacement": "", "solidtrans": ""} if kind == "mound" else
               {"CustomName": "Plaster Growth", "attachedFloor": ""})
+    return holes
 
 
 def floor_marks(S):
@@ -605,7 +608,9 @@ def build(preview=True):
     dummies(S)
     broken_plaster(S)
     halls(S)
-    plaster_growth(S)
+    holes = plaster_growth(S)
+    tile_frost.build(S, holes)
+    tile_steam.build(S, standing())
     floor_marks(S)
     machines(S)
     tile_sewing.build(S)
@@ -641,6 +646,7 @@ def build(preview=True):
         sheet.save(os.path.join(paths.CACHE, ts.name + ".png"))
     if preview:
         contact_sheet(S)
+        tile_steam.preview(S, os.path.join(ROOT, "Previews", "frost_and_steam.png"))
     print(f"{len(S.images)} tiles in {len(S.sets)} tilesets; pack and .tiles written to {MEDIA}")
 
 
@@ -686,6 +692,8 @@ def contact_sheet(S):
     cells += [(name, [f"khrusch_models_01_{models.index()[name, side]}"]) for name in models.MODELS for side in "WN"]
     cells += [(name, [item.entries["W"][0, 0]]) for name, item in kit.CHARRED.items()]
     cells += [(item.label, [item.entries[side][0, 0]]) for item in K.DUMMIES for side in "SE"]
+    for module in (tile_frost, tile_steam):
+        cells += [(f"{kind} {q}{side or ''}", [f"{ts}_{i}"]) for (kind, q, side), (ts, i) in module.index().items()]
     grid(cells, os.path.join(ROOT, "Previews", "custom_tiles.png"), cols=14, scale=0.6,
          title="Khrusch's own tiles", sprites=dict(S.images))
 
