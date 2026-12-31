@@ -48,16 +48,16 @@ MIX_POOR = {"poor": 80, "abandoned": 12, "empty": 8}
 SIDE_ROOMS = {"mailroom": 30, "watch": 35, "prams": 35}     # what stands beside a passage
 P_GUEST = 1 / 60                 # ordinary flats with a dummy in them (khrusch_odd.py)
 HALL = 2, 4                      # a square of every flat's hall that has no furniture
-P_POINTER, POINT_TO = 0.55, 5    # corridors that say where something is: one of the nearest so many places
+P_POINTER, POINT_TO = 0.35, 5    # corridors that say where something is: one of the nearest so many places
 COURTS = 33                     # courtyards from west to east and from north to south on the map
 # How many of each place there are on 17 x 17 courtyards. Another block has its share of them, but at
 # least one of each
-FARMS = 8
+FARMS = 14
 PLACES = {"hospital": 5, "police": 5, "school": 8, "market": 16, "kindergarten": 16, "canteen": 14,
           "library": 8, "baths": 10, "housing": 14, "club": 8, "services": 12, "post": 10, "dormitory": 16,
           "rich": 12, "offices": 16, "bureau": 12}
 WORKS = {"factory": F.factory, "sewing": khrusch_sewing.factory}         # what builds each kind of factory
-SEWING_FROM, SEWING_TO = 5, 7    # courtyards from the middle to the sewing factory of the endless block
+BIG = {"factory": 3, "sewing": 3, "plant": 3}    # how many of each the endless block has around home (big_places)
 PLANT_COURTS = 24                # a block this wide has a power plant in each quarter, a smaller one has one
 STRANGE, RUINED = 16, 34         # floors of each kind in khrusch_odd.py, one in a wing at the most
 ALIKE = 16                       # floors where every flat is the same, but for one
@@ -103,8 +103,9 @@ class Block:
     """The plan of the whole block: what every wing, floor and crossing is."""
 
     def __init__(self, courts=COURTS, floors=6, origin=(64, 64), seed="khrusch", factories=(), places=True,
-                 endless=False):
-        """factories: {courtyard (i, j): kind of factory, from WORKS}. places: with farms, hospitals, shops...
+                 endless=False, plants=None):
+        """factories: {courtyard (i, j): kind of factory, from WORKS}, the one in the middle first. places: with farms,
+        hospitals, shops... plants: courtyards with a power plant; None: chosen here.
         endless: this is the set of parts for the block that never ends (ProjectKhrusch_Plan.lua). A part is a
         crossing, the wings east and south of it and the courtyard between them. Those of the outermost crossings
         have doors to the outside, so they aren't used, and no place stands there."""
@@ -121,7 +122,7 @@ class Block:
                 self.crossings[i, j] = (tuple(kinds), rng.randrange(len(kit.CORRIDOR_PAINTS)))
         taken = {w for ij in self.factories for w in court_wings(*ij)}
         self.wings = [w for w in wing_list(courts) if w not in taken]
-        self.plants = []                # courtyards (i, j) with a power plant
+        self.plants = list(plants or ())        # courtyards (i, j) with a power plant
         self.farms = {}                 # courtyard (i, j) -> khrusch_farm.Farm
         self.yards = {}                 # all other courtyards (i, j) -> khrusch_yard.Yard
         self.places = {}                # (wing, floor) -> (place, which of its floors)
@@ -218,14 +219,14 @@ class Block:
             return [(i, j) for j in range(self.courts) for i in range(self.courts) if (i, j) not in near]
         used = set()
         n = 2 if self.courts >= PLANT_COURTS else 1     # quarters along a side of the block
-        for k in range(n * n):
+        for k in range(0 if self.plants else n * n):
             x, y = ((v + 0.5) * self.courts / n + self.rng(f"plant{k}/{v}{c}").uniform(-2, 2)
                     for c, v in enumerate((k % n, k // n)))
             free = [c for c in clear(*self.factories, *self.plants) if self.used(*c, 2)]
             if not free:
                 break
-            i, j = min(free, key=lambda c: (abs(c[0] + 0.5 - x) + abs(c[1] + 0.5 - y), c))
-            self.plants.append((i, j))
+            self.plants.append(min(free, key=lambda c: (abs(c[0] + 0.5 - x) + abs(c[1] + 0.5 - y), c)))
+        for i, j in self.plants:
             spots.append((i + 0.5, j + 0.5))
             self.listing.append(("plant", (i, j), 0))
             for side, w in zip(("north", "south", "west", "east"), court_wings(i, j)):
@@ -528,18 +529,42 @@ class Block:
         return max(gap(wx, ex, x), gap(wy, ey, y)) <= near
 
 
+def big_places(courts, seed):
+    """Buildings that fill a courtyard and its four wings, for the endless block: {courtyard: kind}. They stand on a
+    loose grid with a factory in the middle, and two of a kind as far apart as can be."""
+    left, middle = dict(BIG), courts // 2
+    side = 1
+    while side * side < sum(left.values()):
+        side += 2                                       # odd, so that the middle is one of them
+    step, rng, out = (courts - 3) / side, random.Random(f"{seed}/big"), {}
+    grid = sorted(((a - side // 2, b - side // 2) for a in range(side) for b in range(side)),
+                  key=lambda at: (max(map(abs, at)), rng.random()))
+    for a, b in grid[:sum(left.values())]:
+        def apart(kind):
+            return min((abs(i - middle - a * step) + abs(j - middle - b * step)
+                        for (i, j), other in out.items() if other == kind), default=99)
+        kind = "factory" if not out else max((k for k in left if left[k]), key=lambda k: (round(apart(k)), left[k]))
+        left[kind] -= 1
+        x, y = (middle + v * step + (rng.uniform(-1.5, 1.5) if out else 0) for v in (a, b))
+        # A factory is one building with its wings, so none of them may lie across a cell border
+        free = [(i, j) for j in range(1, courts - 1) for i in range(1, courts - 1)
+                if (kind == "plant" or i % 4 != 2 != j % 4)
+                and all(max(abs(i - c), abs(j - d)) > 2 for c, d in out)]
+        out[min(free, key=lambda at: (abs(at[0] - x) + abs(at[1] - y), at))] = kind
+    return out
+
+
 def standard(courts=COURTS, floors=6, seed="khrusch", factory=True, places=True, endless=False):
     """The block as the map has it, with a factory in the middle. A small one fits in one cell; a big one
     starts on a multiple of 64, so nothing lies across a cell border."""
     middle = courts // 2
     origin = (64, 64) if courts > 3 else (24, 24) if courts == 3 else (40, 40)
-    works = {(middle, middle): "factory"} if factory else {}
-    if factory and endless:                 # not where a wing would lie across a cell border
-        free = [(i, j) for j in range(1, courts - 1) for i in range(1, courts - 1) if i % 4 != 2 != j % 4 and
-                SEWING_FROM <= max(abs(i - middle), abs(j - middle)) <= SEWING_TO]
-        if free:
-            works[random.Random(f"{seed}/sewing").choice(free)] = "sewing"
-    return Block(courts, floors, origin, seed, works, places, endless)
+    works, plants = {(middle, middle): "factory"} if factory else {}, None
+    if factory and endless and courts >= 11:
+        big = big_places(courts, seed)
+        works = {at: kind for at, kind in big.items() if kind != "plant"}
+        plants = [at for at, kind in big.items() if kind == "plant"]
+    return Block(courts, floors, origin, seed, works, places, endless, plants)
 
 
 def build_cell(plan, cx, cy, size=CELL):

@@ -139,8 +139,8 @@ def write_spawns(name, spawns, middle):
 # sees those, and moved by whole cells
 HOME = 120 * KB.CELL
 DISTRICT = 11                   # parts along a side of a district, which gets its share of each kind of place
-# Places of 2 x 2 parts in a district. Others are as common as at home
-SHARES = {"factory": 0.3, "sewing": 0.3, "plant": 0.35}
+# Places of 2 x 2 parts in a district: about as many as at home, like all others
+SHARES = {"factory": 0.75, "sewing": 0.75, "plant": 0.75}
 
 
 def write_parts(plan):
@@ -184,6 +184,14 @@ def write_parts(plan):
                 f'            floors = {{ {", ".join(map(str, floors))} }} }},')
     titles = {name[3:]: at for name, (at, _) in tile_signs.sign_index(tile_signs.plates).items()
               if name.startswith("to ") and name[3:] in {kind for kind, *_ in big} | set(special)}
+    # What is behind the gates of the wings that lead east and south from a stair hall, floor by floor: its sign
+    # (ProjectKhrusch_Names.lua), 0 for flats
+    signs, gates = tile_signs.sign_index(tile_signs.gates), defaultdict(lambda: [0] * plan.floors)
+    for ((i, j, south), lv), (place, part) in plan.places.items():
+        gates[i, j, south][lv] = signs["gate " + P.stories(place, plan.floors)[part].get("title", place)][0]
+    for (i, j), kind in plan.factories.items():
+        for at in ((i, j, False), (i, j, True), (i, j + 1, False), (i + 1, j, True)):
+            gates[at] = [signs["gate " + kind][0]] * plan.floors
     middle, letters = plan.courts // 2, tile_signs.ALPHABET
     named = sum(letters.index(ch) * len(letters) ** k for k, ch in enumerate(reversed(plan.hall(middle, middle)[0])))
     # Every cell of the block goes by the header of one of the map files, best the one with the most levels
@@ -204,11 +212,21 @@ def write_parts(plan):
              f"    names = {{ at = {(x0 + HOME) // KB.MODULE + middle - 1}, letters = {len(letters)}, row = {named}, "
              f"column = {plan.hall(middle, middle)[1]} }},",
              "    titles = { %s }," % ", ".join(f"{name} = {at}" for name, at in titles.items()),
+             "    gates = {", *(f"        [{2 * number(i, j) + south}] = {{ {', '.join(map(str, floors))} }},"
+                                for (i, j, south), floors in sorted(gates.items()) if 1 <= i <= n and 1 <= j <= n), "    },",
              "    zones = {", *(f"        [{k}] = {{ {', '.join(z)} }}," for k, z in sorted(zones.items())), "    },",
+             # Where the test window goes (ProjectKhrusch_TestWindow.lua): x, y, level, x, y, level, ...
+             "    starts = {", *(f'        {{ name = "{name}", ' + ", ".join(
+                 f"{x + HOME}, {y + HOME}, {z}" for x, y, z in nearest(spots, plan.court_at(middle, middle))) + " },"
+                 for name, spots in plan.starts().items()), "    },",
              f"    version = {rooms_number()},",
              "}", ""]
     write_text(os.path.join(os.path.dirname(os.path.dirname(TRANSLATIONS)), "ProjectKhrusch_Layout.lua"),
                "\n".join(lines))
+
+
+def nearest(spots, middle, most=12):
+    return sorted(spots, key=lambda s: (math.dist(s[:2], middle), s))[:most]
 
 
 def rooms_number():

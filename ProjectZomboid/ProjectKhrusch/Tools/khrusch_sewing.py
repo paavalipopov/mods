@@ -12,10 +12,11 @@ MACHINE = kit._f("sewing machine", N=[(0, 0, "khrusch_sewing_01_000")])
 IRON = kit._f("ironing board", N=[(0, 0, "khrusch_sewing_01_001")])
 RACK = kit._machine("clothes rack", "location_shop_generic_01", (37, 36), (38, 39), (37, 36), (38, 39))
 
-# Four outer strips, each seven bays wide. The canteen serves both shifts.
+# Four outer strips, each seven bays wide. The canteen serves both shifts. In the north and in the west we see the wall
+# with the doors, so what has a name is there.
 GROUND = {
-    "N": [("changing", 14), ("showers", 7), ("canteen", 21), ("kitchen", 7)],
-    "S": [("fabric", 14), ("dispatch", 14), ("goods", 14), ("office", 7)],
+    "N": [("fabric", 14), ("dispatch", 14), ("goods", 14), ("office", 7)],
+    "S": [("changing", 14), ("showers", 7), ("canteen", 21), ("kitchen", 7)],
     "W": [("fabric", 21), ("patterns", 14), ("changing", 14)],
     "E": [("showroom", 14), ("office", 7), ("goods", 14), ("firstaid", 7), ("break", 7)],
 }
@@ -27,7 +28,7 @@ PRODUCTION = {
 }
 ADMIN = {
     **PRODUCTION,
-    "N": GROUND["N"],
+    "N": GROUND["S"],
     "E": [("office", 14), ("archive", 7), ("office", 14), ("firstaid", 7), ("break", 7)],
     "W": [("patterns", 21), ("office", 7), ("archive", 7), ("showroom", 14)],
 }
@@ -38,6 +39,25 @@ STORES = {
     "showroom": ("Sample room", "tailoringstore"),
     "dispatch": ("Dispatch", "clothingstore"),
 }
+
+
+# What is painted beside a room's door, each once in a corridor
+PLATES = {"fabric": "store", "patterns": "patterns", "goods": "goods", "dispatch": "dispatch", "showroom": "showroom",
+          "changing": "changing", "canteen": "dining", "firstaid": "medpost"}
+# And on the walls of the hall: wing -> (column, words, on which floors: 0 even, 1 odd ones)
+WORDS = {"N": ((12, "cutting", (0, 1)), (40, "keep clear", (1,))),
+         "W": ((26, "sewinghall", (0, 1)), (19, "ironing", (1,)), (45, "iron off", (0,)))}
+
+
+def paint(p, name, x, y):
+    """Two squares of wall with words on them, if nothing hangs there."""
+    side = p.side("N")
+    for k in (0, 1):
+        at = p.sq(x + k, y)
+        if (*at, side) in p.f.openings or any(o.ftiles.layer == "WallFurniture" and o.orient == side
+                                              for o, _ in p.f.pieces.get(at, ())):
+            return
+    p.furniture(kit.SIGNS[name], "N", x, y)
 
 
 def room(p, kind, width, rng, tag):
@@ -88,10 +108,12 @@ def wing(f, side, hx, hy, level, rooms, seed, name):
     plan = GROUND if level == 0 else ADMIN if level == 3 else PRODUCTION
     p.fill(rooms["corridor"], 0, 6, WING_L, 3)
     p.fill(rooms["hall"], 0, 9, WING_L, 6)
-    x = 0
+    x, plates = 0, {}
     for i, (kind, width) in enumerate(plan[side]):
         rng = random.Random(f"{seed}/sewing/{side}/{level}/{i}")
         room(F.sub(p, x, 0, width, 6), kind, width, rng, f"{side}{level}-{i}")
+        plate = "management" if kind == "office" and level == 3 else PLATES.get(kind)
+        plates.setdefault(plate, x + width // 2 + 1)
         x += width
     assert x == WING_L
 
@@ -114,6 +136,12 @@ def wing(f, side, hx, hy, level, rooms, seed, name):
         F.wall_switch(p, 6, 3, x)
     if p.side("N") in "NW":
         switches.place_in(p, 0, 9, WING_L, 5, (24, 9))
+        for plate, x in plates.items():
+            if plate:
+                paint(p, plate, x, 6)
+        for x, words, on in WORDS[side]:
+            if level % 2 in on:
+                paint(p, words, x, 9)
 
 
 def hall(p):

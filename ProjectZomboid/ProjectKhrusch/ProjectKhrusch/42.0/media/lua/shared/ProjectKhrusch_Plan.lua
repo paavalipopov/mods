@@ -174,11 +174,14 @@ function Plan.settle(mx, my, hours)
     taken[k] = brick
 end
 
--- Somebody starts in the home region, in a brick that he has chosen: it stands there, strange or not
+-- Somebody starts in the home region, in a brick that he has chosen: it stands there, strange or not. Returns false if
+-- another one stands there already
 function Plan.start(x, y)
     local mx, my = floor(x / M), floor(y / M)
-    local bx, by = mx - Box.home, my - Box.home
-    if Plan.isHome(mx, my) and not taken[key(mx, my)] then taken[key(mx, my)] = by * Box.n + bx end
+    if not Plan.isHome(mx, my) then return false end
+    local k, brick = key(mx, my), (my - Box.home) * Box.n + mx - Box.home
+    taken[k] = taken[k] or brick
+    return taken[k] == brick
 end
 
 -- How strange a place is, from 0 to 1
