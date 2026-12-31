@@ -1,5 +1,15 @@
 # ProjectKhrusch - Design Document & Ideas
 
+## Late-game survival and exploration — open proposals
+
+A well-defended home should usually be safe. A player who opens a gate too soon can still expose a whole floor, lose access to supplies and have to regroup elsewhere. Give residents a warning, a way out and a chance to reclaim what they built.
+
+- Investigate how travelling hordes choose gates, remember sounds and arrive at different times. Compare quiet transit with an active pursuit before adding more threats.
+- Build on existing mannequins, doubles and the progression of anomalies with world age and distance. Preserve uncertainty about what moves when the player looks away.
+- Explore defensible landings, remote warning bells, district power, water treatment and freight lifts beside refuse chutes. Give well-stocked survivors reasons to travel without forcing repetitive upkeep.
+
+Read the [full survival design log and example play sessions](KHRUSCH_SURVIVAL.md) for priorities, alternatives, current behaviour in 0.6 and proposed checks. These ideas are open for discussion.
+
 ## Atmosphere proposals • 2026-12-29
 
 - Give ordinary light bulbs a small seeded chance of starting broken. Preserve repairs across revisits and saves. Allow authored exceptions for eerie rooms and protect emergency wayfinding lights.
