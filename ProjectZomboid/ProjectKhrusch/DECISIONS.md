@@ -406,7 +406,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 - **Decided** (Pavel, Dec 30): ШКОЛА, ПОЧТА and the like stand in the stair halls, beside the gate that leads there, and nowhere inside. Whoever is inside knows where he is.
 - **How:** every stair hall has a blank sign beside each of its four gates. `ProjectKhrusch_Names.lua` fills in what is behind the gate on this floor, because only the game knows which wings meet there.
-- **Along with it:** fewer and simpler words everywhere, at most three plates in a corridor, and names and arrows in the middle of two squares instead of squeezed into one.
+- **Along with it:** fewer and simpler words everywhere, at most two plates in a corridor (those of rooms that somebody would look for; shops and workshops all have theirs), and names and arrows in the middle of two squares instead of squeezed into one.
 
 ### 046 Windows that are only painted (Dec 30)
 

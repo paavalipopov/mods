@@ -141,6 +141,17 @@ class Fit:
             self.p.furniture(item, side, *squares[0])
             k, n = k + step + gap, n - 1
 
+    def barre(self, side):
+        """A rail for dancers under the mirrors, in stretches between the windows' squares and the door."""
+        k, long_ = 0, self.w
+        while k < long_:
+            n = 0
+            while k + n < long_ and n < 4 and (k + n, 0) not in self.keep:
+                n += 1
+            if n >= 2:
+                self.p.furniture(K.BARRES[n], side, k, 0)
+            k += max(n, 1)
+
     def seat(self, table, side, x, y, chair, chairs="NS"):
         """A table with chairs on the given sides of it, turned to it."""
         fw, fh = _size(table, side)
@@ -187,14 +198,40 @@ def storeroom(r):
     r.some([kit.BOXES, kit.CRATE], 2 + r.w // 7)
 
 
+def _desks(r, side, on=(), at=None, start=1, gap=1, n=99):
+    """Office desks side by side with a chair at each, and things on them in turns."""
+    for k, (x, y) in enumerate(r.line(K.OFFICE_DESK, side, at=at, start=start, gap=gap, n=n)):
+        item = on[k % len(on)] if on else None
+        r.sit(side, x, y, **{"before" if item is K.TYPEWRITER else "beside": item})
+
+
+def _across(r):
+    """For a counter between those who come in and those who work: the side of the room across from the door, and the
+    counter's row. Its front looks at the door."""
+    return ("N", 2) if r.door[1] else ("S", r.h - 3)
+
+
+def _waiting_side(r, table=True):
+    """The other half of such a room: seats beside the door, a table to write at, a notice board."""
+    far, y = _across(r)
+    row = y + 2 if far == "N" else y - 2
+    if table:
+        for x in range(r.door[0] + 3, r.w - 2, 9):
+            r.seat(K.BIG_TABLE, "N", x, row, K.CHAIR_PLAIN)
+    r.line(K.WAITING_SEATS, OPPOSITE[far], gap=1, n=r.m)
+    r.hang(K.PINBOARD, "W", start=row - 1)
+    r.some([kit.PLANT], 1)
+
+
 def office(r):
+    things = r.rng.sample([K.PHONE_BLACK, K.LIBRARY_LAMP, K.TYPEWRITER, None], 4)
     r.line(K.FILES, "W", n=2)
-    for x, y in r.line(K.OFFICE_DESK, "N", start=1, gap=2):
-        r.sit("N", x, y)
+    _desks(r, "N", things, gap=2)
     r.line(kit.BOOKCASE, "E", n=2)
     if r.w > 7:
-        for x, y in r.line(K.OFFICE_DESK, "S", start=1, gap=2):
-            r.sit("S", x, y)
+        _desks(r, "S", things[::-1], gap=2)
+    else:
+        r.line(K.WAITING_SEATS, "S", start=3, n=1)
     r.put(kit.PLANT, "W", 0, r.h - 1)
     r.hang(K.CLOCK, "W")
 
@@ -229,11 +266,19 @@ def washroom(r):
 
 
 def staffroom(r):
+    """A table and something to eat. A big one also has a corner to sit in before the television."""
     r.seat(K.BIG_TABLE, "N", 2, 2, K.CHAIR_PLAIN)
-    if r.w > 7:
-        r.seat(K.BIG_TABLE, "N", 7, 2, K.CHAIR_PLAIN)
     r.line(kit.FRIDGE, "N", n=1, cover=True)        # in line with the counters, or they would be in the way of its door
     r.line(kit.COUNTER, "N", start=1, n=2)
+    if r.w > 7:
+        r.seat(K.BIG_TABLE, "N", 6, 2, K.CHAIR_PLAIN)
+        r.lay(K.PERSIAN_RUGS[r.rng.randrange(len(K.PERSIAN_RUGS))], r.w - 4, 2)
+        r.put(kit.COFFEE_TABLE, "N", r.w - 4, 3)
+        r.line(kit.TV, "N", start=r.w - 4, n=1)
+        r.line(kit.SOFA, "S", start=r.w - 5, n=1, cover=True)
+        r.line(kit.ARMCHAIR, "E", start=2, n=1)
+        r.line(kit.PLANT, "S", start=5, n=1)
+        r.hang(K.COAT_HOOKS, "N", n=2, gap=0)
     r.line(kit.SOFA, "E", n=1)
     r.line(kit.TALL_LOCKER, "E", n=2, cover=True)
     r.hang(K.CLOCK, "W")
@@ -253,10 +298,27 @@ def cleaner(r):
     r.some([kit.BOXES], 1)
 
 
+def cloak_children(r):
+    """A narrow locker for each child, benches to change shoes on."""
+    r.line(K.YELLOW_LOCKER, "N", cover=True)
+    r.line(K.YELLOW_LOCKER, "W", start=1, cover=True)
+    for y in (2, 4) if r.door[1] == 0 else (2, 3):
+        r.line(kit.BENCH_SEAT, "N", at=y, start=2, gap=1)
+
+
 def dining(r):
-    """Long tables with benches of chairs."""
+    """Tables with chairs. A big hall also has the counter where one takes the food and pays at its end."""
+    first = 1
+    if r.w >= 21:
+        r.line(K.FRIDGE_STEEL, "W", start=1, n=1, cover=True)
+        r.line(K.STEEL_COUNTER, "W", start=2, n=3)
+        top = 0 if r.door[1] else 1
+        r.line(K.SERVING_LINE, "W", at=2, start=top, n=1)
+        for x, y in r.line(K.STEEL_COUNTER, "W", at=2, start=top + 3, n=1):
+            r.on(K.REGISTER, "W", x, y)
+        first = 5
     for y in range(1, r.h - 1, 3):
-        for x in range(1, r.w - 2, 4):
+        for x in range(first, r.w - 2, 4):
             r.seat(K.RED_TABLE, "N", x, y, K.CAFE_CHAIR)
     r.some([kit.PLANT], 1)
 
@@ -417,12 +479,16 @@ def furniture_shop(r):
 # Workshops of the "house of everyday life"
 # ---------------------------------------------------------------------------------------
 def barber(r):
+    """Chairs before the mirrors; along the other wall hair dryers with a seat under each."""
     r.hang(K.WALL_MIRROR, "W", n=2)
-    r.hang(K.WALL_MIRROR, "N", n=2)
+    r.hang(K.WALL_MIRROR, "N", n=1 + r.m)
     r.line(K.BARBER_CHAIR, "S" if r.door[1] == 0 else "N", at=1, gap=1)
     r.line(kit.COUNTER, "N", gap=1)
-    r.line(K.WAITING_SEATS, "E", n=1)
     r.put(kit.BATH_SINK, "W", 0, 3)
+    for x, y in r.line(K.HAIR_DRYER, "S", start=4 if r.w > 7 else 3, stop=r.w - 2, gap=1):
+        r.put(kit.CHAIR, "S", x, y - 1)
+    r.line(K.WAITING_SEATS, "E", n=r.m, gap=1)
+    r.some([kit.PLANT], r.m - 1)
 
 
 def tailor(r):
@@ -475,26 +541,38 @@ def waiting(r):
     r.some([kit.PLANT], 2)
 
 
+def _couches(r, n=99, start=0):
+    """Examination couches with a curtain between every two."""
+    spots = r.line(K.COUCH, "N", start=start, gap=2, n=n)
+    for x, y in spots[:-1]:
+        for j in (0, 1):
+            r.put(K.BED_CURTAIN, "W", x + 1, y + j, cover=True)
+
+
 def emergency(r):
-    r.line(K.COUCH, "N", gap=2)
-    r.line(K.STRETCHER, "S", gap=2)
-    r.line(K.INSTRUMENTS, "W", n=1, cover=True)
+    _couches(r)
+    r.line(K.WAITING_SEATS, "S", n=r.m, start=4)
+    r.line(K.STRETCHER, "S", start=9 if r.w > 7 else 4, gap=2)
+    r.line(K.INSTRUMENTS, "W", start=2, n=1, cover=True)
     r.line(K.DRIP, "N", n=r.m)
     r.line(K.TROLLEY, "E", n=2, gap=1)
     r.hang(K.FIRST_AID, "W")
 
 
 def doctor(r):
-    for x, y in r.line(K.OFFICE_DESK, "N", start=1, n=1):
-        r.sit("N", x, y)
-    r.line(K.COUCH, "E", n=1)
+    """A desk, a chair for the patient, a couch behind a curtain."""
+    _desks(r, "N", (r.rng.choice([K.PHONE_BLACK, K.LIBRARY_LAMP]),), n=1)
     r.line(K.INSTRUMENTS, "N", n=1, cover=True)
+    for x, y in r.line(K.COUCH, "S", start=4, n=1):
+        for j in (0, 1):
+            r.put(K.BED_CURTAIN, "W", x - 1, y + j, cover=True)
+    r.line(K.CHAIR_PLAIN, "E", start=1, n=1)
     r.line(K.SCALE, "W", start=2, n=1)
     r.hang(r.rng.choice([K.EYE_CHART, K.ANATOMY]), "W")
 
 
 def treatment(r):
-    r.line(K.COUCH, "N", gap=1, n=2)
+    _couches(r, 2, start=1 if r.door[1] else 0)
     r.line(K.INSTRUMENTS, "N", n=2, cover=True)
     r.line(K.TROLLEY, "W", start=2, n=1)
     r.line(kit.BATH_SINK, "E", n=1)
@@ -509,9 +587,14 @@ def dentist(r):
 
 
 def xray(r):
-    r.line(K.SURGERY_TABLE, "N", start=2, n=1 + r.w // 14, gap=4)
+    """The machine; a desk behind a screen; on the walls what it has seen."""
+    side = "N" if r.p.sw else "W"               # turned the other way, vanilla's pictures of it don't stop anybody
+    r.put(K.XRAY_MACHINE, side, 2, 1)
+    r.line(K.COUCH, "N", start=5, n=r.m)
     r.put(K.SCREEN_WALL, "N", r.w - 3, 3)
-    r.put(K.OFFICE_DESK, "N", r.w - 3, 0 if r.door[1] else 1)
+    for x, y in r.line(K.OFFICE_DESK, "N", start=r.w - 3, n=1):
+        r.sit("N", x, y, beside=K.LIBRARY_LAMP)
+    r.line(K.WAITING_SEATS, "S", start=5, gap=1, n=r.m)
     r.hang(K.LIGHT_BOX, "W")
     for k, picture in enumerate(K.XRAYS):
         r.hang(picture, "WN"[k % 2], start=2)
@@ -545,7 +628,8 @@ def nurses(r):
 
 def surgery(r):
     for x in range(3, r.w - 2, 7):
-        r.put(K.SURGERY_TABLE, "N", x, 2)
+        if r.put(K.SURGERY_TABLE, "N", x, 2):
+            r.lay(K.SURGERY_LAMP, x, 1)
         r.put(K.TROLLEY, "W", x - 1, 2)
         r.put(K.DRIP, "E", x + 1, 2)
     r.line(K.INSTRUMENTS, "N", cover=True, n=2 + r.w // 7)
@@ -623,6 +707,21 @@ def workshop(r):
     _board(r)
 
 
+def kids_music(r):
+    """A piano, small chairs in rows before it, a carpet with a table to draw at, low shelves, what they drew."""
+    r.line(K.PIANO, "W", start=1, n=1)
+    r.put(K.PIANO_BENCH, "W", 1, 1)
+    for x in (3, 5):
+        r.line(K.KID_CHAIR, "E", at=x, start=1, stop=r.h - 1)
+    r.lay(K.PERSIAN_RUGS[r.rng.randrange(len(K.PERSIAN_RUGS))], 9, 2)
+    r.seat(K.KID_TABLE, "N", 9, 2, K.KID_CHAIR, "NSWE")
+    r.line(K.WIDE_SHELF, "N", start=8, n=2, gap=1)
+    r.line(kit.BOOKCASE, "E", n=2, cover=True)
+    r.line(kit.PLANT, "S", gap=6, n=2)
+    r.hang(K.KID_DRAWINGS, "N", n=2)
+    r.hang(K.CLOCK, "W")
+
+
 def music(r):
     """A piano and chairs before it. In a big room also a drum set, and a corner with books, a carpet and a table to
     draw at."""
@@ -679,6 +778,7 @@ def reading(r):
 def playroom(r):
     for x in range(2, r.w - 2, 4):
         r.seat(K.KID_TABLE, "N", x, 2, K.KID_CHAIR, "NSWE")
+        r.lay(K.PERSIAN_RUGS[(x // 4) % len(K.PERSIAN_RUGS)], x, 4 if r.door[1] == 0 else 2)
     r.line(K.WIDE_SHELF, "N", gap=1, n=3)
     r.line(K.WIDE_SHELF, "W", start=1, n=1)
     r.line(kit.WARDROBE, "E", n=1, cover=True)
@@ -690,11 +790,6 @@ def naproom(r):
     r.line(K.PLAIN_BED, "N", gap=1)
     r.line(K.PLAIN_BED, "S", gap=1)
     r.line(kit.DRESSER, "E", start=2, n=1)
-
-
-def kids_music(r):
-    music(r)
-    r.some([kit.PLANT], 1)
 
 
 # ---------------------------------------------------------------------------------------
@@ -711,7 +806,9 @@ def duty(r):
 
 
 def interrogation(r):
-    r.seat(kit.KITCHEN_TABLE, "N", r.w // 2 + (1 if r.door[1] == 0 else 0), 2, K.METAL_CHAIR, "NS")
+    x = r.w // 2 + (1 if r.door[1] == 0 else 0)
+    if r.seat(kit.KITCHEN_TABLE, "N", x, 2, K.METAL_CHAIR, "NS"):
+        r.on(K.LIBRARY_LAMP, "N", x, 2)
     r.line(K.FILES, "W", n=1)
 
 
@@ -753,8 +850,9 @@ def _poster(r, *names):
 
 def gasmasks(r):
     """Where they hand out gas masks: a counter across the room, lockers and crates behind it."""
-    r.line(K.SHOP_COUNTER, "N", at=3 if r.door[1] else 2, start=0, stop=r.w - 1)
-    r.line(K.ARMY_LOCKER, "N", cover=True)
+    far, _ = _across(r)
+    r.line(K.SHOP_COUNTER, far, at=3 if far == "N" else 2, start=0, stop=r.w - 1)
+    r.line(K.ARMY_LOCKER, far, cover=True)
     _stacks(r, K.ARMY_CRATE, "E", n=2)
     _poster(r, "gas mask")
 
@@ -879,13 +977,6 @@ def riotgear(r):
 # ---------------------------------------------------------------------------------------
 # Offices: the administration of the block, and the design bureau that planned it
 # ---------------------------------------------------------------------------------------
-def _desks(r, side, on=(), at=None, start=1, gap=1, n=99):
-    """Office desks side by side with a chair at each, and things on them in turns."""
-    for k, (x, y) in enumerate(r.line(K.OFFICE_DESK, side, at=at, start=start, gap=gap, n=n)):
-        item = on[k % len(on)] if on else None
-        r.sit(side, x, y, **{"before" if item is K.TYPEWRITER else "beside": item})
-
-
 def accounts(r):
     """Two rows of desks, cards on everybody, a safe."""
     r.line(K.SAFE, "W", n=1, cover=True)
@@ -899,17 +990,21 @@ def accounts(r):
 
 def cashdesk(r):
     """Where wages were paid out, behind a counter with a window."""
-    r.line(K.BANK_WINDOW, "N", at=3 if r.door[1] else 2, start=0, stop=r.w - 1)
-    r.line(K.SAFE, "N", n=2, cover=True)
-    _desks(r, "N", (K.REGISTER,), start=3, n=1)
-    r.line(K.FILES, "W", start=1, n=1)
+    far, y = _across(r)
+    r.line(K.BANK_WINDOW, far, at=y, start=0, stop=r.w - 1)
+    r.line(K.SAFE, far, n=2, cover=True)
+    _desks(r, far, (K.REGISTER,), start=3, n=1)
+    _waiting_side(r, table=False)
 
 
 def personnel(r):
-    r.line(K.FILES, "N")
-    r.line(K.FILES, "W", start=1, n=3)
-    r.line(K.SHOP_COUNTER, "N", at=3 if r.door[1] else 2, start=3, stop=r.w)
-    _desks(r, "E", (K.TYPEWRITER,), start=1, n=1)
+    """Cards on everybody. One waits before the counter."""
+    far, _ = _across(r)
+    r.line(K.FILES, far)
+    r.line(K.SHOP_COUNTER, far, at=3 if far == "N" else 2, start=1)
+    _desks(r, "E", (K.TYPEWRITER,), start=1 if far == "N" else 3, n=1)
+    r.line(K.FILES, "W", start=1, n=2)
+    r.line(K.WAITING_SEATS, OPPOSITE[far], n=1)
     r.hang(K.CLOCK, "W")
 
 
@@ -1038,9 +1133,12 @@ def showers(r):
 
 
 def steam(r):
-    for y in range(0, 3):
+    """Benches across from the door, an iron stove and a barrel of water beside it."""
+    for y in range(0, 3) if r.door[1] else range(r.h - 3, r.h):
         r.line(kit.BENCH_SEAT, "N", at=y, start=0, stop=r.w - 2)
-    r.put(kit.BARREL, "E", r.w - 1, 2)
+    by_door = r.h - 1 if r.door[1] else 0
+    r.put(K.WOOD_STOVE, "E", r.w - 1, by_door)
+    r.put(K.WATER_BARREL, "E", r.w - 2, by_door)
 
 
 def laundry_big(r):
@@ -1060,38 +1158,71 @@ def billiards(r):
 def chess(r):
     for x in range(1, r.w - 1, 3):
         for y in (1, 4):
-            r.seat(kit.KITCHEN_TABLE, "W", x, y, kit.CHAIR, "WE")
+            if r.seat(kit.KITCHEN_TABLE, "W", x, y, kit.CHAIR, "WE") and r.rng.random() < 0.7:
+                r.on(K.CHESS_BOARD, "W", x, y)
     r.line(kit.BOOKCASE, "E", n=1, cover=True)
 
 
 def dance(r):
-    """An empty floor, a mirror wall and a piano."""
+    """By day lessons before the mirrors, with a barre and a piano; on Saturdays dances: a stage in the corner, chairs
+    along the walls for those whom nobody asked."""
     r.hang(K.WALL_MIRROR, "W", n=2)
     r.hang(K.WALL_MIRROR, "N", n=4)
+    if (0, "N") not in r.hung:
+        r.barre("N")
     r.line(K.PIANO, "W", start=2, n=1)
-    r.line(K.CAFE_CHAIR, "E", gap=1)
+    r.put(K.PIANO_BENCH, "W", 1, 2)
+    for y in (0, r.h - 1):
+        r.put(K.SPEAKER, "E", r.w - 1, y, cover=True)
+    r.put(K.AMPLIFIER, "E", r.w - 1, 1)
+    r.put(K.MICROPHONE, "E", r.w - 2, 2)
+    r.put(K.BAR_STOOL, "E", r.w - 1, 3)
+    for x in range(4, r.w - 4, 6):
+        r.line(K.CAFE_CHAIR, "S", start=x, stop=min(x + 4, r.w - 3))
+    r.line(kit.PLANT, "S", start=3, gap=11, n=2)
+    r.hang(K.CLOCK, "W")
 
 
 def cinema(r):
-    """Rows of seats towards the west wall."""
-    for x in range(3, r.w - 1, 2):
+    """Rows of seats towards a screen on the west wall, between drapes and loudspeakers."""
+    for y in (0, r.h - 1):
+        r.lay(K.DRAPES["full"], 0, y, "W")
+        r.put(K.SPEAKER, "W", 1, y)
+    r.hang(K.CINEMA_SCREEN, "W", start=1)
+    for x in range(4, r.w - 1, 2):
         r.line(K.THEATRE_SEATS, "E", at=x, start=0 if r.door[1] else 1, stop=r.h if r.door[1] == 0 else r.h - 1)
-    r.hang(kit.CHALKBOARD, "W", start=1)
 
 
 def bar(r):
-    r.line(K.BAR_SHELF, "N", n=1 + r.w // 14, cover=True)
-    for x, y in r.line(K.BAR, "N", at=2, start=0, stop=r.w - 2):
-        r.put(K.BAR_STOOL, "S", x, y + 1)
-    r.line(K.SODA_MACHINE, "W", start=3, n=1)
-    r.line(K.FRIDGE_GLASS, "E", n=1, cover=True)
+    """What a house of culture calls a buffet."""
+    far, y = _across(r)
+    if far == "N":
+        r.line(K.BAR_SHELF, "N", n=1 + r.w // 14, cover=True)
+    else:
+        r.line(K.SHOP_SHELF, "S", n=1 + r.w // 14, cover=True)
+    for x, _ in r.line(K.BAR, far, at=y, start=0, stop=r.w - 2):
+        r.put(K.BAR_STOOL, "S", x, y + 1 if far == "N" else y - 1)
+    r.line(K.FRIDGE_GLASS, far, n=1, cover=True)
+    r.line(K.SODA_MACHINE, "W", start=3 if far == "N" else 0, n=1)
+    r.line(kit.TV, "E", start=3 if far == "N" else 0, n=1)
+
+
+def _counter_with_windows(r):
+    """-> the side where they work. A chair behind every second window."""
+    far, y = _across(r)
+    r.line(K.BANK_WINDOW, far, at=y, start=0, stop=r.w - 1)
+    for x in range(2, r.w - 2, 4):
+        r.put(K.OFFICE_CHAIR, far, x, y - 1 if far == "N" else y + 1)
+    return far
 
 
 def post(r):
-    r.line(K.BANK_WINDOW, "N", at=2, start=0, stop=r.w - 1)
-    r.line(kit.METAL_SHELF, "N", cover=True, n=3)
-    r.line(K.FILES, "N", n=2)
-    r.line(K.PARK_BENCH, "E", start=3, n=1)
+    """Also the place to call another town from."""
+    far = _counter_with_windows(r)
+    r.line(kit.METAL_SHELF, far, cover=True, n=2 * r.m)
+    r.line(K.FILES, far, n=2)
+    r.line(K.PHONES, "E", start=3 if far == "N" else 0, stop=r.h if far == "N" else 3, gap=1, cover=True)
+    _waiting_side(r)
 
 
 def sorting(r):
@@ -1102,10 +1233,11 @@ def sorting(r):
 
 
 def bank(r):
-    r.line(K.BANK_WINDOW, "N", at=2, start=0, stop=r.w - 1)
-    r.line(K.FILES_CREAM, "N", n=4)
-    r.hang(K.DEPOSIT_BOXES, "W", n=2, gap=0)
-    r.line(K.PARK_BENCH, "E", start=3, n=1)
+    far = _counter_with_windows(r)
+    r.line(K.SAFE, far, n=2, cover=True)
+    r.line(K.FILES_CREAM, far, n=4)
+    r.hang(K.DEPOSIT_BOXES, "W", start=0 if far == "N" else 4, n=2, gap=0)
+    _waiting_side(r)
 
 
 def plumbers(r):
@@ -1178,13 +1310,14 @@ def instruments(r):
 def switchroom(r):
     """Rows of switch cabinets. One walks between them and touches nothing."""
     r.line(kit.SWITCHGEAR, "N", start=1, cover=True)
-    r.line(kit.SWITCHGEAR, "N", at=3 if r.door[1] else 2, start=2, gap=1)
+    for y in (3,) if r.door[1] else (2, 4):
+        r.line(kit.SWITCHGEAR, "N", at=y, start=2, gap=1)
     r.line(K.FIRE_CART, "W", start=2, n=1)
     r.hang(kit.SIGNS["danger"], "W", start=3)
 
 
 def relayroom(r):
-    for y in (0, 3 if r.door[1] else 2):
+    for y in (0, 3) if r.door[1] else (0, 2, 4):
         for x in range(1, r.w - 1):
             r.put(kit.power(f"control board, {r.rng.choice(('protection', 'protection', 'recorders', 'generator'))}"),
                   "N", x, y, cover=True)
@@ -1194,7 +1327,8 @@ def relayroom(r):
 
 def batteryroom(r):
     r.line(kit.power("accumulators"), "N", cover=True)
-    r.line(kit.power("accumulators"), "N", at=3 if r.door[1] else 2, start=1, stop=r.w - 1)
+    for y in (3,) if r.door[1] else (2, 4):
+        r.line(kit.power("accumulators"), "N", at=y, start=1, stop=r.w - 1)
     r.line(kit.power("control board, generator"), "W", start=1, n=1, cover=True)
 
 
@@ -1223,6 +1357,7 @@ def cablestore(r):
 def fanroom(r):
     r.line(kit.power("compressor"), "N", at=1, start=1, n=1)
     r.line(K.FILTER_UNIT, "N", start=5, gap=1, cover=True)
+    r.line(K.FILTER_UNIT, "N", at=3, start=7, stop=r.w - 2, gap=2)
     r.hang(K.DUCT, "N", n=3, gap=1)
     r.hang(K.DUCT, "W", n=2, start=1, gap=1)
     r.line(kit.TOOL_CABINET, "W", start=2, n=1)
@@ -1345,6 +1480,7 @@ def redcorner(r):
     """The room that every Soviet house had for newspapers, meetings and chess."""
     r.seat(K.RED_TABLE, "N", 3, 2, K.FANCY_CHAIR, "NSWE")
     r.on(K.LIBRARY_LAMP, "W", 3, 2)
+    r.on(K.CHESS_BOARD, "W", 4, 2)
     r.line(kit.BOOKCASE, "N", cover=True, n=3)
     r.line(kit.BOOKCASE, "W", start=1, n=2)
     r.line(K.PALE_BOOKCASE, "E", cover=True, n=2)
@@ -1383,6 +1519,7 @@ KINDS = {
     "wc": ("Toilets", "bathroom", (120, 200, 230), W_TILES, kit.F_BATH, washroom),
     "staff": ("Staff room", "breakroom", (230, 210, 150), kit.PAINTS[1], F_BROWN, staffroom),
     "cloak": ("Cloakroom", "changeroom", (190, 170, 200), PAINT, F_GREY, cloakroom),
+    "kidscloak": ("Children's cloakroom", "daycare", (190, 170, 200), kit.WALLPAPERS[0], F_GREY, cloak_children),
     "cleaner": ("Cleaner's room", "janitor", (200, 170, 80), W_CONCRETE, kit.F_UTILITY, cleaner),
     "lobby": ("Way in", "lobby", (170, 210, 160), PAINT, kit.F_UTILITY, lobby),
     "dining": ("Dining hall", "cafeteria", (240, 220, 120), PAINT, F_CHECKS, dining),

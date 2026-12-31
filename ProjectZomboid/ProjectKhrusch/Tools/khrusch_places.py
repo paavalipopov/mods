@@ -28,7 +28,7 @@ STRAIGHT, DETOUR = "hall", "hallway"            # names of corridors with and wi
 # courtyard, on the ground floor of a whole wing
 FLOORS = {
     "kindergarten": dict(N=[("playroom", 2), ("naproom", 1), ("playroom", 2), ("naproom", 1), ("wc", 1)],
-                         S=[("cloak", 1), ("kidsmusic", 2), ("kitchen", 1), ("doctor", 1), ("office", 1),
+                         S=[("kidscloak", 1), ("kidsmusic", 2), ("kitchen", 1), ("doctor", 1), ("office", 1),
                             ("laundry", 1)]),
     "canteen": dict(N=[("dining", 5), ("wc", 1), ("staff", 1)],
                     S=[("kitchen", 2), ("coldstore", 1), ("drystore", 2), ("office", 1), ("cloak", 1)]),
@@ -163,10 +163,13 @@ PAINT_OF = {"kindergarten": "ochre", "canteen": "ochre", "library": "brown", "ba
             "hospital": "mint", "school": "sky", "police": "slate", "market": "ochre", "rich": "brown",
             "offices": "brown", "bureau": "sky", **{place: "slate" for place in WINGS if place.startswith("plant")}}
 # What is painted beside a room's door, where that isn't its kind; None: nothing. Pavel wants few words on the walls:
-# in one corridor each only once and three at the most, but shops all have theirs
-PLATE_OF = {"library": None, "archive": None, "store": None, "cloak": "cloakroom", "workclothes": "changing",
-            "director": "principal", "machineshop": "workshop", "fanroom": "filters"}
-MOST_PLATES = 3
+# in one corridor each only once and two at the most, and only those that somebody would look for. Shops all have theirs
+PLATE_OF = {"director": "principal", **dict.fromkeys((
+    "library", "archive", "store", "cloak", "changing", "workclothes", "decon", "laundry", "machineshop", "workshop",
+    "weldshop", "fanroom", "filters", "radioroom", "detective", "emergency", "laboratory", "typists", "meetings",
+    "drawingoffice", "copying", "postoffice", "instruments", "pumproom", "heaters"))}
+MOST_PLATES = 2
+SHOPPING = ("title market", "title services")   # every shop and workshop has its name
 
 
 def stories(place, floors):
@@ -315,10 +318,12 @@ def corridor_things(s, spec, y, length=WING_L):
     p, taken = s.p, set(NAMES_AT)
     x, said = 0, set()
     for kind, modules in spec["N"]:
-        plate = kind if s.title == "title market" else PLATE_OF.get(kind, kind)
+        plate = kind if s.title in SHOPPING else PLATE_OF.get(kind, kind)
+        if plate == "dining" and s.title == "title canteen":
+            plate = None                        # that is what the gate says
         at = x + door_column(FLAT_W * modules) + 1
         if (plate in kit.SIGNS and plate not in said and not {at, at + 1} & taken
-                and (len(said) < MOST_PLATES or s.title == "title market")):
+                and (len(said) < MOST_PLATES or s.title in SHOPPING)):
             p.furniture(kit.SIGNS[plate], "N", at, y)
             taken |= {at, at + 1}
             said.add(plate)
@@ -337,7 +342,7 @@ def corridor_things(s, spec, y, length=WING_L):
             taken.update(range(at, at + wide))
     if s.title in ROSTERS:
         hang("roster", 2, (10, 24, 31, 38))
-    if s.title == "title school":               # what the children drew, and notices
+    if s.title in ("title school", "title kindergarten"):       # what the children drew, and notices
         for item, spots in ((K.KID_DRAWINGS, (9, 23, 37)), (K.PINBOARD, (13, 27, 41)), (K.KID_DRAWINGS, (34, 16, 30))):
             wide = len(item.entries.get(p.side("N"), ()))
             at = next((x for x in spots if wide and all(free(x + k) for k in range(wide))), None)
