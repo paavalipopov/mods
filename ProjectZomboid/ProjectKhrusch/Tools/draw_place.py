@@ -108,7 +108,7 @@ def save(img, path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("place", choices=[*P.WINGS, "market", *P.FLOORS, *Odd.KINDS, "farm", "power plant", "sewing", "pool"])
+    ap.add_argument("place", choices=[*P.WINGS, "market", *P.FLOORS, *Odd.KINDS, "farm", "power plant", "sewing", "pool", "bakery"])
     ap.add_argument("out", help="the picture to write")
     ap.add_argument("--vertical", action="store_true", help="a wing that runs north to south")
     ap.add_argument("--floors", type=int, default=6)
@@ -122,11 +122,13 @@ def main():
     if a.place in ("farm", "power plant"):
         problems = court(a.place, a.out, a.scale, a.seed, levels)
     else:
-        if a.place in ("sewing", "pool"):
+        if a.place in ("sewing", "pool", "bakery"):
+            import khrusch_bakery
             import khrusch_pool
             import khrusch_sewing
             from check import halves
             build, module = {"sewing": (khrusch_sewing.build_factory, khrusch_sewing),
+                             "bakery": (khrusch_bakery.build_factory, khrusch_bakery),
                              "pool": (khrusch_pool.build_pool, khrusch_pool)}[a.place]
             b, own = build(a.floors, a.seed), range(a.floors)
             x, y, lv = getattr(module, "START", (0, 0, 0))
