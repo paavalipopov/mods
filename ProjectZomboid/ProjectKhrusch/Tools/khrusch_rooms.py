@@ -92,9 +92,14 @@ class Fit:
         self.p.furniture(item, side, x, y)
         return True
 
-    def lay(self, item, x, y):
-        """A rug, for other things to stand on."""
-        self.p.furniture(item, "N", x, y)
+    def partition(self, x, y, side, entry):
+        """A thin wall on one side of a square. entry: exterior= and interior="""
+        gx, gy, d = self.p.edge(x, y, side)
+        self.p.f.wall(gx, gy, "W" if d == "N" else "N", 1, **entry)
+
+    def lay(self, item, x, y, side="N"):
+        """A rug, for other things to stand on, or a drape."""
+        self.p.furniture(item, side, x, y)
 
     def on(self, item, side, x, y):
         """Put something on top of the piece at (x, y)."""
@@ -202,23 +207,33 @@ def archive(r):
 
 
 def washroom(r):
-    """Toilets along one wall, or two, and basins along the others, but none in front of a toilet in a corner."""
-    two = r.w > 7
-    stop = r.h - 2 if two else r.h
-    r.line(kit.TOILET, "N", gap=1)
-    r.line(kit.BATH_SINK, "W", start=2, stop=stop, gap=1)
-    r.line(kit.BATH_SINK, "E", start=2, stop=stop, gap=1, n=2)
+    """Stalls along the wall across from the door, five to a module, and basins on the west wall."""
+    if r.w < 7:                                 # those of the prison have no room for stalls
+        r.line(kit.TOILET, "N", gap=1)
+        r.line(kit.BATH_SINK, "W", start=2, gap=1)
+        r.hang(K.SOAP, "W")
+        return
+    back, y = ("S", r.h - 1) if r.door[1] == 0 else ("N", 0)
+    front = y - 1 if y else 1                   # where one stands
+    for m in range(r.m):
+        for x in range(7 * m + 2, 7 * m + 7):
+            r.put(kit.TOILET, back, x, y, cover=True)
+            for at in (y, front):
+                r.partition(x, at, "W", K.STALL_WALLS)
+                if x % 7 == 6 and x < r.w - 1:
+                    r.partition(x + 1, at, "W", K.STALL_WALLS)
+            r.partition(x, front, OPPOSITE[back], K.STALL_WALLS)
+            r.p.door(x, front, OPPOSITE[back], tile=K.STALL_DOOR, frame=K.STALL_FRAME)
+    r.line(kit.BATH_SINK, "W", start=1 - (y == 0), stop=r.h - 1, gap=1)
     r.hang(K.SOAP, "W")
-    if two:
-        r.line(kit.TOILET, "S", gap=1)
 
 
 def staffroom(r):
     r.seat(K.BIG_TABLE, "N", 2, 2, K.CHAIR_PLAIN)
     if r.w > 7:
         r.seat(K.BIG_TABLE, "N", 7, 2, K.CHAIR_PLAIN)
-    r.line(kit.FRIDGE, "W", n=1, cover=True)
-    r.line(kit.COUNTER, "N", n=2)
+    r.line(kit.FRIDGE, "N", n=1, cover=True)        # in line with the counters, or they would be in the way of its door
+    r.line(kit.COUNTER, "N", start=1, n=2)
     r.line(kit.SOFA, "E", n=1)
     r.line(kit.TALL_LOCKER, "E", n=2, cover=True)
     r.hang(K.CLOCK, "W")
@@ -609,12 +624,29 @@ def workshop(r):
 
 
 def music(r):
+    """A piano and chairs before it. In a big room also a drum set, and a corner with books, a carpet and a table to
+    draw at."""
+    big = r.w > 7
     r.line(K.PIANO, "W", start=1, n=1)
     r.put(K.PIANO_BENCH, "W", 1, 1)
-    for y in (1, 3):
-        r.line(K.CAFE_CHAIR, "E", at=4 + 2 * (y > 1), start=0, gap=0)
-    r.line(K.WIDE_SHELF, "N", n=1)
-    r.line(kit.BOOKCASE, "E", n=1, cover=True)
+    for x in (3, 5) if big else (4, 6):
+        r.line(K.CAFE_CHAIR, "E", at=x, start=1 if big else 0, stop=r.h - 1 if big else None, gap=0)
+    if not big:
+        r.line(K.WIDE_SHELF, "N", n=1)
+        r.line(kit.BOOKCASE, "E", n=1, cover=True)
+        return
+    r.put(K.DRUM_STOOL, "N", 7, 0)
+    for item, x, y in ((K.SNARE_DRUM, 6, 0), (K.TOM_DRUM, 8, 0), (K.KICK_DRUM, 7, 1), (K.AMPLIFIER, 5, 0),
+                       (K.MICROPHONE, 6, 2)):
+        r.put(item, "N", x, y)
+    r.lay(K.PERSIAN_RUGS[r.rng.randrange(len(K.PERSIAN_RUGS))], 10, 2)
+    r.seat(K.WHITE_TABLE, "N", 10, 2, K.CAFE_CHAIR)
+    r.line(kit.BOOKCASE, "E", n=3, cover=True)
+    r.line(K.WIDE_SHELF, "N", start=9, n=1)
+    r.put(kit.SOFA, "S", 8, r.h - 1)
+    r.line(kit.PLANT, "S", start=10, n=1)
+    r.hang(K.KID_DRAWINGS, "N", start=8)
+    r.hang(K.CLOCK, "W")
 
 
 def art(r):

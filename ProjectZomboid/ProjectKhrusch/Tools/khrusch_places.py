@@ -162,10 +162,11 @@ PAINT_OF = {"kindergarten": "ochre", "canteen": "ochre", "library": "brown", "ba
             "housing": "slate", "club": "brown", "services": "ochre", "post": "sky", "dormitory": "brown",
             "hospital": "mint", "school": "sky", "police": "slate", "market": "ochre", "rich": "brown",
             "offices": "brown", "bureau": "sky", **{place: "slate" for place in WINGS if place.startswith("plant")}}
-# What is painted beside a room's door, where that isn't its kind; None: nothing
-PLATE_OF = {"library": None, "coldstore": "store", "drystore": "store", "schoolstore": "store",
-            "policearchive": "archive", "cloak": "cloakroom", "sorting": "store", "gymstore": "store",
-            "changing": "cloakroom", "workclothes": "cloakroom", "director": "principal", "fanroom": "filters"}
+# What is painted beside a room's door, where that isn't its kind; None: nothing. Pavel wants few words on the walls:
+# in one corridor each only once and three at the most, but shops all have theirs
+PLATE_OF = {"library": None, "archive": None, "store": None, "cloak": "cloakroom", "workclothes": "changing",
+            "director": "principal", "machineshop": "workshop", "fanroom": "filters"}
+MOST_PLATES = 3
 
 
 def stories(place, floors):
@@ -201,21 +202,27 @@ def door_column(w):
     return FLAT_W * ((w // FLAT_W - 1) // 2) + 2
 
 
-def windows(p, lx, w, side, bars=None, skip=(), steel=False):
+def windows(p, lx, w, side, bars=None, skip=(), steel=False, small=False, curtains=None):
     """The windows of a floor of flats: per module a wide one and a narrow one, mirrored in turns. steel: two
-    pairs of a factory's windows instead."""
+    pairs of a factory's windows instead. small: two narrow ones, over the stalls of a washroom. curtains: "open" or
+    "closed"."""
     y = 0 if side == "N" else WING_D - 1
     for m in range(lx // FLAT_W, (lx + w) // FLAT_W):
         if m in skip:
+            continue
+        if small and not steel:
+            for k in (3, 5):
+                G.narrow_window(p, FLAT_W * m + k, y, side, bars)
             continue
         if steel:
             for k in (1, 2, 4, 5):
                 p.window(FLAT_W * m + k, y, side, tile=kit.WINDOW_METAL, curtains=None)
             continue
         wide, narrow = (1, 5) if m % 2 == 0 else (4, 1)
-        for o in G.wide_window(p, FLAT_W * m + wide, y, side, bars):
-            o.curtains = None
-        G.narrow_window(p, FLAT_W * m + narrow, y, side, bars)
+        found = G.wide_window(p, FLAT_W * m + wide, y, side, bars)
+        found.append(G.narrow_window(p, FLAT_W * m + narrow, y, side, bars))
+        for half, o in zip("ABC", found):
+            o.curtains = kit.CURTAINS_OURS[half, curtains] if curtains else None
 
 
 def edge_wall(p, lx, ly, side, entry):
@@ -278,7 +285,7 @@ def room(s, kind, lx, w, side, tag, depth=FLAT_D, shop=None):
         for k in range(w):
             if k % FLAT_W in (0, 5, 6) and lx + k not in shop:
                 q.window(k, inner, "S", tile=kit.WINDOW_METAL, curtains=None)
-    windows(p, lx, w, side, s.bars, [(lx + d) // FLAT_W] if way_out else (), s.steel)
+    windows(p, lx, w, side, s.bars, [(lx + d) // FLAT_W] if way_out else (), s.steel, small=kind == "wc")
     rooms.furnish(kind, q, w, depth, doors, s.rng)
     if way_out:
         q.furniture(kit.EMERGENCY_LAMP, "W", 0, depth - 1)
@@ -301,27 +308,20 @@ ROSTERS = ("title police", "title housing")
 NAMES_AT = {0, 1, WING_L - 2, WING_L - 1}       # where a corridor's name is
 
 
-def title_squares(s, length):
-    """Where a place's name goes: between the plate beside a door and the next door, near both ends."""
-    n = len(kit.SIGNS[s.title].entries["N"])
-    return [range(x, x + n) for x in (5, length - 9)]
-
-
 def corridor_things(s, spec, y, length=WING_L):
-    """What is on the wall of a corridor or an aisle that we see, its north one, on row y: the place's
-    name, plates beside doors, lamps and the line that feeds them, light switches, the way to the
-    crossings."""
+    """What is on the wall of a corridor or an aisle that we see, its north one, on row y: plates beside doors, lamps and
+    the line that feeds them, light switches, the way to the crossings. What the place is called is painted outside, in
+    the stair halls (khrusch_gen.GATE_SIGNS)."""
     p, taken = s.p, set(NAMES_AT)
-    for squares in title_squares(s, length):
-        p.furniture(kit.SIGNS[s.title], "N", squares[0], y)
-        taken |= set(squares)
-    x = 0
+    x, said = 0, set()
     for kind, modules in spec["N"]:
-        plate = PLATE_OF.get(kind, kind)
+        plate = kind if s.title == "title market" else PLATE_OF.get(kind, kind)
         at = x + door_column(FLAT_W * modules) + 1
-        if plate in kit.SIGNS and not {at, at + 1} & taken:
+        if (plate in kit.SIGNS and plate not in said and not {at, at + 1} & taken
+                and (len(said) < MOST_PLATES or s.title == "title market")):
             p.furniture(kit.SIGNS[plate], "N", at, y)
             taken |= {at, at + 1}
+            said.add(plate)
         x += FLAT_W * modules
     if spec.get("end"):                         # the way into the hall at the end
         p.furniture(kit.SIGNS[spec["end"]], "N", length - 2, y)
@@ -337,6 +337,13 @@ def corridor_things(s, spec, y, length=WING_L):
             taken.update(range(at, at + wide))
     if s.title in ROSTERS:
         hang("roster", 2, (10, 24, 31, 38))
+    if s.title == "title school":               # what the children drew, and notices
+        for item, spots in ((K.KID_DRAWINGS, (9, 23, 37)), (K.PINBOARD, (13, 27, 41)), (K.KID_DRAWINGS, (34, 16, 30))):
+            wide = len(item.entries.get(p.side("N"), ()))
+            at = next((x for x in spots if wide and all(free(x + k) for k in range(wide))), None)
+            if at is not None:
+                p.furniture(item, "N", at, y)
+                taken.update(range(at, at + wide))
     if s.title == "title defense":
         hang("poster gas mask", 1, (12, 26, 36))
         hang("poster shelter", 1, (30, 38, 45))
@@ -350,7 +357,7 @@ def corridor_things(s, spec, y, length=WING_L):
         p.furniture(kit.STEELWORK["conduit to a lamp" if x in lamps else "conduit"], "N", x, y)
     for x in (1, 15, 33, 46):                   # switches: on a bare square, or beside the name at the end
         near = [a for a in (x, x + 1, x - 1, x + 2, x - 2, x + 3, x - 3, x + 4, x - 4)
-                if free(a) and a not in lamps]
+                if free(a) and a not in lamps and a < length - 1]
         if near or (x in NAMES_AT and p.edge(x, y, "N") not in p.f.openings):
             p.furniture(kit.LIGHT_SWITCH, "N", near[0] if near and x not in NAMES_AT else x, y)
     if s.code:
@@ -417,7 +424,7 @@ def market(s, part, _=0):
             kiosk(s, x, f"{s.name}/{k}")
         p.furniture(K.SODA_MACHINE, "W", 0, 9)
     # The bridge ends at x 26 and nobody walks along the middle of the upper floor
-    windowless = NAMES_AT | {x for squares in title_squares(s, WING_L) for x in squares}
+    windowless = set(NAMES_AT)
     rows(s, spec, depth=depth, shop=windowless)
     last = WING_D - depth - 1
     for x in (5, 19, 33) if part else (4, 21, 35, 46):
@@ -452,13 +459,13 @@ def kiosk(s, x, tag, y=8):
 F_GYM = kit._e("floors", "gym boards", Floor="recreational_sports_01_063")
 
 
-def _hall_at_end(s, x0, name, internal, colour, floor, door=MIDDLE):
+def _hall_at_end(s, x0, name, internal, colour, floor, door=MIDDLE, curtains=None):
     """A room as deep as the wing, from column x0 to its end. -> its width"""
     p, w = s.p, WING_L - x0
     p.fill(s.room(name, internal, colour, floor), x0, 0, w, WING_D)
     p.door(x0, door, "W", tile=kit.DOOR_YARD, frame=kit.FRAME_DARK)
     for side in "NS":
-        windows(p, x0, w, side, s.bars)
+        windows(p, x0, w, side, s.bars, curtains=curtains)
     for side, x, y in (("W", x0, 1), ("W", x0, 12), ("N", x0 + 7, 0), ("N", x0 + 14, 0)):
         p.furniture(kit.EMERGENCY_LAMP, side, x, y)
     p.furniture(kit.LIGHT_SWITCH, "W", x0, door + 1)
@@ -498,17 +505,34 @@ def gym(s, part, x0):
 
 
 def assembly(s, _, x0):
+    """Rows of seats, and a stage between drapes: the presidium's table, a lectern, a piano, loudspeakers, a bust."""
     p = s.p
-    w = _hall_at_end(s, x0, "Assembly hall", "theatre", (200, 160, 170), rooms.F_PARQUET)
-    for x in range(x0 + 3, x0 + 14, 2):         # rows of seats that look east, an aisle in the middle
+    w = _hall_at_end(s, x0, "Assembly hall", "theatre", (200, 160, 170), rooms.F_PARQUET, curtains="open")
+    hall = rooms.Fit(Place(p.f, *p.rect(x0, 0, w, WING_D)[:2], w, WING_D, swap=p.sw), w, WING_D, [(0, MIDDLE, "W")], s.rng)
+    for x in range(3, 13, 2):                   # rows of seats that look east, an aisle in the middle
         for y in (*range(1, MIDDLE - 1), *range(MIDDLE + 2, WING_D - 1)):
-            p.furniture(K.THEATRE_SEATS, "W", x, y)
-    p.furniture(K.PIANO, "N", x0 + w - 4, 0)
-    p.furniture(K.PIANO_BENCH, "N", x0 + w - 4, 1)
-    for y in (4, 9):                            # the presidium, facing the hall
-        p.furniture(K.RED_TABLE, "W", x0 + w - 4, y)
+            hall.put(K.THEATRE_SEATS, "W", x, y)
+    front, back = 15, w - 1                     # the stage
+    ends = "right", "left"                      # tied back to the outer walls; on a north wall it is the other way round
+    for y, piece in ((0, "full"), (1, ends[p.sw]), (WING_D - 2, ends[not p.sw]), (WING_D - 1, "full")):
+        hall.lay(K.DRAPES[piece], front, y, "W")
+    for y in (2, WING_D - 3):
+        hall.put(K.SPEAKER, "E", front, y)
+    hall.put(K.MICROPHONE, "E", front, MIDDLE)
+    hall.put(K.LECTERN, "E", front + 1, MIDDLE + 3)
+    for y in (5, 7):                            # the presidium, facing the hall
+        hall.put(K.RED_TABLE, "W", front + 2, y)
         for j in (0, 1):
-            p.furniture(K.CHAIR_PLAIN, "E", x0 + w - 3, y + j)
+            hall.put(K.CHAIR_PLAIN, "E", front + 3, y + j)
+    hall.line(K.PIANO, "N", start=front + 1, n=1, cover=True)
+    for x in range(front, back):                # its bench
+        if (x, 0) in hall.taken and hall.put(K.PIANO_BENCH, "N", x, 1):
+            break
+    hall.line(K.BUST, "N", start=front + 2, n=1, cover=True)
+    hall.hang(K.RED_BANNER, "N", n=2, start=front)
+    for y in (1, WING_D - 1):
+        hall.put(kit.PLANT, "W", back, y)
+    hall.put(kit.BOXES, "N", back, WING_D - 3)
 
 
 # ---------------------------------------------------------------------------------------
@@ -549,8 +573,8 @@ def cells(s, tier, _=0):
             switches.place_in(q, 0, 0, w, CELL_D, door[:2])
     for x in [*range(FIRST_CELL), *range(FIRST_CELL + CELL_W * CELLS, WING_L)]:
         p.furniture(kit.STEELWORK["conduit"], "N", x, CELL_D)
-    p.furniture(kit.EMERGENCY_LAMP, "W", 0, SOUTH - 1)
-    p.furniture(kit.LIGHT_SWITCH, "W", 0, SOUTH)
+    p.furniture(kit.EMERGENCY_LAMP, "W", 0, SOUTH)
+    p.furniture(kit.LIGHT_SWITCH, "W", 0, SOUTH - 1)
     p.furniture(kit.SIGNS["cells"], "W", 0, CELL_D)
     if s.code:
         G.corridor_names(p, CELL_D, s.code, s.level)

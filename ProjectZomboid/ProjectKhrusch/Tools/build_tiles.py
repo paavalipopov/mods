@@ -27,7 +27,8 @@ The drawing is in the tile_*.py files. Tilesets (8 columns each):
                        lamp that always burns (6). Their light comes from ProjectKhrusch_EmergencyLights.lua,
                        not from the tile, so it shines with the power off
   khrusch_doors_01     doors, 4 per style (tile_props.DOORS, all of steel, and the wooden one of better
-                       flats): W, N, open W, open N
+                       flats): W, N, open W, open N; then the gate with its bar across (32-35), and a bar on the
+                       far side of a W or N gate, for the square behind it (36, 37)
   khrusch_floors_01    old concrete, 8 variants: tidy (0-7) and dirty (8-15)
   khrusch_floors_02    grass, soil, asphalt, slabs and ash inside a building (tile_ruins.GROUND)
   khrusch_props_01     foot grates (0, 1), rag mats (2, 3), a carpet runner (4, 5), mailboxes (8-23)
@@ -38,6 +39,10 @@ The drawing is in the tile_*.py files. Tilesets (8 columns each):
   khrusch_ruins_01     bricked-up doorways, holes in walls, soot over windows (tile_ruins.ON_WALLS)
   khrusch_burnt_01     vanilla's furniture after a fire (kit.CHARRED)
   khrusch_dummies_01   mannequins in everyday clothes, four each: looking N, E, S, W (kit_places.DUMMIES)
+  khrusch_chalk_01     what is left of a mannequin, three heaps of plaster (0-2), and the puff before (8-14)
+  khrusch_blind_01     windows that are only painted on an outer wall, 4 for each of A, B, C: closed curtains (W, N),
+                       curtains drawn back (W, N)
+  khrusch_school_01    drapes for a stage, W and N of each (tile_school.PIECES)
   khrusch_models_01    furniture vanilla doesn't have, W, N, E, S of each (tile_models.MODELS)
   khrusch_power_01...  the machines of the power plant, a tile for each square and floor (tile_power.PIECES)
 """
@@ -50,11 +55,13 @@ from PIL import Image
 import kit
 import kit_places as K
 import paths
+import tile_chalk as chalk
 import tile_models as models
 import tile_posters as posters
 import tile_power as power
 import tile_props as P
 import tile_ruins as ruins
+import tile_school as school
 import tile_sewing
 import tile_signs as signs
 import tile_steel as steel
@@ -64,7 +71,7 @@ from pzpack import Sprites
 from tile_base import DIRTY, TIDY, corner_geometry, frame, wall_columns
 from tile_walls import WEAR, aggregate, covered, faded, painted, panel, veneer
 from tile_windows import (CHARRED, CURTAIN_SIDES, GRILLES, SHAPE, STATES, barred_props, barred_window,
-                          curtain_props, front_wall, wide_curtain, wide_grime, wide_wall, wide_window,
+                          blind_window, curtain_props, front_wall, wide_curtain, wide_grime, wide_wall, wide_window,
                           window_props)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -336,6 +343,18 @@ def curtains(S):
                                    side, half, state), curtain_props(side, state))
 
 
+def blind_windows(S):
+    """Windows painted on outer walls, for rooms that have none: per half A, B, C with closed curtains (W, N) and with
+    curtains drawn back."""
+    ts = S.tileset("khrusch_blind_01", 42, 12)
+    for h, half in enumerate("ABC"):
+        for s in range(2):
+            for f, facing in enumerate("WN"):
+                wall = [S.picture(kit.EXT_WALL.tile(SIDES[facing] + part)) for part in ("", "Window")]
+                curtain = S.picture(f"khrusch_curtains_01_{8 * h + 4 * s + 2 * f}")
+                S.put(ts, 4 * h + 2 * s + f, blind_window(*wall, facing, half, curtain), signs.sign_props(facing))
+
+
 def props(S):
     """Lamps, doors, floors, stairs, railings and small things."""
     ts = S.tileset("khrusch_fixtures_01", 2, 8,
@@ -348,8 +367,14 @@ def props(S):
         S.put(ts, 4 + k, P.column_lamp(S.sprites, k), S.props(column))
     S.put(ts, 6, P.burning_lamp(S.sprites), {"CustomName": "Lamp", "BlocksPlacement": ""})
 
-    ts = S.tileset("khrusch_doors_01", 8, 4 * (len(P.DOORS) + 1), lambda i: ("fixtures_doors_01", i % 4))
-    for d, style in enumerate((*P.DOORS, "rich")):
+    styles = *P.DOORS, "rich", *P.BARRED
+    bars = 4 * len(styles)
+    ts = S.tileset("khrusch_doors_01", 8, bars + 2,
+                   lambda i: ("fixtures_doors_01", i % 4) if i < bars else ("lighting_indoor_01", ON_WALL[2 + i - bars]),
+                   lambda i: None if i < bars else (WALL_BOXES[2 + i - bars], SHEER))
+    for k in range(2):
+        S.put(ts, bars + k, P.bar_behind(S.sprites, k), P.bar_props(k))
+    for d, style in enumerate(styles):
         for k in range(4):
             tileset, base = P.RICH_DOOR if style == "rich" else P.DOOR_SOURCE
             vanilla = f"{tileset}_{base + k}"
@@ -458,6 +483,26 @@ def furniture(S):
         S.put(ts, i, ruins.charred(S.picture(tile), i), dict(solid, CustomName="Remains", GroupName="Charred"))
 
 
+def broken_plaster(S):
+    """What a mannequin leaves when it shatters: heaps in 0-2, and the frames of the puff from 8 on."""
+    y = np.mgrid[0:T.FRAME_H, 0:T.FRAME_W][0]           # the cloud hangs where the mannequin was (dummies)
+    body = np.clip(np.where(y <= 224, 190 - (224 - y) * 2 / 3, 638 - 2 * y), 1, 255).astype(np.uint8)
+    ts = S.tileset("khrusch_chalk_01", 43, 16, lambda i: ("floors_rugs_01", 0) if i < chalk.FIRST_PUFF else body)
+    for k in range(chalk.HEAPS):
+        S.put(ts, k, chalk.heap(k), {"CustomName": "Broken Plaster", "container": "khruschplaster",
+                                     "ContainerCapacity": "15", "BlocksPlacement": ""})
+    for k in range(chalk.FRAMES):
+        S.put(ts, chalk.FIRST_PUFF + k, chalk.puff(k), {})
+
+
+def drapes(S):
+    ts = S.tileset("khrusch_school_01", 45, 2 * len(school.PIECES), lambda i: school.depth("WN"[i % 2]),
+                   lambda i: (WALL_BOXES[i % 2], SHEER))
+    for k, name in enumerate(school.PIECES):
+        for f, facing in enumerate("WN"):
+            S.put(ts, 2 * k + f, school.on_wall(school.drape(name), facing), {"CustomName": "Drape", "MaterialType": "Fabric"})
+
+
 def machines(S):
     """Those of the power plant, some of them several floors high."""
     pictures = power.pictures()
@@ -493,10 +538,13 @@ def build(preview=True):
     windows(S)
     shop_fronts(S)
     curtains(S)
+    blind_windows(S)
     props(S)
     on_walls(S)
     furniture(S)
     dummies(S)
+    broken_plaster(S)
+    drapes(S)
     machines(S)
     tile_sewing.build(S)
     S.sets.sort(key=lambda ts: ts.id)

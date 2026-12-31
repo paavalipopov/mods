@@ -3,7 +3,8 @@ cells... Tiles are named like in kit.py; most groupings follow TileZed's Buildin
 
 Pieces that vanilla draws only for west and north walls stand against a wall we see; `free` ones look the
 same from behind, so they may turn any way."""
-from kit import MODELS, _f
+import tile_school
+from kit import MODELS, _e, _f
 
 
 def _item(label, ts, W=None, N=None, E=None, S=None, deep=False, wall=False, free=False):
@@ -108,6 +109,13 @@ THEATRE_SEATS = _item("theatre seats", "location_entertainment_theatre_01",
                       W=(0,), N=(1,), E=(2,), S=(3,))
 PIANO = _item("piano", "recreational_01", W=(13, 12), N=(8, 9))
 PIANO_BENCH = _item("piano bench", "recreational_01", W=(15, 14), N=(10, 11), free=True)
+SPEAKER = _item("loudspeaker", "recreational_01", W=(78,), N=(76,), E=(79,), S=(77,))
+AMPLIFIER = _item("amplifier", "recreational_01", W=(73,), N=(72,), E=(74,), S=(75,))
+MICROPHONE = _item("microphone", "appliances_com_01", W=(71,), N=(69,), E=(70,), S=(68,))
+KICK_DRUM = _item("bass drum", "recreational_01", W=(67,), N=(64,), E=(59,), S=(56,))
+TOM_DRUM = _item("tom drum", "recreational_01", W=(68,), N=(65,), E=(61,), S=(57,))
+SNARE_DRUM = _item("snare drum", "recreational_01", W=(66,), N=(69,), E=(60,), S=(58,))
+DRUM_STOOL = _item("drummer's stool", "recreational_01", W=(62,), free=True)
 BILLIARDS = _item("billiard table", "recreational_01", W=(7, 6), N=(2, 3), free=True)
 WALL_MIRROR = _item("mirror", "walls_decoration_01",
                     W=(3, 2), N=(0, 1), E=(23, 22), S=(20, 21), wall=True)
@@ -138,7 +146,13 @@ PINBOARD = _item("pinboard", "location_business_office_generic_01",
 SOFA_RED = _item("sofa", "furniture_seating_indoor_02",
                  W=(51, 50), N=(48, 49), E=(53, 52), S=(54, 55))
 ARMCHAIR_RED = _item("armchair", "furniture_seating_indoor_02", W=(45,), N=(44,), E=(46,), S=(47,))
-STALL = _item("toilet stall", "fixtures_bathroom_01", W=(45, 46), N=(41, 42), deep=True)
+# Toilet stalls are walls and doors, lower than others: partitions between them, and a door between two posts in front
+STALL_WALLS = {side: _e(cat, "toilet stall", **{name: f"fixtures_bathroom_01_{n:03d}" for name, n in (
+    ("West", 56), ("North", 60), ("WestDoor", 62), ("NorthDoor", 58))})
+    for side, cat in (("exterior", "exterior_walls"), ("interior", "interior_walls"))}
+STALL_FRAME = _e("door_frames", "no frame")
+STALL_DOOR = _e("doors", "door of a toilet stall", **{side: f"fixtures_bathroom_01_{64 + k:03d}" for k, side in
+                                                          enumerate(("West", "North", "WestOpen", "NorthOpen"))})
 SOAP = _item("towel box", "fixtures_bathroom_01", W=(17,), N=(16,), E=(15,), S=(14,), wall=True)
 RADIO = _item("radio set", "appliances_com_01", W=(57,), N=(56,), E=(59,), S=(58,))
 BANK_COUNTER = _item("bank counter", "location_business_bank_01",
@@ -298,3 +312,7 @@ BARRIER = _item("barrier", _SITE, W=(9,), N=(8,), free=True)
 # and in a dark house one sees them through the walls. The side is the one they look at
 DUMMIES = [_f(f"dummy {n + 1}", **{look: [(0, 0, f"khrusch_dummies_01_{4 * n + k:03d}")] for k, look in enumerate("NESW")})
            for n in range(12)]
+
+# Drapes of a stage, on the west or north edge of a square (tile_school.py)
+DRAPES = {name: _f(f"drape, {name}", W=[(0, 0, f"khrusch_school_01_{2 * k:03d}")],
+                   N=[(0, 0, f"khrusch_school_01_{2 * k + 1:03d}")]) for k, name in enumerate(tile_school.PIECES)}
