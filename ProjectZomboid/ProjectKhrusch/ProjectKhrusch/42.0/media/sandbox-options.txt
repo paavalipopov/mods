@@ -77,6 +77,39 @@ option ProjectKhrusch.BarredWings
     translation = ProjectKhrusch_BarredWings,
 }
 
+option ProjectKhrusch.StrangeStart
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 12,
+
+    page = ProjectKhrusch,
+    translation = ProjectKhrusch_StrangeStart,
+}
+
+option ProjectKhrusch.StrangePeak
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 67,
+
+    page = ProjectKhrusch,
+    translation = ProjectKhrusch_StrangePeak,
+}
+
+option ProjectKhrusch.StrangePeakDay
+{
+    type = integer,
+    min = 1,
+    max = 730,
+    default = 60,
+
+    page = ProjectKhrusch,
+    translation = ProjectKhrusch_StrangePeakDay,
+}
+
 option ProjectKhrusch.LampsFlicker
 {
     type = boolean,

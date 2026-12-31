@@ -308,7 +308,7 @@ end
 local function build(mx, my)
     local started = now()
     built[key(mx, my)] = true
-    Plan.settle(mx, my, getGameTime():getWorldAgeHours())
+    Plan.settle(mx, my)
     local cx, cy = floor(mx / MODULES), floor(my / MODULES)
     local cell = cellAt(cx, cy)
     if not block then found() end
@@ -874,7 +874,6 @@ local function openPiece(at)
     if not first or not first:getModData()[MARK] then return end        -- it has unloaded again
     first:getModData()[MARK] = nil
     local px, py = floor(at[1] / C), floor(at[2] / C)
-    local air = Plan.air(floor(px / PIECES), floor(py / PIECES))        -- a floor that is hot or cold
     local from = key(source(px, py))
     local signs = signed[from]
     signed[from] = signs or {}
@@ -888,7 +887,6 @@ local function openPiece(at)
                 elseif ProjectKhruschPaint(sq) then
                     signed[from][z * 64 + k] = true
                 end
-                if air and air[1] == z then ProjectKhruschFrost(sq) end
             end
         end
     end
@@ -957,8 +955,7 @@ local function begin()
     outdated = data.version ~= Box.version
     if outdated then return end                         -- its places don't fit the rooms of this map
     data.seed, data.key = data.seed or ZombRand(1, 60000000), data.key or ZombRand(1, 100000000)
-    data.taken = data.taken or {}
-    Plan.reset(data.seed, data.taken)
+    Plan.reset(data.seed, data)
     unpack()
     local x, y, z = world:getLuaPosX(), world:getLuaPosY(), world:getLuaPosZ()
     log("%s world, start %s, %s, %s, last seen at %s", newWorld and "new" or "old", tostring(x), tostring(y), tostring(z),
@@ -966,6 +963,7 @@ local function begin()
     if newWorld or not data.at or not checkSavePlayerExists() then
         local hx, hy = Plan.homeOf(x, y)
         Plan.start(hx, hy)
+        Plan.live(floor(hx / M), floor(hy / M), 1)
         target, ProjectKhruschMoving = { hx, hy, z }, true
         world:setLuaPosX(WAIT[1])
         world:setLuaPosY(WAIT[2])
@@ -1026,6 +1024,7 @@ local function goOn()
             if x >= 0 and y >= 0 and x < Box.n * M and y < Box.n * M then
                 x, y = Plan.homeOf(x + Box.x, y + Box.y)
                 Plan.start(x, y)
+                Plan.live(floor(x / M), floor(y / M), 1)
             else
                 local at = ModData.getOrCreate(DATA).at
                 x, y = at[1], at[2]

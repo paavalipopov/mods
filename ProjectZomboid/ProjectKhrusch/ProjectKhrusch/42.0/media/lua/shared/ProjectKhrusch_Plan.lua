@@ -12,9 +12,11 @@
 --     gets when it begins decide which. Nothing has to be stored, and everybody gets the same.
 --   - What is on the list of parts is in ProjectKhrusch_Layout.lua: big places of two by two bricks, special ones,
 --     each with how many of a kind a district gets, plain ones, and strange ones.
---   - The block gets stranger with time, and the farther one goes from the factory at home. A strange brick takes the
---     place of a plain one by chance, and that is decided when somebody comes near for the first time (settle). From
---     then on it is kept, one number for each module that somebody has seen.
+--   - The block gets stranger with time, and the farther one goes from the factory at home. How strange a place is goes
+--     by a curve, like the number of zombies (strangeness). Where somebody comes for the first time, a brick with strange
+--     floors can take the place of a plain one (settle), and that is kept, one number for each module that somebody has
+--     seen. Everywhere else, and there as well, things creep in and go away again (symptom, ProjectKhrusch_Creep.lua).
+--   - Where people live it stays calm (calm).
 --
 -- Places are counted in modules here: mx = math.floor(x / 64).
 
@@ -79,13 +81,14 @@ local function deal(dx, dy)
             end
         end
     end
-    -- Then bricks with a wing that is a clinic, a school..., not at the rim, so that two of a kind never touch
-    for _, sort in ipairs(Box.special) do
-        local cards, mine = shuffled(sort.bricks, throw), {}
+    -- Then bricks with a wing that is a clinic, a school... Two of a kind never touch, not even in two districts: half
+    -- of the kinds never stand in the last row and column, the others never in the first
+    for i, sort in ipairs(Box.special) do
+        local cards, mine, low = shuffled(sort.bricks, throw), {}, i % 2
         for k = 1, math.min(some(sort.share, throw), #cards) do
             local best, far
             for _ = 1, 8 do
-                local x, y = 1 + throw(D - 2), 1 + throw(D - 2)
+                local x, y = low + throw(D - 1), low + throw(D - 1)
                 if not out[y * D + x] then
                     local d = D
                     for _, at in ipairs(mine) do d = math.min(d, math.max(math.abs(at[1] - x), math.abs(at[2] - y))) end
@@ -109,11 +112,9 @@ local function deal(dx, dy)
 end
 
 -- ---------------------------------------------------------------------------------------
--- Strange bricks come in three steps: with one strange floor, with some, and with nothing else
+-- What stands where
 -- ---------------------------------------------------------------------------------------
-local FIRST, MONTHLY, FARTHER = 0.025, 0.05, 0.005      -- the chance at home in the first days, and how much more it
-                                                        -- is for every month and for every courtyard from the middle
-local MOST = 0.5                                        -- never more than this
+-- Strange bricks come in three steps: with one strange floor, with some, and with nothing else
 local steps, isPlain = {}, {}                           -- brick -> its step; bricks that a strange one can replace
 for step, bricks in ipairs(Box.strange) do
     for _, brick in ipairs(bricks) do steps[brick] = step end
@@ -122,14 +123,16 @@ for _, brick in ipairs(Box.plain) do isPlain[brick] = true end
 local PLAIN = 1                                         -- the share of plain ones among all cards
 for _, big in ipairs(Box.big) do PLAIN = PLAIN - 4 * big.share / Box.district ^ 2 end
 for _, sort in ipairs(Box.special) do PLAIN = PLAIN - sort.share / Box.district ^ 2 end
-local LEAVE = 0.2                                       -- so many plain ones stay, however strange it gets
 
 local districts, taken = {}, {}         -- taken: module -> the brick that stands there for good
+local kept, lists                       -- the world's own table, and what creeps in where (symptom)
 local function key(mx, my) return mx * 100000 + my end
 
--- kept: the table in the world's mod data that remembers them
-function Plan.reset(seed, kept)
-    Plan.seed, districts, taken = seed, {}, kept or {}
+-- from: the table in the world's mod data that remembers what can't be worked out
+function Plan.reset(seed, from)
+    kept = from or {}
+    kept.taken, kept.calm = kept.taken or {}, kept.calm or {}
+    Plan.seed, districts, taken, lists = seed, {}, kept.taken, {}
 end
 
 -- What the cards say. At home everything stands as in the box, but for the strange bricks
@@ -152,29 +155,6 @@ function Plan.brick(mx, my)
     return brick % Box.n, floor(brick / Box.n)
 end
 
--- The share of strange ones among all bricks around a place
-function Plan.chance(mx, my, hours)
-    local far = math.max(math.abs(mx - Box.names.at), math.abs(my - Box.names.at))
-    return math.min(MOST, FIRST + MONTHLY * hours / 720 + FARTHER * far)
-end
-
--- Decides what stands at a place, once. hours: how old the world is
-function Plan.settle(mx, my, hours)
-    local k = key(mx, my)
-    if taken[k] then return end
-    local brick = dealt(mx, my)
-    if isPlain[brick] then
-        local throw, chance = dice(mx, my, Plan.seed + 3), Plan.chance(mx, my, hours)
-        if throw(10000) < math.min(1 - LEAVE, chance / PLAIN) * 10000 then
-            local much, step = chance / MOST, 1
-            if throw(1000) < much * 1000 then step = 2 end
-            if throw(1000) < much * much * 500 then step = 3 end
-            brick = Box.strange[step][throw(#Box.strange[step]) + 1]
-        end
-    end
-    taken[k] = brick
-end
-
 -- Somebody starts in the home region, in a brick that he has chosen: it stands there, strange or not. Returns false if
 -- another one stands there already
 function Plan.start(x, y)
@@ -185,7 +165,75 @@ function Plan.start(x, y)
     return taken[k] == brick
 end
 
--- How strange a place is, from 0 to 1. Of those with nothing but strange floors, some that are far from home are
+-- ---------------------------------------------------------------------------------------
+-- How strange a place is
+-- ---------------------------------------------------------------------------------------
+-- The share of strange places goes up like the number of zombies in the sandbox: from the first day to the peak in a
+-- straight line. This is what it is at home on average. Near the factory in the middle it is a bit less, and farther out more
+local START, PEAK, DAYS = 12, 67, 60    -- percent, percent, day (sandbox options)
+local FARTHER, MOST = 0.005, 0.85       -- how much more for every courtyard from the middle, and never more than this
+local FIRST, STAY = 2.2, 0.15           -- plain places turn strange so much sooner than clinics and the like, but some
+                                        -- never do
+local SPAN = 0.6                        -- how much higher the share is when a place is as strange as can be than when it
+                                        -- was turning strange
+local FADE = 14 * 24                    -- hours until a calm place is what it was, when nobody is there any more
+
+local function option(name, default)
+    local page = SandboxVars and SandboxVars.ProjectKhrusch
+    return page and tonumber(page[name]) or default
+end
+
+-- How old the world is, in hours. The test window can add some
+function Plan.hours() return getGameTime():getWorldAgeHours() + (kept.ahead or 0) end
+function Plan.later(hours) kept.ahead = (kept.ahead or 0) + hours end
+
+local function shareOf(mx, my)
+    local start, peak = option("StrangeStart", START) / 100, option("StrangePeak", PEAK) / 100
+    local days = Plan.hours() / 24 / math.max(1, option("StrangePeakDay", DAYS))
+    local far = math.max(math.abs(mx - Box.names.at), math.abs(my - Box.names.at)) - Box.n / 3
+    local more = far * FARTHER * math.min(1, 100 * math.max(start, peak) / PEAK)       -- nothing, if nobody wants any
+    return math.max(0, math.min(MOST, start + (peak - start) * math.min(1, days) + more))
+end
+
+-- From 0 to 1, if nobody does anything about it. Every place has a number of its own, and it turns strange when the share
+-- gets beyond that
+local function level(mx, my)
+    local own, limit = dice(mx, my, Plan.seed + 3)(10000) / 10000, shareOf(mx, my)
+    if isPlain[dealt(mx, my)] then
+        if own >= 1 - STAY then return 0 end
+        limit = limit * FIRST
+    else
+        limit = (limit - PLAIN * math.min(1 - STAY, limit * FIRST)) / (1 - PLAIN)
+    end
+    return math.max(0, math.min(1, (limit - own) / SPAN))
+end
+
+-- How calm people have made a place, from 0 to 1, by living there. It fades. Below 0 somebody has stirred it up
+function Plan.calm(mx, my)
+    local it = kept.calm[key(mx, my)]
+    if not it then return 0 end
+    local gone = (Plan.hours() - it[2]) / FADE
+    return it[1] > 0 and math.max(0, it[1] - gone) or math.min(0, it[1] + gone)
+end
+
+-- Makes a place calmer, but not more than most
+function Plan.soothe(mx, my, amount, most)
+    local now = Plan.calm(mx, my)
+    kept.calm[key(mx, my)] = { math.max(now, math.min(most or 1, now + amount)), Plan.hours() }
+end
+function Plan.stir(mx, my) kept.calm[key(mx, my)] = { -1, Plan.hours() } end
+
+-- Somebody lives here. What is around him gets calmer as well, but only half as calm
+function Plan.live(mx, my, amount)
+    for dx = -1, 1 do
+        for dy = -1, 1 do
+            local share = dx == 0 and dy == 0 and 1 or 0.5
+            Plan.soothe(mx + dx, my + dy, amount * share, share)
+        end
+    end
+end
+
+-- How strange a place is now, from 0 to 1. Of those with nothing but strange floors, some that are far from home are
 -- stranger still: there is no zombie in them, and nearly all mannequins are awake
 local FARTHEST, CERTAIN = 15, 100       -- courtyards from the middle: from here on there are some, and half of them this
                                         -- much farther
@@ -195,8 +243,48 @@ local function isStrangest(mx, my)
 end
 function Plan.strangeness(mx, my)
     local step = steps[taken[key(mx, my)] or -1] or 0
-    if step == #Box.strange and isStrangest(mx, my) then step = step + 1 end
-    return step / #Box.strange
+    local strange = math.min(1, math.max(step / #Box.strange, level(mx, my)) - Plan.calm(mx, my))
+    if strange <= 0 then return 0 end
+    return strange + (step == #Box.strange and isStrangest(mx, my) and 1 / #Box.strange or 0)
+end
+
+-- Decides what stands at a place, once: when somebody comes near for the first time
+function Plan.settle(mx, my)
+    local k = key(mx, my)
+    if taken[k] then return end
+    local brick = dealt(mx, my)
+    local strange = isPlain[brick] and level(mx, my) - Plan.calm(mx, my) or 0
+    if strange > 0 then
+        local all = Box.strange[math.min(#Box.strange, math.ceil(strange * #Box.strange))]
+        brick = all[dice(mx, my, Plan.seed + 5)(#all) + 1]
+    end
+    taken[k] = brick
+end
+
+-- What creeps into the corridors above the ground floor, on one after the other, the stranger the place is. Which ones, and
+-- what, follows from the place: cold, heat, plaster that grows, mannequins, and marks on the floor
+local CREEPS = { "cold", "cold", "hot", "hot", "plaster", "plaster", "plaster", "figures", "figures", "marks" }
+local EACH = 0.125                      -- how much stranger from one corridor to the next
+Plan.STEP = 0.2                         -- and from one step to the next in the same corridor
+Plan.forced = {}                        -- for the test window: "mx/my/3E" -> { what, how far }
+
+-- -> what is in a corridor and the flats along it, and how far it has come, over 0; or nil. way: "E" or "S"
+function Plan.symptom(mx, my, z, way)
+    local forced = Plan.forced[mx .. "/" .. my .. "/" .. z .. way]
+    if forced then return forced[1], forced[2] end
+    local k = key(mx, my)
+    if not lists[k] then
+        local throw, floors = dice(mx, my, Plan.seed + 11), {}
+        for z = 1, Box.floors - 1 do
+            floors[#floors + 1] = z .. "E"
+            floors[#floors + 1] = z .. "S"
+        end
+        lists[k], floors = {}, shuffled(floors, throw)
+        for i, what in ipairs(shuffled(CREEPS, throw)) do lists[k][floors[i]] = { what, EACH * (i - 0.5) } end
+    end
+    local it = lists[k][z .. way]
+    local far = it and Plan.corridor(mx, my, z, way) and Plan.strangeness(mx, my) - it[2] or 0
+    if far > 0 then return it[1], far end
 end
 
 -- For the test window: a square in the next one of these, east of home. It becomes one now, so nobody was there before
