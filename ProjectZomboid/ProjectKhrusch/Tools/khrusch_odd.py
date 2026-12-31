@@ -357,6 +357,8 @@ def one_room(o):
             p.furniture(seat, G.OPPOSITE[back] if at == turned else back, *at)
     for side, x in (("W", 0), ("E", WING_L - 1)):   # the gates can be found again
         p.furniture(kit.EMERGENCY_LAMP, side, x, MIDDLE + 2)
+    for x in (9, 17, 31, 39):                       # without windows it would be too dark to walk
+        p.furniture(kit.EMERGENCY_LAMP, "N", x, 0)
     blind_front(o)
 
 

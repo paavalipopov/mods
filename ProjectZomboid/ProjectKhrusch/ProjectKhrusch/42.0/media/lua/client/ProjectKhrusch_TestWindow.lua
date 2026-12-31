@@ -184,8 +184,9 @@ function ISKhruschTest:createChildren()
     end
 end
 
--- It never closes, it only folds up
+-- It never closes, it only folds up. The game doesn't draw a text that would stick out, so the title needs some room
 function ISKhruschTest:close() end
+function ISKhruschTest:setMaxDrawHeight(height) ISCollapsableWindow.setMaxDrawHeight(self, height + 4) end
 
 function ISKhruschTest:onTick(k, on)
     data(getSpecificPlayer(0))[TICKS[k]] = on

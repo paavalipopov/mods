@@ -88,7 +88,7 @@ goods("KhruschHallShoes", 3, {
     "Shoes_Sandals", 3,
 })
 
-goods("KhruschSchoolDesk", 4, {
+goods("KhruschSchoolDesk", 2, {
     "SheetPaper2", 25,
     "Pencil", 20,
     "Notebook", 20,
