@@ -44,4 +44,18 @@ Tilesets 54, `khrusch_steam_01`, for the steam, and 55, `khrusch_steam_02`, for 
 
 ## Results
 
-Write here what you drew, what you checked and what is open.
+Built 79 sprites. [Corridor preview](Previews/frost_and_steam.png) shows the west and north walls and both eight-frame cycles. [Tile sheet](Previews/custom_tiles.png) shows the individual sprites.
+
+Both modules expose `index()`. Look up `(kind, q, side)` for a pair of tileset name and zero-based tile number. Use `None` for floors. Wall pairs put W first and N second.
+
+| Tileset | Numbers | Use |
+| --- | --- | --- |
+| 52 · khrusch_frost_01 | 0–8, 9–10 | `ice` with q = (x % 3) + 3 × (y % 3), then `puddle` variants 0 and 1 |
+| 53 · khrusch_frost_02 | 0–7, 8–15 | `thin` and `thick` with q = x % 4 on N, (−y) % 4 on W |
+| 53 | 16–23, 24–27 | `door`, `window A`, `window B`, `window C` with q = 0, then `icicles` variants 0 and 1 |
+| 54 · khrusch_steam_01 | 0–15 | `jet` with q = frame modulo 8. Advance by two tile numbers to keep the same facing. Each frame includes the pipe. |
+| 55 · khrusch_steam_02 | 0–7, 8–15, 16–23 | `blisters`, `strips`, `streaks` in the same four-square order as rime |
+
+**Checked on fc891b0.** Two independent renders matched byte for byte. All 79 sprites have visible pixels. The eight opening masks stayed transparent. Both jets have eight distinct frames and frame 8 matches frame 0. Only the ice and steam sets use depth maps.
+
+**Open for Claude.** Connect the effects to hot and cold floors in Lua. Keep the 200-square limit. Use the matching rim instead of a solid strip at openings. Check the steam against characters and cutaway walls, choose a frame rate and confirm that the overlays clear on unload. No game session was used for these checks.
