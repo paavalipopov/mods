@@ -8,6 +8,7 @@ from tile_posters import on_wall
 from tile_signs import sign_props
 
 FLOOR, WALL = "khrusch_frost_01", "khrusch_frost_02"
+DOWN = 5                                                            # our walls end that far below the top of on_wall
 
 
 def index():
@@ -64,7 +65,8 @@ def icicles(q):
         d = x - a - .013*y - .16*grain
         height = np.maximum(height, np.sqrt(np.maximum(0, width**2-d**2)))
     alpha = smooth(height, 0, .85)*(198 + 34*grain)
-    return relief(height, np.array([222, 231, 230]), alpha)
+    picture = relief(height, np.array([222, 231, 230]), alpha)
+    return np.vstack((0*picture[:DOWN], picture[:-DOWN]))
 
 
 def ice(puddle=None):

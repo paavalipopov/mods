@@ -874,6 +874,7 @@ local function openPiece(at)
     if not first or not first:getModData()[MARK] then return end        -- it has unloaded again
     first:getModData()[MARK] = nil
     local px, py = floor(at[1] / C), floor(at[2] / C)
+    local air = Plan.air(floor(px / PIECES), floor(py / PIECES))        -- a floor that is hot or cold
     local from = key(source(px, py))
     local signs = signed[from]
     signed[from] = signs or {}
@@ -887,6 +888,7 @@ local function openPiece(at)
                 elseif ProjectKhruschPaint(sq) then
                     signed[from][z * 64 + k] = true
                 end
+                if air and air[1] == z then ProjectKhruschFrost(sq) end
             end
         end
     end

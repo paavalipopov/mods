@@ -1,7 +1,8 @@
 -- ProjectKhrusch: floors that are far too hot, or freezing.
 --
 -- In parts of the block with strange floors, the air on one floor of a wing can be like nowhere else. Which one is
--- settled by chance that is the same every time. Nothing on the walls shows it: the player says so, and then he feels it.
+-- settled by chance that is the same every time. The player says so and feels it, and he sees ice or steam
+-- (server/ProjectKhrusch_Frost.lua).
 --
 --   - Hot, 50 degrees: a heat source, as a campfire is one. It only warms the room it stands in, so it goes where he
 --     goes. Clothes off, and something to drink.
@@ -103,9 +104,10 @@ end
 function ProjectKhruschAir(kind)
     local p = getSpecificPlayer(0)
     if not p then return end
-    local key = floorOf(p)
+    local key, mx, my, z, way = floorOf(p)
     if not key then return p:Say(getText("IGUI_KhruschTest_NoWing")) end
     forced = not (forced and forced[1] == key and forced[2] == kind) and { key, kind } or nil
+    ProjectKhruschFrostFloor(mx, my, z, way, airOf(key, mx, my, z, way))
     said = {}
 end
 
