@@ -30,7 +30,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    an arrow and the part that changes say which hall is there, and that must be true. In about half of the
    corridors a notice says what is nearby, at which hall and on which floor ("ПОЛИКЛИНИКА / ХРУТ 385 В");
    follow one and see whether it is there. Official texts are short and plain. A few people have written on
-   the walls of floor Б by hand.
+   the walls of floor Б by hand. What a place is called (ШКОЛА, ПОЧТА) stands beside its gate in the stair
+   hall, and nowhere inside.
 5. Light: switches turn room lights on and off while the power is on; you can see one in every
    room, and four along a corridor. In a flat, the kitchen shares its light with the room, and the
    bathroom with the hall. Corridors, stair halls, passages and the factory have red
@@ -146,3 +147,13 @@ On Build 42.23.0 with 404,579 rooms and a 3 GB heap, four 200-square routes at f
 Use Tools/lab/edges.lua on an isolated full map with the generated layout. This test uses LAB.put to step onto thresholds. Wait for "edge checks complete" and inspect the five positions. West and east at y=263 on floor 2 should land at x=2189 and 65. North and south at x=263 on floor 4 should land at y=2189 and 65. The ground-floor west door should remain at (64,263,0).
 
 On Build 42.23.0 all four landings were stable after 3.5 seconds. A separate pathfinding walk from (68,263,3) to the west threshold reached the east hall on floor 3. At ground level, right-click on the exit mat and select "Continue through the block". The west-to-east round trip preserved an opened door in the same session. Still test saving and reopening, blocked landings, split-screen and zombies in pursuit. Multiplayer crossings are disabled.
+21. Bars: some gates have a steel bar across. From its side the gate opens and the bar falls off. From the
+   other side it doesn't open and he says so. Right-click lays the bar across or takes it off. It is still
+   there after loading. With a crowbar, a locked door has "Force the lock" in its menu: some 20 seconds of
+   banging, and it is open for good.
+22. Mannequins: a blunt weapon makes one burst into a puff of dust, with a sound, and a heap of plaster with
+   its clothes in it stays on the floor. A touch can make everything dim but for a small circle, which
+   opens again over two minutes.
+23. The test window at the top left opens when the mouse is on its title. Each click on a kind of place goes
+   to the next one of that kind; the game stands still for some seconds meanwhile. The boxes stay as they
+   are after loading. The sandbox option Test window takes it away.

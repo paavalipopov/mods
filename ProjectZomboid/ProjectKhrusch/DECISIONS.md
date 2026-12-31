@@ -43,6 +43,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 022 | Stairs that go in circles | in use |
 | 023 | Falls that go in circles | in use |
 | 025 | Locks, and keys on zombies | in use |
+| 044 | Bars that open from one side | in use |
 | 018 | A script lights the red lamps | in use |
 | 007 | Two warm lamps on the boiler deck | in use |
 | 019 | A script holds the fog | in use |
@@ -50,17 +51,22 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 020 | Our own tiles | in use |
 | 021 | Dummies are flat pictures | in use |
 | 040 | Mannequins that move are still tiles | in use |
+| 047 | Mannequins shatter into plaster, and can darken one's sight | in use |
 | 003 | The layout of the power plant | in use |
 | 031 | How the plant's machines are drawn | in use |
 | 037 | Steel, concrete and less dirt | in use |
 | 028 | Names belong to the wings | in use without 035 |
 | 039 | Names belong to the stair halls | in use in 035 |
+| 045 | Places have their names outside, by the gates | in use in 035 |
+| 046 | Windows that are only painted | in use |
 | 029 | Official texts know nothing of strange floors | in use |
 | 030 | No more systems than needed | in use |
+| 048 | Two strange floors in place of the one with all the doors | in use |
 | **Tests** | | |
 | 004 | Tests run in a folder of their own | in use |
 | 032 | The game isn't decompiled | in use |
 | 033 | The test laptop keeps Windows | in use |
+| 049 | A test window with cheats of its own | in use until the first release |
 
 ## Map and generator
 
@@ -237,7 +243,9 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
   - 1,000 squares at 3.5 squares a second, a run: never held. At 5.5, 330 squares were held for 11 s in all, at places seen for the first time in the world. The second time there is no wait.
   - All squares had the right room, also after saving and loading, and for a new character after death.
   - Hordes, locks and the home key, clothes, crops, animals, mannequins and the in-game map work there.
-- **Memory:** 1,554 MB after the start and 1,862 MB after 2,000 squares. Java's profiler found no leak: most of it is filled caches of the game, and from 1,000 to 1,600 squares only 12 MB were added. (`jdk.ObjectCount` and `jdk.OldObjectSample` need `-XX:+UseG1GC`. With the game's usual collector they stay empty.) The save grows by about 80 MB for every 1,000 squares.
+- **Memory:** no leak, but it isn't flat from the start either. In a walk of 6 × 1,000 squares at 5 squares a second it was 1,784 MB at first, then 1,868, 1,930, 1,978, 2,052, 2,092 and 2,062. So it grows by some 300 MB over the first 5,000 squares and then stops. Most of it is filled caches of the game. (`jdk.ObjectCount` and `jdk.OldObjectSample` need `-XX:+UseG1GC`. With the game's usual collector they stay empty.) The save grows by about 80 MB for every 1,000 squares.
+- **The corner of the world:** some 27,000 squares north or west of home the block ends, eight cells before the box. One cell closer isn't enough: in a cell near the box, the game looks for the box's trees, finds no map file, and the world ends (`ZoneGenerator.PlaceLot`).
+- **Quiet log:** the game writes "ItemPickInfo -> cannot get ID for room" for every container in a room whose name it doesn't know from the map files. A walk made 28,413 such lines, up to 1,354 in a second, and single frames of 0.2 to 0.4 s, eight of them in a row. The names are on the game's list if one room of each kind is there while a world loads, so the printer puts one of each into cell 62, 62 for that moment (`callRooms`). Now there is no such line.
 - **Costs:** the block has no outside any more, and whoever walks on never comes back to his own flat from the other side. It rests on inner functions of the game, which an update may change.
 
 ### 042 The block gets stranger by chance, once for each place (Dec 30)
@@ -305,6 +313,15 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Decided:** half of the flats and 15 percent of the corridors are locked. Keys are on zombies, in drawers and on key rings.
 - **Detail:** our doors need the tile property `forceLocked`. From inside a building the game opens any other door, locked or not.
 
+### 044 Bars that open from one side (Dec 30)
+
+- **Wanted** (Pavel, Dec 30): doors that something physical holds shut, and that one opens by hand from one side.
+- **Decided:** a gate can have a steel bar on either side. From there it opens like any door, and the bar falls off. From the other side it stays shut. 12 percent of the corridors without a lock have one at the start, mostly on the inside.
+- **How:** the bar is a number in the door's mod data. When a player steps next to the door, the script locks it for him or not, depending on his side.
+- **Instead of:** asking at the moment he opens it. The E key goes straight to the game, past `ISOpenCloseDoor` and every click handler, so a script can't say no there.
+- **What one sees:** we only see the south or east side of a door. A bar there is another picture of the door. One on the far side is a tile of its own on the square behind; the game draws a door nearly transparent for somebody behind it.
+- **Other ways in:** a crowbar breaks a lock, in some 20 seconds and loudly, but not a bar.
+
 ### 018 A script lights the red lamps (Dec 20 to 24)
 
 - **Decided:** `ProjectKhrusch_EmergencyLights.lua` adds the light of every emergency lamp.
@@ -343,6 +360,13 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **What counts as seen:** `isCanSee`, which needs light. `isCouldSee` ignores the dark. So in a dark room they may move in front of somebody.
 - **Costs:** every weapon needs a rule of its own. Blunt ones have one. Bullets, fire and explosions don't yet.
 
+### 047 Mannequins shatter into plaster, and can darken one's sight (Dec 30)
+
+- **Decided:** a broken mannequin becomes a heap of plaster on the floor, with its clothes in it, after a short puff of dust and the sound of breaking ceramics. Before, a bag called "Shattered Mannequin" lay there.
+- **The puff** is a tile whose picture changes every 80 ms. If the game closes in the middle of it, the tile goes when the place loads again.
+- **The curse on the eyes** (Pavel's idea): everything goes dim but for a circle of 1.5 squares, which opens again over about two minutes. It is the circle of the game's search mode with other numbers, so nobody can search for things meanwhile.
+- **Tier 3** takes the player away. The printer makes his new place first, some 20 seconds while the game goes on, and by then he can hardly see.
+
 ### 003 The layout of the power plant (Dec 25)
 
 - **Decided:** one plant makes both power and heat. It takes a courtyard and its four wings: boiler hall, rooms, turbine hall and an open yard, from north to south.
@@ -378,6 +402,18 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **How:** the map files have blank signs where the names belong. `ProjectKhrusch_Names.lua` puts a tile for every single letter and digit in their places. A name has four places for letters and three for digits, so 282 tiles are enough for all names, on both kinds of wall. Another 300 smaller ones are for the notices about places nearby.
 - **Instead of:** a tile for every pair of letters, as in 028. That needs a new tile for each new row.
 
+### 045 Places have their names outside, by the gates (Dec 30)
+
+- **Decided** (Pavel, Dec 30): ШКОЛА, ПОЧТА and the like stand in the stair halls, beside the gate that leads there, and nowhere inside. Whoever is inside knows where he is.
+- **How:** every stair hall has a blank sign beside each of its four gates. `ProjectKhrusch_Names.lua` fills in what is behind the gate on this floor, because only the game knows which wings meet there.
+- **Along with it:** fewer and simpler words everywhere, at most three plates in a corridor, and names and arrows in the middle of two squares instead of squeezed into one.
+
+### 046 Windows that are only painted (Dec 30)
+
+- **Wanted** (Pavel, Dec 30): strange floors that one can't tell from outside.
+- **Decided:** a floor without windows has pictures of the usual ones on its outer wall, with curtains (`khrusch_blind_01`). Inside there is a plain wall.
+- **Instead of:** real windows with a wall behind them. The game would let people look in, climb in and break them.
+
 ### 029 Official texts know nothing of strange floors (Dec 24)
 
 - **Decided:** signs are short, plain and official. Only handwriting may mention the stairs, and only rarely.
@@ -387,6 +423,11 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 - **Decided:** impossible stairs, identical flats and a few strange floors are enough. No crews, no spores, no monsters in the courtyards.
 - **Why:** Pavel doesn't want to overload the mod with features. Hordes already move through the corridors.
+
+### 048 Two strange floors in place of the one with all the doors (Dec 30)
+
+- **Decided:** the corridor with a door on every square is gone. Pavel didn't find it eerie, and one could tell it from outside.
+- **Instead:** a floor where every flat stands open and a chair in each hall faces the corridor, and one where curtains hang on bare walls.
 
 ## Tests
 
@@ -409,3 +450,8 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 - **Decided:** no Ubuntu on it, which Pavel had asked about.
 - **Why:** the mod is played on Windows, and the tests already ran there.
+
+### 049 A test window with cheats of its own (Dec 30)
+
+- **Decided:** a small window lists every kind of place and jumps there, and has boxes and buttons for whatever helps with testing. The sandbox option Test window takes it away. It goes before the mod is published.
+- **Why cheats of its own:** the game ignores `setGodMod`, `setInvisible`, `setGhostMode` and roles unless it was started with `-debug`. So the script heals the player all the time, and calls `setUseless(true)` on zombies within 30 squares: they stand still and see nobody.

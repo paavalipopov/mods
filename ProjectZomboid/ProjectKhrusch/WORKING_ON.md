@@ -2,29 +2,25 @@
 
 Last changed: December 30, 2026. When something here is finished, it moves to `DECISIONS.md` and `README.md`.
 
-## 1. The block that never ends (first version is out)
+## 1. Version 0.4 (goes out on December 30)
 
-You can walk on in any direction for as long as you like. `DECISIONS.md` says how it works (035), how big the set of parts is (041), how it gets stranger (042) and how names are painted (039). Version 0.3 from December 30 has it, with a second kind of factory. Each version needs a new world, unless the rooms stay the same (041).
+New in it: gates of plain steel, some with a bar that opens from one side (044); a crowbar forces locks; fewer and simpler words, names in the middle of two squares, places named only outside (045); three factories, sewing factories and power plants around home, and more farms; two new strange floors (048) and painted windows (046); mannequins that shatter into plaster, three tiers of what their touch does, and a curse on the eyes (047); toilet stalls, a fuller school; a test window (049). It needs a new world.
 
-Tested on the laptop: 1,500 squares in one direction without an error, saving and loading, a new character after death, hordes, locks and keys, clothes, crops, mannequins, the in-game map.
+## 2. Next, in this order
 
-Next steps:
+1. **Style pass:** look at every kind of place in pictures, the way Pavel looked at the school: big empty rooms, furniture that blocks other furniture, things without privacy, too many words.
+2. **Loot:** find every container that is always empty because the game's own list for such a room has nothing in it. The desks of classrooms were like that.
+3. **Speed:** a long walk with version 0.4, looking for single frames that take longer than 0.2 s. Pavel had a stutter of one to one and a half seconds in 0.3; the log lines of 035 may have been the cause.
+4. **Rats:** a strange floor full of them.
+5. **Plaster growth:** see `IDEAS.md`.
+6. **More whole-block buildings:** a swimming pool (Claude), a bakery (`TASK_BAKERY.md`, for a second developer).
+7. **Zones** for clothes stay on the game's list when a cell is forgotten. Harmless so far, but the list grows.
 
-1. **Memory:** a very long walk, 5,000 squares and more, to see that it stays the same (035).
-2. **Waiting:** at 5.5 squares a second, whoever runs through places that are new in this world is held for a moment now and then. Most of the time goes into reading a piece of the box for the first time (9 ms) and into memory (12 ms).
-3. **More kinds of factory:** there are two now, the one in the middle and a sewing factory. A bakery is next (`TASK_BAKERY.md`).
-4. **Zones** for clothes stay on the game's list when a cell is forgotten. Harmless so far, but the list grows.
-5. **The corner of the world:** about 29,000 squares north or west of home, the printer would run into the box. It needs a stop there.
+## 3. Mannequins (can be done in parallel)
 
-## 2. Mannequins (can be done in parallel)
-
-`IDEAS.md` has the design: one rule, four tiers, what gives a strange place away, and a mannequin in your clothes that leads a horde. The first version is in the mod: they turn, they come closer, they shatter. `TASK_MANNEQUINS.md` has the results and the next steps. The biggest one: when a mannequin kills you, one in your clothes leads a horde, at most three of them at a time.
+`IDEAS.md` has the design. They turn, come closer and shatter, and a touch has three tiers. The biggest step left: when a mannequin kills you, one in your clothes leads a horde, at most three of them at a time (`TASK_MANNEQUINS.md`).
 
 Other jobs for a second developer: `TASK_BAKERY.md` (a third kind of factory, doesn't need the game) and `TASK_LAMPS.md` (red lamps that flicker).
-
-## 3. Light switches
-
-Of about 33,000 rooms, 200 have their switch two squares or more farther from the door than necessary, because furniture stands at the nearest wall. Most of them are store rooms, 147 are living rooms.
 
 ## 4. The map without the endless block
 

@@ -45,9 +45,17 @@ To test first: moving a zombie silently and only while unseen, cancelling the da
 
 The skin works (42.23): about a second after `createZombie`, `getHumanVisual():setSkinTextureName("M_Mannequin_White")` (or `F_`, `_Black`), no hair and beard, `removeBlood()`, `getBodyVisuals():clear()`, then `resetModel()`. Earlier, the game's own dressing undoes it.
 
+## More for strange floors • 2026-12-30
+
+- **Rats** (Pavel): a floor full of them, with gnawed furniture and droppings. The game has real rats. Cockroaches would only be pictures on the floor.
+- **Plaster growth** (Pavel asked for something like meat moss; this is Claude's proposal): grey-white, like lime on a damp wall, with a dull pink of skin where it is cracked. Mannequins grow out of it. Three steps with strangeness: patches in corners; a crust on walls and floors, with a hand or half a face; whole walls, and mannequins that are only half finished. The more of it, the more of them are awake. Broken, it puffs like they do.
+- **Extreme temperatures** (Pavel): a floor that is freezing or hot. To check: heat sources can warm a place; whether one can be colder than its surroundings isn't known.
+- **Labels on the floor** (Pavel), neutral or harmful: a hopscotch that doesn't stop at 10; footprints before a door, facing it; an arrow like all others that leads to a bare wall; another floor's letter; chalk outlines of chairs where none stand; "СТОЯТЬ ЗДЕСЬ" in front of nothing.
+- **A long table** laid for forty in one room.
+
 ## Other factories • 2026-12-30
 
-The same factory stands in several places of the endless block, which is part of the spookiness. There is a sewing factory (ШВЕЙНАЯ ФАБРИКА) too, since December 30. Later maybe a bakery (ХЛЕБОЗАВОД). Then the first one could stay the only one of its kind.
+The same factory stands in several places of the endless block, which is part of the spookiness. There is a sewing factory (ШВЕЙНАЯ ФАБРИКА) too, since December 30. Later a bakery (ХЛЕБОЗАВОД) and a swimming pool (БАССЕЙН). Then the first one could stay the only one of its kind.
 
 ## Project Vision
 A Project Zomboid map mod featuring a self-contained industrial apartment complex with unique environmental challenges, resource scarcity mechanics, and floor-based survival progression.
