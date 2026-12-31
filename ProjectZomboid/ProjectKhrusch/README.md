@@ -102,7 +102,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 | `khrusch_models_01` | what vanilla doesn't have: a drawing board, a typewriter, computer cabinets, a model of the block, a sandbox, a laundry line, a carpet frame, a street lamp, a chess board, a table laid for many, what stands around a swimming pool | `tile_models.py`, `tile_pool.py` |
 | `khrusch_floors_02`, `khrusch_ruins_01`, `khrusch_burnt_01` | grass, soil, asphalt, slabs and ash inside a house; bricked-up doorways, holes in walls, soot over windows; vanilla's furniture after a fire | `tile_ruins.py` |
 | `khrusch_power_01`, `_02` | the machines of the power plant, drawn from 3D models and cut into squares and floors | `tile_power.py` |
-| `khrusch_sewing_01` | a sewing machine on its table, an ironing board | `tile_sewing.py` |
+| `khrusch_sewing_01` | a sewing machine on its table, an ironing board, each against all four sides | `tile_sewing.py` |
 | `khrusch_school_01`, `_02` | red drapes for a stage; the screen of a cinema, a barre, children's drawings for west walls | `tile_school.py` |
 | `khrusch_growth_01`, `_02` | plaster that grows on floors, with mounds, and on walls | `tile_growth.py` |
 | `khrusch_marks_01` | what somebody drew on the floor of a corridor | `tile_marks.py` |

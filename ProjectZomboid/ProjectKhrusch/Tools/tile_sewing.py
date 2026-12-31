@@ -1,4 +1,4 @@
-"""Workstations for the sewing factory. Each model occupies one square."""
+"""Workstations for the sewing factory and for tailors. Each model occupies one square."""
 import tile_models as models
 
 DARK_WOOD = (78, 43, 27)
@@ -49,10 +49,21 @@ def ironing_board():
     return m
 
 
+TILESET = "khrusch_sewing_01"
+MODELS = sewing_machine, ironing_board
+SIDES = "NWSE"                                  # each model stands with its back to one of them, in this order
+
+
+def index(model, side):
+    """The number of a model's tile in the tileset."""
+    return SIDES.index(side) * len(MODELS) + MODELS.index(model)
+
+
 def build(sheets):
     depths = {}
-    ts = sheets.tileset("khrusch_sewing_01", 40, 2, lambda i: depths[i])
-    for i, make in enumerate((sewing_machine, ironing_board)):
-        model = make()
-        image, depths[i] = models.paint(model, "N")[0, 0]
-        sheets.put(ts, i, image, dict(models.SOLID, CustomName=model.name.title(), Facing="S"))
+    ts = sheets.tileset(TILESET, 40, len(MODELS) * len(SIDES), lambda i: depths[i])
+    for side, facing in zip(SIDES, "SENW"):
+        for make in MODELS:
+            model, i = make(), index(make, side)
+            image, depths[i] = models.paint(model, side)[0, 0]
+            sheets.put(ts, i, image, dict(models.SOLID, CustomName=model.name.title(), Facing=facing))

@@ -492,8 +492,11 @@ def barber(r):
 
 
 def tailor(r):
-    for x in range(1, r.w - 2, 4):
-        r.seat(kit.FOLDING_TABLE, "N", x, 1, K.CHAIR_PLAIN, "S")
+    """Sewing machines, a table to cut on, an ironing board, and what somebody meant to fetch."""
+    for x in range(1, r.w - 5, 2):
+        r.seat(K.SEWING_MACHINE, "N", x, 1, K.CHAIR_PLAIN, "S")
+    r.seat(kit.FOLDING_TABLE, "N", r.w - 5, 1, K.CHAIR_PLAIN, "S")
+    r.put(K.IRONING_BOARD, "N", r.w - 2, 1)
     r.line(K.CLOTHES_RAIL, "N", at=r.h - 2 if r.door[1] else 3, start=1, gap=1)
     r.line(K.SHOP_SHELF, "W", start=1, n=1)
     r.hang(K.WALL_MIRROR, "W")

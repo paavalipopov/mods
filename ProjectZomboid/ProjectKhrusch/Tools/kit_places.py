@@ -6,6 +6,7 @@ same from behind, so they may turn any way."""
 import tile_growth
 import tile_marks
 import tile_school
+import tile_sewing
 from kit import MODELS, WALL_PAINT, _e, _f
 
 
@@ -48,6 +49,9 @@ CLOTHES_STAND = _item("round clothes stand", "location_shop_generic_01", W=(52,)
 CLOTHES_CLOSET = _item("open wardrobe", "location_shop_generic_01", W=(58, 57, 56), N=(59, 60, 61))
 CLOTHES_SHELF = _item("shelf for clothes", "location_shop_generic_01", W=(63,), N=(62,))
 SHOE_SHELF = _item("shoe shelf", "location_shop_generic_01", W=(87,), N=(86,))
+SEWING_MACHINE, IRONING_BOARD = (
+    _f(make.__name__.replace("_", " "), **{side: [(0, 0, f"{tile_sewing.TILESET}_{tile_sewing.index(make, side):03d}")]
+                                           for side in tile_sewing.SIDES}) for make in tile_sewing.MODELS)
 REGISTER = _item("cash register", "location_shop_accessories_01", W=(0,), N=(1,), E=(3,), S=(2,))
 SODA_MACHINE = _item("soda machine", "location_shop_accessories_01", W=(18,), N=(19,))
 SNACK_MACHINE = _item("snack machine", "location_shop_accessories_01", W=(16,), N=(17,))

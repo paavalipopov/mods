@@ -8,8 +8,7 @@ import kit_places
 import switches
 from khrusch_gen import CROSS, WING_L, Place
 
-MACHINE = kit._f("sewing machine", N=[(0, 0, "khrusch_sewing_01_000")])
-IRON = kit._f("ironing board", N=[(0, 0, "khrusch_sewing_01_001")])
+MACHINE, IRON = kit_places.SEWING_MACHINE, kit_places.IRONING_BOARD
 RACK = kit._machine("clothes rack", "location_shop_generic_01", (37, 36), (38, 39), (37, 36), (38, 39))
 
 # Four outer strips, each seven bays wide. The canteen serves both shifts. In the north and in the west we see the wall
