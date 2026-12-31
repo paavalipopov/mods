@@ -1,8 +1,7 @@
 -- ProjectKhrusch: floors that are far too hot, or freezing.
 --
--- In parts of the block with strange floors, the air on one floor of a wing can be like nowhere else. Which one is
--- settled by chance that is the same every time. The player says so and feels it, and he sees ice or steam
--- (server/ProjectKhrusch_Frost.lua).
+-- Where the block gets strange, heat or cold creeps into some corridors and the flats along them (Plan.symptom). At first
+-- one only sees it (server/ProjectKhrusch_Creep.lua). From the second step on the player feels it, and says so.
 --
 --   - Hot, 50 degrees: a heat source, as a campfire is one. It only warms the room it stands in, so it goes where he
 --     goes. Clothes off, and something to drink.
@@ -15,7 +14,6 @@ if isServer() or isClient() or not ProjectKhruschPlan then return end
 local Plan = ProjectKhruschPlan
 local M, HALL = 64, 15                  -- squares: a part of the block, and its stair hall
 
-local CHANCE = { 15, 30, 50 }           -- percent of the parts with one strange floor, with some, with nothing else
 local HEAT, REACH, STEP = 60, 20, 5     -- the heat source: how hot, how far it reaches, and when it follows him
 local COLDEST, CLOTHES = 20, 7          -- what draws at a naked body, and how much each step of insulation helps
 local DRAW = 0.02 / 24                  -- the share of the difference that goes in a second of the game's time
@@ -25,17 +23,7 @@ local PARTS = { "Head", "Neck", "Torso_Upper", "Torso_Lower", "Groin", "UpperArm
     "Hand_L", "Hand_R", "UpperLeg_L", "UpperLeg_R", "LowerLeg_L", "LowerLeg_R", "Foot_L", "Foot_R" }
 
 local here, source, at                  -- the floor he is on, if it is one of them; the heat source and its square
-local forced                            -- by the test window
 local nextLook, hour, said = 0, nil, {}
-
--- Which floor of a part it is, if any: { z, "E" or "S", "hot" or "cold" }
-function Plan.air(mx, my)
-    local step = math.min(#CHANCE, math.floor(Plan.strangeness(mx, my) * #CHANCE + 0.5))
-    if step == 0 then return end
-    local throw = Plan.dice(mx, my, Plan.seed + 11)
-    if throw(100) >= CHANCE[step] then return end
-    return { 1 + throw(5), throw(2) == 0 and "E" or "S", throw(2) == 0 and "hot" or "cold" }
-end
 
 -- The floor of a wing that he is on, if he isn't in a stair hall or in a courtyard
 local function floorOf(p)
@@ -45,10 +33,9 @@ local function floorOf(p)
     if way then return mx .. "/" .. my .. "/" .. z .. way, mx, my, z, way end
 end
 
-local function airOf(key, mx, my, z, way)
-    if forced and forced[1] == key then return forced[2] end
-    local air = Plan.air(mx, my)
-    return air and air[1] == z and air[2] == way and air[3]
+local function airOf(mx, my, z, way)
+    local what, far = Plan.symptom(mx, my, z, way)
+    return (what == "hot" or what == "cold") and far >= Plan.STEP and what
 end
 
 local function leave()
@@ -93,26 +80,29 @@ local function tick()
     local p = getSpecificPlayer(0)
     if ProjectKhruschMoving or not p or p:isDead() then return end
     local key, mx, my, z, way = floorOf(p)
-    local kind = key and airOf(key, mx, my, z, way)
+    local kind = key and airOf(mx, my, z, way)
     if here and (not kind or here ~= key .. kind) then leave() end
     if not kind then return end
     if not here then enter(p, key .. kind, kind) end
     if kind == "cold" then chill(p) else warm(p) end
 end
 
--- For the test window: the floor he is on becomes hot or cold, or as it was
-function ProjectKhruschAir(kind)
+-- For the test window: the floor he is on gets something strange, as far as it can go, or what belongs there
+function ProjectKhruschForce(what)
     local p = getSpecificPlayer(0)
     if not p then return end
-    local key, mx, my, z, way = floorOf(p)
-    if not key then return p:Say(getText("IGUI_KhruschTest_NoWing")) end
-    forced = not (forced and forced[1] == key and forced[2] == kind) and { key, kind } or nil
-    ProjectKhruschFrostFloor(mx, my, z, way, airOf(key, mx, my, z, way))
+    local _, mx, my, z, way = floorOf(p)
+    if not way then return p:Say(getText("IGUI_KhruschTest_NoWing")) end
+    local key = mx .. "/" .. my .. "/" .. z .. way
+    local now = Plan.forced[key]
+    Plan.forced[key] = not (now and now[1] == what) and { what, 1 } or nil
+    ProjectKhruschCreepNow()
     said = {}
 end
 
 Events.OnGameStart.Add(function()
-    here, source, at, forced, nextLook, hour, said = nil, nil, nil, nil, 0, nil, {}
+    here, source, at, nextLook, hour, said = nil, nil, nil, 0, nil, {}
+    Plan.forced = {}
     if not string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) then return end
     Events.OnTick.Remove(tick)
     Events.OnTick.Add(tick)
