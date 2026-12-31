@@ -112,9 +112,10 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 ### 043 Several kinds of factory (Dec 30)
 
 - **Wanted** (Pavel, Dec 30): the same factory in several places is part of the spookiness, but there should be other kinds later.
-- **Decided:** every kind has the same outline, a courtyard with its four wings, and its own function. `WORKS` in `khrusch_block.py` lists them, `SHARES` in `build_map.py` says how often each comes in a district: 0.3 for the factory, 0.3 for the sewing factory.
+- **Decided:** every kind has the same outline, a courtyard with its four wings, and its own function. `WORKS` in `khrusch_block.py` lists them, `SHARES` in `build_map.py` says how often each comes in a district: 0.75 for each kind.
 - **The sewing factory** (Codex) has six closed halls instead of one that is open to the roof, so each floor can have doors to the stair halls.
 - **The swimming pool** (Dec 31) has the same outline too, so it is in `WORKS` although nothing is made there. Its basin is as deep as a floor: the bottom is on А, the deck on Б, and the platforms of its tower are on В, Г and Д. The edge of the basin has no railing, and stairs in this game only climb north or west, so there are steps at its north edge alone. Zombies fall in, and so does whoever doesn't look.
+- **The food plant** (Dec 31, Codex) began as a bakery with five floors of bread. Pavel wanted a whole food plant, so that every floor has a trade of its own. Its rooms have names of their own, because vanilla's shops and kitchens would fill the 1,000 containers with hundreds of kilos of food: a container holds about one thing, which makes some 110 pieces of meat and 50 of sausage in a plant.
 - **At home** (`BIG`): three of each kind, on a loose grid around the factory in the middle, but not where a wing would lie across a cell border.
 
 ### 001 Where the mod's files go (Dec 20 to 23)

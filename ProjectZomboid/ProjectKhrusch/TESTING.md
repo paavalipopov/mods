@@ -79,6 +79,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    - a floor of better flats (СПЕЦЖИЛФОНД): two flats in one, a red runner in the corridor.
    - the sewing factory (start there, or go five courtyards south from the factory at home): six halls full of
      sewing machines. Does the game stutter in there? Are the zombies mostly women?
+   - the food plant (ПИЩЕКОМБИНАТ; start there): six floors, each with another trade. Can one tell the floors apart?
+     Is there too much food, or too little? Does the game stutter in there?
    - the swimming pool (БАССЕЙН; start there): a dry basin as deep as a floor, and its edge has no railing. Do you see
      the edge in time? Do zombies fall in when they come for you, and do you get out by the steps in the north? Climb
      the diving tower too.

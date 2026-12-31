@@ -1,5 +1,7 @@
 # Task: a bakery
 
+**Done.** Pavel and the second developer made a food plant out of it (`Tools/khrusch_food.py`), and Claude connected that to the block on December 31. The bakery itself isn't on the map, but the plant takes its wings and its bread floors from it.
+
 A job of its own for a second developer, on the branch `bakery` from `main`. It doesn't need the game: the tools check it and draw it. Last changed: December 30, 2026.
 
 The endless block has two kinds of factory: the one with machines, and the sewing factory, which was the first job of this kind. The third is a bread factory (ХЛЕБОЗАВОД).

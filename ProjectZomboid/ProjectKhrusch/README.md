@@ -17,6 +17,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 - Places:
   - Factories (ЗАВОД), a courtyard and its four wings each. The one in the middle of the home region has a hall that is open up to the roof, with galleries around it (`Tools/khrusch_factory.py`).
   - Sewing factories (ШВЕЙНАЯ ФАБРИКА, `Tools/khrusch_sewing.py`): six halls on top of each other with 192 sewing machines in each, all alike, and stores, pattern rooms, sample rooms, a canteen and offices around them. The one at home is five courtyards south of the factory. Mostly women worked there.
+  - Food plants (ПИЩЕКОМБИНАТ, `Tools/khrusch_food.py`): on each floor four big rooms around an aisle for freight, and staff rooms, stores and laboratories in the wings. From the top down: flour, bread, milk and cheese, meat, sausages, dispatch. The best place for food, but no shop: a container holds about one thing.
   - Swimming pools (БАССЕЙН, `Tools/khrusch_pool.py`), a courtyard and its four wings: a dry basin as deep as a floor, with eight lanes and windows for the coaches in its walls, among pumps and filters on А; a deck with benches, springboards and a paddling pool on Б; a diving tower with platforms on В, Г and Д; and around them changing rooms, showers, a steam bath, halls for weights, wrestling and dance, and an athletes' hostel.
   - Whole wings: clinics, schools (with a gym two floors high and an assembly hall) and police stations. A station has the duty room and the passport office on А, detectives and the armoury on Б, a civil defense post on В with its shelter on Г (showers, bunks, filters, food and water), and a prison of two tiers of cells on Д and Е.
   - Markets on two floors: an aisle open to the floor above, with kiosks in it, shops on both sides, and more shops along galleries.
@@ -105,6 +106,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 | `khrusch_floors_02`, `khrusch_ruins_01`, `khrusch_burnt_01` | grass, soil, asphalt, slabs and ash inside a house; bricked-up doorways, holes in walls, soot over windows; vanilla's furniture after a fire | `tile_ruins.py` |
 | `khrusch_power_01`, `_02` | the machines of the power plant, drawn from 3D models and cut into squares and floors | `tile_power.py` |
 | `khrusch_sewing_01` | a sewing machine on its table, an ironing board, each against all four sides | `tile_sewing.py` |
+| `khrusch_bakery_01`, `khrusch_food_01` | machines, bowls, trolleys and ovens for bread, flour on the floor, a plate for light switches; tanks, bottles, cutting tables, smoke chambers, racks with cheese and sausages, a freight lift | `tile_bakery.py`, `tile_food.py` |
 | `khrusch_school_01`, `_02` | red drapes for a stage; the screen of a cinema, a barre, children's drawings for west walls | `tile_school.py` |
 | `khrusch_growth_01`, `_02` | plaster that grows on floors, with mounds, and on walls | `tile_growth.py` |
 | `khrusch_marks_01` | what somebody drew on the floor of a corridor | `tile_marks.py` |
@@ -199,6 +201,7 @@ On the map that ends, the block is more than a thousand buildings for the game: 
 - `khrusch_gen.py`: the templates, flat stories, and `Place`, which moves, mirrors and turns a template.
 - `khrusch_factory.py`: the factory module: a courtyard as a hall open to the roof, its four wings with rooms, galleries and offices. Run it to check the module and draw `Previews/factory_*.png`.
 - `khrusch_sewing.py`: the sewing factory, in the same outline. `python Tools/draw_place.py sewing out.png` checks and draws it (`Previews/sewing_floor_*.png`). `WORKS` in `khrusch_block.py` lists all kinds of factory.
+- `khrusch_food.py`: the food plant, in the same outline (`python Tools/draw_place.py "food complex" out.png`). It takes its bread floors and its wings from `khrusch_bakery.py`, a bakery on six floors that the block doesn't use.
 - `khrusch_pool.py`: the swimming pool, in the same outline (`python Tools/draw_place.py pool out.png`).
 - `khrusch_block.py`: the block: `Block` plans crossings, wings and their names, services, stories, places and spawn points for the whole map; `build_cell` builds what stands in one cell.
 - `khrusch_places.py`: floors and wings that are not flats: which rooms they have, and the ones laid out in their own way (market, gym, assembly hall, cells). `khrusch_rooms.py` furnishes about 130 kinds of room, with the furniture of `kit_places.py`.
