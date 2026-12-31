@@ -1,6 +1,7 @@
-"""Drapes for the stage of an assembly hall: red velvet from the ceiling to the floor, one square wide, hanging straight
-or tied back to one side. They hang in the middle of a room, on the north or west edge of a square, and nobody has to
-walk around them.
+"""What halls have on their walls. Drapes for a stage: red velvet from the ceiling to the floor, one square wide, hanging
+straight or tied back to one side. They hang in the middle of a room, on the north or west edge of a square, and nobody
+has to walk around them. The screen of a cinema and the barre of a dance hall: a left end, a middle that repeats, a right
+end.
 
 They go to khrusch_school_01, W and N for each of PIECES."""
 import numpy as np
@@ -10,7 +11,10 @@ from tile_base import WALL_FACES, WALL_PLANES, noise, seeded, smooth
 from tile_posters import on_wall
 from tilepack import FRAME_H, FRAME_W
 
-PIECES = ("full", "left", "right")              # right: tied back to the right, as one looks at them
+DRAPES = ("full", "left", "right")              # right: tied back to the right, as one looks at them
+SCREEN = ("screen, left", "screen", "screen, right")
+BARRE = ("barre, left", "barre", "barre, right")
+PIECES = DRAPES + SCREEN + BARRE
 TOP, HEM = 187, 5                               # pixels over the floor
 WAIST, BAND = 74, 5                             # where the rope is, and half its height
 VELVET, GOLD = np.array((132, 26, 32), np.float32), np.array((186, 146, 62), np.float32)
@@ -46,6 +50,50 @@ def drape(name):
     out = np.where(rope[..., None] | fringe[..., None], GOLD * (light * (0.9 + 0.1 * np.cos(9 * wave)))[..., None], out)
     alpha = ((up > HEM) & (up < TOP)) * np.clip((1 - u) * share * T.SPAN + 0.5, 0, 1)
     return np.dstack([np.clip(out, 0, 255), alpha * 255])
+
+
+def _grid():
+    """-> how high over the floor, and how far along the square, for each pixel of (T.TALL, T.SPAN)"""
+    t, s = np.mgrid[0:T.TALL, 0:T.SPAN].astype(np.float32) + 0.5
+    return T.TALL - t, s
+
+
+def screen(name):
+    """Painted cloth in a black frame, no longer white."""
+    (up, s), rng = _grid(), seeded("cinema/" + name)
+    low, high, edge = 62, 176, 5
+    cloth = np.array((206, 203, 190), np.float32) * (0.93 + 0.05 * noise(rng, 40, 25, up.shape)
+                                                    + 0.02 * noise(rng, 4, 4, up.shape))[..., None]
+    damp = smooth(noise(rng, 14, 9, up.shape) - (up - low) / 34, -0.1, 0.9)         # it came up from below
+    cloth = cloth * (1 - 0.16 * damp[..., None] * np.array((0.5, 0.8, 1.2), np.float32))
+    frame = (up < low + edge) | (up > high - edge)
+    if name == "screen, left":
+        frame |= s < edge
+    if name == "screen, right":
+        frame |= s > T.SPAN - edge
+    out = np.where(frame[..., None], np.array((26, 25, 27), np.float32), cloth)
+    return np.dstack([np.clip(out, 0, 255), ((up > low) & (up < high)) * 255.0])
+
+
+def barre(name):
+    """A wooden rail on steel brackets, for the hands of those who learn to dance."""
+    up, s = _grid()
+    a, b = (14 if name == "barre, left" else 0), (T.SPAN - 14 if name == "barre, right" else T.SPAN)
+    along, rail = (s >= a) & (s < b), 66
+    out, alpha = np.zeros((*up.shape, 3), np.float32), np.zeros_like(up)
+    shade = along & (up > rail - 11) & (up < rail - 4)
+    alpha[shade] = 46                                               # its shadow on the wall
+    bracket = (np.abs(s - T.SPAN / 2) < 2) & (up > rail - 7) & (up < rail + 1)
+    plate = (np.abs(s - T.SPAN / 2) < 3.2) & (up > rail - 11) & (up <= rail - 6)
+    out[bracket | plate], alpha[bracket | plate] = (112, 114, 116), 255
+    wood = along & (np.abs(up - rail) < 2.6)
+    light = 1.12 - 0.17 * np.clip(rail - up + 1, 0, 3)
+    out[wood], alpha[wood] = (np.array((158, 108, 62), np.float32) * light[..., None])[wood], 255
+    return np.dstack([np.clip(out, 0, 255), alpha])
+
+
+def picture(name):
+    return (drape if name in DRAPES else screen if name in SCREEN else barre)(name)
 
 
 def depth(facing):

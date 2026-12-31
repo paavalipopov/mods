@@ -16,10 +16,11 @@ from tbx import FurnitureTiles
 # Labels of small pieces that may stand on a table or a counter, and of what carries them
 ON_TOP = {"sink", "table lamp", "TV", "cash register", "microscope", "army radio", "black telephone",
           "red telephone", "army crate on another", "typewriter", "leaves", "legs of swings",
-          "number 1", "number 2", "number 3", "coal trolley", "bridge crane"}
+          "number 1", "number 2", "number 3", "coal trolley", "bridge crane", "operating lamp",
+          "chess board"}
 CARRIES = {"counter", "steel counter", "glass counter", "bread case", "meat case", "table", "steel bench",
            "dark table", "desk", "office desk", "army crate", "tree", "swings", "boiler", "narrow track",
-           "crane rail"}
+           "crane rail", "operating table"}
 # May stand on a square without a floor, and in the open on upper floors
 OVER_HOLES = {"railing", "steel column", "boiler", "bridge crane", "crane rail"}
 OUTSIDE = {"chimney", "cooling tower", "conveyor", "steam vent", "skylight, west", "skylight, middle",

@@ -4,7 +4,7 @@ cells... Tiles are named like in kit.py; most groupings follow TileZed's Buildin
 Pieces that vanilla draws only for west and north walls stand against a wall we see; `free` ones look the
 same from behind, so they may turn any way."""
 import tile_school
-from kit import MODELS, _e, _f
+from kit import MODELS, WALL_PAINT, _e, _f
 
 
 def _item(label, ts, W=None, N=None, E=None, S=None, deep=False, wall=False, free=False):
@@ -121,6 +121,7 @@ WALL_MIRROR = _item("mirror", "walls_decoration_01",
                     W=(3, 2), N=(0, 1), E=(23, 22), S=(20, 21), wall=True)
 BARBER_CHAIR = _item("barber's chair", "location_services_beauty_01",
                      W=(1,), N=(2,), E=(0,), S=(3,))
+HAIR_DRYER = _item("hair dryer", "location_services_beauty_01", W=(9,), N=(11,), E=(8,), S=(10,))
 MEDICINE_CABINET = _item("medicine cabinet", "fixtures_bathroom_01",
                          W=(29,), N=(28,), E=(38,), S=(37,), wall=True)
 URINAL = _item("urinal", "fixtures_bathroom_01", W=(9,), N=(8,), E=(11,), S=(10,), wall=True)
@@ -183,8 +184,13 @@ XRAYS = [_item("x-ray picture", _MED, W=(w,), N=(n,), wall=True)
 ANATOMY = _item("anatomy poster", _MED, W=(12,), N=(11,), wall=True)
 EYE_CHART = _item("eye chart", _MED, W=(28,), N=(29,), wall=True)
 FIRST_AID = _item("first-aid box", _MED, W=(89,), N=(88,), E=(91,), S=(90,), wall=True)
-BED_CURTAIN = _item("bed curtain", _MED, W=(144,), N=(147,), free=True)
+BED_CURTAIN = _item("bed curtain", _MED, W=(45,), N=(41,))        # across the middle of a square, W: north to south
 RECEPTION = _item("reception desk", _MED, W=(106, 105, 104), N=(107, 108, 109))
+# On one square its stand, on the next its lamp, over a table
+SURGERY_LAMP = _f("operating lamp", N=[(0, 0, f"{_MED}_071"), (0, 1, f"{_MED}_070")],
+                  W=[(0, 0, f"{_MED}_068"), (1, 0, f"{_MED}_069")])
+XRAY_MACHINE = _f("x-ray machine", W=[(0, 1, f"{_MED}_141"), (1, 1, f"{_MED}_142"), (1, 0, f"{_MED}_143")],
+                  N=[(1, 0, f"{_MED}_242"), (1, 1, f"{_MED}_241"), (0, 1, f"{_MED}_240")])
 # Cells
 _POL = "location_community_police_01"
 CELL_BED = _item("cell bunk", _POL, W=(25, 24), N=(26, 27), E=(31, 30), S=(28, 29))
@@ -226,6 +232,7 @@ PICTURES = [_item("picture", "walls_decoration_01", W=(w,), N=(n,), wall=True)
 _CHURCH = "location_community_church_small_01"
 TYPEWRITER, DRAWING_BOARD, BLOCK_MODEL = MODELS["typewriter"], MODELS["drawing board"], MODELS["model of the block"]
 TAPE_CABINET, LOGIC_CABINET = MODELS["tape cabinet"], MODELS["logic cabinet"]
+CHESS_BOARD = MODELS["chess board"]
 SAFE = _item("safe", "location_business_bank_01", W=(43,), N=(42,), E=(45,), S=(44,))
 CONSOLE = _item("console", "appliances_com_01", W=(53,), N=(52,), E=(55,), S=(54,))
 BUST = _item("bust", "location_entertainment_gallery_02", W=(48,), N=(51,))
@@ -256,7 +263,7 @@ ROUNDABOUT = _spread("roundabout", _PARK, W=_ROUND, N=_ROUND, E=_ROUND, S=_ROUND
 PICNIC = _spread("yard table", _CAMP, N={(0, 0): 9, (0, 1): 8, (1, 0): 11, (1, 1): 10},
                  W={(0, 0): 15, (0, 1): 12, (1, 0): 14, (1, 1): 13})
 FLOWERBED = [_item("flowerbed", _ORNAMENTAL, W=(n,), free=True) for n in (16, 17, 18)]
-PHONES = _item("telephones", "street_decoration_01", W=(38,), N=(39,))
+PHONES = _item("telephones", "street_decoration_01", W=(38,), N=(39,), E=(46,), S=(47,))
 BUSHES = [_f("bush", **{side: [(0, 0, t)] for side in "WNES"}) for t in (
     "vegetation_foliage_01_009", "vegetation_foliage_01_002", "vegetation_foliage_01_004", "f_bushes_1_064",
     "f_bushes_1_100")]
@@ -313,6 +320,17 @@ BARRIER = _item("barrier", _SITE, W=(9,), N=(8,), free=True)
 DUMMIES = [_f(f"dummy {n + 1}", **{look: [(0, 0, f"khrusch_dummies_01_{4 * n + k:03d}")] for k, look in enumerate("NESW")})
            for n in range(12)]
 
-# Drapes of a stage, on the west or north edge of a square (tile_school.py)
+# What halls have on their walls (tile_school.py): drapes of a stage, on the west or north edge of a square, and things
+# of any length, square 0 on the left as you look at the wall
 DRAPES = {name: _f(f"drape, {name}", W=[(0, 0, f"khrusch_school_01_{2 * k:03d}")],
-                   N=[(0, 0, f"khrusch_school_01_{2 * k + 1:03d}")]) for k, name in enumerate(tile_school.PIECES)}
+                   N=[(0, 0, f"khrusch_school_01_{2 * k + 1:03d}")]) for k, name in enumerate(tile_school.DRAPES)}
+
+
+def _stretch(names, squares):
+    first = [2 * tile_school.PIECES.index(name) for name in (names[0], *names[1:2] * (squares - 2), names[2])]
+    return _f(names[1], layer=WALL_PAINT, N=[(q, 0, f"khrusch_school_01_{k + 1:03d}") for q, k in enumerate(first)],
+              W=[(0, squares - 1 - q, f"khrusch_school_01_{k:03d}") for q, k in enumerate(first)])
+
+
+CINEMA_SCREEN = _stretch(tile_school.SCREEN, 4)
+BARRES = {squares: _stretch(tile_school.BARRE, squares) for squares in (2, 3, 4)}

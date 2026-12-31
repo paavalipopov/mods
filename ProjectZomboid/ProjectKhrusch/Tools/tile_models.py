@@ -1,5 +1,5 @@
 """Furniture of our own, which vanilla doesn't have: drawing boards, typewriters, a computer of the seventies,
-a model of the block, a sandbox, laundry on a line, a frame to beat carpets on.
+a model of the block, a sandbox, laundry on a line, a frame to beat carpets on, a game of chess.
 
 Each piece is built of flat faces in space and drawn the way the game draws its own: x runs east and y south
 in squares, z up in pixels. The painter keeps the depth of every pixel, and the game gets that too, so that
@@ -308,6 +308,33 @@ def typewriter():
     return m
 
 
+def chess_board():
+    """On a table, a game that somebody left in the middle."""
+    m = Model("chess board", stains=0.02)
+    z, a, step = TABLE, 0.22, 0.07
+    pale, dark = (214, 186, 138), (104, 68, 42)
+    m.shadow(0.5, 0.5, 0.5, 0.5, 0)
+    m.box(a - 0.03, a - 0.03, z, a + 8 * step + 0.03, a + 8 * step + 0.03, z + 3, (122, 82, 50))
+    for i in range(8):
+        for j in range(8):
+            x, y = a + i * step, a + j * step
+            m.face([(x, y, z + 3.1), (x + step, y, z + 3.1), (x + step, y + step, z + 3.1), (x, y + step, z + 3.1)],
+                   dark if (i + j) % 2 else pale, 1.0, 1)
+    white, black = (226, 212, 176), (52, 40, 34)
+    game = {white: ((6, 7, 9), (5, 7, 6), (0, 7, 6), (5, 6, 5), (6, 6, 5), (7, 5, 5), (2, 5, 7), (3, 4, 5), (1, 6, 5)),
+            black: ((6, 0, 9), (3, 0, 8), (0, 0, 6), (5, 1, 5), (6, 1, 5), (7, 1, 5), (4, 2, 5), (3, 3, 5), (2, 2, 7),
+                    (0, 1, 5))}
+    for colour, men in game.items():
+        for i, j, tall in men:
+            x, y = a + (i + 0.5) * step, a + (j + 0.5) * step
+            m.rod((x, y, z + 3), (x, y, z + 5), 2.0, colour, 8)
+            m.rod((x, y, z + 5), (x, y, z + 3 + tall), 1.2, colour, 6)
+            m.rod((x, y, z + 3 + tall), (x, y, z + 5 + tall), 1.7, colour, 8)
+    for k, (x, y) in enumerate(((0.12, 0.40), (0.13, 0.52), (0.89, 0.60))):         # those that were taken
+        m.rod((x, y, z), (x, y, z + 6), 1.7, (white, white, black)[k], 8)
+    return m
+
+
 def _cabinet(name, height=150, colour=GREY):
     """A steel cabinet of a computer. -> the model, and a way to draw on its front: (x, z) -> a point"""
     m = Model(name, stains=0.035)
@@ -503,6 +530,7 @@ MODELS = {
     "laundry line": (clothes_line, dict(BlocksPlacement="", MaterialType="Fabric")),
     "carpet frame": (carpet_frame, dict(SOLID, MaterialType="Metal_Solid")),
     "street lamp": (street_lamp, dict(SOLID, MaterialType="Concrete")),
+    "chess board": (chess_board, dict(ON_TABLE, MaterialType="Wood")),
 }
 SIZES = {"model of the block": (2, 2), "sandbox": (2, 2), "laundry line": (3, 1), "carpet frame": (2, 1)}
 SIDES = "WNES"
