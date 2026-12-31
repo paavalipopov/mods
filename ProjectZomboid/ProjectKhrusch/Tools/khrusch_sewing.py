@@ -134,7 +134,10 @@ def hall(p):
             for dy in (5, 14):
                 p.furniture(kit.TALL_LOCKER, "N", left + 9, top + dy)
             for dy in (2, 10, 18):
-                p.furniture(kit.COLUMN_LAMP, "N", left + 9, top + dy)
+                p.furniture(kit.COLUMN if dy == 10 else kit.COLUMN_LAMP, "N", left + 9, top + dy)
+    # Red lamps along the aisles and around the place where they cross
+    for x, y in ((22, 11), (22, 22), (26, 22), (22, 25), (26, 25), (26, 37), (11, 23), (37, 23)):
+        p.furniture(kit.COLUMN_LAMP, "N", x, y)
 
 
 def factory(b, hx, hy, floors, seed="sewing", names=None):
