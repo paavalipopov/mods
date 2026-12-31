@@ -14,8 +14,8 @@ around it, planned as a whole and built one 256 x 256 cell at a time.
     but for one with nothing in it except a chair. Everything is seeded by name, so rebuilding gives the
     same block, whatever cells are built.
   - A courtyard can be a factory or a swimming pool instead, with its four wings (khrusch_factory.py,
-    khrusch_sewing.py, khrusch_pool.py), a power
-    plant with the four wings that serve it (khrusch_power.py), or a farm (khrusch_farm.py).
+    khrusch_sewing.py, khrusch_food.py, khrusch_pool.py), a power plant with the four wings that serve
+    it (khrusch_power.py), or a farm (khrusch_farm.py).
   - Whole wings are clinics, schools and police stations; some floors of others are markets, kindergartens,
     canteens and so on (khrusch_places.py). Block.places says which.
   - In about every second wing one floor is strange or in ruins (khrusch_odd.py). Block.odd says which.
@@ -29,6 +29,7 @@ from itertools import chain
 import kit
 import khrusch_factory as F
 import khrusch_farm
+import khrusch_food
 import khrusch_odd as Odd
 import khrusch_places as P
 import khrusch_power as Power
@@ -60,8 +61,9 @@ PLACES = {"hospital": 5, "police": 5, "school": 8, "market": 16, "kindergarten":
           "library": 8, "baths": 10, "housing": 14, "club": 8, "services": 12, "post": 10, "dormitory": 16,
           "rich": 12, "offices": 16, "bureau": 12}
 # What builds each kind of building that takes a courtyard with its four wings
-WORKS = {"factory": F.factory, "sewing": khrusch_sewing.factory, "pool": khrusch_pool.pool}
-BIG = {"factory": 3, "sewing": 3, "plant": 3, "pool": 3}     # how many of each the endless block has around home (big_places)
+WORKS = {"factory": F.factory, "sewing": khrusch_sewing.factory, "pool": khrusch_pool.pool,
+         "food": khrusch_food.factory}
+BIG = {"factory": 3, "sewing": 3, "plant": 3, "pool": 3, "food": 3}     # how many the endless block has around home
 PLANT_COURTS = 24                # a block this wide has a power plant in each quarter, a smaller one has one
 STRANGE, RUINED = 16, 34         # floors of each kind in khrusch_odd.py, one in a wing at the most
 ALIKE = 16                       # floors where every flat is the same, but for one
@@ -390,7 +392,7 @@ class Block:
                 whole(w, lv, Odd.KINDS[kind].crowd)
         for (i, j), kind in self.factories.items():
             x, y = self.crossing_at(i, j)
-            crowd = {"factory": "Factory", "sewing": "KhruschSewing", "pool": "KhruschPool"}[kind]
+            crowd = {"factory": "Factory", "sewing": "KhruschSewing", "pool": "KhruschPool", "food": "KhruschFood"}[kind]
             out += [(crowd, "ZombiesType", x, y, lv, MODULE + CROSS, MODULE + CROSS) for lv in range(self.floors)]
         for i, j in self.plants:
             x, y = self.court_at(i, j)
@@ -493,6 +495,7 @@ class Block:
                   for name, what in (("Factory", "factory"), ("Sewing factory", "sewing"))},
                **{name: [(x + a, y + b, lv) for x, y in (self.court_at(*ij) for ij in courts)]
                   for name, courts, (a, b, lv) in (
+                      ("Food plant", [ij for ij, kind in self.factories.items() if kind == "food"], khrusch_food.START),
                       ("Swimming pool", [ij for ij, kind in self.factories.items() if kind == "pool"], khrusch_pool.START),
                       ("Power plant", self.plants, Power.START))}}
         for name, place, part in STARTS:

@@ -140,7 +140,7 @@ def write_spawns(name, spawns, middle):
 HOME = 120 * KB.CELL
 DISTRICT = 11                   # parts along a side of a district, which gets its share of each kind of place
 # Places of 2 x 2 parts in a district: about as many as at home, like all others
-SHARES = {"factory": 0.75, "sewing": 0.75, "plant": 0.75, "pool": 0.75}
+SHARES = {"factory": 0.75, "sewing": 0.75, "plant": 0.75, "pool": 0.75, "food": 0.75}
 
 
 def write_parts(plan):

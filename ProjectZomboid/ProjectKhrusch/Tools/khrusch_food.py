@@ -81,22 +81,23 @@ pack = line("Wrapping table", "Wrapping table", kit.CRATE, kit.PALLET_FULL)
 wash = line(kit.SINK_BIG, kit.SINK_BIG, kit.CRATE, kit.PALLET)
 
 # North-west, north-east, south-west, south-east. Each room has two seven-square bays.
-GROCERY = "grocerystorage"
-BAKE = "bakerykitchen"
+# The names of the rooms are our own, because vanilla's shops and kitchens are packed with food
+# (ProjectKhrusch_Loot.lua, ProjectKhrusch_IndoorZombies.lua).
+FREIGHT, BREAD, MEAT, SAUSAGE, DAIRY = (f"khrusch{what}" for what in ("freight", "bread", "meat", "sausage", "dairy"))
 PLAN = [
-    [("Receiving", GROCERY, pallets, dry), ("Crate wash", GROCERY, wash, dry),
-     ("Bread dispatch", BAKE, B.packing, B.packing), ("Chilled dispatch", GROCERY, cold, pack)],
-    [("Filling", "butcher", stuff, stuff), ("Smoke room", "butcher", smoke, smoke),
-     ("Cooling", GROCERY, sausage, cold), ("Sausage packing", GROCERY, sausage, pack)],
-    [("Meat chill", "butcher", cold, cold), ("Butchery", "butcher", cut, cut),
-     ("Mincing", "butcher", grind, grind), ("Pelmeni", "butcher", dumplings, cold)],
-    [("Milk reception", GROCERY, vats, wash), ("Pasteurisation", GROCERY, vats, vats),
-     ("Bottling", GROCERY, bottle, pack), ("Cheese ripening", GROCERY, cheese, cheese)],
-    [("Dough", BAKE, B.mixing, B.resting), ("Proofing", BAKE, B.shaping, B.shaping),
-     ("Tunnel ovens", BAKE, ovens, ovens), ("Bread cooling", BAKE, store("Bread trolley"), B.packing)],
-    [("Flour store", BAKE, store("Flour pallet"), store("Flour pallet")),
-     ("Sifting", BAKE, B.flour, B.flour), ("Dry stores", BAKE, dry, pallets),
-     ("Weighing", BAKE, B.flour, store("Flour pallet"))],
+    [("Receiving", FREIGHT, pallets, dry), ("Crate wash", FREIGHT, wash, dry),
+     ("Bread dispatch", BREAD, B.packing, B.packing), ("Chilled dispatch", SAUSAGE, cold, pack)],
+    [("Filling", MEAT, stuff, stuff), ("Smoke room", SAUSAGE, smoke, smoke),
+     ("Cooling", SAUSAGE, sausage, cold), ("Sausage packing", SAUSAGE, sausage, pack)],
+    [("Meat chill", MEAT, cold, cold), ("Butchery", MEAT, cut, cut),
+     ("Mincing", MEAT, grind, grind), ("Pelmeni", MEAT, dumplings, cold)],
+    [("Milk reception", DAIRY, vats, wash), ("Pasteurisation", DAIRY, vats, vats),
+     ("Bottling", DAIRY, bottle, pack), ("Cheese ripening", DAIRY, cheese, cheese)],
+    [("Dough", BREAD, B.mixing, B.resting), ("Proofing", BREAD, B.shaping, B.shaping),
+     ("Tunnel ovens", BREAD, ovens, ovens), ("Bread cooling", BREAD, store("Bread trolley"), B.packing)],
+    [("Flour store", BREAD, store("Flour pallet"), store("Flour pallet")),
+     ("Sifting", BREAD, B.flour, B.flour), ("Dry stores", BREAD, dry, pallets),
+     ("Weighing", BREAD, B.flour, store("Flour pallet"))],
 ]
 
 
@@ -137,7 +138,7 @@ def factory(b, hx, hy, floors, seed="food", names=None):
     if not 1 <= floors <= 6:
         raise ValueError("The food complex needs one to six floors.")
     rooms = kit.factory_rooms()
-    rooms["hall"] = kit.Room("Freight gallery", "hall", (186, 172, 145), kit.W_LAUNDRY, kit.F_FACTORY)
+    rooms["hall"] = kit.Room("Freight gallery", FREIGHT, (186, 172, 145), kit.W_LAUNDRY, kit.F_FACTORY)
     rooms["corridor"] = kit.Room("Staff corridor", "hall", (140, 170, 160), kit.W_LAUNDRY, kit.F_FACTORY)
     well = kit.rooms()["well"]
     for level, f in enumerate(b.floors[:floors]):
