@@ -7,7 +7,10 @@
 --   - Most sleep and never turn. Some are awake: in ordinary places those turn to the player, on strange floors they
 --     come closer. Which ones is decided once and kept with the mannequin.
 --   - They don't open doors. They wait behind them, and after a while they wander about.
---   - A touch gives a random mix of panic, nausea and tiredness. Then they shatter into a bag with their clothes.
+--   - A touch is worse the stranger the place is. Tier 1: a random mix of panic, nausea, tiredness and a curse on the
+--     eyes (ProjectKhrusch_Curse.lua). Tier 2: he gets sick or breaks a bone in a hand or an arm as well. Tier 3: his eyes
+--     go dark for sure, and when he can see again he is somewhere else, some courtyards away.
+--   - After that they shatter: a puff of dust, and a heap of broken plaster on the floor with their clothes in it.
 --   - Blunt weapons smash them, loudly. Blades do nothing.
 --
 -- Single player only so far.
@@ -146,29 +149,98 @@ local outfits = {
     robe,
 }
 
-local function shatter(object, p, loud)
-    local q = object:getSquare()
-    local bag = instanceItem("Base.Bag_ClothSatchel_Cotton")
-    bag:setName(getText("IGUI_KhruschMannequin"))
-    local outfit = outfits[1 + math.floor(M.tile(object) / 4)]
-    for _, id in ipairs(outfit) do bag:getInventory():AddItem("Base." .. id) end
-    q:RemoveTileObject(object)
-    q:AddWorldInventoryItem(bag, 0.5, 0.5, 0)
-    if loud then
-        p:playSound("BreakGlassItem")
-        addSound(p, q:getX(), q:getY(), q:getZ(), 30, 30)
+-- Tiles of Tools/tile_chalk.py: three heaps, and the frames of the puff
+local plaster, heaps, firstPuff, frames, eachFrame = "khrusch_chalk_01_", 3, 8, 7, 80     -- milliseconds a frame
+local puffs = {}                -- { square, object, when it began, its frame }
+
+local function showPuffs()
+    local now = getTimestampMs()
+    for i = #puffs, 1, -1 do
+        local it = puffs[i]
+        local frame = math.floor((now - it[3]) / eachFrame)
+        if frame >= frames then
+            it[1]:RemoveTileObject(it[2])
+            table.remove(puffs, i)
+        elseif frame ~= it[4] then
+            it[4] = frame
+            it[2]:setSprite(getSprite(plaster .. (firstPuff + frame)))
+        end
     end
+    if #puffs == 0 then Events.OnTick.Remove(showPuffs) end
 end
 
-local function touch(object, p)
+-- If the game was closed in the middle of it
+local lost = {}
+for k = 0, frames - 1 do lost[#lost + 1] = plaster .. (firstPuff + k) end
+MapObjects.OnLoadWithSprite(lost, function(object) object:getSquare():RemoveTileObject(object) end, 5)
+
+local function shatter(object, p, loud)
+    local q = object:getSquare()
+    local outfit = outfits[1 + math.floor(M.tile(object) / 4)]
+    q:RemoveTileObject(object)
+    local heap = IsoObject.new(getCell(), q, plaster .. ZombRand(heaps))
+    heap:createContainersFromSpriteProperties()
+    q:AddTileObject(heap)
+    local inside = heap:getContainer()
+    if inside then
+        for _, id in ipairs(outfit) do inside:AddItem("Base." .. id) end
+        inside:setExplored(true)
+    end
+    local puff = IsoObject.new(getCell(), q, plaster .. firstPuff)
+    q:AddTileObject(puff)
+    if #puffs == 0 then Events.OnTick.Add(showPuffs) end
+    puffs[#puffs + 1] = { q, puff, getTimestampMs(), 0 }
+    q:playSound("BreakFurnitureCeramic")
+    if loud then addSound(p, q:getX(), q:getY(), q:getZ(), 30, 30) end
+end
+
+local tiers = { 0.5, 0.9 }              -- how strange a place is where the second and the third begin
+local bones = { "Hand_L", "Hand_R", "ForeArm_L", "ForeArm_R", "UpperArm_L", "UpperArm_R" }
+local near, far = 4, 9                  -- how many courtyards away he wakes up
+
+local function takeAway(p)
+    local printer = ProjectKhruschPrinter
+    if not printer or not printer.prepare then return end
+    local dx, dy = near + ZombRand(far - near + 1), ZombRand(2 * far + 1) - far
+    if ZombRand(2) == 0 then dx = -dx end
+    if ZombRand(2) == 0 then dx, dy = dy, dx end
+    -- The west arm of a stair hall: there is one on every floor, and nothing stands there
+    local x, y = (math.floor(p:getX() / 64) + dx) * 64 + 2.5, (math.floor(p:getY() / 64) + dy) * 64 + 7.5
+    printer.prepare(x, y, function()
+        if p:isDead() then return end
+        ISTimedActionQueue.clear(p)
+        p:teleportTo(x, y, 1 + ZombRand(5))
+    end)
+end
+
+function M.punish(p, tier)
     local stats = p:getStats()
-    local mix = 1 + ZombRand(7)
+    local mix = 1 + ZombRand(15)
     local function raise(stat, amount, limit)
         stats:set(stat, math.min(limit, stats:get(stat) + amount))
     end
     if mix % 2 == 1 then raise(CharacterStat.PANIC, 35, 100) end
     if mix % 4 >= 2 then raise(CharacterStat.FOOD_SICKNESS, 20, 100) end
-    if mix >= 4 then raise(CharacterStat.FATIGUE, 0.2, 1) end
+    if mix % 8 >= 4 then raise(CharacterStat.FATIGUE, 0.2, 1) end
+    if (mix >= 8 or tier >= 3) and ProjectKhruschCurse then ProjectKhruschCurse(p) end
+    if tier >= 2 then
+        if ZombRand(2) == 0 then
+            raise(CharacterStat.FOOD_SICKNESS, 40, 100)
+        else
+            local bone = bones[ZombRand(#bones) + 1]
+            local part = p:getBodyDamage():getBodyPart(BodyPartType[bone])
+            part:setFractureTime(math.max(part:getFractureTime(), 20 + ZombRand(20)))
+            p:playerVoiceSound("PainFromFallHigh")
+        end
+    end
+    if tier >= 3 then takeAway(p) end
+end
+
+local function touch(object, p)
+    local q, tier = object:getSquare(), 1
+    local strange = strangeness(q:getX(), q:getY(), q:getZ())
+    for i = 1, #tiers do if strange >= tiers[i] then tier = i + 1 end end
+    M.punish(p, tier)
     shatter(object, p, false)
 end
 
