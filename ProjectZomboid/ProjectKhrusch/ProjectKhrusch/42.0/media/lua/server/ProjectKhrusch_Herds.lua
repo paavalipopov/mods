@@ -80,6 +80,39 @@ local function look()
     end
 end
 
+-- The game reads the model of an animal when it needs the first one of its kind, and everything stands still for up to
+-- 0.7 seconds. With a ewe, a ram and a lamb in one yard that was a second and a half in the middle of a walk. So one of
+-- each kind that the block has is made behind the loading screen, and taken away again
+local function meet()
+    if not string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) then return end
+    local started, kinds, n = getTimestampMs(), { rat = true, ratfemale = true }, 0
+    for _, zones in pairs(Box.zones) do
+        for _, zone in ipairs(zones) do
+            local def = zone[2] == "Ranch" and RanchZoneDefinitions.type[zone[1]]
+            for _, kind in ipairs(def and { def.femaleType, def.maleType } or {}) do
+                kinds[kind] = true
+                local baby = AnimalDefinitions.animals[kind] and AnimalDefinitions.animals[kind].babyType
+                if baby then kinds[baby] = true end
+            end
+        end
+    end
+    local at = ModData.getOrCreate("ProjectKhrusch_Land").at or { getWorld():getLuaPosX(), getWorld():getLuaPosY() }
+    local x, y = math.floor(at[1]), math.floor(at[2])
+    for kind in pairs(kinds) do
+        local def = AnimalDefinitions.getDef(kind)
+        local animal = def and getCell():getGridSquare(x, y, 0) and addAnimal(getCell(), x, y, 0, kind, def:getBreeds():get(0))
+        if animal then
+            animal:remove()
+            n = n + 1
+        end
+    end
+    print("ProjectKhrusch: has seen " .. n .. " kinds of animals in " .. getTimestampMs() - started .. " ms")
+end
+
+Events.OnGameTimeLoaded.Add(function()
+    local ok, err = pcall(meet)
+    if not ok then print("ProjectKhrusch: meeting the animals failed: " .. tostring(err)) end
+end)
 Events.OnTick.Add(function()
     local ok, err = pcall(look)
     if not ok then

@@ -28,6 +28,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 017 | Loot lists cut into parts | in use |
 | 053 | No container is empty by mistake | in use |
 | 054 | How much memory the block takes | in use |
+| 055 | One animal of each kind behind the loading screen | in use |
 | 036 | The game keeps saving its list of rooms | in use, replaces 008 |
 | 038 | One building for the endless block | in use in 035 |
 | 008 | Saves and the regular pause | replaced by 036 |
@@ -181,8 +182,16 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 ### 054 How much memory the block takes (Dec 31)
 
 - **Measured** on a walk of 4,000 squares: 1,624 MB at the start, 1,774 after 1,000 squares, 1,928 after 2,000, then no more (1,948 and 1,926). So nothing piles up.
-- **But** the game may only use 3,072 MB by default. The rest fills up with what is thrown away again, 81 to 91 % while one walks, and Java cleans up all the time: 2 seconds for a small round, 10 for a big one. The game goes on meanwhile, but if the memory runs out before a round is done, everything stops. That is the likely cause of Pavel's stutter of more than a second.
+- **But** the game may only use 3,072 MB by default. The rest fills up with what is thrown away again, 81 to 91 % while one walks, and Java cleans up all the time: 2 seconds for a small round, 10 for a big one. The game goes on meanwhile, but if the memory runs out before a round is done, everything stops. That didn't happen on the walk; the long pauses had another cause (055).
 - **For players** with 16 GB or more: in `ProjectZomboid64.json`, beside the game's exe, change `-Xmx3072m` to `-Xmx6144m`.
+
+### 055 One animal of each kind behind the loading screen (Dec 31)
+
+- **Problem** (Pavel, Dec 30): the game stood still once for a second or a second and a half.
+- **Found** with a walk that writes down every frame over 160 ms (`Tools/lab/stalls.lua`): the longest, 548 ms, was the one in which a farmyard got its first two cows.
+- **Why:** the game reads the skeleton and the movements of an animal when the first one of its kind is made. That takes 0.3 to 0.7 s each on the laptop, the next one of that kind 1 to 5 ms. A ewe, a ram and a lamb in one yard come to a second and a half.
+- **Decided:** `ProjectKhrusch_Herds.lua` makes one of each of our 14 kinds behind the loading screen and takes it away again.
+- **Costs:** loading takes 9 s longer on the laptop.
 
 ### 036 The game keeps saving its list of rooms (Dec 30)
 
