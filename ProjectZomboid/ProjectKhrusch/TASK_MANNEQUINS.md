@@ -44,6 +44,17 @@ Not yet: tiers 2 to 4, the leader of a horde, flickering lamps.
 - `Tools/lab/KhruschLab.lua` and `run.sh` send Lua to the running game. The comments at the top of these files explain them.
 - Starting points for tests: "Strange: dummies" and "Strange: a dummy in a flat" on the start screen.
 
+## Step 3 (open, on a new branch `mannequins-2` from `main`)
+
+Claude merged the first round on December 30 and changed two things: the game reports mannequins when they load (`MapObjects.OnLoadWithSprite`), so nothing searches for them, and in ordinary places 1 in 5 is awake. Same files as before.
+
+1. Close what was open: a mannequin's state after saving, quitting and loading; blows with the mouse; clutter and stairs.
+2. Bullets, fire and explosions: bullets work slowly (several hits), explosions and fire at once.
+3. Tier 2, for places with a strangeness of 0.5 and more: a touch also makes sick, or breaks a bone in the hand or the arm that it touched.
+4. A pile on the floor that can be searched in place of the bag, if the game has something that fits.
+
+Not yet: tiers 3 and 4, and the leader of a horde.
+
 ## Results
 
 Keep the map tiles (decision 021). In Build 42.23.0 single player, I moved a tile from

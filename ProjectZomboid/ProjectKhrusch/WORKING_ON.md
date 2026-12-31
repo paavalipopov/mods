@@ -42,7 +42,9 @@ The scripts so far are in `Tools/lab/land/`.
 
 ## 5. Mannequins (can be done in parallel)
 
-`IDEAS.md` has the design: one rule, four tiers, what gives a strange place away, and a mannequin in your clothes that leads a horde. `TASK_MANNEQUINS.md` describes the first part as a job for a second developer, on the branch `mannequins`.
+`IDEAS.md` has the design: one rule, four tiers, what gives a strange place away, and a mannequin in your clothes that leads a horde. The first version is in the mod: they turn, they come closer, they shatter. `TASK_MANNEQUINS.md` has the results and the next steps.
+
+Other jobs for a second developer: `TASK_SEWING_FACTORY.md` (a second kind of factory, no game needed) and `TASK_LAMPS.md` (red lamps that flicker).
 
 ## 6. Courtyards (next)
 
