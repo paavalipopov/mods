@@ -35,6 +35,7 @@ local EVERY, STEP, HUNT = 150, 1000, 500        -- milliseconds: between two loo
 local REST = 30000                      -- milliseconds until it can touch him again
 local NEAR = 16                         -- squares: from here on it goes for the player instead of with its horde
 local SUMMON = 45                       -- squares: how far away it begins for the test window, at most
+local CALMS = 0.5                       -- how much calmer the place gets where somebody breaks one
 local STORE = { 2, 2 }                  -- pieces of 8 x 8 squares: the first store is the next one to the east
 local WOMAN, MAN = "location_shop_mall_01_65", "location_shop_mall_01_68"
 local DATA, KEY = "ProjectKhrusch_Doubles", "khruschDouble"
@@ -400,6 +401,7 @@ function D.strike(object, p)
         addSound(p, q:getX(), q:getY(), q:getZ(), 20, 20)
     else
         smash(id, object, p)
+        ProjectKhruschPlan.live(math.floor(p:getX() / 64), math.floor(p:getY() / 64), CALMS)
     end
 end
 

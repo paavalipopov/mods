@@ -4,8 +4,8 @@
 -- ProjectKhrusch_Dummies.lua finds them when their place loads. One rule: a mannequin only moves while its owner,
 -- the nearest player on its floor, can't see it. A dark square counts as one that he can't see.
 --
---   - Most sleep and never turn. Some are awake: in ordinary places those turn to the player, on strange floors they
---     come closer. Which ones is decided once and kept with the mannequin.
+--   - Most sleep and never turn. Some are awake: in ordinary places those turn to the player, in strange ones they come
+--     closer. Each has a number that it keeps, so the stranger a place gets, the more of the same ones wake up.
 --   - In the light, a player also sees what is within three squares behind his back, so they stop at four. But when one
 --     has stood there for a few seconds with nothing in between, it is beside him all at once.
 --   - They don't open doors. They wait behind them, and after a while they wander about.
@@ -22,10 +22,11 @@ if isServer() or isClient() then return end
 local M = {}
 ProjectKhruschMannequins = M
 
--- The share that is awake, by how strange the place is: in ordinary places they only turn. Every double that walks the
--- block wakes more of them, half as many again
-local AWAKE = { { 1.1, 0.9 }, { 0.9, 0.5 }, { 0.5, 0.25 }, { 0.01, 0.1 }, { 0, 0.2 } }
-local MORE, MOST = 0.5, 0.9
+-- The share that comes closer, by how strange the place is. Every double that walks the block wakes more of them, half as
+-- many again. Of the others, those below TURN do nothing else
+local AWAKE = { { 1.1, 0.9 }, { 0.9, 0.5 }, { 0.5, 0.25 }, { 0.01, 0.1 } }
+local MORE, MOST, TURN = 0.5, 0.9, 0.2
+local CALMS = 0.15                      -- how much calmer a place gets when somebody breaks one there
 local prefix, COUNT = "khrusch_dummies_01_", 48
 local offsets = {{1,0}, {-1,0}, {0,1}, {0,-1}}
 
@@ -54,25 +55,20 @@ function M.new(x, y, z)
     local object = IsoObject.new(getCell(), q, prefix .. ZombRand(COUNT))
     q:AddTileObject(object)
     M.watch(object)
+    return object
 end
 
 -- "sleep", "turn" or "follow"
 function M.mode(object)
-    local data = object:getModData()
-    if not data.khruschMode then
-        local q = object:getSquare()
-        local strange, share = strangeness(q:getX(), q:getY(), q:getZ()), 0
-        for i = #AWAKE, 1, -1 do
-            if strange >= AWAKE[i][1] then share = AWAKE[i][2] end
-        end
-        local doubles = ProjectKhruschDoubles and ProjectKhruschDoubles.leading() or 0
-        share = math.min(MOST, share * (1 + MORE * doubles))
-        data.khruschMode = "sleep"
-        if ZombRandFloat(0, 1) < share then
-            data.khruschMode = strange > 0 and "follow" or "turn"
-        end
+    local data, q = object:getModData(), object:getSquare()
+    data.khruschOwn = data.khruschOwn or ZombRandFloat(0, 1)
+    local strange, share = strangeness(q:getX(), q:getY(), q:getZ()), 0
+    for i = #AWAKE, 1, -1 do
+        if strange >= AWAKE[i][1] then share = AWAKE[i][2] end
     end
-    return data.khruschMode
+    local doubles = ProjectKhruschDoubles and ProjectKhruschDoubles.leading() or 0
+    if data.khruschOwn < math.min(MOST, share * (1 + MORE * doubles)) then return "follow" end
+    return data.khruschOwn < TURN and "turn" or "sleep"
 end
 
 local function delta(q, player)
@@ -389,5 +385,8 @@ function M.swing(p, weapon)
         end
     end
     if not best then return end
-    if M.tile(best) then shatter(best, p, true) else ProjectKhruschDoubles.strike(best, p) end
+    if M.tile(best) then
+        shatter(best, p, true)
+        if ProjectKhruschPlan then ProjectKhruschPlan.soothe(math.floor(p:getX() / 64), math.floor(p:getY() / 64), CALMS) end
+    else ProjectKhruschDoubles.strike(best, p) end
 end
