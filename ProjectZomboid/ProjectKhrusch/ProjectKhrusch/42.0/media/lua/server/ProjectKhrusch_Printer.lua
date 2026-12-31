@@ -787,13 +787,29 @@ function S.prepare(x, y, f)
     return true
 end
 
+-- For scripts that read or write a piece themselves: calls f as soon as the game isn't loading, mostly in the next
+-- frame. Returns false if that can't be
+local errands = {}
+function S.atRest(f)
+    if not active then return false end
+    errands[#errands + 1] = f
+    return true
+end
+
 local beat = 0
 local function tick()
     if not active then return end
-    local started = now()
+    local started, calm = now(), nil
     watch()
     beat = beat + 1
     if beat % 300 == 0 then mend() end
+    if #errands > 0 then
+        calm = resting()
+        if calm then
+            local ok, err = pcall(table.remove(errands, 1))
+            if not ok then log("an errand failed: %s", tostring(err)) end
+        end
+    end
     if guest and #near == 0 then
         local f = guest
         guest = nil
@@ -811,7 +827,7 @@ local function tick()
         if not far then planFar() end
         if #far == 0 then return end
     end
-    local calm = resting()
+    if calm == nil then calm = resting() end
     if #near > 0 then
         near = work(near, calm, started + HASTE)
         if #near > 0 and calm and now() < started + HASTE and pressed() then near = work(near, calm, started + HASTE, true) end
@@ -932,7 +948,7 @@ local function begin()
     if not isOurs() then return end
     grid = getWorld():getMetaGrid()
     parts, cells, built, done, ready, kept, where, maps, fresh = {}, {}, {}, {}, {}, {}, {}, {}, {}
-    guest = nil
+    guest, errands = nil, {}
     near, more, far, warm, cool, warmth, block, reached = {}, {}, {}, {}, {}, 0, nil, nil
     local data, world = ModData.getOrCreate(DATA), getWorld()
     if newWorld then data.version = Box.version end

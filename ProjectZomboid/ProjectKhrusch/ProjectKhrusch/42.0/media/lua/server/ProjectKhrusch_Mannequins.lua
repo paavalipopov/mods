@@ -6,11 +6,14 @@
 --
 --   - Most sleep and never turn. Some are awake: in ordinary places those turn to the player, on strange floors they
 --     come closer. Which ones is decided once and kept with the mannequin.
+--   - In the light, a player also sees what is within three squares behind his back, so they stop at four. But when one
+--     has stood there for a few seconds with nothing in between, it is beside him all at once.
 --   - They don't open doors. They wait behind them, and after a while they wander about.
 --   - A touch is worse the stranger the place is. Tier 1: a random mix of panic, nausea, tiredness and a curse on the
 --     eyes (ProjectKhrusch_Curse.lua). Tier 2: he gets sick or breaks a bone in a hand or an arm as well. Tier 3: his eyes
---     go dark for sure, and when he can see again he is somewhere else, some courtyards away.
---   - After that they shatter: a puff of dust, and a heap of broken plaster on the floor with their clothes in it.
+--     go dark for sure, and when he can see again he is somewhere else, some courtyards away. Tier 4: he dies.
+--   - After that they shatter: a puff of dust, and a heap of broken plaster on the floor with their clothes in it. But
+--     after tier 3 and 4 they turn into a double of him (ProjectKhrusch_Doubles.lua).
 --   - Blunt weapons smash them, loudly. Blades do nothing.
 --
 -- Single player only so far.
@@ -19,12 +22,14 @@ if isServer() or isClient() then return end
 local M = {}
 ProjectKhruschMannequins = M
 
--- The share that is awake, by how strange the place is: in ordinary places they only turn
-local AWAKE = { { 0.9, 0.5 }, { 0.5, 0.25 }, { 0.01, 0.1 }, { 0, 0.2 } }
-local prefix = "khrusch_dummies_01_"
+-- The share that is awake, by how strange the place is: in ordinary places they only turn. Every double that walks the
+-- block wakes more of them, half as many again
+local AWAKE = { { 1.1, 0.9 }, { 0.9, 0.5 }, { 0.5, 0.25 }, { 0.01, 0.1 }, { 0, 0.2 } }
+local MORE, MOST = 0.5, 0.9
+local prefix, COUNT = "khrusch_dummies_01_", 48
 local offsets = {{1,0}, {-1,0}, {0,1}, {0,-1}}
 
--- How strange a place is, from 0 to 1. On the map without the endless block only the floors where they live are
+-- How strange a place is, from 0 to 1, and a bit more in the strangest. On the map without the endless block only the floors where they live are
 local function strangeness(x, y, z)
     if ProjectKhruschPlan then return ProjectKhruschPlan.strangeness(math.floor(x / 64), math.floor(y / 64)) end
     local zones = getWorld():getMetaGrid():getZonesAt(x, y, z)
@@ -39,8 +44,16 @@ function M.tile(object)
     local name = sprite and sprite:getName()
     if name and string.sub(name, 1, #prefix) == prefix then
         local tile = tonumber(string.sub(name, #prefix + 1))
-        if tile and tile >= 0 and tile < 48 then return tile end
+        if tile and tile >= 0 and tile < COUNT then return tile end
     end
+end
+
+-- A new one, like those on the map
+function M.new(x, y, z)
+    local q = getCell():getGridSquare(x, y, z)
+    local object = IsoObject.new(getCell(), q, prefix .. ZombRand(COUNT))
+    q:AddTileObject(object)
+    M.watch(object)
 end
 
 -- "sleep", "turn" or "follow"
@@ -52,6 +65,8 @@ function M.mode(object)
         for i = #AWAKE, 1, -1 do
             if strange >= AWAKE[i][1] then share = AWAKE[i][2] end
         end
+        local doubles = ProjectKhruschDoubles and ProjectKhruschDoubles.leading() or 0
+        share = math.min(MOST, share * (1 + MORE * doubles))
         data.khruschMode = "sleep"
         if ZombRandFloat(0, 1) < share then
             data.khruschMode = strange > 0 and "follow" or "turn"
@@ -66,7 +81,7 @@ local function delta(q, player)
     return dx*dx + dy*dy, dx, dy
 end
 
-local function owner(q)
+function M.owner(q)
     local best, distance
     for n = 0, getNumActivePlayers() - 1 do
         local p = getSpecificPlayer(n)
@@ -77,6 +92,8 @@ local function owner(q)
     end
     return best, distance
 end
+
+local owner = M.owner
 
 -- Is there nothing between two squares next to each other? A shut door counts, and so does a window
 local function clear(q, target)
@@ -92,19 +109,28 @@ local function clear(q, target)
     return (not door or door:IsOpen()) and not q:isWindowTo(target) and not q:isBlockedTo(target)
 end
 
+M.clear = clear
+
 local function vacant(q)
     if not q:hasFloor() or q:HasStairs() or q:isSolidTrans() or not q:isFree(false)
         or q:getMovingObjects():size() > 0 then return false end
     -- isFree can be true on a mannequin tile.
     local objects = q:getObjects()
     for i = 0, objects:size() - 1 do
-        if M.tile(objects:get(i)) then return false end
+        if M.tile(objects:get(i)) or instanceof(objects:get(i), "IsoMannequin") then return false end
     end
     return true
 end
+M.vacant = vacant
+
+function M.move(object, to)
+    object:getSquare():RemoveTileObject(object)
+    object:setSquare(to)
+    to:AddTileObject(object)
+end
 
 -- One square closer to the player, if he can't see that one either. Returns where it stands then
-local function step(state, q, p, now)
+function M.step(state, q, p, now)
     local best, score
     local wandering = now < (state.wanderUntil or 0)
     local distance = delta(q, p)
@@ -120,9 +146,7 @@ local function step(state, q, p, now)
     end
     if best then
         state.wait = nil
-        q:RemoveTileObject(state.object)
-        state.object:setSquare(best)
-        best:AddTileObject(state.object)
+        M.move(state.object, best)
         return best
     end
     state.wait = state.wait or now
@@ -130,6 +154,50 @@ local function step(state, q, p, now)
         state.wanderUntil, state.wait = now + 4500, nil
     end
     return q
+end
+
+-- A free square beside him, the closest one to another square
+local function beside(p, from)
+    local q, best, nearest = p:getSquare(), nil, nil
+    for _, offset in ipairs(offsets) do
+        local t = getCell():getGridSquare(q:getX() + offset[1], q:getY() + offset[2], q:getZ())
+        if t and clear(q, t) and vacant(t) then
+            local d = from:DistToProper(t)
+            if not nearest or d < nearest then best, nearest = t, d end
+        end
+    end
+    return best
+end
+
+-- Is there no wall, door or window on the straight way to a square?
+local function straight(q, to)
+    local x, y, dx, dy = q:getX(), q:getY(), to:getX() - q:getX(), to:getY() - q:getY()
+    local steps = math.max(math.abs(dx), math.abs(dy))
+    for k = 1, steps do
+        local t = getCell():getGridSquare(math.floor(x + dx * k / steps + 0.5), math.floor(y + dy * k / steps + 0.5), q:getZ())
+        if not t or not clear(q, t) then return false end
+        q = t
+    end
+    return true
+end
+
+-- Does it touch him now? distance: squared
+local TOUCH, LUNGE, LURK = 1.15, 4.7, 2500      -- squares, squares, milliseconds
+function M.reaches(state, q, p, distance, now)
+    if ProjectKhruschTicked and ProjectKhruschTicked("unseen") then return false end
+    if distance <= TOUCH * TOUCH and clear(q, p:getSquare()) then return true end
+    local n = p:getPlayerNum()
+    if distance > LUNGE * LUNGE or q:isCanSee(n) or not q:isCouldSee(n) then
+        state.lurks = nil
+        return false
+    end
+    state.lurks = state.lurks or now
+    if now - state.lurks < LURK then return false end
+    state.lurks = nil
+    local to = straight(q, p:getSquare()) and beside(p, q)
+    if not to then return false end
+    M.move(state.object, to)
+    return true
 end
 
 -- Match the twelve rows in Tools/pictures/dummies.png. Colours vary.
@@ -174,27 +242,37 @@ local lost = {}
 for k = 0, frames - 1 do lost[#lost + 1] = plaster .. (firstPuff + k) end
 MapObjects.OnLoadWithSprite(lost, function(object) object:getSquare():RemoveTileObject(object) end, 5)
 
-local function shatter(object, p, loud)
-    local q = object:getSquare()
-    local outfit = outfits[1 + math.floor(M.tile(object) / 4)]
-    q:RemoveTileObject(object)
+function M.puff(q)
+    local puff = IsoObject.new(getCell(), q, plaster .. firstPuff)
+    q:AddTileObject(puff)
+    if #puffs == 0 then Events.OnTick.Add(showPuffs) end
+    puffs[#puffs + 1] = { q, puff, getTimestampMs(), 0 }
+end
+
+-- What is left of one. fill: puts things into the heap
+function M.crumble(q, p, loud, fill)
     local heap = IsoObject.new(getCell(), q, plaster .. ZombRand(heaps))
     heap:createContainersFromSpriteProperties()
     q:AddTileObject(heap)
     local inside = heap:getContainer()
     if inside then
-        for _, id in ipairs(outfit) do inside:AddItem("Base." .. id) end
+        fill(inside)
         inside:setExplored(true)
     end
-    local puff = IsoObject.new(getCell(), q, plaster .. firstPuff)
-    q:AddTileObject(puff)
-    if #puffs == 0 then Events.OnTick.Add(showPuffs) end
-    puffs[#puffs + 1] = { q, puff, getTimestampMs(), 0 }
+    M.puff(q)
     q:playSound("BreakFurnitureCeramic")
     if loud then addSound(p, q:getX(), q:getY(), q:getZ(), 30, 30) end
 end
 
-local tiers = { 0.5, 0.9 }              -- how strange a place is where the second and the third begin
+local function shatter(object, p, loud)
+    local q, outfit = object:getSquare(), outfits[1 + math.floor(M.tile(object) / 4)]
+    q:RemoveTileObject(object)
+    M.crumble(q, p, loud, function(inside)
+        for _, id in ipairs(outfit) do inside:AddItem("Base." .. id) end
+    end)
+end
+
+local tiers = { 0.5, 0.9, 1.1 }         -- how strange a place is where the second, the third and the fourth begin
 local bones = { "Hand_L", "Hand_R", "ForeArm_L", "ForeArm_R", "UpperArm_L", "UpperArm_R" }
 local near, far = 4, 9                  -- how many courtyards away he wakes up
 
@@ -233,15 +311,28 @@ function M.punish(p, tier)
             p:playerVoiceSound("PainFromFallHigh")
         end
     end
-    if tier >= 3 then takeAway(p) end
+    if tier == 3 then takeAway(p) end
+end
+
+local function canKill()
+    local page = SandboxVars and SandboxVars.ProjectKhrusch
+    return not page or page.MannequinsKill ~= false
+end
+
+-- What a touch does. object: the mannequin that it is from, or nil for the test window
+function M.touch(p, tier, object)
+    if tier == 4 and not canKill() then tier = 3 end
+    local double = tier >= 3 and ProjectKhruschDoubles
+        and ProjectKhruschDoubles.make(p, object and object:getSquare() or beside(p, p:getSquare()) or p:getSquare(), tier == 4, object)
+    M.punish(p, tier)
+    if object and not double then shatter(object, p, false) end
 end
 
 local function touch(object, p)
     local q, tier = object:getSquare(), 1
     local strange = strangeness(q:getX(), q:getY(), q:getZ())
     for i = 1, #tiers do if strange >= tiers[i] then tier = i + 1 end end
-    M.punish(p, tier)
-    shatter(object, p, false)
+    M.touch(p, tier, object)
 end
 
 -- Lets one of them act. Returns false when it isn't there any more
@@ -252,14 +343,14 @@ function M.update(state, now)
     local p, distance = owner(q)
     if not p or distance > 16*16 then return true end
     local follow = state.mode == "follow"
-    if follow and distance <= 1.15*1.15 and clear(q, p:getSquare()) then
+    if follow and M.reaches(state, q, p, distance, now) then
         touch(o, p)
         return false
     end
     if q:isCanSee(p:getPlayerNum()) then return true end
     if follow and now >= state.nextStep then
         state.nextStep = now + 1000
-        q = step(state, q, p, now)
+        q = M.step(state, q, p, now)
     end
     local _, dx, dy = delta(q, p)
     local direction = dy > 0 and 2 or 0
@@ -289,11 +380,14 @@ function M.swing(p, weapon)
                     local objects = q:getObjects()
                     for i = 0, objects:size()-1 do
                         local o = objects:get(i)
-                        if M.tile(o) then best, nearest = o, d end
+                        if M.tile(o) or instanceof(o, "IsoMannequin") and o:getModData().khruschDouble then
+                            best, nearest = o, d
+                        end
                     end
                 end
             end
         end
     end
-    if best then shatter(best, p, true) end
+    if not best then return end
+    if M.tile(best) then shatter(best, p, true) else ProjectKhruschDoubles.strike(best, p) end
 end

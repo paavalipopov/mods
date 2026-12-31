@@ -13,9 +13,10 @@
     "IGUI_KhruschKey_Cells": "%1 (cells)",
     "IGUI_KhruschOldWorld": "This world was made with an older version of Khrusch, and the building has changed since. Please start a new one.",
     "IGUI_KhruschBarred": "It's barred from the other side.",
+    "IGUI_KhruschPassport": "Passport: %1",
     "IGUI_KhruschTest_Title": "Khrusch: go to...",
     "IGUI_KhruschTest_god": "God mode",
-    "IGUI_KhruschTest_unseen": "Invisible to zombies",
+    "IGUI_KhruschTest_unseen": "Nobody notices me",
     "IGUI_KhruschTest_stairs": "Ordinary stairs",
     "IGUI_KhruschTest_doors": "All doors open for me",
     "IGUI_KhruschTest_Back": "Back",
@@ -30,6 +31,9 @@
     "IGUI_KhruschTest_Curse1": "Curse 1",
     "IGUI_KhruschTest_Curse2": "Curse 2",
     "IGUI_KhruschTest_Curse3": "Curse 3",
+    "IGUI_KhruschTest_Curse4": "Curse 4",
+    "IGUI_KhruschTest_Double": "My double and its horde",
+    "IGUI_KhruschTest_Strangest": "Strangest of all: no zombies",
     "IGUI_KhruschTest_Wait": "Building the place...",
     "IGUI_ContainerTitle_khruschplaster": "Broken plaster"
 }

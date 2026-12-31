@@ -170,7 +170,8 @@ function ISKhruschTest:createChildren()
     y = self:row(y, { "Lamps", "Zombies" })
     y = self:row(y, { "Flicker", "Outage" })
     y = self:row(y, { "Hot", "Cold" })
-    y = self:row(y, { "Curse1", "Curse2", "Curse3" })
+    y = self:row(y, { "Curse1", "Curse2", "Curse3", "Curse4" })
+    y = self:row(y, { "Double" })
     self.list = ISScrollingListBox:new(PAD, y, self.width - 2 * PAD, self.height - y - PAD - self:resizeWidgetHeight())
     self.list:initialise()
     self.list:instantiate()
@@ -184,6 +185,7 @@ function ISKhruschTest:createChildren()
     for _, start in ipairs(ProjectKhruschBox and ProjectKhruschBox.starts or {}) do
         self.list:addItem(string.format("%s (%d)", start.name, #start / 3), { start = start, at = 0 })
     end
+    if ProjectKhruschPlan then self.list:addItem(getText("IGUI_KhruschTest_Strangest"), { find = ProjectKhruschPlan.strangest }) end
 end
 
 -- It never closes, it only folds up. The game doesn't draw a text that would stick out, so the title needs some room
@@ -198,6 +200,11 @@ end
 -- The next one of its kind. A strange place only stands at home if nobody has been near before it was asked for
 function ISKhruschTest:onPlace(it)
     if self.goal then return end
+    if it.find then
+        local x, y = it.find()
+        if x then self:go(x, y, 1 + ZombRand(5)) end
+        return
+    end
     local start = it.start
     local many = #start / 3
     for _ = 1, many do
@@ -221,9 +228,14 @@ function ISKhruschTest:onFlicker() ProjectKhruschFlicker(false) end
 function ISKhruschTest:onOutage() ProjectKhruschFlicker(true) end
 function ISKhruschTest:onHot() ProjectKhruschAir("hot") end
 function ISKhruschTest:onCold() ProjectKhruschAir("cold") end
-function ISKhruschTest:onCurse1() ProjectKhruschMannequins.punish(getSpecificPlayer(0), 1) end
-function ISKhruschTest:onCurse2() ProjectKhruschMannequins.punish(getSpecificPlayer(0), 2) end
-function ISKhruschTest:onCurse3() ProjectKhruschMannequins.punish(getSpecificPlayer(0), 3) end
+function ISKhruschTest:onCurse1() ProjectKhruschMannequins.touch(getSpecificPlayer(0), 1) end
+function ISKhruschTest:onCurse2() ProjectKhruschMannequins.touch(getSpecificPlayer(0), 2) end
+function ISKhruschTest:onCurse3() ProjectKhruschMannequins.touch(getSpecificPlayer(0), 3) end
+function ISKhruschTest:onCurse4()                       -- he dies
+    data(getSpecificPlayer(0)).god = false
+    ProjectKhruschMannequins.touch(getSpecificPlayer(0), 4)
+end
+function ISKhruschTest:onDouble() ProjectKhruschDoubles.summon(getSpecificPlayer(0)) end
 
 -- The building there has to be made first, and the game stands still meanwhile. So it says so, and goes a moment later
 function ISKhruschTest:go(x, y, z, home)
@@ -240,7 +252,9 @@ end
 
 function ISKhruschTest:prerender()
     ISCollapsableWindow.prerender(self)
-    local mine = data(getSpecificPlayer(0))
+    local player = getSpecificPlayer(0)
+    if not player then return end               -- a new character is being made
+    local mine = data(player)
     for k, name in ipairs(TICKS) do self.ticks:setSelected(k, mine[name] == true) end
     self.Back:setEnable(mine.from ~= nil and not self.goal)
 end

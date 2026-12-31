@@ -16,6 +16,8 @@
     "Sandbox_ProjectKhrusch_BarredWings_tooltip": "How many corridors have a steel bar across one of their gates. It opens from the side with the bar only. A change counts for places nobody has been to yet.",
     "Sandbox_ProjectKhrusch_LampsFlicker": "Red lamps flicker",
     "Sandbox_ProjectKhrusch_LampsFlicker_tooltip": "Near strange floors the red lamps flicker now and then, and in the strangest places they go out for up to 20 seconds. A lamp changes at most twice a second.",
+    "Sandbox_ProjectKhrusch_MannequinsKill": "Mannequins can kill",
+    "Sandbox_ProjectKhrusch_MannequinsKill_tooltip": "In the strangest places, far from home, a mannequin's touch is deadly. Then it wears your clothes, takes all your things and leads a horde. Without this, it only takes your backpack there, as in other strange places, and you wake up somewhere else.",
     "Sandbox_ProjectKhrusch_TestWindow": "Test window",
     "Sandbox_ProjectKhrusch_TestWindow_tooltip": "A small window with every kind of place in the block, to jump there, and with God mode and invisibility. It is there as long as the mod is being made."
 }

@@ -18,6 +18,9 @@
 --     hordes need no fixed limit, and the block never has more zombies than before.
 --   - The block is far bigger than what a player ever sees of it, so hordes walk the part around him, and
 --     move on with him. One that he has left far behind breaks up, and another sets out nearer.
+--   - Some have a leader that everybody can see: a mannequin in somebody's clothes (ProjectKhrusch_Doubles.lua). Such a
+--     horde goes to players more often. It never breaks up and is never gone: left behind, it turns up nearer to him,
+--     and without followers its leader looks for new ones.
 
 if isClient() then return end
 
@@ -33,6 +36,7 @@ local LEFT = 3.6                    -- followers that a horde of that SIZE leave
                                     -- one twice as big leaves four times as many
 local WAITS_FOR = 0.67              -- followers the leader waits for, out of any number: a share of SIZE
 local TO_PLAYERS = 0.5              -- share of its walks that lead to where a player is
+local LED = 0.8                     -- the same for a horde that a double leads, however big it is
 local RANGE = 8                     -- how far around a player it walks otherwise, in crossings
 local CLEVER = 30                   -- followers a horde needs for the senses, the memory, the patience and
                                     -- the TO_PLAYERS given here; fewer make them worse, more make them better
@@ -345,7 +349,7 @@ end
 
 local function newGoal(h, people)
     local last, p = block.size - 1, closestPlayer(people, h.x, h.y)
-    if ZombRandFloat(0, 1) < TO_PLAYERS * keen(h) then
+    if ZombRandFloat(0, 1) < (h.leader and LED or TO_PLAYERS * keen(h)) then
         local i, j = locate(p:getX(), p:getY())
         h.goal = { i = i + ZombRand(-1, 3), j = j + ZombRand(-1, 3), z = math.floor(p:getZ()) + ZombRand(-1, 2) }
     else
@@ -786,20 +790,26 @@ local function describe(h)
         r.hunt and "hunting" or r.bar and "at a gate" or r.near and "near" or "far")
 end
 
--- A new horde, away from players but in their part of the block, with zombies that haven't been placed yet
-local function setOut(data, people)
-    local h, distance
+-- A crossing away from players, but in their part of the block
+local function awayFrom(people)
+    local best, distance
     local p = people[ZombRand(#people) + 1]
     for _ = 1, 20 do
         local i, j, z = crossingAround(p)
         local x, y = corner(i) + 5, corner(j) + 5
         local _, d = closestPlayer(people, x, y)
-        if not h or d > distance then
-            h, distance = { x = x, y = y, z = z, n = 0 }, d
+        if not best or d > distance then
+            best, distance = { x, y, z }, d
         end
         if d > 250 then break end
     end
-    local place = { h.x, h.y }
+    return best
+end
+
+-- A new horde, with zombies that haven't been placed yet
+local function setOut(data, people)
+    local place = awayFrom(people)
+    local h = { x = place[1], y = place[2], z = place[3], n = 0 }
     for _, at in ipairs({ { 0, 0 }, { 15, 2 }, { 2, 15 }, { -49, 2 }, { 2, -49 } }) do
         h.x, h.y = place[1] + at[1], place[2] + at[2]
         trade(h, 1, math.min(START_SIZE, usualSize()) - h.n)
@@ -821,8 +831,13 @@ local function update(h, now, dt, people, data)
     local r = runtime(h)
     local _, distance = closestPlayer(people, h.x, h.y)
     if not r.near and distance > 3 * RANGE * MODULE then    -- at the edge its goals can be 2 * RANGE away
-        breakUp(h)
-        return
+        if not h.leader then
+            breakUp(h)
+            return
+        end
+        moveTo(h, awayFrom(people))
+        h.goal, h.way, r.path = nil, nil, nil
+        log("with a leader turns up %s", describe(h))
     end
     if r.near and not r.hunt and not loadedAround(h.x, h.y, 10) then
         pack(h, r, people)
@@ -831,6 +846,9 @@ local function update(h, now, dt, people, data)
     elseif not r.near and loadedAround(h.x, h.y, 16) then
         r.near, r.path, r.alone = true, nil, nil
         log("comes near, %d", h.n)
+    end
+    if h.leader and ProjectKhruschDoubles then
+        ProjectKhruschDoubles.led(h.leader, h, r.near == true, r.hunt ~= nil, r.member, (r.near and r.count or 0) + h.n)
     end
     listen(h, r, now)
     if not r.near then
@@ -846,7 +864,7 @@ local function update(h, now, dt, people, data)
     end
     -- Killed or scattered
     r.most = math.max(r.most or 0, r.count + h.n)
-    if r.count + h.n > 0 or r.most < 5 then
+    if r.count + h.n > 0 or r.most < 5 or h.leader then
         r.alone = nil
     else
         r.alone = r.alone or now
@@ -912,6 +930,56 @@ Events.EveryOneMinute.Add(function()
     end
 end)
 if isServer() then Events.OnServerStarted.Add(start) else Events.OnGameStart.Add(start) end
+
+-- ---------------------------------------------------------------------------------------
+-- Leaders that everybody can see (ProjectKhrusch_Doubles.lua)
+-- ---------------------------------------------------------------------------------------
+ProjectKhruschHordes = {}
+
+-- The nearest horde that has no leader and that nobody is near to, as its place on the list
+local function leaderless(x, y)
+    local best, nearest
+    for k, h in ipairs(saved().list) do
+        local d = x and (h.x - x) ^ 2 + (h.y - y) ^ 2 or 0
+        if not h.leader and not runtime(h).near and (not best or d < nearest) then best, nearest = k, d end
+    end
+    return best
+end
+
+function ProjectKhruschHordes.waits() return leaderless() ~= nil end
+
+-- Number id leads one from now on: the one that it has, the nearest one without a leader, or a new one. It goes to a
+-- square first, if there is one. prey: a player that it goes after at once
+function ProjectKhruschHordes.lead(id, x, y, z, prey)
+    block = block or readBlock()
+    local list, h = saved().list, nil
+    for _, other in ipairs(list) do if other.leader == id then h = other end end
+    if not h then
+        local k = leaderless(x, y)
+        h = k and list[k] or { x = x or 0, y = y or 0, z = z or 0, n = 0 }
+        if not k then list[#list + 1] = h end
+        h.leader = id
+    end
+    if x then
+        local r = runtime(h)
+        r.member, r.count, r.hunt, r.near, r.restTill = {}, 0, nil, nil, nil
+        settle(h, x, y, z)
+        if h.n < START_SIZE then trade(h, 1, START_SIZE - h.n) end
+        if prey then
+            h.n = math.max(h.n, START_SIZE)
+            r.hunt = { x = math.floor(prey:getX()), y = math.floor(prey:getY()), z = math.floor(prey:getZ()), seen = clock() }
+            h.goal = {}
+            h.goal.i, h.goal.j = locate(prey:getX(), prey:getY())
+            h.goal.z = math.max(0, math.min(block.floors - 1, r.hunt.z))
+        end
+    end
+    log("%d has a leader, %s", id, describe(h))
+end
+
+-- It has none any more
+function ProjectKhruschHordes.dismiss(id)
+    for _, h in ipairs(saved().list) do if h.leader == id then h.leader = nil end end
+end
 
 -- To try it: brings the first horde to the corridor nearest to a square, with at least so many
 -- followers, or sends one out there. Without a square it only says where the hordes are
