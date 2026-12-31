@@ -66,7 +66,7 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
 12. Performance: loading time, and frame rate in the corridors, the crossings and the factory. Does it
    stutter when you run through new corridors? After a long walk, does it stay as fast as before?
 13. Places (clinic, school, police, market and the single floors): their walls have a colour
-   of their own, their name is on the corridor wall near both ends, and the zombies there wore the
+   of their own, their name stands beside the gate in the stair hall, and the zombies there wore the
    right clothes. Look at:
    - the market: you see the floor below through the opening upstairs, the two flights between the
      floors work, shop windows are clear glass;
@@ -79,6 +79,9 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    - a floor of better flats (СПЕЦЖИЛФОНД): two flats in one, a red runner in the corridor.
    - the sewing factory (start there, or go five courtyards south from the factory at home): six halls full of
      sewing machines. Does the game stutter in there? Are the zombies mostly women?
+   - the swimming pool (БАССЕЙН; start there): a dry basin as deep as a floor, and its edge has no railing. Do you see
+     the edge in time? Do zombies fall in when they come for you, and do you get out by the steps in the north? Climb
+     the diving tower too.
 14. Farms: crops grow and can be picked, in the fields and (at any time of the year) in the
    greenhouses; the greenhouse roof is glass, seen from above too; troughs can be filled, hens live
    in the hutches, and cows, pigs or sheep in the yard. The fences' gates open.
@@ -104,6 +107,12 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
      the walls lead to all the others.
    - Survivors: their food boxes should be nearly empty.
    - Identical flats: the same number on every door, and only a chair in one of them.
+   - Rats: they sit in rings around a mannequin and look at it. They run when you come closer than five squares, or
+     eight when you run; if you sneak, you get as close as three.
+   - Plaster: it grows out of walls and floors, and here and there a hand sticks out.
+   - The laid table: the whole floor is one hall with a table for forty. The candles burn, and one plate is empty.
+   - Marks on the floor of ordinary corridors (a hopscotch, footprints that end, a letter): they are rare, and more
+     common beside a strange floor. Did you see any, and did you wonder what they mean?
    Which ones are boring, or don't belong here? Are there too many, or too few?
 19. Locks: about half of the flats are locked, and now and then the gates at both ends of a corridor.
    Without the key, "Open Door" is grey in the door's menu, and E only rattles it. Zombies, drawers and
