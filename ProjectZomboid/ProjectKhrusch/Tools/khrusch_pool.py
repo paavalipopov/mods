@@ -268,6 +268,8 @@ def tower(p, level, R, rng):
         return {(x, y + k, "W") for k in range(h)}
     p.fill(R["catwalk"], *CATWALK)
     _row(p, kit.COLUMN_LAMP, (6, 20, 34), CATWALK[1])
+    x, y = CATWALK[:2]
+    switches.place_in(p, x, y, 1, CATWALK[3], (x, y + 1))
     return set()
 
 
