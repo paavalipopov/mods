@@ -80,7 +80,7 @@ def save(img, path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("place", choices=[*P.WINGS, "market", *P.FLOORS, *Odd.KINDS, "farm", "power plant"])
+    ap.add_argument("place", choices=[*P.WINGS, "market", *P.FLOORS, *Odd.KINDS, "farm", "power plant", "sewing"])
     ap.add_argument("out", help="the picture to write")
     ap.add_argument("--vertical", action="store_true", help="a wing that runs north to south")
     ap.add_argument("--floors", type=int, default=6)
@@ -94,8 +94,14 @@ def main():
     if a.place in ("farm", "power plant"):
         problems = court(a.place, a.out, a.scale, a.seed, levels)
     else:
-        b, own = wing(a.place, a.vertical, a.floors, a.first, a.seed)
-        problems = check(b)[0]
+        if a.place == "sewing":
+            import khrusch_sewing
+            from check import halves
+            b, own = khrusch_sewing.build_factory(a.floors, a.seed), range(a.floors)
+            problems = check(b)[0] + halves([kit, khrusch_sewing])
+        else:
+            b, own = wing(a.place, a.vertical, a.floors, a.first, a.seed)
+            problems = check(b)[0]
         pictures = [render.iso(b, [lv], None, cut=not a.walls and (lambda s: s.exterior), scale=a.scale)
                     for lv in levels or own]
         img = Image.new("RGB", (max(p.width for p in pictures), sum(p.height for p in pictures)), (30, 32, 36))
