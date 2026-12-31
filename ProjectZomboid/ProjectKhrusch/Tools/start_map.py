@@ -19,6 +19,7 @@ import world_map as W
 SCALE, SS = 2, 2                    # pixels per square of the world; drawn so many times bigger
 TILE = 256
 MARGIN, LEGEND = 40, 470            # squares: open ground shown around the block; the legend's width
+SQUEEZE = 0.8                       # letters never get narrower than this share of their width
 PAPER, OPEN = (219, 215, 192), (203, 203, 176)
 INK, PALE, RED = (44, 42, 38), (236, 232, 214), (168, 44, 34)
 # The colours of the game's own map
@@ -26,7 +27,7 @@ COLOURS = {"Residential": (210, 158, 105), "yes": (210, 158, 105), "tertiary": (
            "CommunityServices": (139, 117, 235), "Medical": (229, 128, 151), "Hospitality": (127, 206, 225),
            "RetailAndCommercial": (184, 205, 84), "RestaurantsAndEntertainment": (245, 225, 60),
            "Industrial": (56, 54, 53)}
-ROWS = [("Residential", "ЖИЛЫЕ КВАРТИРЫ", "flats"), ("Industrial", "ЗАВОД, ТЭЦ", "factory, power plants"),
+ROWS = [("Residential", "ЖИЛЫЕ КВАРТИРЫ", "flats"), ("Industrial", "ПРОМЫШЛЕННОСТЬ", "factories, power plants"),
         ("Medical", "ПОЛИКЛИНИКИ", "clinics"),
         ("CommunityServices", "УЧРЕЖДЕНИЯ", "police, schools, offices, baths"),
         ("RetailAndCommercial", "ТОРГОВЫЕ РЯДЫ, ДОМ БЫТА", "markets, services"),
@@ -57,7 +58,11 @@ class Sheet:
         self.d.rectangle([x * self.k, y * self.k, (x + w) * self.k - 1, (y + h) * self.k - 1], fill=fill)
 
     def text(self, text, x, y, height, ink=INK, align="centre", most=None, width=0.62):
-        """In the letters painted on the walls. (x, y): the middle of the line, or its left end"""
+        """In the letters painted on the walls. (x, y): the middle of the line, or its left end. A long text is
+        squeezed a little to be at most so wide, and gets smaller"""
+        wide = T.text_width(text, width * height, 0.2 * height)
+        if most and wide * SQUEEZE > most:
+            height *= most / (wide * SQUEEZE)
         w, gap, stroke = width * height, 0.2 * height, 0.17 * height
         wide = T.text_width(text, w, gap)
         if most and wide > most:
@@ -104,11 +109,13 @@ def draw(plan):
             s.text(text, x + KB.CROSS + 3, y + KB.WING_L / 2, 7, align="left", most=KB.WING_L - 6)
         else:
             s.text(text, x + KB.WING_L / 2, y + KB.CROSS + 8, 7, most=KB.WING_L - 6)
-    for kind, courts in (("factory", plan.factories), ("farm", plan.farms)):
-        for ij in courts:
-            x, y = (v + KB.CROSS + KB.WING_L / 2 for v in plan.crossing_at(*ij))
-            s.text(T.WAYS_TO[kind], x, y if kind == "factory" else y + 14, 9,
-                   PALE if kind == "factory" else INK, most=KB.WING_L - 6)
+    for ij, kind in (*plan.factories.items(), *dict.fromkeys(plan.farms, "farm").items()):
+        x, y = (v + KB.CROSS + KB.WING_L / 2 for v in plan.crossing_at(*ij))
+        works = kind in KB.WORKS
+        lines = T.WAYS_TO[kind].split()
+        for k, line in enumerate(lines):
+            s.text(line, x, y + (k - (len(lines) - 1) / 2) * 14 + (0 if works else 14), 9, PALE if works else INK,
+                   most=KB.WING_L - 6)
     for x, y in (plan.court_at(*ij) for ij in plan.plants):
         s.text(T.WAYS_TO["plant"], x + 17.5, y + 20, 11, PALE)
     if plan.courts > 3:
