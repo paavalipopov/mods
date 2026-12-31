@@ -36,6 +36,7 @@ local PER_SQUARE = {
     closet = 1 / 45,        -- far too many doors, and kitchens that lead into kitchens
     lone = 1 / 490,         -- somebody in a living room as big as the floor (735 squares)
     factory = 1 / 60,       -- factory halls and galleries, thousands of squares each
+    sewing = 1 / 150,       -- sewing halls, six on top of each other
     workroom = 1 / 25,      -- any other room larger than a room in a flat (shops, wards, offices)
     cell = 1 / 20,          -- prison cells
     flat = 1 / 35,          -- rooms in flats
@@ -50,7 +51,8 @@ local KINDS = { stairwell = "stairwell", prisoncells = "cell", khruschroom = "fl
     lobby = "service", construction = "yard", khruschclosets = "closet", khruschkitchens = "closet",
     khruschlone = "lone",
     empty = false }         -- open space above a hall: no floor
-local MEN_ONLY = "KhruschPrison"        -- a zone of ProjectKhrusch_Crowds.lua
+local MEN_ONLY, WOMEN = "KhruschPrison", "KhruschSewing"        -- zones of ProjectKhrusch_Crowds.lua
+local MEN_THERE = 10        -- percent of men where mostly women work
 
 local DATA = "ProjectKhrusch_IndoorZombies"
 
@@ -60,6 +62,7 @@ local function kind(room)
     local squares = room:getArea()
     if (name == "hall" or name == "hallway") and squares > 40 then return squares > 300 and "yard" or "corridor" end
     if name == "metalfabrication" and squares > 300 then return "factory" end
+    if name == "tailoringworkshop" and squares > 300 then return "sewing" end
     if squares > 30 then return "workroom" end
     return "flat"
 end
@@ -157,19 +160,22 @@ local function safe(x, y, people)
     return true
 end
 
-local function onlyMen(x, y, z)
+-- Woman, man, or nil where it doesn't matter
+local function isWoman(x, y, z)
     local zones = getWorld():getMetaGrid():getZonesAt(x, y, z)
     for i = 0, (zones and zones:size() or 0) - 1 do
-        if zones:get(i):getName() == MEN_ONLY then return true end
+        local name = zones:get(i):getName()
+        if name == MEN_ONLY then return false end
+        if name == WOMEN then return ZombRand(100) >= MEN_THERE end
     end
-    return false
 end
 
 -- A man or a woman in the clothes that people wore there. The game has addZombiesInOutfit for this too, but that
 -- takes twice as long and writes a line to console.txt for each of them
 function ProjectKhruschZombie(x, y, z)
     local zombie = createZombie(x + 0.5, y + 0.5, z, nil, 0, IsoDirections.getRandom())
-    if zombie and onlyMen(x, y, z) then zombie:setFemaleEtc(false) end
+    local woman = isWoman(x, y, z)
+    if zombie and woman ~= nil then zombie:setFemaleEtc(woman) end
     return zombie
 end
 

@@ -257,7 +257,7 @@ end
 local MODULES = CELL / M
 local isFactory = {}            -- bricks with the courtyard of one
 for _, big in ipairs(Box.big) do
-    for _, brick in ipairs(big.kind == "factory" and big.bricks or {}) do isFactory[brick] = true end
+    for _, brick in ipairs(big.kind ~= "plant" and big.bricks or {}) do isFactory[brick] = true end
 end
 
 local function build(mx, my)

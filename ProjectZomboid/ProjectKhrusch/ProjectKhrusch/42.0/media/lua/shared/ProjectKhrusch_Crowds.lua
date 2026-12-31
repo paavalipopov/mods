@@ -124,6 +124,16 @@ crowd("Plant",
     "Security", 60, "policeoffice",
     "Doctor", 25, "medical;medicaloffice;laboratory",
     "Cook_Generic", 50, COOKS)
+crowd("Sewing",
+    "DressNormal", 40, false,
+    "Bathrobe", 20, "tailoringworkshop;tailoringstore;clothingstore;changeroom",        -- passes for a work coat
+    "Retiree", 10, "tailoringworkshop;hall;cafeteria",
+    "Mechanic", 8, "tailoringworkshop;hall",
+    "Foreman", 6, "tailoringworkshop;hall",
+    "OfficeWorker", 25, "office;officestorage",
+    "OfficeWorkerSkirt", 40, "office;officestorage",
+    "Doctor", 40, "medical",
+    "Cook_Generic", 50, COOKS)
 crowd("Builders",
     "ConstructionWorker", 70, false,
     "Foreman", 8, false)
