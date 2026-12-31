@@ -88,6 +88,32 @@ goods("KhruschHallShoes", 3, {
     "Shoes_Sandals", 3,
 })
 
+goods("KhruschSchoolDesk", 4, {
+    "SheetPaper2", 25,
+    "Pencil", 20,
+    "Notebook", 20,
+    "Book_SchoolTextbook", 20,
+    "BluePen", 15,
+    "Eraser", 15,
+    "DoodleKids", 12,
+    "PencilCase", 10,
+    "Note", 10,
+    "Crayons", 8,
+    "Apple", 5,
+    "Scissors", 4,
+    "Glue", 4,
+    "Lunchbag", 4,
+    "ComicBook_Retail", 4,
+    "Chocolate", 3,
+    "ToyCar", 3,
+    "Yoyo", 3,
+    "Cube", 2,
+    "Dice", 2,
+    "CardDeck", 2,
+    "MarkerBlack", 2,
+    "Harmonica", 0.5,
+})
+
 -- ---------------------------------------------------------------------------------------
 -- Civil defense
 -- ---------------------------------------------------------------------------------------
@@ -363,6 +389,9 @@ table.insert(Distributions, {
     changeroom = {          -- cloakrooms
         clothingrack = lists("KhruschHallCoats", 70, "KhruschHallShoes", 30),
     },
+    secondaryclassroom = { desk = lists("KhruschSchoolDesk", 100) },            -- vanilla has an empty list for them
+    elementaryclassroom = { desk = lists("KhruschSchoolDesk", 100) },
+    classroom = { desk = lists("KhruschSchoolDesk", 100) },
     greenhouse = {
         metal_shelves = lists("CrateGardening", 60, "CrateFertilizer", 30, "ToolStoreFarming", 30),
         toolcabinet = lists("ToolCabinetFarming", 100),

@@ -48,7 +48,7 @@ local SPREAD = 0.8          -- large rooms vary by this much around the average
 local FLAT = 7              -- squares: rooms this close together count as one flat
 local KINDS = { stairwell = "stairwell", prisoncells = "cell", khruschroom = "flat", khruschhall = "flat",
     laundry = "service", garbage = "service", storageunit = "service", janitor = "service", post = "service",
-    lobby = "service", construction = "yard", khruschclosets = "closet", khruschkitchens = "closet",
+    lobby = "service", construction = "yard", khruschkitchens = "closet",
     khruschlone = "lone",
     empty = false }         -- open space above a hall: no floor
 local MEN_ONLY, WOMEN = "KhruschPrison", "KhruschSewing"        -- zones of ProjectKhrusch_Crowds.lua
