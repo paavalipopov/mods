@@ -172,6 +172,12 @@ class Floor:
             self.pieces.setdefault((x + tx, y + ty), []).append((o, tile))
         return o
 
+    def take_away(self, o):
+        """Remove a piece of furniture."""
+        self.objects = [other for other in self.objects if other is not o]
+        for at, pieces in self.pieces.items():
+            self.pieces[at] = [(other, tile) for other, tile in pieces if other is not o]
+
     def wall(self, x, y, dir, length, exterior=None, interior=None):
         o = Obj("wall", x, y, dir, length=length, ext=exterior, int=interior)
         self.objects.append(o)
