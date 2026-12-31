@@ -3,8 +3,9 @@ straight or tied back to one side. They hang in the middle of a room, on the nor
 has to walk around them. The screen of a cinema and the barre of a dance hall: a left end, a middle that repeats, a right
 end.
 
-They go to khrusch_school_01, W and N for each of PIECES. After them come the children's drawings for a west wall, which
-vanilla only has for a north one."""
+Drapes go to khrusch_school_01, W and N of each. What is part of a wall goes to khrusch_school_02, which has no depth map,
+as with signs: W and N for each of FLAT, then the children's drawings for a west wall, which vanilla only has for a north
+one."""
 import numpy as np
 from PIL import Image
 
@@ -16,7 +17,7 @@ from tilepack import FRAME_H, FRAME_W
 DRAPES = ("full", "left", "right")              # right: tied back to the right, as one looks at them
 SCREEN = ("screen, left", "screen", "screen, right")
 BARRE = ("barre, left", "barre", "barre, right")
-PIECES = DRAPES + SCREEN + BARRE
+FLAT = SCREEN + BARRE
 DRAWINGS = [f"location_community_school_01_{n:03d}" for n in (61, 62, 63)]      # vanilla's, west to east
 TOP, HEM = 187, 5                               # pixels over the floor
 WAIST, BAND = 74, 5                             # where the rope is, and half its height

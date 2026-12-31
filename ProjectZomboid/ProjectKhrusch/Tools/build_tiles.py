@@ -42,9 +42,13 @@ The drawing is in the tile_*.py files. Tilesets (8 columns each):
   khrusch_chalk_01     what is left of a mannequin, three heaps of plaster (0-2), and the puff before (8-14)
   khrusch_blind_01     windows that are only painted on an outer wall, 4 for each of A, B, C: closed curtains (W, N),
                        curtains drawn back (W, N)
-  khrusch_school_01    drapes for a stage, a cinema's screen, a barre, W and N of each (tile_school.PIECES), and children's
-                       drawings for W walls
-  khrusch_growth_01    plaster that grows on walls and floors (tile_growth.index)
+  khrusch_school_01    drapes for a stage, W and N of each (tile_school.DRAPES)
+  khrusch_school_02    parts of a cinema's screen and a barre, W and N of each (tile_school.FLAT), and children's drawings
+                       for W walls
+  khrusch_growth_01    plaster that grows on floors, and mounds of it (tile_growth.index)
+  khrusch_growth_02    the same on walls
+  khrusch_pool_01      the bottom of a swimming pool with its lanes, the deck and its edges (tile_pool.FLOORS)
+  khrusch_marks_01     what somebody drew or painted on the floor (tile_marks.index)
   khrusch_models_01    furniture vanilla doesn't have, W, N, E, S of each (tile_models.MODELS)
   khrusch_power_01...  the machines of the power plant, a tile for each square and floor (tile_power.PIECES)
 """
@@ -504,26 +508,28 @@ def broken_plaster(S):
 
 
 def halls(S):
-    """Drapes stand on an edge of a square; the screen and the barre are part of the wall, like signs."""
-    first = 2 * len(school.PIECES)
-    ts = S.tileset("khrusch_school_01", 45, first + len(school.DRAWINGS),
-                   lambda i: school.depth("WN"[i % 2 if i < first else 0]),
-                   lambda i: (WALL_BOXES[i % 2 if i < first else 0], SHEER))
-    for k, name in enumerate(school.PIECES):
+    """Drapes stand on an edge of a square; the screen, the barre and drawings are part of a wall, like signs."""
+    ts = S.tileset("khrusch_school_01", 45, 2 * len(school.DRAPES), lambda i: school.depth("WN"[i % 2]),
+                   lambda i: (WALL_BOXES[i % 2], SHEER))
+    for k, name in enumerate(school.DRAPES):
         for f, facing in enumerate("WN"):
-            S.put(ts, 2 * k + f, school.on_wall(school.picture(name), facing),
-                  {"CustomName": "Drape", "MaterialType": "Fabric"} if name in school.DRAPES else signs.sign_props(facing))
+            S.put(ts, 2 * k + f, school.on_wall(school.picture(name), facing), {"CustomName": "Drape", "MaterialType": "Fabric"})
+    first = 2 * len(school.FLAT)
+    ts = S.tileset("khrusch_school_02", 49, first + len(school.DRAWINGS))
+    for k, name in enumerate(school.FLAT):
+        for f, facing in enumerate("WN"):
+            S.put(ts, 2 * k + f, school.on_wall(school.picture(name), facing), signs.sign_props(facing))
     for k, tile in enumerate(school.DRAWINGS):
         S.put(ts, first + k, school.turned(S.picture(tile)), dict(S.props(tile), Facing="E"))
 
 
 def plaster_growth(S):
     """On walls it is part of them, like signs; on the floor it lies like dirt; mounds stand there."""
-    body = standing()
-    what = [(kind, facing) for kind, _, facing in growth.index()]
-    ts = S.tileset("khrusch_growth_01", 46, growth.count(),
-                   lambda i: body if what[i][0] == "mound" else school.depth(what[i][1]) if what[i][1] else ("floors_rugs_01", 0),
-                   lambda i: (WALL_BOXES["WN".index(what[i][1])], SHEER) if what[i][1] else None)
+    body, where = standing(), growth.index()
+    mounds = {at for (kind, *_), (_, at) in where.items() if kind == "mound"}
+    sets = {name: S.tileset(name, ident, sum(tileset == name for tileset, _ in where.values()), depth)
+            for name, ident, depth in ((growth.ON_FLOORS, 46, lambda i: body if i in mounds else ("floors_rugs_01", 0)),
+                                       (growth.ON_WALLS, 48, None))}
     holes = {}
     for f, facing in enumerate("WN"):
         plain, door = (np.asarray(S.picture(kit.EXT_WALL.tile(SIDES[facing] + part)))[..., 3] > 127 for part in ("", "Door"))
@@ -531,8 +537,8 @@ def plaster_growth(S):
         for half in "ABC":
             window, reveal = opening_masks(facing, half)
             holes[f"window {half}", facing] = window | reveal
-    for i, (img, kind, facing) in enumerate(growth.pictures(holes)):
-        S.put(ts, i, img, signs.sign_props(facing) if facing else
+    for img, kind, facing, tileset, i in growth.pictures(holes):
+        S.put(sets[tileset], i, img, signs.sign_props(facing) if facing else
               {"CustomName": "Plaster Growth", "BlocksPlacement": "", "solidtrans": ""} if kind == "mound" else
               {"CustomName": "Plaster Growth", "attachedFloor": ""})
 

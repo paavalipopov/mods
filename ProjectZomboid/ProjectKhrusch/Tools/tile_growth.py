@@ -7,7 +7,8 @@ or with something in it. Both crusts also come thinning out to the left and to t
 for a door or for each kind of window. Floors: a pattern of 3 x 3 squares that repeats, thin and thick. And mounds that
 stand on a square.
 
-They go to khrusch_growth_01; index() says which tile is which."""
+index() says which tile is which. What is part of a wall has a tileset without a depth map, as signs do: with one the game
+hides it behind the wall."""
 import numpy as np
 from PIL import Image
 
@@ -25,26 +26,14 @@ MOUNDS = 4
 PALE, GREY, PINK, DARK = ((222, 218, 208), (158, 154, 146), (164, 116, 106), (74, 66, 62))
 
 
+ON_FLOORS, ON_WALLS = "khrusch_growth_01", "khrusch_growth_02"
+
+
 def index():
-    """{(kind, square, facing or None): tile}"""
-    out, at = {}, 0
-    for kind in WALLS:
-        for q in range(RUN):
-            for facing in "WN":
-                out[kind, q, facing] = at
-                at += 1
-    for kind in FLOORS:
-        for q in range(FIELD * FIELD):
-            out[kind, q, None] = at
-            at += 1
-    for q in range(MOUNDS):
-        out["mound", q, None] = at
-        at += 1
-    return out
-
-
-def count():
-    return len(index())
+    """{(kind, square, facing or None): (tileset, tile)}"""
+    walls = [(kind, q, facing) for kind in WALLS for q in range(RUN) for facing in "WN"]
+    floors = [(kind, q, None) for kind in FLOORS for q in range(FIELD * FIELD)] + [("mound", q, None) for q in range(MOUNDS)]
+    return {key: (tileset, at) for tileset, keys in ((ON_WALLS, walls), (ON_FLOORS, floors)) for at, key in enumerate(keys)}
 
 
 # ---------------------------------------------------------------------------------------
@@ -292,15 +281,15 @@ def _open(picture, hole):
 
 
 def pictures(holes=None):
-    """[(picture, kind, facing)] in the order of index(). holes: {(kind, facing): where a wall has its opening}, as (h, w)
+    """[(picture, kind, facing, tileset, tile)] in the order of index(). holes: {(kind, facing): where a wall has its opening}, as (h, w)
     of a tile's picture"""
     strips, fields = {kind: strip(kind) for kind in WALLS}, {kind: ground(kind) for kind in FLOORS}
     out = []
-    for kind, q, facing in index():
+    for (kind, q, facing), where in index().items():
         img = (on_wall(strips[kind], facing, q) if facing else mound(q) if kind == "mound" else on_floor(fields[kind], q))
         if holes and (kind, facing) in holes:
             img = _open(img, holes[kind, facing])
-        out.append((img, kind, facing))
+        out.append((img, kind, facing, *where))
     return out
 
 

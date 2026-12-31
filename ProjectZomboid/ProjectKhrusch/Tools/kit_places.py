@@ -197,7 +197,7 @@ _POL = "location_community_police_01"
 CELL_BED = _item("cell bunk", _POL, W=(25, 24), N=(26, 27), E=(31, 30), S=(28, 29))
 CELL_SEAT = _item("cell bench", _POL, W=(33,), N=(34,), E=(35,), S=(32,))
 KID_DRAWINGS = _f("children's drawings", layer="WallFurniture", N=[(k, 0, t) for k, t in enumerate(tile_school.DRAWINGS)],
-                  W=[(0, k, f"khrusch_school_01_{2 * len(tile_school.PIECES) + k:03d}")
+                  W=[(0, k, f"khrusch_school_02_{2 * len(tile_school.FLAT) + k:03d}")
                      for k in range(len(tile_school.DRAWINGS))])
 
 # Civil defense
@@ -330,9 +330,9 @@ DRAPES = {name: _f(f"drape, {name}", W=[(0, 0, f"khrusch_school_01_{2 * k:03d}")
 
 
 def _stretch(names, squares):
-    first = [2 * tile_school.PIECES.index(name) for name in (names[0], *names[1:2] * (squares - 2), names[2])]
-    return _f(names[1], layer=WALL_PAINT, N=[(q, 0, f"khrusch_school_01_{k + 1:03d}") for q, k in enumerate(first)],
-              W=[(0, squares - 1 - q, f"khrusch_school_01_{k:03d}") for q, k in enumerate(first)])
+    first = [2 * tile_school.FLAT.index(name) for name in (names[0], *names[1:2] * (squares - 2), names[2])]
+    return _f(names[1], layer=WALL_PAINT, N=[(q, 0, f"khrusch_school_02_{k + 1:03d}") for q, k in enumerate(first)],
+              W=[(0, squares - 1 - q, f"khrusch_school_02_{k:03d}") for q, k in enumerate(first)])
 
 
 CINEMA_SCREEN = _stretch(tile_school.SCREEN, 4)
@@ -340,11 +340,11 @@ BARRES = {squares: _stretch(tile_school.BARRE, squares) for squares in (2, 3, 4)
 
 # Plaster that grows (tile_growth.py). Walls: item q goes to every fourth square, so that a run of them joins, eastwards
 # on a north wall and southwards on a west one. Floors: item 3 * (y % 3) + x % 3
-_GROWS = {key: f"khrusch_growth_01_{n:03d}" for key, n in tile_growth.index().items()}
+_GROWS = {key: f"{tileset}_{n:03d}" for key, (tileset, n) in tile_growth.index().items()}
 GROWTH = {kind: [_f("plaster growth", layer=WALL_PAINT, N=[(0, 0, _GROWS[kind, q, "N"])],
                     W=[(0, 0, _GROWS[kind, tile_growth.RUN - 1 - q, "W"])]) for q in range(tile_growth.RUN)]
           for kind in tile_growth.WALLS}
-GROWTH_FLOOR = {kind: [_edges("plaster on the floor", "khrusch_growth_01", *(int(_GROWS[kind, q, None][-3:]),) * 4)
+GROWTH_FLOOR = {kind: [_edges("plaster on the floor", tile_growth.ON_FLOORS, *(int(_GROWS[kind, q, None][-3:]),) * 4)
                        for q in range(tile_growth.FIELD ** 2)] for kind in tile_growth.FLOORS}
 MOUNDS = [_f("mound of plaster", **{side: [(0, 0, _GROWS["mound", q, None])] for side in "WNES"})
           for q in range(tile_growth.MOUNDS)]
