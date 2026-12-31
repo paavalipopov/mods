@@ -1,5 +1,5 @@
 -- A long walk far from home, where much is strange: slow frames, waits, sirens, yards, hot and cold floors, lamps that
--- go out. LAB.squares, LAB.speed: squares a second, LAB.off: how many courtyards east of the start it begins
+-- go out. LAB.squares, LAB.speed: squares a second, LAB.east: how many courtyards east of the start it begins
 LAB.safe(true)
 LAB.guard = nil
 local S, p, Plan = ProjectKhruschPrinter, getPlayer(), ProjectKhruschPlan
