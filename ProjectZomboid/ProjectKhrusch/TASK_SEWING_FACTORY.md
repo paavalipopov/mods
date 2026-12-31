@@ -2,6 +2,14 @@
 
 A job of its own for a second developer, on the branch `sewing-factory`. It doesn't need the game: the tools check it and draw it. Last changed: December 30, 2026.
 
+**Done and merged on December 30.** Claude connected it to the block and changed three things:
+
+- Doors to the stair halls on all six floors, not only on two. Each floor has a corridor that leads straight through, so nobody runs into a dead end, and hordes can pass.
+- Three mannequins in each sample room.
+- Outfits and fewer zombies: about 24 in each hall, mostly women.
+
+The texts for the walls still wait for Pavel's review. Only the name ШВЕЙНАЯ ФАБРИКА is in use, on maps and on notices in corridors nearby.
+
 The endless block will have several factories. So far they are all the same one. Pavel wants others: a sewing factory (ШВЕЙНАЯ ФАБРИКА), later a bakery.
 
 ## Read first

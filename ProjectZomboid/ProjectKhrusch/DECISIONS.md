@@ -16,6 +16,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 011 | A grid of 64 squares | in use |
 | 012 | The same rules always give the same map | in use |
 | 013 | Big places take whole wings | in use |
+| 043 | Several kinds of factory | in use |
 | 001 | Where the mod's files go | in use |
 | 034 | Generated files stay out of Git | in use |
 | 005 | At most two render workers | in use |
@@ -88,6 +89,13 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Decided:** a hospital, a school or the police take a whole wing over all floors. A factory or a power plant takes a courtyard and its four wings. Everything else takes single floors.
 - **Why:** Pavel wanted factory wings to be nothing but factory.
 - **Rule:** the corridor stays in line with the crossings, so players and hordes can pass on every floor. Corridors that don't lead straight through are called `hallway`, and hordes leave them out.
+
+### 043 Several kinds of factory (Dec 30)
+
+- **Wanted** (Pavel, Dec 30): the same factory in several places is part of the spookiness, but there should be other kinds later.
+- **Decided:** every kind has the same outline, a courtyard with its four wings, and its own function. `WORKS` in `khrusch_block.py` lists them, `SHARES` in `build_map.py` says how often each comes in a district: 0.3 for the factory, 0.3 for the sewing factory.
+- **The sewing factory** (Codex) has six closed halls instead of one that is open to the roof, so each floor can have doors to the stair halls.
+- **At home** it stands 5 to 7 courtyards from the middle, by chance, but not where a wing would lie across a cell border.
 
 ### 001 Where the mod's files go (Dec 20 to 23)
 

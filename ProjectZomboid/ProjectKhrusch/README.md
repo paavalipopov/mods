@@ -15,6 +15,8 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 - Flats with stories: most are lived in, some poor (mattresses, boxes), empty (only the fittings) or abandoned (what was left behind, junk, darker grime). Some wings are poor on every floor, and some single floors are poor.
 - One wing floor in six isn't ordinary flats, so there is about one such floor to a wing: some wings have none, some two or three. Half of them are places, the other half is strange or in ruins (`PLACES`, `STRANGE`, `RUINED` and `ALIKE` in `Tools/khrusch_block.py` say how many of each there are).
 - Places:
+  - Factories (ЗАВОД), a courtyard and its four wings each. The one in the middle of the home region has a hall that is open up to the roof, with galleries around it (`Tools/khrusch_factory.py`).
+  - Sewing factories (ШВЕЙНАЯ ФАБРИКА, `Tools/khrusch_sewing.py`): six halls on top of each other with 192 sewing machines in each, all alike, and stores, pattern rooms, sample rooms, a canteen and offices around them. The one at home is five courtyards south of the factory. Mostly women worked there.
   - Whole wings: clinics, schools (with a gym two floors high and an assembly hall) and police stations. A station has the duty room and the passport office on А, detectives and the armoury on Б, a civil defense post on В with its shelter on Г (showers, bunks, filters, food and water), and a prison of two tiers of cells on Д and Е.
   - Markets on two floors: an aisle open to the floor above, with kiosks in it, shops on both sides, and more shops along galleries.
   - Single floors: kindergartens, canteens, libraries, public baths with a laundry, housing offices, clubs, household services, post offices, dormitories.
@@ -93,6 +95,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 | `khrusch_models_01` | what vanilla doesn't have: a drawing board, a typewriter, computer cabinets, a model of the block, a sandbox, a laundry line, a carpet frame, a street lamp | `tile_models.py` |
 | `khrusch_floors_02`, `khrusch_ruins_01`, `khrusch_burnt_01` | grass, soil, asphalt, slabs and ash inside a house; bricked-up doorways, holes in walls, soot over windows; vanilla's furniture after a fire | `tile_ruins.py` |
 | `khrusch_power_01`, `_02` | the machines of the power plant, drawn from 3D models and cut into squares and floors | `tile_power.py` |
+| `khrusch_sewing_01` | a sewing machine on its table, an ironing board | `tile_sewing.py` |
 | `khrusch_dummies_01` | twelve mannequins in everyday clothes, looking north, east, south and west: pictures of vanilla's, taken in the game (`lab/dummies.lua`, `lab/cut_dummies.py`) | `pictures/dummies.png` |
 
 - Outer walls: seams along every floor and between panels, one panel per room (`layout.py` places the vertical seams; rooms over 5 squares get several panels).
@@ -168,7 +171,8 @@ On the map that ends, the block is more than a thousand buildings for the game: 
 
 - `kit.py`: every tile, room type and furniture piece. Restyle here.
 - `khrusch_gen.py`: the templates, flat stories, and `Place`, which moves, mirrors and turns a template.
-- `khrusch_factory.py`: the factory module (draft): a courtyard as a hall open to the roof, its four wings with rooms, galleries and offices. Run it to check the module and draw `Previews/factory_*.png`.
+- `khrusch_factory.py`: the factory module: a courtyard as a hall open to the roof, its four wings with rooms, galleries and offices. Run it to check the module and draw `Previews/factory_*.png`.
+- `khrusch_sewing.py`: the sewing factory, in the same outline. `python Tools/draw_place.py sewing out.png` checks and draws it (`Previews/sewing_floor_*.png`). `WORKS` in `khrusch_block.py` lists all kinds of factory.
 - `khrusch_block.py`: the block: `Block` plans crossings, wings and their names, services, stories, places and spawn points for the whole map; `build_cell` builds what stands in one cell.
 - `khrusch_places.py`: floors and wings that are not flats: which rooms they have, and the ones laid out in their own way (market, gym, assembly hall, cells). `khrusch_rooms.py` furnishes about 130 kinds of room, with the furniture of `kit_places.py`.
 - `khrusch_rich.py`: the floor of better flats.

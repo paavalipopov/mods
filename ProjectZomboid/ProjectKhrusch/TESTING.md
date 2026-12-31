@@ -76,6 +76,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    - the offices: typewriters and lamps stand on their desks, drawing boards in rows, the computer's
      cabinets along the walls, a model of the block in the design bureau;
    - a floor of better flats (СПЕЦЖИЛФОНД): two flats in one, a red runner in the corridor.
+   - the sewing factory (start there, or go five courtyards south from the factory at home): six halls full of
+     sewing machines. Does the game stutter in there? Are the zombies mostly women?
 14. Farms: crops grow and can be picked, in the fields and (at any time of the year) in the
    greenhouses; the greenhouse roof is glass, seen from above too; troughs can be filled, hens live
    in the hutches, and cows, pigs or sheep in the yard. The fences' gates open.
