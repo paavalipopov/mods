@@ -38,7 +38,7 @@ local SUMMON = 45                       -- squares: how far away it begins for t
 local STORE = { 2, 2 }                  -- pieces of 8 x 8 squares: the first store is the next one to the east
 local WOMAN, MAN = "location_shop_mall_01_65", "location_shop_mall_01_68"
 local DATA, KEY = "ProjectKhrusch_Doubles", "khruschDouble"
-local FILE = "ProjectKhrusch_Dead.txt"  -- in Zomboid/Lua, for all worlds: the last one who died in the block
+local FILE = "ProjectKhrusch_Dead.txt"  -- in Zomboid/mod_storage, for all worlds: the last one who died in the block
 
 local looks = {}                        -- every double that stands in the loaded world
 local bodies = {}                       -- of those that lead: number -> { object, where its horde is, ... }
@@ -192,7 +192,7 @@ end
 local LINE = "^(.-);(.-);(.-);(.-);(.-);(.-);(.-)$"    -- type; red, green, blue; the numbers of two textures; hue
 
 local function remember(p)
-    local who, out = p:getDescriptor(), getFileWriter(FILE, true, false)
+    local who, out = p:getDescriptor(), getModStorage():writer(FILE)
     dead = { stamp = getTimestamp(), woman = p:isFemale(), name = who:getForename() .. " " .. who:getSurname(), wear = {} }
     for _, item in ipairs(wornBy(p)) do
         local v = item:getVisual()
@@ -214,7 +214,7 @@ end
 
 local function recall()
     dead = nil
-    local file = getFileReader(FILE, false)
+    local file = getModStorage():reader(FILE)
     if not file then return end
     local lines, line = {}, file:readLine()
     while line do
@@ -231,9 +231,7 @@ end
 local function forget(stamp)
     if not dead or dead.stamp ~= stamp then return end
     dead = nil
-    local out = getFileWriter(FILE, true, false)
-    out:write("")
-    out:close()
+    getModStorage():delete(FILE)
 end
 
 local function mouldOfDead()
