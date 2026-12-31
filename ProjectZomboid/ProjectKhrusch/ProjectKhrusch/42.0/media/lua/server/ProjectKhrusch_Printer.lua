@@ -27,8 +27,8 @@ local HALL = 15                                 -- squares: how wide a stair hal
 local HALF = 9                  -- the most rows of pieces that the game loads on each side of somebody. How many it
                                 -- does depends on the screen, and that can change from one session to the next
 local AHEAD = 1                 -- rows beyond them that have to be there before he goes on
-local WISH = 2                  -- more rows in the direction somebody walks
-local FAR = 6                   -- rows beyond them that are read into memory when there is nothing else to do
+local WISH = 4                  -- more rows in the direction somebody walks
+local FAR = 8                   -- rows all around beyond AHEAD that are done when there is nothing else to do
 local OPENING = 3               -- milliseconds of a frame after which no other new piece is opened
 local BUDGET, HASTE = 4, 12     -- milliseconds of a frame after which no new step begins, for rows of WISH and of AHEAD
 local REST = 1500               -- milliseconds before a piece that was just kept is read again. Right after it was
@@ -112,6 +112,7 @@ local function unpack()
             end
         end
     end
+    all:clear()                         -- the tool that makes rooms goes through all buildings every time
     log("%d rooms in the box, sorted in %d ms", n, now() - started)
 end
 
@@ -387,9 +388,9 @@ local function isDone(px, py)
     return ready[k]
 end
 
--- One step towards a piece of the world, or, with `only`, towards having it in memory. Returns true when there is
--- nothing left to do, false when it has to wait. calm: the game isn't loading. hurry: don't wait for a virus scanner
-local function step(px, py, calm, hurry, only)
+-- One step towards a piece of the world. Returns true when there is nothing left to do, false when it has to wait.
+-- calm: the game isn't loading. hurry: don't wait for a virus scanner
+local function step(px, py, calm, hurry)
     local mx, my = unbuilt(floor(px / PIECES), floor(py / PIECES))
     if mx then
         if not calm then return false end
@@ -401,7 +402,7 @@ local function step(px, py, calm, hurry, only)
     local k = key(sx, sy)
     local data = recall(k)
     if data then
-        if not only then write(px, py, data) end
+        write(px, py, data)
         return true
     end
     if not calm then return false end
@@ -415,8 +416,8 @@ end
 -- ---------------------------------------------------------------------------------------
 -- When
 -- ---------------------------------------------------------------------------------------
-local near, more, far = {}, {}, {}      -- pieces to do: those that have to be there, wishes, and to read into memory
-                                        -- (nil: not planned yet)
+local near, more, far = {}, {}, {}      -- pieces to do: those that have to be there, wishes, and the rest (nil: not
+                                        -- planned yet)
 local maps = {}                 -- player -> { from px, py, everything is loaded }
 
 -- Is this a piece of a courtyard? There is nothing above the ground
@@ -639,12 +640,12 @@ local function keepInside(player)
 end
 
 -- Goes through a list until the time is up. Returns true if nothing on it is left to do
-local function work(list, calm, until_, hurry, only)
+local function work(list, calm, until_, hurry)
     local left = 0
     for i = 1, #list do
         local p = list[i]
-        local result = step(p[1], p[2], calm, hurry, only)
-        while result == nil and now() < until_ do result = step(p[1], p[2], calm, hurry, only) end
+        local result = step(p[1], p[2], calm, hurry)
+        while result == nil and now() < until_ do result = step(p[1], p[2], calm, hurry) end
         if result then p.done = true else left = left + 1 end
         if now() >= until_ then
             left = left + 1
@@ -682,7 +683,7 @@ local function tick()
         reach()
     end
     if #near == 0 and #more == 0 then
-        if beat % 4 ~= 0 then return end
+        if beat % 2 ~= 0 then return end
         if not far then planFar() end
         if #far == 0 then return end
     end
@@ -693,7 +694,7 @@ local function tick()
     elseif #more > 0 then
         more = work(more, calm, started + BUDGET)
     elseif calm then
-        far = work(far, calm, started + 1, false, true)
+        far = work(far, calm, started + 1)
     end
     count("tick", started)
 end
