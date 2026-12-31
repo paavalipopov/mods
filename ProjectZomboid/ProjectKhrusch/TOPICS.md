@@ -54,7 +54,7 @@ It is nearly silent: zombies, doors, a siren. The mod can have sounds of its own
 
 ## 7. How does the strangeness grow?
 
-There are about twenty kinds of strange floors and effects now, and chance deals them out. They come more often with time and distance, but in no order.
+There are about twenty kinds of strange floors and effects now. They come more often with time and distance, on a curve since December 31, and some creep in step by step (`DECISIONS.md`, 063 and 064). But chance decides which ones, in no order.
 
 - Should there be an order: first signs, then strange floors, then something worse? What is the last step?
 - What should a player see only once?

@@ -34,7 +34,10 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 008 | Saves and the regular pause | replaced by 036 |
 | **Edges** | | |
 | 035 | The building never ends | in use |
-| 042 | The block gets stranger by chance, once for each place | in use |
+| 042 | The block gets stranger by chance, once for each place | in use, with the chances of 063 |
+| 063 | Strangeness grows like the number of zombies | in use |
+| 064 | Strange things creep in where somebody has been | in use |
+| 065 | Where people live, it stays calm | in use |
 | 058 | The printer and the game never read at the same time | in use in 035 |
 | 009 | Opposite stair halls are connected | in use without 035 |
 | 006 | What happens at the edges | replaced by 035 |
@@ -45,6 +48,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 027 | Hordes limit their own size | in use |
 | 059 | A mannequin in your clothes leads a horde | in use |
 | 061 | The strangest places have mannequins instead of zombies | in use |
+| 066 | Hordes try several gates before they break one | in use |
 | **Stairs, doors, light, weather** | | |
 | 022 | Stairs that go in circles | in use |
 | 023 | Falls that go in circles | in use |
@@ -53,15 +57,16 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 018 | A script lights the red lamps | in use |
 | 007 | Two warm lamps on the boiler deck | in use |
 | 056 | Red lamps give strange places away | in use |
-| 057 | Hot and cold floors | in use |
+| 057 | Hot and cold floors | in use, where 064 puts them |
 | 019 | A script holds the fog | in use |
+| 067 | The yards are deadly | in use |
 | **Look and words** | | |
 | 020 | Our own tiles | in use |
 | 021 | Dummies are flat pictures | in use |
 | 040 | Mannequins that move are still tiles | in use |
 | 047 | Mannequins shatter into plaster, and can darken one's sight | in use |
 | 060 | Mannequins stand beside you all at once | in use |
-| 062 | Ice and steam show what a floor is like | in use in 035 |
+| 062 | Ice and steam show what a floor is like | in use, where 064 puts them |
 | 003 | The layout of the power plant | in use |
 | 031 | How the plant's machines are drawn | in use |
 | 037 | Steel, concrete and less dirt | in use |
@@ -70,7 +75,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 045 | Places have their names outside, by the gates | in use in 035 |
 | 046 | Windows that are only painted | in use |
 | 029 | Official texts know nothing of strange floors | in use |
-| 030 | No more systems than needed | in use |
+| 030 | No more systems than needed | in use, but for the yards (067) |
 | 048 | Two strange floors in place of the one with all the doors | in use |
 | 050 | A floor full of rats | in use |
 | 051 | Plaster that grows | in use |
@@ -212,6 +217,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Why:** the game reads the skeleton and the movements of an animal when the first one of its kind is made. That takes 0.3 to 0.7 s each on the laptop, the next one of that kind 1 to 5 ms. A ewe, a ram and a lamb in one yard come to a second and a half.
 - **Decided:** `ProjectKhrusch_Herds.lua` makes one of each of our 14 kinds behind the loading screen and takes it away again.
 - **Costs:** loading takes 9 s longer on the laptop the first time after Windows has started, and 1 s after that.
+- **The same with zombies that crawl:** when the first one moves, the game reads some 125 small files, for up to a second. So one of them moves behind the loading screen too (0.15 s on the laptop).
 
 ### 036 The game keeps saving its list of rooms (Dec 30)
 
@@ -319,6 +325,42 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **At home** strange parts of the box show an ordinary stand-in, unless a new character starts in one of them.
 - **Instead of:** changing floors that somebody has seen (006), or lists that are worked out again each time, which would change places when the chance does.
 
+### 063 Strangeness grows like the number of zombies (Dec 31)
+
+- **Wanted** (Pavel, Dec 31): it grew too slowly. It should follow a curve like the one for zombies in the sandbox: 40 to 60 strange places at home on the first day, clearly more by day 28, and two thirds of all after two months.
+- **Decided:** the share of strange places goes up in a straight line, from 12 percent on the first day to 67 percent on day 60. All three numbers are sandbox options. Every place has a number of its own. It turns strange when the share gets past that number, and it gets stranger the farther the share goes on.
+- **Farther out** there are more, half a percentage point for every courtyard from the factory, at most 85 percent.
+- **Clinics, shops and the like** can turn strange now as well, but ordinary places do so 2.2 times as soon. 15 percent of the ordinary ones never do.
+
+| Strange places | Day 1 | Day 28 | Day 60 |
+|---|---|---|---|
+| at home, of 484 | 59 | 181 | 325 |
+| in the 7 × 7 around the factory | 6 | 19 | 33 |
+| 15 courtyards from the factory | 24 % | 49 % | 79 % |
+| 80 courtyards from the factory | 56 % | 81 % | 85 % |
+| at home with the old chances (042) | 29 | 54 | |
+
+- **Found:** beyond home, strange places stood in lines, one every 11 courtyards. No clinic, shop or the like could stand at the rim of a district of 11 × 11, so all ordinary parts were there, and only those could turn strange: 57 to 78 percent of the rim, 5 to 7 percent of the inside. Now half of the kinds can stand anywhere but in the last row and column, and the others anywhere but in the first. Two of a kind still never touch.
+
+### 064 Strange things creep in where somebody has been (Dec 31)
+
+- **Wanted** (Pavel, Dec 31): places that he has already seen should get stranger too.
+- **Decided:** a part of the block keeps its rooms, its furniture and its things (042), but things creep into ten of its corridors, one after the other, the stranger it gets. Which ones, and in which order, is up to chance: cold and heat two each, plaster three, mannequins two, marks on the floor one. Each of them gets worse step by step:
+  - Cold: rime along the foot of the wall and a frozen puddle, then all the ice of 062. Only then the player feels it.
+  - Heat: streaks of water, then peeling paint and pipes with steam.
+  - Plaster (051): patches, then a crust halfway up the wall, then all over the wall and the floor, with hands in it.
+  - Mannequins: one, then up to four. Those that stand there already wake up as well (040).
+- **One rule:** nothing changes while somebody can see it.
+- **How:** `ProjectKhrusch_Creep.lua` looks at four pieces of 8 × 8 squares in every frame and compares what they have on with what they should have. All of it follows from the place, so the same steps backwards take it off again.
+- **Tested:** all five kinds in corridors to the east and to the south, up step by step and down again: nothing was left. The same after saving and loading. It takes 0.16 ms a frame, and 3 ms in a frame that changes something.
+
+### 065 Where people live, it stays calm (Dec 31)
+
+- **Wanted** (Pavel, Dec 31): who spends time in a place, or guards it, should keep the strangeness away from there.
+- **Decided:** time in the stair hall and the wings of a part makes it calm, completely after 36 hours of the world, and the eight parts around it half as much. Breaking a mannequin there helps too, a double more. When nobody lives there any more, it fades within two weeks. The part where a new character starts is calm.
+- **Not in the yard,** because Pavel wants yards to be dangerous (067).
+- **How one can tell:** the red lamps stop flickering, ice and plaster go away, mannequins too. There is no number, except in the test window.
+
 ### 009 Opposite stair halls are connected (Dec 30)
 
 - **Decided:** on the upper floors, whoever steps onto the outer end of a stair hall at the edge stands in the opposite one, on the same floor. On the ground floor it's a choice in the right-click menu. Single player only.
@@ -381,6 +423,15 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **How one can tell:** it is silent, nobody walks there, and the lamps go out more often and for longer.
 - **A sandbox option** turns the deadly touch into tier 3.
 
+### 066 Hordes try several gates before they break one (Dec 31)
+
+- **Before:** a horde broke every shut gate on its way.
+- **Wanted:** it should take an open way around (`KHRUSCH_SURVIVAL.md`), but not always. Pavel, Dec 31: it may try a couple of gates, and with each one it gets likelier that it breaks the next. A sound can make it break one, and when it chases somebody it doesn't look for other ways.
+- **Decided:** the chance is 15 percent at the first gate and 20 more with each one that it leaves. When it goes to a sound, or when a double leads it, it starts at 60. At a gate that it leaves, its followers hit it for ten seconds, so one hears them. Once it has broken into a corridor, it goes all the way through.
+- **In a model** with five hordes for 20 days: 1,477 broken gates instead of 1,957, and 60 visits to the player's part of the block instead of 72.
+- **Speed:** to find its way, a horde searched all crossings around the player, up to 0.18 seconds in one frame. Now it looks towards its goal first and takes the way that it finds. Everything that hordes do takes 8 ms at most in one frame.
+- **Also fixed:** followers could appear behind a shut gate, where they never reached their leader.
+
 ## Stairs, doors, light, weather
 
 ### 022 Stairs that go in circles (Dec 24)
@@ -432,7 +483,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 ### 057 Hot and cold floors (Dec 31)
 
 - **Wanted** (Pavel, Dec 30): extreme temperatures as another effect of strangeness.
-- **Decided:** in 15, 30 or 50 percent of the parts with strange floors (by the three steps of 042), one floor of one wing is hot or freezing. The player says so once when he comes in. Since 062 he also sees it.
+- **Decided:** in 15, 30 or 50 percent of the parts with strange floors (by the three steps of 042; since 064 it creeps in), one floor of one wing is hot or freezing. The player says so once when he comes in. Since 062 he also sees it.
 - **Hot:** a heat source of 60 degrees makes 53 degrees in its room, and nothing in the next one. So the script moves one along with the player.
 - **Cold:** a heat source can't cool, and the game keeps every room at 22 degrees as long as there is power, whatever the weather is. So the script lowers the temperature of the player's body instead (`CharacterStat.TEMPERATURE`; the game takes over what one sets there), the less the better he is dressed. After a minute somebody naked has 33.5 degrees, in a T-shirt 35, in warm clothes 36, and in winter clothes nothing happens.
 - **Instead of:** switching the power off while he is on such a floor. That works too, but then it is off in the whole world.
@@ -441,6 +492,25 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 - **Decided:** `ProjectKhrusch_Weather.lua` keeps the fog and stops rain, snow and storms, in this world only.
 - **Why:** weather isn't part of the map files.
+
+### 067 The yards are deadly (Dec 31)
+
+- **Wanted** (Pavel, Dec 31): yards should be dangerous, "maybe even kinda deadly", so that nobody crosses them on an ordinary trip. He chose fog, and wanted more than poison: burns, illness, broken bones, being moved, something that hunts, and worse sight. This replaces "no monsters in the courtyards" in 030.
+- **Decided:** the fog in ordinary yards is thicker than elsewhere, and yellow-green.
+
+| What the fog does | What helps |
+|---|---|
+| It burns bare skin, one part of the body every three seconds, worse each time | clothes, gloves, something on the head. They wear down a little, but get no holes (Pavel) |
+| It makes him cough, then sick, then feverish, and in the end it kills him. He sees less and less | a gas mask with a filter, which lasts about eight minutes. It narrows the view |
+| Whoever comes out of the middle finds himself back in it, three times out of four, then less often | staying within six squares of a wall |
+| A mannequin hunts him, faster than he walks. Its touch breaks a bone and leaves him in the middle | looking at it, running, a blunt weapon |
+
+- **How deadly:** somebody in a T-shirt who stands in the middle is sick after 20 seconds, has a fever after 30 and is dead after 100. To walk straight across takes 25.
+- **How one learns it:** he says so himself, the second time that the fog takes him back: "I should stay close to the walls." The mannequin whispers.
+- **Clean air:** on farms, or nobody could keep animals, on the roof, and where a factory, a power plant or the like takes the place of a yard.
+- **Not the neck:** a burn there costs 3.5 of 100 health a second, on an arm 0.3. With it he was dead after 49 seconds, before anything else could happen.
+- **Instead of:** crowds of 20 or 30 zombies in the fog. They would cost more time in every frame than all the rest.
+- **A sandbox option** turns it off.
 
 ## Look and words
 

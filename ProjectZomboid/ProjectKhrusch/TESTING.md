@@ -51,7 +51,15 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
 7. Courtyards: every wing has a passage to the ones on either side of it, through doors you can see
    through. Most have a playground, laundry lines, benches, trees or beds; about one in six is nearly
    empty. Barred windows can't be broken or climbed through.
-   Note whether the game grows trees or grass there.
+   They are deadly: the fog is yellow-green, and
+   - bare skin burns, and a burn needs a bandage. In full clothes nothing burns;
+   - you cough, get sick, see less and less, and die within two minutes if you stay. With a gas mask and a
+     filter you breathe freely, but you see less to the sides;
+   - when you walk out of the middle, you are often back in it. Close to a wall that never happens;
+   - after 12 seconds a mannequin comes for you. It stands still while you look at it, and in the fog you
+     only see seven squares far. Its touch breaks a bone and leaves you in the middle.
+   Is it too deadly, or not enough? Can one learn how it works without being told? On farms and on the roof
+   the air is clean. The box "Yards are harmless" in the test window turns it off.
 8. Flats: poor ones (mattresses, boxes), empty ones (fittings only) and abandoned ones
    (junk, darker grime), and whole poor wings or floors. Baths, showers and basins give water.
 9. Zombies: up to about 10 per corridor, a few per stair hall, some flats empty; densities are at
@@ -96,11 +104,17 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
 17. Hordes: the sandbox page "Khrusch" has three options for them. In a `-debug` game,
    `ProjectKhruschHorde(x, y, z, 15)` in the Lua console brings one to the corridor nearest to a
    square; `console.txt` says what it does ("ProjectKhrusch: horde ..."). Do its zombies walk
-   together, break down a shut gate (in two or three minutes), take the stairs, come after you, lose
-   you and walk on? Do they leave the doors of flats alone that they only pass? Does a
+   together, take the stairs, come after you, lose you and walk on? At a shut gate they mostly hit it for
+   ten seconds and go somewhere else; the more gates they have left, the likelier they break one (in two or
+   three minutes). Behind your own gate, can you tell what they are doing? When they chase you, they
+   always break it. Do they leave the doors of flats alone that they only pass? Does a
    big one lose its slow ones? One of 10 should forget you after 18 seconds, one of 60 after 90.
 18. Strange and ruined floors: few near the factory at home, more with time and distance. Start in one of
    the entries "Strange: ..." and "Ruined: ...", which take you to any floor of that kind.
+   - Things creep in: ice, heat, plaster, mannequins or marks in corridors that were ordinary before, worse
+     from week to week, but never while you look. The test window has a button for each, for ten days more
+     ("10 days later"), and for making the place calmer or stranger. Where you live for a day or two, all of
+     that goes away, next door a bit less. Does the block get strange too fast, or too slowly?
    - Is it dark enough to be uneasy, but not too dark to walk? The burnt floor has red lamps only.
    - The mannequins: look at one, look away for a few seconds and look back. Some turn to you, and here some
      come closer, but you should never see one move. If you don't turn around, it stands four squares behind you,
@@ -116,9 +130,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    - The laid table: the whole floor is one hall with a table for forty. The candles burn, and one plate is empty.
    - The red lamps: in a part with strange floors, and beside one, a few of them flicker every few minutes, and in the
      strangest parts they go out for up to 20 seconds. The test window has buttons for both. Is it too much?
-   - Hot and cold floors: in some parts with strange floors, one floor of a wing. You say so when you come in, and after a
-     minute you feel it. Undress or dress up, or leave. There is ice on the floor and rime on the walls, or peeling
-     paint and pipes with steam. The test window makes the floor you are on hot or cold, and back.
+   - Hot and cold floors: you say so when you come in, and after a minute you feel it. Undress or dress up, or
+     leave. There is ice on the floor and rime on the walls, or peeling paint and pipes with steam.
    - The strangest places, far from home: no zombies, only mannequins, nearly all of them awake. A touch kills. The test
      window takes you to one ("Strangest of all: no zombies"). Can one get through at all?
    - Marks on the floor of ordinary corridors (a hopscotch, footprints that end, a letter): they are rare, and more
@@ -178,7 +191,7 @@ On Build 42.23.0 all four landings were stable after 3.5 seconds. A separate pat
    world: it is there too. "My double and its horde" brings it near you. As long as its zombies are around, nothing
    hurts it. Then break it with something blunt: is everything back that you had? Whoever dies of anything else in the
    block comes back like that as well, in his clothes and with his passport.
-23. Worlds of version 0.5 can be played on in 0.6, those of 0.4 and older can't.
+23. Version 0.7 needs a new world. In an older one the mod says so and prints nothing.
 24. The test window at the top left opens when the mouse is on its title. Each click on a kind of place goes
    to the next one of that kind; the game stands still for some seconds meanwhile. The boxes stay as they
    are after loading. The sandbox option Test window takes it away.

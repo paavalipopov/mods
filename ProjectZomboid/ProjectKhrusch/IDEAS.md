@@ -4,7 +4,7 @@
 
 A well-defended home should usually be safe. A player who opens a gate too soon can still expose a whole floor, lose access to supplies and have to regroup elsewhere. Give residents a warning, a way out and a chance to reclaim what they built.
 
-- Investigate how travelling hordes choose gates, remember sounds and arrive at different times. Compare quiet transit with an active pursuit before adding more threats.
+- Investigate how travelling hordes choose gates, remember sounds and arrive at different times. Compare quiet transit with an active pursuit before adding more threats. (Gates: built on December 31, with a rule by Pavel, `DECISIONS.md`, 066.)
 - Build on existing mannequins, doubles and the progression of anomalies with world age and distance. Preserve uncertainty about what moves when the player looks away.
 - Explore defensible landings, remote warning bells, district power, water treatment and freight lifts beside refuse chutes. Give well-stocked survivors reasons to travel without forcing repetitive upkeep.
 
@@ -29,6 +29,7 @@ Pavel wants them to grow with strangeness and time, and to be at least as danger
 | Stranger | 1 in 4 | tier 2: sickness or a broken bone as well |
 | Very strange | half | tier 3: moved far away as well, at once |
 | Strangest, no zombies | nearly all | tier 4: you die, and a mannequin in your clothes leads a horde |
+| The fog in a yard | one that hunts you | a broken bone, and you are back in the middle of the yard (`DECISIONS.md`, 067) |
 
 - **Sleeping and awake** ones have the same standard pose. A sleeping one never turns, an awake one faces you every time you look back. That is the only thing that gives it away.
 - **How many are awake** depends on how strange the place is, and on how many doubles walk: each makes half as many again awake.
@@ -67,7 +68,7 @@ The skin works (42.23): about a second after `createZombie`, `getHumanVisual():s
 
 The same factory stands in several places of the endless block, which is part of the spookiness. There is a sewing factory (ШВЕЙНАЯ ФАБРИКА) too, since December 30. Later a bakery (ХЛЕБОЗАВОД) and a swimming pool (БАССЕЙН). Then the first one could stay the only one of its kind.
 
-The pool is there. The bakery has grown into a food plant (Pavel, December 31), on the branch `food-complex`.
+The pool is there. The bakery has grown into a food plant (Pavel, December 31), and that is in the block since version 0.7.
 
 ## Project Vision
 A Project Zomboid map mod featuring a self-contained industrial apartment complex with unique environmental challenges, resource scarcity mechanics, and floor-based survival progression.
