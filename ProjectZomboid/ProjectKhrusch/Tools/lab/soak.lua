@@ -5,7 +5,7 @@ LAB.guard = nil
 local S, p, Plan = ProjectKhruschPrinter, getPlayer(), ProjectKhruschPlan
 local Z, SPEED, FAR, SLOW = LAB.z or 3, LAB.speed or 4.5, LAB.squares or 3000, 250
 p:getModData().KhruschTest = { god = true, unseen = true }
-local mx, my = math.floor(p:getX() / 64) * 64 + (LAB.off or 60) * 64, math.floor(p:getY() / 64) * 64
+local mx, my = math.floor(p:getX() / 64) * 64 + (LAB.east or 60) * 64, math.floor(p:getY() / 64) * 64
 local x, y = mx + 7.9, my + 30
 local function beside(v) v = v % 64 return v > 3.5 and v < 11 and 2.2 or 0 end
 local t00 = getTimestampMs()
