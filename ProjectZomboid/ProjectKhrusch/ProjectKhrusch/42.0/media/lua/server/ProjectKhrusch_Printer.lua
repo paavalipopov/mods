@@ -240,11 +240,12 @@ local function reach()
     count("reach", started)
 end
 
--- The clothes of zombies go by zones, and animals live in zones too. The map files have them for the box only
+-- The clothes of zombies go by zones. The map files have them for the box only. Those of the type "Ranch" are for animals,
+-- which ProjectKhrusch_Herds.lua brings
 local function mark(mx, my)
     local bx, by = Plan.brick(mx, my)
     for _, zone in ipairs(Box.zones[by * Box.n + bx] or {}) do
-        local x, y, z, there = mx * M + zone[3], my * M + zone[4], zone[5], false
+        local x, y, z, there = mx * M + zone[3], my * M + zone[4], zone[5], zone[2] == "Ranch"
         local found = grid:getZonesAt(x + 1, y + 1, z)          -- from an earlier session
         for i = 0, (found and found:size() or 0) - 1 do there = there or found:get(i):getName() == zone[1] end
         if not there then getWorld():registerZone(zone[1], zone[2], x, y, z, zone[6], zone[7]) end
