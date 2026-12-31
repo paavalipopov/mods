@@ -65,3 +65,23 @@ option ProjectKhrusch.LockedWings
     page = ProjectKhrusch,
     translation = ProjectKhrusch_LockedWings,
 }
+
+option ProjectKhrusch.BarredWings
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 12,
+
+    page = ProjectKhrusch,
+    translation = ProjectKhrusch_BarredWings,
+}
+
+option ProjectKhrusch.TestWindow
+{
+    type = boolean,
+    default = true,
+
+    page = ProjectKhrusch,
+    translation = ProjectKhrusch_TestWindow,
+}

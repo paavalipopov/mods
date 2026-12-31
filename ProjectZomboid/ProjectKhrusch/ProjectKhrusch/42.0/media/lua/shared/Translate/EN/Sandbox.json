@@ -11,5 +11,9 @@
     "Sandbox_ProjectKhrusch_LockedFlats": "Locked flats (percent)",
     "Sandbox_ProjectKhrusch_LockedFlats_tooltip": "How many of the flats are locked. Zombies nearby may have the key, and its label says which flat it opens. A change counts for places nobody has been to yet.",
     "Sandbox_ProjectKhrusch_LockedWings": "Locked wings (percent)",
-    "Sandbox_ProjectKhrusch_LockedWings_tooltip": "How many corridors have locked gates at both ends. One key opens both, and zombies nearby may have it. A change counts for places nobody has been to yet."
+    "Sandbox_ProjectKhrusch_LockedWings_tooltip": "How many corridors have locked gates at both ends. One key opens both, and zombies nearby may have it. A change counts for places nobody has been to yet.",
+    "Sandbox_ProjectKhrusch_BarredWings": "Barred wings (percent)",
+    "Sandbox_ProjectKhrusch_BarredWings_tooltip": "How many corridors have a steel bar across one of their gates. It opens from the side with the bar only. A change counts for places nobody has been to yet.",
+    "Sandbox_ProjectKhrusch_TestWindow": "Test window",
+    "Sandbox_ProjectKhrusch_TestWindow_tooltip": "A small window with every kind of place in the block, to jump there, and with God mode and invisibility. It is there as long as the mod is being made."
 }

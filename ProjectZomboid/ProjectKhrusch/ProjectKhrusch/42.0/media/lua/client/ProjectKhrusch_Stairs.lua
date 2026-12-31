@@ -33,6 +33,7 @@ local CHANCE = 20                       -- percent of the tries that lead out; a
 local remarks = {}                      -- player number -> what he will say when he stands on a floor
 
 local function chance()
+    if ProjectKhruschTicked and ProjectKhruschTicked("stairs") then return 100 end      -- the test window
     local page = SandboxVars and SandboxVars.ProjectKhrusch
     return page and tonumber(page.OpenStairs) or CHANCE
 end
