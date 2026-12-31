@@ -17,7 +17,7 @@ New in it: a style pass over every kind of place (counters across from the door,
 
 `IDEAS.md` has the design. They turn, come closer and shatter, and a touch has three tiers. The biggest step left: when a mannequin kills you, one in your clothes leads a horde, at most three of them at a time. `TASK_MANNEQUINS.md`, step 4, says what was tried and what is still to solve.
 
-Another job for a second developer: `TASK_BAKERY.md` (a third kind of factory, doesn't need the game).
+Jobs for a second developer that don't need the game: `TASK_BAKERY.md` (a third kind of factory) and `TASK_FROST.md` (frost and steam for cold and hot floors). `TOPICS.md` has open design questions that Pavel wants to talk over.
 
 ## 4. The map without the endless block
 

@@ -1,0 +1,68 @@
+# Topics to talk over
+
+Questions that need ideas more than code. Last changed: December 31, 2026.
+
+**How to use it:** Pavel picks a topic and talks it over with Codex or Claude. To begin, tell it:
+
+> Read `TOPICS.md` and `IDEAS.md`, and `DECISIONS.md` 029, 030 and 035. Then talk with me about topic 1. Ask one question at a time. Give me two or three options each time, and say what speaks against each. Don't write code. At the end, write what I decided into `IDEAS.md`, under a heading with today's date.
+
+**What is settled already:** people lived here more or less all right until a short while ago. Official texts know nothing of anything strange (029). No more systems than needed (030). The block never ends, and it gets stranger with time and with distance from the factory at home (035, 042).
+
+## 1. Why go on?
+
+So far nothing pulls a player through the block but hunger. What does somebody hope for in a building that never ends? A way out that may not exist, a voice on the radio, a flat he is looking for, a map he fills in?
+
+- Is there an end, or only the hope of one?
+- What does he find on day 1, day 10 and day 100 that makes him go farther?
+- Can it work without quests and without a new window on the screen?
+
+## 2. Living here for months
+
+Water and power fail after some weeks, as in the game. There are no lakes, no woods and hardly any soil: only farms in some courtyards. The first design in `IDEAS.md` had a flooded lowest floor with fish and a burning top floor, where water and power could be switched on again.
+
+- What does a player eat, drink and burn in the second month?
+- Does the flooded floor still fit? Maybe as one kind of place instead of a floor everywhere?
+- What makes him settle, and what makes him move on?
+
+## 3. What is each big building for?
+
+The factory, the sewing factory, the power plant, the swimming pool, farms, clinics, schools and police stations all look different. But hardly any of them gives a player something that he can't find elsewhere.
+
+- One reason to go to each of them, and one danger that belongs only there.
+- Can a power plant be started again? What would that change, and for how far around it?
+
+## 4. What makes one floor different from the next?
+
+Of the six floors only the ground floor and the roof are special. The first design had cold below and heat above. Going up or down is hardly ever a decision now.
+
+- Should danger, loot, light or sound change from А to Е?
+- Or should a floor's letter mean nothing, because that is what makes the block eerie?
+
+## 5. What happened to the people?
+
+Flats are normal, poor, empty or abandoned. Hardly any tells a story. Twenty small scenes, told by objects alone, would make people look into every flat: what stood on the table, who was waiting for whom, what somebody tried at the end.
+
+- Which scenes are sad, which are funny, which are only odd?
+- Which of them should exist once in the whole block?
+
+## 6. What does the block sound like?
+
+It is nearly silent: zombies, doors, a siren. The mod can have sounds of its own.
+
+- Which sounds tell the truth (a horde two floors up, a strange floor nearby), and which only make uneasy (pipes, a radio behind a wall, steps overhead)?
+- How often, so that nobody stops listening?
+
+## 7. How does the strangeness grow?
+
+There are about twenty kinds of strange floors and effects now, and chance deals them out. They come more often with time and distance, but in no order.
+
+- Should there be an order: first signs, then strange floors, then something worse? What is the last step?
+- What should a player see only once?
+- When is it too much?
+
+## 8. How does one find the way?
+
+Stair halls have names (ХРУШ 374), and signs in the corridors point to the next ones.
+
+- What helps somebody who is lost: chalk marks of his own, a plan of the neighbourhood on a wall, a notebook?
+- May strange places lie about names and directions?
