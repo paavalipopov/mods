@@ -40,7 +40,7 @@ Tilesets 54, `khrusch_steam_01`, for the steam, and 55, `khrusch_steam_02`, for 
 
 ## Done when
 
-`python Tools/build_tiles.py` runs, and there is one picture in `Previews/` with all of them on a piece of our corridor wall and floor (`Previews/tiles_*.png` show how).
+`python Tools/build_tiles.py` runs, and there is one picture, `Previews/frost_and_steam.png`, with all of them on a piece of our corridor wall and floor. `Previews/custom_tiles.png`, which that script draws too, shows them alone.
 
 ## Results
 
