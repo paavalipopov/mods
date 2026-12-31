@@ -169,7 +169,11 @@ function ISKhruschTest:createChildren()
     y = self:row(y + self.ticks:getHeight() + PAD, { "Back", "Gear" })
     y = self:row(y, { "Lamps", "Zombies" })
     y = self:row(y, { "Flicker", "Outage" })
-    y = self:row(y, { "Hot", "Cold" })
+    y = self:row(y, { "Cold", "Hot", "Plaster" })
+    y = self:row(y, { "Figures", "Marks" })
+    y = self:row(y, { "Later", "Calmer", "Stranger" })
+    self.about = y
+    y = y + LINE + PAD
     y = self:row(y, { "Curse1", "Curse2", "Curse3", "Curse4" })
     y = self:row(y, { "Double" })
     self.list = ISScrollingListBox:new(PAD, y, self.width - 2 * PAD, self.height - y - PAD - self:resizeWidgetHeight())
@@ -226,8 +230,22 @@ function ISKhruschTest:onLamps() lampsOn(getSpecificPlayer(0)) end
 function ISKhruschTest:onZombies() noZombies(getSpecificPlayer(0)) end
 function ISKhruschTest:onFlicker() ProjectKhruschFlicker(false) end
 function ISKhruschTest:onOutage() ProjectKhruschFlicker(true) end
-function ISKhruschTest:onHot() ProjectKhruschAir("hot") end
-function ISKhruschTest:onCold() ProjectKhruschAir("cold") end
+-- Something strange on this floor, and how strange this part of the block is
+for button, what in pairs({ Cold = "cold", Hot = "hot", Plaster = "plaster", Figures = "figures", Marks = "marks" }) do
+    ISKhruschTest["on" .. button] = function() ProjectKhruschForce(what) end
+end
+local function here()
+    local player = getSpecificPlayer(0)
+    return math.floor(player:getX() / 64), math.floor(player:getY() / 64)
+end
+local function turn(how)
+    if not ProjectKhruschPlan then return end
+    how()
+    ProjectKhruschCreepNow()
+end
+function ISKhruschTest:onLater() turn(function() ProjectKhruschPlan.later(240) end) end
+function ISKhruschTest:onCalmer() turn(function() local mx, my = here() ProjectKhruschPlan.live(mx, my, 0.5) end) end
+function ISKhruschTest:onStranger() turn(function() ProjectKhruschPlan.stir(here()) end) end
 function ISKhruschTest:onCurse1() ProjectKhruschMannequins.touch(getSpecificPlayer(0), 1) end
 function ISKhruschTest:onCurse2() ProjectKhruschMannequins.touch(getSpecificPlayer(0), 2) end
 function ISKhruschTest:onCurse3() ProjectKhruschMannequins.touch(getSpecificPlayer(0), 3) end
@@ -261,6 +279,12 @@ end
 
 function ISKhruschTest:render()
     ISCollapsableWindow.render(self)
+    if ProjectKhruschPlan and not self.isCollapsed and not getSpecificPlayer(0):isDead() then
+        local mx, my = here()
+        self:drawText(getText("IGUI_KhruschTest_About", 1 + math.floor(ProjectKhruschPlan.hours() / 24),
+            math.floor(100 * ProjectKhruschPlan.strangeness(mx, my)), math.floor(100 * ProjectKhruschPlan.calm(mx, my))),
+            PAD, self.about, 1, 1, 1, 1, FONT)
+    end
     if self.goal then
         local core, text = getCore(), getText("IGUI_KhruschTest_Wait")
         self:drawTextCentre(text, core:getScreenWidth() / 2 - self:getAbsoluteX(), core:getScreenHeight() / 3 - self:getAbsoluteY(),
@@ -306,7 +330,7 @@ local function open()
     for _, start in ipairs(ProjectKhruschBox and ProjectKhruschBox.starts or {}) do
         w = math.max(w, getTextManager():MeasureStringX(FONT, start.name .. ", 88 of 88") + 48)
     end
-    window = ISKhruschTest:new(90, 12, w, math.min(660, getCore():getScreenHeight() - 24))
+    window = ISKhruschTest:new(90, 12, w, math.min(740, getCore():getScreenHeight() - 24))
     window:initialise()
     window:addToUIManager()
     window:setTitle(getText("IGUI_KhruschTest_Title"))
