@@ -174,6 +174,18 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Of the 484 parts,** 95 are strange (042). Special places come 1.5 to 6 times in a district of 11 × 11.
 - **Rule:** the number of courtyards must be odd, and half of it (rounded down) must not leave 2 when divided by 4. Otherwise the factory's wings lie across a cell border, and the build stops. 21 fails, 19, 23 and 27 work.
 - **The rooms have to stay the same** while somebody plays in a world: they are made anew from the map files each time it loads. `build_map.py` writes a number for them into `ProjectKhrusch_Layout.lua`. A world with another number shows a message, and nothing is printed in it.
+- **Looked at again** (Dec 31): could it be smaller? Pavel decided to keep it at 22 × 22, and the home region as well.
+
+| Parts | First one seen again, on random walks beyond home | Seen again among 120 |
+|---|---|---|
+| 22 × 22 | after about 28 | 16 to 20 |
+| 18 × 18 | about 24 | 22 to 27 |
+| 14 × 14 | about 20 | 32 to 37 |
+| 10 × 10 | about 13 | 50 to 55 |
+
+- **What a smaller one would save** is little: the first start takes about 100 s on the laptop, and 12 of them go into the rooms of the parts (`BuildingRoomsEditor.load`), so 14 × 14 would save about 7.
+- **The home region** could be smaller without fewer parts, for example 7 × 7. Every world would be different sooner, but the in-game map can only show the home region.
+- **How random it is:** the parts are fixed, their order isn't. On 66 × 66 places beyond home, two worlds had the same part at 0.2 percent of them, and no pattern came back after 11 or 22 parts.
 
 ### 017 Loot lists cut into parts (Dec 24)
 
