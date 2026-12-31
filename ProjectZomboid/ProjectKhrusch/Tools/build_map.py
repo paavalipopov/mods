@@ -26,6 +26,7 @@ import khrusch_block as KB
 import khrusch_places as P
 import khrusch_power as Power
 import kit
+import lotfile
 import lotgen
 import start_map
 import tile_signs
@@ -202,9 +203,21 @@ def write_parts(plan):
              f"column = {plan.hall(middle, middle)[1]} }},",
              "    titles = { %s }," % ", ".join(f"{name} = {at}" for name, at in titles.items()),
              "    zones = {", *(f"        [{k}] = {{ {', '.join(z)} }}," for k, z in sorted(zones.items())), "    },",
+             f"    version = {rooms_number()},",
              "}", ""]
     write_text(os.path.join(os.path.dirname(os.path.dirname(TRANSLATIONS)), "ProjectKhrusch_Layout.lua"),
                "\n".join(lines))
+
+
+def rooms_number():
+    """A number that changes with any room of the map. The block that never ends makes its rooms from the map files
+    each time a world is loaded, so they have to be the same as when the world began."""
+    number = 0
+    for name in sorted(name for name in os.listdir(MAP_DIR) if name.endswith(".lotheader")):
+        with open(os.path.join(MAP_DIR, name), "rb") as f:
+            rooms = lotfile.read_header(f.read()).rooms
+        number = zlib.crc32(repr([(r.name, r.level, r.rects) for r in rooms]).encode(), number)
+    return number
 
 
 def write_layout(plan):

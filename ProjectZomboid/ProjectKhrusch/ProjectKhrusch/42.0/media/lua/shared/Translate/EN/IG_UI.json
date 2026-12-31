@@ -9,5 +9,6 @@
     "IGUI_KhruschKey_Home": "Home key %1, %2",
     "IGUI_KhruschKey_Wing": "Gate key %1, %2",
     "IGUI_KhruschKey_Cells": "Cell key, %1",
-    "IGUI_KhruschMannequin": "Shattered mannequin"
+    "IGUI_KhruschMannequin": "Shattered mannequin",
+    "IGUI_KhruschOldWorld": "This world was made with an older version of Khrusch, and the building has changed since. Please start a new one."
 }

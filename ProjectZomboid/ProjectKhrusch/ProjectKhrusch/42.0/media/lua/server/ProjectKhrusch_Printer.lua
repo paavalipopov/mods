@@ -781,6 +781,7 @@ end
 -- taken there before he sees anything.
 local WAIT = { Box.home * M - 3000, Box.home * M - 3000 }
 local newWorld = false
+local outdated = false          -- the world was made with another map
 local target                    -- where a new character has to go: { x, y, z }
 
 ProjectKhruschMoving = false    -- true until he is there (for the other scripts)
@@ -802,12 +803,15 @@ Events.OnLoadMapZones.Add(noPaths)
 -- By now the game has read the map files, and it doesn't load any piece yet. A new character has chosen a place in the
 -- box, because that is what the start screen shows
 local function begin()
-    active, target, ProjectKhruschMoving = false, nil, false
+    active, target, ProjectKhruschMoving, outdated = false, nil, false, false
     if not isOurs() then return end
     grid = getWorld():getMetaGrid()
     parts, cells, built, done, ready, kept, where, maps, fresh = {}, {}, {}, {}, {}, {}, {}, {}, {}
     near, more, far, warm, cool, warmth, block, reached = {}, {}, {}, {}, {}, 0, nil, nil
     local data, world = ModData.getOrCreate(DATA), getWorld()
+    if newWorld then data.version = Box.version end
+    outdated = data.version ~= Box.version
+    if outdated then return end                         -- its places don't fit the rooms of this map
     data.seed, data.key = data.seed or ZombRand(1, 60000000), data.key or ZombRand(1, 100000000)
     data.taken = data.taken or {}
     Plan.reset(data.seed, data.taken)
@@ -853,6 +857,16 @@ local function moveIn()
     target, active = nil, true
 end
 
+local function tellOutdated()
+    if not outdated then return end
+    log("this world was made with another version of the map. Nothing is printed in it")
+    local w, h = 420, 130
+    local window = ISModalRichText:new((getCore():getScreenWidth() - w) / 2, (getCore():getScreenHeight() - h) / 2, w, h,
+        getText("IGUI_KhruschOldWorld"), false)
+    window:initialise()
+    window:addToUIManager()
+end
+
 -- Whoever goes on with a new character in the running game chooses a place in the box as well. This time the script comes
 -- before the game loads it
 local function goOn()
@@ -896,6 +910,7 @@ Events.OnLoadedMapZones.Add(guarded("putting the block together", begin))
 Events.OnGameTimeLoaded.Add(guarded("printing the first pieces", printHome))
 Events.OnGameStart.Add(guarded("taking a new character home", moveIn))
 Events.OnGameStart.Add(guarded("being ready for the next one", goOn))
+Events.OnGameStart.Add(guarded("telling about an old world", tellOutdated))
 Events.LoadChunk.Add(guarded("a new piece", onLoadChunk))
 Events.OnTick.Add(guarded("printing", tick))
 Events.OnTick.Add(guarded("opening pieces", openPieces))
