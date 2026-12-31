@@ -3,6 +3,7 @@ cells... Tiles are named like in kit.py; most groupings follow TileZed's Buildin
 
 Pieces that vanilla draws only for west and north walls stand against a wall we see; `free` ones look the
 same from behind, so they may turn any way."""
+import tile_growth
 import tile_school
 from kit import MODELS, WALL_PAINT, _e, _f
 
@@ -336,3 +337,14 @@ def _stretch(names, squares):
 
 CINEMA_SCREEN = _stretch(tile_school.SCREEN, 4)
 BARRES = {squares: _stretch(tile_school.BARRE, squares) for squares in (2, 3, 4)}
+
+# Plaster that grows (tile_growth.py). Walls: item q goes to every fourth square, so that a run of them joins, eastwards
+# on a north wall and southwards on a west one. Floors: item 3 * (y % 3) + x % 3
+_GROWS = {key: f"khrusch_growth_01_{n:03d}" for key, n in tile_growth.index().items()}
+GROWTH = {kind: [_f("plaster growth", layer=WALL_PAINT, N=[(0, 0, _GROWS[kind, q, "N"])],
+                    W=[(0, 0, _GROWS[kind, tile_growth.RUN - 1 - q, "W"])]) for q in range(tile_growth.RUN)]
+          for kind in tile_growth.WALLS}
+GROWTH_FLOOR = {kind: [_edges("plaster on the floor", "khrusch_growth_01", *(int(_GROWS[kind, q, None][-3:]),) * 4)
+                       for q in range(tile_growth.FIELD ** 2)] for kind in tile_growth.FLOORS}
+MOUNDS = [_f("mound of plaster", **{side: [(0, 0, _GROWS["mound", q, None])] for side in "WNES"})
+          for q in range(tile_growth.MOUNDS)]

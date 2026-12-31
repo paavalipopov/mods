@@ -44,6 +44,7 @@ The drawing is in the tile_*.py files. Tilesets (8 columns each):
                        curtains drawn back (W, N)
   khrusch_school_01    drapes for a stage, a cinema's screen, a barre, W and N of each (tile_school.PIECES), and children's
                        drawings for W walls
+  khrusch_growth_01    plaster that grows on walls and floors (tile_growth.index)
   khrusch_models_01    furniture vanilla doesn't have, W, N, E, S of each (tile_models.MODELS)
   khrusch_power_01...  the machines of the power plant, a tile for each square and floor (tile_power.PIECES)
 """
@@ -57,6 +58,7 @@ import kit
 import kit_places as K
 import paths
 import tile_chalk as chalk
+import tile_growth as growth
 import tile_models as models
 import tile_posters as posters
 import tile_power as power
@@ -72,8 +74,8 @@ from pzpack import Sprites
 from tile_base import DIRTY, TIDY, corner_geometry, frame, wall_columns
 from tile_walls import WEAR, aggregate, covered, faded, painted, panel, veneer
 from tile_windows import (CHARRED, CURTAIN_SIDES, GRILLES, SHAPE, STATES, barred_props, barred_window,
-                          blind_window, curtain_props, front_wall, wide_curtain, wide_grime, wide_wall, wide_window,
-                          window_props)
+                          blind_window, curtain_props, front_wall, opening_masks, wide_curtain, wide_grime, wide_wall,
+                          wide_window, window_props)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
@@ -484,10 +486,15 @@ def furniture(S):
         S.put(ts, i, ruins.charred(S.picture(tile), i), dict(solid, CustomName="Remains", GroupName="Charred"))
 
 
+def standing():
+    """The depth map of something that stands in the middle of a square."""
+    y = np.mgrid[0:T.FRAME_H, 0:T.FRAME_W][0]
+    return np.clip(np.where(y <= 224, 190 - (224 - y) * 2 / 3, 638 - 2 * y), 1, 255).astype(np.uint8)
+
+
 def broken_plaster(S):
     """What a mannequin leaves when it shatters: heaps in 0-2, and the frames of the puff from 8 on."""
-    y = np.mgrid[0:T.FRAME_H, 0:T.FRAME_W][0]           # the cloud hangs where the mannequin was (dummies)
-    body = np.clip(np.where(y <= 224, 190 - (224 - y) * 2 / 3, 638 - 2 * y), 1, 255).astype(np.uint8)
+    body = standing()                                   # the cloud hangs where the mannequin was (dummies)
     ts = S.tileset("khrusch_chalk_01", 43, 16, lambda i: ("floors_rugs_01", 0) if i < chalk.FIRST_PUFF else body)
     for k in range(chalk.HEAPS):
         S.put(ts, k, chalk.heap(k), {"CustomName": "Broken Plaster", "container": "khruschplaster",
@@ -508,6 +515,26 @@ def halls(S):
                   {"CustomName": "Drape", "MaterialType": "Fabric"} if name in school.DRAPES else signs.sign_props(facing))
     for k, tile in enumerate(school.DRAWINGS):
         S.put(ts, first + k, school.turned(S.picture(tile)), dict(S.props(tile), Facing="E"))
+
+
+def plaster_growth(S):
+    """On walls it is part of them, like signs; on the floor it lies like dirt; mounds stand there."""
+    body = standing()
+    what = [(kind, facing) for kind, _, facing in growth.index()]
+    ts = S.tileset("khrusch_growth_01", 46, growth.count(),
+                   lambda i: body if what[i][0] == "mound" else school.depth(what[i][1]) if what[i][1] else ("floors_rugs_01", 0),
+                   lambda i: (WALL_BOXES["WN".index(what[i][1])], SHEER) if what[i][1] else None)
+    holes = {}
+    for f, facing in enumerate("WN"):
+        plain, door = (np.asarray(S.picture(kit.EXT_WALL.tile(SIDES[facing] + part)))[..., 3] > 127 for part in ("", "Door"))
+        holes["door", facing] = plain & ~door
+        for half in "ABC":
+            window, reveal = opening_masks(facing, half)
+            holes[f"window {half}", facing] = window | reveal
+    for i, (img, kind, facing) in enumerate(growth.pictures(holes)):
+        S.put(ts, i, img, signs.sign_props(facing) if facing else
+              {"CustomName": "Plaster Growth", "BlocksPlacement": "", "solidtrans": ""} if kind == "mound" else
+              {"CustomName": "Plaster Growth", "attachedFloor": ""})
 
 
 def machines(S):
@@ -552,6 +579,7 @@ def build(preview=True):
     dummies(S)
     broken_plaster(S)
     halls(S)
+    plaster_growth(S)
     machines(S)
     tile_sewing.build(S)
     S.sets.sort(key=lambda ts: ts.id)
