@@ -34,7 +34,7 @@ PLATFORMS = {2: (36, 20, 6, 2), 3: (36, 23, 6, 2), 4: (35, 21, 7, 3)}      # flo
 CATWALK = 0, 21, 42, 3                          # on the uppermost floor
 BRIDGE = 47, 22, 2, 3                           # from the tower to the east wing, on all floors over the deck
 DECK, STANDS = 1, 2                             # floors
-START = 5, 23, DECK                             # where a character starts who starts here
+START = 2, 23, DECK                             # where a character starts who starts here
 RAIL = kit.RAILING_STEEL
 
 _AT = tile_pool.index()

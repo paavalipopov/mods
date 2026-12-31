@@ -129,7 +129,8 @@ def main():
             build, module = {"sewing": (khrusch_sewing.build_factory, khrusch_sewing),
                              "pool": (khrusch_pool.build_pool, khrusch_pool)}[a.place]
             b, own = build(a.floors, a.seed), range(a.floors)
-            problems = check(b)[0] + halves([kit, module])
+            x, y, lv = getattr(module, "START", (0, 0, 0))
+            problems = check(b, starts=[(CROSS + x, CROSS + y, lv)])[0] + halves([kit, module])
         else:
             b, own = wing(a.place, a.vertical, a.floors, a.first, a.seed)
             problems = check(b)[0]
