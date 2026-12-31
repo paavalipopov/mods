@@ -50,6 +50,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 018 | A script lights the red lamps | in use |
 | 007 | Two warm lamps on the boiler deck | in use |
 | 056 | Red lamps give strange places away | in use |
+| 057 | Hot and cold floors | in use |
 | 019 | A script holds the fog | in use |
 | **Look and words** | | |
 | 020 | Our own tiles | in use |
@@ -368,6 +369,14 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Decided:** in a part with strange floors a few red lamps near the player flicker every two to five minutes, and beside such a part half as often. Where a part has several strange floors or nothing else (042), they also go out for 4 to 20 seconds, from the far end of the corridor towards him. In the dark he can't see the mannequins, so they may move.
 - **Limits:** a lamp changes at most twice a second, for people who can't bear flashes. A sandbox option turns it off.
 - **Speed:** `setActive` on the light. One lamp, five or all 30 around the player, twice a second: no difference in the time per frame (16.7 ms).
+
+### 057 Hot and cold floors (Dec 31)
+
+- **Wanted** (Pavel, Dec 30): extreme temperatures as another effect of strangeness.
+- **Decided:** in 15, 30 or 50 percent of the parts with strange floors (by the three steps of 042), one floor of one wing is hot or freezing. The player says so once when he comes in, and nothing on the walls shows it.
+- **Hot:** a heat source of 60 degrees makes 53 degrees in its room, and nothing in the next one. So the script moves one along with the player.
+- **Cold:** a heat source can't cool, and the game keeps every room at 22 degrees as long as there is power, whatever the weather is. So the script lowers the temperature of the player's body instead (`CharacterStat.TEMPERATURE`; the game takes over what one sets there), the less the better he is dressed.
+- **Instead of:** switching the power off while he is on such a floor. That works too, but then it is off in the whole world.
 
 ### 019 A script holds the fog (Dec 20)
 

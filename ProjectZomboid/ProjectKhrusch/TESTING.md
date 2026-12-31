@@ -113,6 +113,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    - The laid table: the whole floor is one hall with a table for forty. The candles burn, and one plate is empty.
    - The red lamps: in a part with strange floors, and beside one, a few of them flicker every few minutes, and in the
      strangest parts they go out for up to 20 seconds. The test window has buttons for both. Is it too much?
+   - Hot and cold floors: in some parts with strange floors, one floor of a wing. You say so when you come in, and after a
+     minute you feel it. Undress or dress up, or leave. The test window makes the floor you are on hot or cold.
    - Marks on the floor of ordinary corridors (a hopscotch, footprints that end, a letter): they are rare, and more
      common beside a strange floor. Did you see any, and did you wonder what they mean?
    Which ones are boring, or don't belong here? Are there too many, or too few?

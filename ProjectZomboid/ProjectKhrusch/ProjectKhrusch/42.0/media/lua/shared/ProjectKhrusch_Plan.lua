@@ -43,6 +43,7 @@ local function dice(a, b, c)
     for _ = 1, 4 do throw(1) end
     return throw
 end
+Plan.dice = dice
 
 local function shuffled(list, throw)
     local out = {}

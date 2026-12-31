@@ -167,6 +167,7 @@ Lua in `ProjectKhrusch/42.0/media/lua/`, in `server/` unless it says otherwise:
 - `client/ProjectKhrusch_Edges.lua`: on the map that ends, connects the stair halls on opposite sides of the block.
 - `ProjectKhrusch_Mannequins.lua` and `ProjectKhrusch_Dummies.lua`: what mannequins do, and how the script finds them. They move only while nobody sees them. Most sleep; the others turn to the player, or come closer on strange floors. A touch makes him feel bad, worse the stranger the place is, and they shatter into a heap of plaster with their clothes in it. Blunt weapons break them. Single player only so far.
 - `client/ProjectKhrusch_Flicker.lua`: in and beside parts with strange floors, red lamps flicker now and then, and in the stranger ones they go out for some seconds.
+- `client/ProjectKhrusch_Air.lua`: in some parts with strange floors, one floor of a wing is far too hot or freezing.
 - `client/ProjectKhrusch_Curse.lua`: what such a touch can do to the eyes: everything goes dim but for a small circle, which opens again over two minutes.
 - `client/ProjectKhrusch_TestWindow.lua`: the window "Khrusch: go to...", as long as the mod is being made. It jumps to every kind of place, and has boxes and buttons for God mode, invisibility, ordinary stairs, open doors, gear, lamps, zombies and the three tiers of a touch. The sandbox option Test window takes it away.
 - `ProjectKhrusch_Cells.lua`: unlocks two thirds of the prison's barred doors, and leaves some of them open. The others need the cell key.

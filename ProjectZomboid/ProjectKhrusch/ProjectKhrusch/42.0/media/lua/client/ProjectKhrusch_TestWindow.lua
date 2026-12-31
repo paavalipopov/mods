@@ -169,6 +169,7 @@ function ISKhruschTest:createChildren()
     y = self:row(y + self.ticks:getHeight() + PAD, { "Back", "Gear" })
     y = self:row(y, { "Lamps", "Zombies" })
     y = self:row(y, { "Flicker", "Outage" })
+    y = self:row(y, { "Hot", "Cold" })
     y = self:row(y, { "Curse1", "Curse2", "Curse3" })
     self.list = ISScrollingListBox:new(PAD, y, self.width - 2 * PAD, self.height - y - PAD - self:resizeWidgetHeight())
     self.list:initialise()
@@ -218,6 +219,8 @@ function ISKhruschTest:onLamps() lampsOn(getSpecificPlayer(0)) end
 function ISKhruschTest:onZombies() noZombies(getSpecificPlayer(0)) end
 function ISKhruschTest:onFlicker() ProjectKhruschFlicker(false) end
 function ISKhruschTest:onOutage() ProjectKhruschFlicker(true) end
+function ISKhruschTest:onHot() ProjectKhruschAir("hot") end
+function ISKhruschTest:onCold() ProjectKhruschAir("cold") end
 function ISKhruschTest:onCurse1() ProjectKhruschMannequins.punish(getSpecificPlayer(0), 1) end
 function ISKhruschTest:onCurse2() ProjectKhruschMannequins.punish(getSpecificPlayer(0), 2) end
 function ISKhruschTest:onCurse3() ProjectKhruschMannequins.punish(getSpecificPlayer(0), 3) end
