@@ -1,8 +1,8 @@
 # ProjectKhrusch test checklist
 
-The map is one block of 33 x 33 courtyards on 9 x 9 cells, 6 floors and a flat roof, with a
-factory in the middle, in a world of its own. `Previews/map_places.png` shows what is where.
-`python Tools/build_map.py` builds it into `ProjectKhrusch/common/media/maps/`;
+The map is one block that never ends, with 6 floors and a flat roof. Everybody starts in the home
+region, 22 x 22 courtyards with a factory in the middle; `Previews/map_places.png` shows what is
+where. `python Tools/build_map.py --courts 23 --endless` builds it into `ProjectKhrusch/common/media/maps/`;
 `Tools\Stage-Release.ps1` copies the mod to `Zomboid\mods\ProjectKhrusch`. Restart the game after
 that, and start a new world.
 
@@ -20,15 +20,17 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    The wide living-room windows and the narrow kitchen and stair-hall ones open, close and
    break (the wide ones one half at a time), and curtains hang behind a bed that stands
    against the same wall. Outside, seams split the concrete into one panel per room.
-3. Buildings: for the game, each crossing and the wings to its west and north are one. The gates between two of
-   them work from both sides, and no roof or upper floor hides what you should see: along a corridor, through a
-   gate, out of a window. The game never drops to the main menu while new places load.
-4. Names: in a stair hall, the name beside each gate is that of the wing behind it, and that wing has the same
-   name at both ends of its corridor. Numbers go up to the east, letters to the south (ХРУЧ, ХРУШ, ХРУЩ, ХРУЭ,
-   ХРФА); wings from west to east have odd numbers, the others even ones. On the roof, arrows on the booths
-   point to the wings. In about half of the corridors a notice says what is nearby and in which wing
-   ("ПОЛИКЛИНИКА / ХРУТ-385"); follow one and see whether it is there.
-   Official texts are short and plain. A few people have written on the walls of floor Б by hand.
+3. The block never ends: walk or run in one direction, over the ground floor, the upper floors and the
+   roof. There are always stair halls, wings and courtyards ahead, never grass or black nothing. Do you
+   ever run against an invisible wall, and for how long? No roof or upper floor hides what you should
+   see: along a corridor, through a gate, out of a window. The game never drops to the main menu while
+   new places load. Leave the game, load the world again: everything is as before.
+4. Names: only stair halls have one, letters over a number (ХРУШ 374 is north-west of the factory at home).
+   Letters go up to the south (ХРУЧ, ХРУШ, ХРУЩ, ХРУЭ, ХРФА), numbers to the east. At each end of a corridor
+   an arrow and the part that changes say which hall is there, and that must be true. In about half of the
+   corridors a notice says what is nearby, at which hall and on which floor ("ПОЛИКЛИНИКА / ХРУТ 385 В");
+   follow one and see whether it is there. Official texts are short and plain. A few people have written on
+   the walls of floor Б by hand.
 5. Light: switches turn room lights on and off while the power is on; you can see one in every
    room, and four along a corridor. In a flat, the kitchen shares its light with the room, and the
    bathroom with the hall. Corridors, stair halls, passages and the factory have red
@@ -45,10 +47,10 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    sandbox page "Khrusch" sets the chance. From the ground floor and the roof every staircase works as
    usual. The duty roster ("ГРАФИК ДЕЖУРСТВ") on the wall of a housing office (ЖЭК) or a police station
    (ОТДЕЛЕНИЕ МИЛИЦИИ) can be read: right-click it.
-7. Outside: the outer crossings have entrances on the ground floor, and every wing has a passage
-   to the courtyards on either side of it, through doors you can see through. Barred windows
-   can't be broken or climbed through.
-   Note whether the game grows trees or grass on the courtyards and the open ground.
+7. Courtyards: every wing has a passage to the ones on either side of it, through doors you can see
+   through. Most have a playground, laundry lines, benches, trees or beds; about one in six is nearly
+   empty. Barred windows can't be broken or climbed through.
+   Note whether the game grows trees or grass there.
 8. Flats: poor ones (mattresses, boxes), empty ones (fittings only) and abandoned ones
    (junk, darker grime), and whole poor wings or floors. Baths, showers and basins give water.
 9. Zombies: up to about 10 per corridor, a few per stair hall, some flats empty; densities are at
@@ -80,8 +82,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
 15. Loot in places: medicine in the clinic, food in canteens and grocers' shops, books in the
    library, guns only behind the armoury's door, tinned beef and condensed milk in the shelter's
    food reserve.
-16. The in-game map (M): the block in the game's colours, with the names of wings and places in
-   Cyrillic letters once zoomed in. In the dark it doesn't open (the game's sandbox option "Map needs
+16. The in-game map (M): the home region in the game's colours, with the names of stair halls and places in
+   Cyrillic letters once zoomed in. Beyond it the map is empty. In the dark it doesn't open (the game's sandbox option "Map needs
    light"): go to a lit room or switch on a torch. The presets Rising and Outbreak also allow the mini-map.
 17. Hordes: the sandbox page "Khrusch" has three options for them. In a `-debug` game,
    `ProjectKhruschHorde(x, y, z, 15)` in the Lua console brings one to the corridor nearest to a
@@ -89,11 +91,12 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    together, break down a shut gate (in two or three minutes), take the stairs, come after you, lose
    you and walk on? Do they leave the doors of flats alone that they only pass? Does a
    big one lose its slow ones? One of 10 should forget you after 18 seconds, one of 60 after 90.
-18. Strange and ruined floors, about one wing floor in fourteen: start in one of the entries "Strange: ..."
-   and "Ruined: ...", which take you to any floor of that kind.
+18. Strange and ruined floors: few near the factory at home, more with time and distance. Start in one of
+   the entries "Strange: ..." and "Ruined: ...", which take you to any floor of that kind.
    - Is it dark enough to be uneasy, but not too dark to walk? The burnt floor has red lamps only.
-   - The dummies: look at one, go away for a few seconds and come back. It should look at you, but you
-     should never see it turn. Is that too much?
+   - The mannequins: look at one, look away for a few seconds and look back. Some turn to you, and here some
+     come closer, but you should never see one move. When one touches you, you feel panic, sickness or
+     tiredness, and it falls to pieces, which hold its clothes. A blunt weapon breaks them. Is that too much?
    - Bricked-up flats: on each side of the corridor one doorway has been broken open. From that flat, holes in
      the walls lead to all the others.
    - Survivors: their food boxes should be nearly empty.
@@ -101,7 +104,7 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    Which ones are boring, or don't belong here? Are there too many, or too few?
 19. Locks: about half of the flats are locked, and now and then the gates at both ends of a corridor.
    Without the key, "Open Door" is grey in the door's menu, and E only rattles it. Zombies, drawers and
-   key rings have keys: "Key 05Б, ХРУЧ-379" opens flat 05Б in wing ХРУЧ-379 (even
+   key rings have keys: "Key 05Б, ХРУЩ 375-376" opens flat 05Б in the wing between those halls (even
    numbers are across from the painted ones), "Gate key Б, ..." the gates of that corridor, "Cell
    key, ..." the cells of the prison there. Your own flat is open, and your "Home key" says where it is.
    The sandbox page "Khrusch" sets how many are locked.
