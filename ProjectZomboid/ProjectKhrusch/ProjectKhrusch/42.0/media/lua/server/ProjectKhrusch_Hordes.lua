@@ -6,8 +6,11 @@
 --   - Near a player its followers are real zombies. The leader waits until about 20 of them have
 --     caught up, so a small horde stays together and a big one loses its slow ones. On a new floor it
 --     waits as long as others still come up or down the stairs.
---     Behind a shut gate it calls them until they have broken it; if they don't manage, it goes another way.
---   - When it or a follower notices a player, it goes after him. When he is out of sight, it searches
+--   - At a shut gate a horde that only walks takes a chance. Mostly its followers hit the gate for a few seconds, and
+--     then it tries another way. With each gate that it leaves, it gets more likely to break the next one, and then it goes
+--     all the way through that corridor. One that goes to a sound, or that a double leads, is less patient from the start.
+--     To break a gate, the leader calls its followers from behind it; if they don't manage, it goes another way as well.
+--   - When it or a follower notices a player, it goes after him, whatever is shut. When he is out of sight, it searches
 --     where he was last seen or heard, and then walks on.
 --   - The bigger a horde, the cleverer: it sees and hears farther, remembers a player longer, searches
 --     wider, has more patience with a gate, and more often finds its way to people. Thinned out, it
@@ -59,6 +62,11 @@ local LOUD = 30                     -- sounds that carry this far interest it wh
 local JOIN, LOSE = 6, 25            -- zombies this close follow; this far away they have lost it
 local LOSE_HUNTING = 60             -- the same while they go after a player
 local TURN = 8                      -- somebody who works on a door this far from him lets go of it
+-- Gates that are shut
+local FIRST_TRY, NEXT_TRY = 0.15, 0.2   -- the chance to break the first one it tries, and how much more with each other one
+local LOUD_TRY = 0.6                -- the first chance when it goes to a sound, or when a double leads it
+local TRIES = 10                    -- seconds that they hit one that they don't break
+local LEAVES = 1800                 -- seconds until it tries the same corridor again
 
 local DATA = "ProjectKhrusch_Hordes"
 
@@ -279,47 +287,68 @@ local function nearest(x, y, z)
     return best or { corner(0) + 5, corner(0) + 5, z }
 end
 
--- Which way to go from a crossing to get to the goal, by the fewest corridors and stairs. r.shut: links to
--- leave out. r.dist: how far crossings are from the goal, kept until the goal or a shut link changes
-local TOO_FAR = 8000                -- places it looks at before it gives up: more than there are in the area that
-                                    -- hordes walk. In the block that never ends it would go on for ever
-local function wayTo(i, j, z, goal, r)
-    local size, shut = block.size, r.shut
+-- The gates of the corridor that leads this way from a crossing: how many of the two are shut, as far as a horde can know.
+-- It sees those that are loaded, and it remembers which ones hordes have broken
+local function isShut(data, x, y, z, west)
+    if data.gates[x .. "/" .. y .. "/" .. z .. (west and "W" or "N")] then return 0 end
+    local cell = getCell()
+    local sq, other = cell:getGridSquare(x, y, z), cell:getGridSquare(west and x - 1 or x, west and y or y - 1, z)
+    if not sq or not other then return 1 end
+    local door = sq:getDoorTo(other)
+    return door and not door:IsOpen() and 1 or 0
+end
+local function shutGates(data, i, j, z, way)
+    if way == "W" then i = i - 1 elseif way == "N" then j = j - 1 end
+    local x, y = corner(i), corner(j)
+    if way == "E" or way == "W" then
+        return isShut(data, x + CROSS, y + 7, z, true) + isShut(data, x + MODULE, y + 7, z, true)
+    end
+    return isShut(data, x + 7, y + CROSS, z, false) + isShut(data, x + 7, y + MODULE, z, false)
+end
+
+-- Which way to go from a crossing to get to the goal. A corridor with a shut gate counts as two. It looks towards the goal
+-- first and takes what it finds, so it is quick and mostly right. shut: links to leave out; last: the way it came
+local LOOKS = 400                   -- crossings it looks at before it gives up
+local function wayTo(data, i, j, z, goal, shut, last)
+    local size, back = block.size, last and BACK[last]
     local function id(a, b, c) return (c * size + b) * size + a end
-    if r.distTo ~= goal or not r.dist[id(i, j, z)] then
-        local dist, queue, k = { [id(goal.i, goal.j, goal.z)] = 0 }, { { goal.i, goal.j, goal.z } }, 1
-        while queue[k] and k < TOO_FAR and not dist[id(i, j, z)] do
-            local a, b, c = queue[k][1], queue[k][2], queue[k][3]
-            k = k + 1
-            for _, way in ipairs(WAYS) do
+    local function far(a, b, c) return 2 * (math.abs(a - goal.i) + math.abs(b - goal.j) + math.abs(c - goal.z)) end
+    -- What waits, by how long the whole way is at least: { crossing, how far it is until there, the way it begins with }
+    local waits, low, seen, turn = {}, far(i, j, z), {}, ZombRand(#WAYS)
+    waits[low] = { { i, j, z, 0 } }
+    local high = low
+    for _ = 1, LOOKS do
+        while low <= high and not (waits[low] and waits[low][1]) do low = low + 1 end
+        if low > high then return end
+        local at = table.remove(waits[low])
+        local a, b, c, done, first = at[1], at[2], at[3], at[4], at[5]
+        if a == goal.i and b == goal.j and c == goal.z then return first end
+        if not seen[id(a, b, c)] then
+            seen[id(a, b, c)] = true
+            for k = 1, #WAYS do
+                local way = WAYS[(k + turn) % #WAYS + 1]
                 if leads(a, b, c, way) and not shut[link(a, b, c, way)] then
                     local na, nb, nc = beyond(a, b, c, way)
-                    if not dist[id(na, nb, nc)] then
-                        dist[id(na, nb, nc)] = dist[id(a, b, c)] + 1
-                        queue[#queue + 1] = { na, nb, nc }
+                    if not seen[id(na, nb, nc)] then
+                        local cost = done + (STEP[way] and shutGates(data, a, b, c, way) > 0 and 2 or 1)
+                        if not first and way == back then cost = cost + 2 end
+                        local f = cost + far(na, nb, nc)
+                        waits[f] = waits[f] or {}
+                        table.insert(waits[f], { na, nb, nc, cost, first or way })
+                        low, high = math.min(low, f), math.max(high, f)
                     end
                 end
             end
         end
-        r.dist, r.distTo = dist, goal
     end
-    local best, dist = {}, r.dist
-    for _, way in ipairs(WAYS) do
-        if leads(i, j, z, way) and not shut[link(i, j, z, way)] then
-            local d = dist[id(beyond(i, j, z, way))]
-            if d and dist[id(i, j, z)] and d < dist[id(i, j, z)] then
-                best[#best + 1] = way
-            end
-        end
-    end
-    return best[1] and best[ZombRand(#best) + 1]
 end
 
 -- ---------------------------------------------------------------------------------------
 -- A horde. What is saved: where its leader is (x, y, z), which way it walks, its followers that are
--- only a number (n), and its goal. The rest is in `now`, kept only while the game runs.
+-- only a number (n), its goal, how many gates it has left alone since it broke one (tries), and if it is breaking its way
+-- through a corridor (force). The rest is in `now`, kept only while the game runs.
 -- ---------------------------------------------------------------------------------------
-local state = {}                    -- horde -> { path, member, hunt, ... }
+local state = {}                    -- horde -> { path, member, hunt, shut = corridors it leaves alone, ... }
 
 local function runtime(h)
     state[h] = state[h] or { member = {}, order = {}, shut = {}, seen = {}, count = 0, budget = 0 }
@@ -362,12 +391,13 @@ local function newGoal(h, people)
 end
 
 -- Go on towards the goal. In a crossing it chooses the way; in a corridor it keeps to it
-local function choose(h, now, people)
+local function choose(h, now, people, data)
     local r = runtime(h)
     local i, j, lx, ly = locate(h.x, h.y)
     if lx < CROSS and ly < CROSS then
+        h.force = nil
         for key, till in pairs(r.shut) do
-            if now > till then r.shut[key], r.distTo = nil, nil end
+            if now > till then r.shut[key] = nil end
         end
         local goal = h.goal
         if not goal or goal.i == i and goal.j == j and goal.z == h.z then
@@ -378,9 +408,9 @@ local function choose(h, now, people)
             end
             newGoal(h, people)
         end
-        local way = wayTo(i, j, h.z, h.goal, r)
+        local way = wayTo(data, i, j, h.z, h.goal, r.shut, h.way)
         if not way then                                         -- it is there already, or can't get there
-            h.goal = nil
+            h.goal, r.shut = nil, {}
             r.restTill = now + ZombRand(10, 40)
             return
         end
@@ -399,7 +429,31 @@ end
 local function settle(h, x, y, z)
     local r = runtime(h)
     moveTo(h, nearest(x, y, z))
-    h.goal, h.way, r.path, r.bar = nil, nil, nil, nil
+    h.goal, h.way, h.force, r.path, r.bar = nil, nil, nil, nil, nil
+end
+
+-- A shut gate is in its way: does it break it, or try another one?
+local function breaks(h)
+    if h.force then return true end                     -- it has broken into this corridor already
+    local first = (h.leader or h.goal and h.goal.x) and LOUD_TRY or FIRST_TRY
+    local yes = ZombRandFloat(0, 1) < first + NEXT_TRY * (h.tries or 0)
+    h.tries, h.force = yes and 0 or (h.tries or 0) + 1, yes or nil
+    return yes
+end
+
+-- It leaves the gate that it stands at, and the corridor there, alone for a while
+local function leave(h, now)
+    local r = runtime(h)
+    local i, j, lx, ly = locate(h.x, h.y)
+    if lx < CROSS and ly < CROSS then
+        r.shut[link(i, j, h.z, h.way)] = now + LEAVES
+        r.path = nil
+    else                                                -- at the far end of a corridor: back to where it came from
+        r.shut[link(i, j, h.z, ly < CROSS and "E" or "S")] = now + LEAVES
+        h.way = BACK[h.way]
+        r.path, r.k = route(h.x, h.y, h.z, h.way), 1
+    end
+    h.force = nil
 end
 
 -- ---------------------------------------------------------------------------------------
@@ -443,22 +497,28 @@ local function walkFar(h, dt, now, people, data)
         r.restTill = nil
         local s = r.path and r.path[r.k]
         if not s then
-            choose(h, now, people)
+            choose(h, now, people, data)
             if not r.path or not r.path[r.k] then
                 r.budget = r.budget - 1
             end
         else
             local gate, key = gateBetween({ h.x, h.y, h.z }, s)
-            if gate and not data.gates[key] then                -- they break it, and it stays broken
-                data.gates[key] = true
-                data.broken[#data.broken + 1] = gate
-                r.budget = r.budget - GATE_FAR * PACE_FAR
-            end
-            moveTo(h, s)
-            r.k, r.budget = r.k + 1, r.budget - 1
-            if gate or s[3] ~= r.floor then
-                r.floor = s[3]
-                trade(h, TAKEN, 999)
+            local shut = gate and not data.gates[key]
+            if shut and not breaks(h) then
+                leave(h, now)
+                r.budget = r.budget - TRIES * PACE_FAR
+            else
+                if shut then                                    -- it stays broken
+                    data.gates[key] = true
+                    data.broken[#data.broken + 1] = gate
+                    r.budget = r.budget - GATE_FAR * PACE_FAR
+                end
+                moveTo(h, s)
+                r.k, r.budget = r.k + 1, r.budget - 1
+                if gate or s[3] ~= r.floor then
+                    r.floor = s[3]
+                    trade(h, TAKEN, 999)
+                end
             end
         end
     end
@@ -600,17 +660,28 @@ local function pack(h, r, people)
     r.member, r.count = {}, 0
 end
 
+-- Those who still work on a door far from a place let go of it, or without one all of them
+local function letGo(r, x, y)
+    for o in pairs(r.member) do
+        if o:getThumpTarget() and (not x or (o:getX() - x) ^ 2 + (o:getY() - y) ^ 2 > TURN ^ 2) then
+            o:setThumpTarget(nil)
+        end
+    end
+end
+
 -- At a shut gate: calls from the other side while somebody works on it
 local function atBarrier(h, r, now, bar, working, people)
     local s = r.path[r.k]
     local dx, dy = s[1] - h.x, s[2] - h.y
     local b = r.bar
     if not b then
-        b = { since = now, work = now }
+        b = { since = now, work = now, breaks = breaks(h) }
         r.bar = b
-        log("waits at a gate at %d, %d, %d with %d", h.x, h.y, h.z, r.count)
+        log("%s a gate at %d, %d, %d with %d", b.breaks and "breaks" or "tries", h.x, h.y, h.z, r.count)
     end
-    if r.beat and bar ~= true then
+    if not b.breaks then
+        b.till = b.till or working > 0 and now + TRIES or nil
+    elseif r.beat and bar ~= true then
         local pushing = 0
         for o in pairs(r.member) do
             if o:getThumpTarget() == bar then pushing = pushing + 1 end
@@ -627,18 +698,13 @@ local function atBarrier(h, r, now, bar, working, people)
         noise(s[1] + dx, s[2] + dy, h.z, NOISE, closestPlayer(people, h.x, h.y))
     end
     call(r, now, s[1] + dx, s[2] + dy, h.z, 0.4, 6)
-    if now - b.work > GIVE_UP * keen(h) or now - b.since > AT_GATE * wits(h) then
-        log("gives up on the gate at %d, %d, %d", h.x, h.y, h.z)
+    if b.breaks and (now - b.work > GIVE_UP * keen(h) or now - b.since > AT_GATE * wits(h))
+            or not b.breaks and now > (b.till or b.since + 2 * TRIES) then
+        log("%s the gate at %d, %d, %d", b.breaks and "gives up on" or "leaves", h.x, h.y, h.z)
+        if b.breaks then h.goal = nil end
         r.bar = nil
-        local i, j, lx, ly = locate(h.x, h.y)
-        if lx < CROSS and ly < CROSS then
-            r.shut[link(i, j, h.z, h.way)] = now + 1800
-            r.path, r.distTo = nil, nil
-        else
-            h.way = BACK[h.way]
-            r.path, r.k = route(h.x, h.y, h.z, h.way), 1
-        end
-        h.goal = nil
+        letGo(r)
+        leave(h, now)
     end
 end
 
@@ -655,7 +721,7 @@ local function walkNear(h, r, now, dt, people, data)
     if r.restTill and now < r.restTill then return end
     r.restTill = nil
     if not r.path or not r.path[r.k] then
-        choose(h, now, people)
+        choose(h, now, people, data)
         if not r.path or not r.path[r.k] then return end
     end
     local s = r.path[r.k]
@@ -692,15 +758,6 @@ local function walkNear(h, r, now, dt, people, data)
     call(r, now, ahead[1], ahead[2], ahead[3], 1, 2)
 end
 
--- Those who still work on a door somewhere else let go of it
-local function turn(r, x, y)
-    for o in pairs(r.member) do
-        if o:getThumpTarget() and (o:getX() - x) ^ 2 + (o:getY() - y) ^ 2 > TURN ^ 2 then
-            o:setThumpTarget(nil)
-        end
-    end
-end
-
 local function hunt(h, r, now, people)
     local t = r.hunt
     local count, _, _, target = gather(r, t.x, t.y, t.z, LOSE_HUNTING)
@@ -712,7 +769,7 @@ local function hunt(h, r, now, people)
     end
     if not t.turned or t.seen > t.turned + 10 then
         t.turned = now
-        turn(r, t.x, t.y)
+        letGo(r, t.x, t.y)
     end
     if now - t.seen > MEMORY * wits(h) then
         log("has lost the player after %d s; %d walk on", now - t.seen, count)
