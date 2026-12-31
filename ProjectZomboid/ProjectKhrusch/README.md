@@ -111,10 +111,11 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 
 Lua in `ProjectKhrusch/42.0/media/lua/`, in `server/` unless it says otherwise:
 
-- The block that never ends (`DECISIONS.md`, 035, 038, 039, 041 and 042). These three do nothing on the map that ends:
+- The block that never ends (`DECISIONS.md`, 035, 038, 039, 041 and 042). These do nothing on the map that ends:
   - `shared/ProjectKhrusch_Plan.lua`: which part stands where, what a stair hall is called, how strange a place is.
   - `ProjectKhrusch_Printer.lua`: writes the parts around the player into the save, 8 × 8 squares at a time and at least ten rows ahead, and makes their rooms. What somebody has not reached yet waits for idle moments, up to 18 rows away. If it can't keep up, the player runs against a wall for a moment. In `console.txt`, "the game was faster than the printer" means that a piece came too late.
   - `ProjectKhrusch_Names.lua`: paints the names on the blank signs when somebody comes to a place for the first time.
+  - `ProjectKhrusch_Herds.lua`: fills the yards of farms with animals, once for each yard, as soon as all of it is loaded. The game would do it itself, but only on squares that are there when the first piece of a yard loads.
   - `shared/ProjectKhrusch_Layout.lua` holds the list of parts and a number for the rooms of this map. `build_map.py` writes it, and git ignores it.
 - `ProjectKhrusch_IndoorZombies.lua`: how many zombies stand in the block, and where.
   - Left alone, the game waits until a player first sees into a room that isn't explored, and then fills the whole building on his floor and the next one: up to 40 zombies in every corridor, some right in front of him. The building a new character starts in it empties. So this script marks every room as explored before anything loads, and places the zombies itself.

@@ -47,7 +47,7 @@ The skin works (42.23): about a second after `createZombie`, `getHumanVisual():s
 
 ## Other factories • 2026-12-30
 
-For now the same factory stands in several places of the endless block, which is part of the spookiness. Later maybe a sewing factory (ШВЕЙНАЯ ФАБРИКА) and a bakery (ХЛЕБОЗАВОД), and the first one would stay the only one of its kind.
+The same factory stands in several places of the endless block, which is part of the spookiness. There is a sewing factory (ШВЕЙНАЯ ФАБРИКА) too, since December 30. Later maybe a bakery (ХЛЕБОЗАВОД). Then the first one could stay the only one of its kind.
 
 ## Project Vision
 A Project Zomboid map mod featuring a self-contained industrial apartment complex with unique environmental challenges, resource scarcity mechanics, and floor-based survival progression.

@@ -229,14 +229,15 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
   - Lua rounds room numbers from cell y = 32 on, so `isSpawnedRoom` and the like can't tell some rooms apart.
   - Containers in a printed piece are empty and not explored as long as the rooms of the box are off the list. The game fills them when somebody opens them.
   - For the game a printed piece is one that somebody has been to. So nothing happens there that happens on new squares only: crops don't grow, doors get no locks, outdoor zombies don't come. The script marks the first square of each piece and calls `MapObjects.newGridSquare` for all its squares once it loads, 3 to 7 ms a piece, the nearest first.
-  - Zones for clothes and animals (`registerZone`) have to be there before the first piece of a brick loads.
+  - Zones for clothes (`registerZone`) have to be there before the first piece of a brick loads.
+  - The game fills a zone for animals ("Ranch") when its first piece loads, on the squares that are there by then. So about every second yard stayed empty, and some got a second herd later. Now the printer leaves these zones out, and `ProjectKhrusch_Herds.lua` brings the animals.
   - Cells that nobody is near are forgotten, all but their files in the save, and made again in a fixed order when somebody comes back, so that rooms get the same numbers. Keeping the cells aside and putting them back didn't work: squares had no room afterwards.
   - `getCell():getRoomList()` keeps every room that ever had a square loaded: 12,327 after 2,400 squares, 11,412 of them empty. The script takes the empty ones off.
 - **Tested** in 42.23 without debug mode, on the laptop:
   - 1,000 squares at 3.5 squares a second, a run: never held. At 5.5, 330 squares were held for 11 s in all, at places seen for the first time in the world. The second time there is no wait.
   - All squares had the right room, also after saving and loading, and for a new character after death.
   - Hordes, locks and the home key, clothes, crops, animals, mannequins and the in-game map work there.
-- **Memory:** 1,652 MB after the start and 1,870 MB after 1,500 squares, until the game is closed. The save grows by about 80 MB for every 1,000 squares.
+- **Memory:** 1,554 MB after the start and 1,862 MB after 2,000 squares. Java's profiler found no leak: most of it is filled caches of the game, and from 1,000 to 1,600 squares only 12 MB were added. (`jdk.ObjectCount` and `jdk.OldObjectSample` need `-XX:+UseG1GC`. With the game's usual collector they stay empty.) The save grows by about 80 MB for every 1,000 squares.
 - **Costs:** the block has no outside any more, and whoever walks on never comes back to his own flat from the other side. It rests on inner functions of the game, which an update may change.
 
 ### 042 The block gets stranger by chance, once for each place (Dec 30)
