@@ -20,16 +20,18 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 034 | Generated files stay out of Git | in use |
 | 005 | At most two render workers | in use |
 | **Size and speed** | | |
-| 014 | One building per crossing | in use |
+| 014 | One building per crossing | in use without 035 |
 | 002 | Two rooms per flat | in use |
-| 015 | 33 × 33 courtyards | in use, 035 would change it |
+| 015 | 33 × 33 courtyards | replaced by 041 |
+| 041 | 22 × 22 parts for the endless block | in use |
 | 017 | Loot lists cut into parts | in use |
 | 036 | The game keeps saving its list of rooms | in use, replaces 008 |
 | 038 | One building for the endless block | in use in 035 |
 | 008 | Saves and the regular pause | replaced by 036 |
 | **Edges** | | |
-| 035 | The building never ends | being built |
-| 009 | Opposite stair halls are connected | in use until 035 is built |
+| 035 | The building never ends | in use |
+| 042 | The block gets stranger by chance, once for each place | in use |
+| 009 | Opposite stair halls are connected | in use without 035 |
 | 006 | What happens at the edges | replaced by 035 |
 | 024 | The ground floor and the roof stay | in use |
 | **Zombies** | | |
@@ -50,8 +52,8 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 003 | The layout of the power plant | in use |
 | 031 | How the plant's machines are drawn | in use |
 | 037 | Steel, concrete and less dirt | in use |
-| 028 | Names belong to the wings | in use until 039 is built |
-| 039 | Names belong to the stair halls | decided, not built |
+| 028 | Names belong to the wings | in use without 035 |
+| 039 | Names belong to the stair halls | in use in 035 |
 | 029 | Official texts know nothing of strange floors | in use |
 | 030 | No more systems than needed | in use |
 | **Tests** | | |
@@ -134,7 +136,15 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Decided:** 33 × 33 courtyards on 9 × 9 cells, about 153,000 flats.
 - **Why:** Pavel wanted two or three times the 17 × 17 of the day before. At the start the game used 2.1 of its 3 GB with the first version, so there isn't room for much more.
 - **Costs:** about 350 MB, 45 to 110 s until a world is loaded, and the list of rooms (036).
-- **Look again when:** 035 is built. Then the map can be smaller.
+- **Replaced:** with 035 the map can be smaller (041).
+
+### 041 22 × 22 parts for the endless block (Dec 30)
+
+- **Decided:** `build_map.py --courts 23 --endless` makes the parts: 22 × 22 of them, with one factory, one power plant and up to 24 of each other place. The home region is a copy of all of them.
+- **Why:** the map only has to hold enough different parts now. This is less than half of 33 × 33, so it takes 170 MB instead of 350 and 8 minutes to build instead of 14.
+- **Of the 484 parts,** 95 are strange (042). Special places come 1.5 to 6 times in a district of 11 × 11.
+- **Rule:** the number of courtyards must be odd, and half of it (rounded down) must not leave 2 when divided by 4. Otherwise the factory's wings lie across a cell border, and the build stops. 21 fails, 19, 23 and 27 work.
+- **The rooms have to stay the same** while somebody plays in a world: they are made anew from the map files each time it loads. `build_map.py` writes a number for them into `ProjectKhrusch_Layout.lua`. A world with another number shows a message, and nothing is printed in it.
 
 ### 017 Loot lists cut into parts (Dec 24)
 
@@ -172,12 +182,13 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 ## Edges
 
-### 035 The building never ends (Dec 30, being built)
+### 035 The building never ends (Dec 30)
 
 - **Decided** (Pavel, Dec 30): the block goes on without an end. It is made of bricks: a courtyard with its stair hall, the wing to the east and the one to the south, 64 × 64 squares. All bricks have the same connections, so any of them fits next to any other.
 - **Home and box:** the map that `build_map.py` makes is a box of bricks in a corner of the world where nobody ever goes. Everybody lives far away from it, in cells around (120, 120). There, the home region is a copy of the box, brick by brick, so it is the same in every game and on the in-game map. Beyond it, bricks come in random order.
 - **The order:** by chance, but like dealing cards. Every district of some courtyards gets a shuffled deck with a fixed share of clinics, police stations, markets and so on, and ordinary bricks fill the rest. Position and a number of the world decide, so nothing has to be stored.
-- **Names** are painted from single letters and digits, so they can go on counting.
+- **Names** aren't in the map files. A script paints them when somebody comes to a stair hall for the first time (039), so they can go on counting.
+- **Where it is:** `shared/ProjectKhrusch_Plan.lua` says which part stands where, `ProjectKhrusch_Printer.lua` puts it there, `ProjectKhrusch_Names.lua` paints the names.
 
 | Instead of | Why not |
 |---|---|
@@ -209,8 +220,25 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
   - While a new character is being made, the loader already works. He starts in the wilderness, his place is printed at `OnGameTimeLoaded`, and he is moved at `OnGameStart`.
   - Lua rounds room numbers from cell y = 32 on, so `isSpawnedRoom` and the like can't tell some rooms apart.
   - Containers in a printed piece are empty and not explored as long as the rooms of the box are off the list. The game fills them when somebody opens them.
-- **Tested** in 42.23 without debug mode: 210 pieces at cell (100, 116), all 13,255 squares with a room had the right one; stairs, doors, lamps and our zombies were there.
+  - For the game a printed piece is one that somebody has been to. So nothing happens there that happens on new squares only: crops don't grow, doors get no locks, outdoor zombies don't come. The script marks the first square of each piece and calls `MapObjects.newGridSquare` for all its squares once it loads, 3 to 7 ms a piece, the nearest first.
+  - Zones for clothes and animals (`registerZone`) have to be there before the first piece of a brick loads.
+  - Cells that nobody is near are forgotten, all but their files in the save, and made again in a fixed order when somebody comes back, so that rooms get the same numbers. Keeping the cells aside and putting them back didn't work: squares had no room afterwards.
+  - `getCell():getRoomList()` keeps every room that ever had a square loaded: 12,327 after 2,400 squares, 11,412 of them empty. The script takes the empty ones off.
+- **Tested** in 42.23 without debug mode, on the laptop:
+  - 1,000 squares at 3.5 squares a second, a run: never held. At 5.5, 330 squares were held for 11 s in all, at places seen for the first time in the world. The second time there is no wait.
+  - All squares had the right room, also after saving and loading, and for a new character after death.
+  - Hordes, locks and the home key, clothes, crops, animals, mannequins and the in-game map work there.
+- **Memory:** 1,652 MB after the start and 1,870 MB after 1,500 squares, until the game is closed. The save grows by about 80 MB for every 1,000 squares.
 - **Costs:** the block has no outside any more, and whoever walks on never comes back to his own flat from the other side. It rests on inner functions of the game, which an update may change.
+
+### 042 The block gets stranger by chance, once for each place (Dec 30)
+
+- **Wanted** (Pavel, Dec 30): few strange places at first, more with time and with the distance from the factory.
+- **Decided:** which part stands at a place is settled when somebody comes near for the first time. From then on it is kept, one number for each place in the world's mod data. So a place never changes once it has been seen, and whoever stays at home for months and then sets out finds a stranger block.
+- **The chance** that an ordinary part gives way to a strange one: 1 in 40 near the factory at the start, 5 percentage points more for every month and for every 10 courtyards of distance, at most half of all parts. Clinics, markets and the like never give way, and a fifth of the ordinary parts always stays.
+- **Three steps:** parts with one strange floor in one wing, with some, and with nothing else. The higher the chance, the more of the later steps.
+- **At home** strange parts of the box show an ordinary stand-in, unless a new character starts in one of them.
+- **Instead of:** changing floors that somebody has seen (006), or lists that are worked out again each time, which would change places when the chance does.
 
 ### 009 Opposite stair halls are connected (Dec 30)
 
@@ -331,13 +359,15 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Instead of:** names for the crossings. A flat's address is its wing, and the keys need one.
 - **Detail:** Ё, Й, Ъ, Ы and Ь are left out as in real codes, Ю and Я because two rows would come close to swear words.
 
-### 039 Names belong to the stair halls (Dec 30, decided, not built)
+### 039 Names belong to the stair halls (Dec 30)
 
 - **Decided** (Pavel, Dec 30): only stair halls have a name, such as ХРФЦ 175: letters from north to south, numbers from west to east, one step per courtyard. The signs in a corridor show only the part that changes, "← 175" and "176 →" or "ХРФЦ →" and "← ХРФЧ". This replaces 028.
 - **Why:** with a name for every wing, four of them stand around each stair hall, and there are too many on the walls.
 - **Addresses:** the pair of stair halls around a wing, ХРФЦ 175–176, with floor and flat. Keys need them.
 - **Instead of:** "175 → 176" on every sign. The sign at each end already says what comes next.
-- **Fits 035:** a part of the endless block has exactly one stair hall, so it needs one name, which a script paints when it puts the part in place.
+- **Fits 035:** a part of the endless block has exactly one stair hall, so it needs one name.
+- **How:** the map files have blank signs where the names belong. `ProjectKhrusch_Names.lua` puts a tile for every single letter and digit in their places. A name has four places for letters and three for digits, so 282 tiles are enough for all names, on both kinds of wall. Another 300 smaller ones are for the notices about places nearby.
+- **Instead of:** a tile for every pair of letters, as in 028. That needs a new tile for each new row.
 
 ### 029 Official texts know nothing of strange floors (Dec 24)
 
