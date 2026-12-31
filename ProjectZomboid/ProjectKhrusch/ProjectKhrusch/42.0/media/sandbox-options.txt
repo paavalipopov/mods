@@ -77,6 +77,15 @@ option ProjectKhrusch.BarredWings
     translation = ProjectKhrusch_BarredWings,
 }
 
+option ProjectKhrusch.LampsFlicker
+{
+    type = boolean,
+    default = true,
+
+    page = ProjectKhrusch,
+    translation = ProjectKhrusch_LampsFlicker,
+}
+
 option ProjectKhrusch.TestWindow
 {
     type = boolean,

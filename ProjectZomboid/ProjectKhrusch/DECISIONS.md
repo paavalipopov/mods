@@ -49,6 +49,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 044 | Bars that open from one side | in use |
 | 018 | A script lights the red lamps | in use |
 | 007 | Two warm lamps on the boiler deck | in use |
+| 056 | Red lamps give strange places away | in use |
 | 019 | A script holds the fog | in use |
 | **Look and words** | | |
 | 020 | Our own tiles | in use |
@@ -191,7 +192,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Found** with a walk that writes down every frame over 160 ms (`Tools/lab/stalls.lua`): the longest, 548 ms, was the one in which a farmyard got its first two cows.
 - **Why:** the game reads the skeleton and the movements of an animal when the first one of its kind is made. That takes 0.3 to 0.7 s each on the laptop, the next one of that kind 1 to 5 ms. A ewe, a ram and a lamb in one yard come to a second and a half.
 - **Decided:** `ProjectKhrusch_Herds.lua` makes one of each of our 14 kinds behind the loading screen and takes it away again.
-- **Costs:** loading takes 9 s longer on the laptop.
+- **Costs:** loading takes 9 s longer on the laptop the first time after Windows has started, and 1 s after that.
 
 ### 036 The game keeps saving its list of rooms (Dec 30)
 
@@ -360,6 +361,13 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Decided:** every plant has two warm lamps on level 3, at the stairs and where the walkways meet.
 - **Why:** Pavel couldn't make out the deck. More light everywhere would have made the hall flat.
 - **Detail:** the generator writes where the plants are into `ProjectKhrusch_Layout.lua`, so the lamps are right on every map size.
+
+### 056 Red lamps give strange places away (Dec 31)
+
+- **Wanted** (Pavel, Dec 30): signs for strange places, such as lamps that flicker sometimes.
+- **Decided:** in a part with strange floors a few red lamps near the player flicker every two to five minutes, and beside such a part half as often. Where a part has several strange floors or nothing else (042), they also go out for 4 to 20 seconds, from the far end of the corridor towards him. In the dark he can't see the mannequins, so they may move.
+- **Limits:** a lamp changes at most twice a second, for people who can't bear flashes. A sandbox option turns it off.
+- **Speed:** `setActive` on the light. One lamp, five or all 30 around the player, twice a second: no difference in the time per frame (16.7 ms).
 
 ### 019 A script holds the fog (Dec 20)
 
