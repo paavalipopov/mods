@@ -1,5 +1,13 @@
 # ProjectKhrusch - Design Document & Ideas
 
+## Industrial courtyards and farms — open proposals
+
+Give each of seven industrial complexes a recognisable layout. Use tall machine halls, bridges, smaller wells and stacked workshops where the production process calls for them. Build specialised farms around the existing livestock and chicken facilities.
+
+Layer anomalies onto usable buildings. Let players isolate a fault, recover scrap and restore essential services without losing their own changes. Review multiplayer visibility, shared repairs and several effects at one site before choosing an implementation.
+
+See [industrial courtyards, farms and reversible anomalies](INDUSTRIAL_COURTYARDS.md) for floor-plan sketches, recovery scenarios and questions for review.
+
 ## Late-game survival and exploration — open proposals
 
 A well-defended home should usually be safe. A player who opens a gate too soon can still expose a whole floor, lose access to supplies and have to regroup elsewhere. Give residents a warning, a way out and a chance to reclaim what they built.
