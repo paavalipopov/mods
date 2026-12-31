@@ -295,6 +295,87 @@ goods("KhruschCampWatch", 3, {
     "Axe", 0.5,
 })
 
+-- The food plant. It is the best place for food, but not a shop: about one thing in each container
+goods("KhruschFlour", 2, {
+    "Flour2", 16,
+    "EmptySandbag", 12,
+    "Sugar", 8,
+    "Salt", 6,
+    "BakingTray", 6,
+    "Yeast", 5,
+    "Apron_White", 4,
+    "Rice", 3,
+    "OatsRaw", 3,
+    "Macaroni", 3,
+    "Twine", 3,
+})
+
+goods("KhruschMeatFridge", 2, {
+    "PorkChop", 14,
+    "MincedMeat", 14,
+    "Steak", 9,
+    "Lard", 7,
+    "Chicken", 6,
+    "MuttonChop", 5,
+})
+
+goods("KhruschMeatTable", 2, {
+    "DishCloth", 10,
+    "Apron_White", 8,
+    "KnifeFillet", 6,
+    "KitchenKnife", 6,
+    "WoodenMallet", 5,
+    "Whetstone", 5,
+    "Gloves_Surgical", 5,
+    "MeatCleaver", 3,
+    "LargeKnife", 3,
+})
+
+goods("KhruschSausageFridge", 2, {
+    "Sausage", 15,
+    "Baloney", 13,
+    "Salami", 12,
+    "Ham", 8,
+    "Bacon", 6,
+})
+
+goods("KhruschDairyTable", 2, {
+    "Milk", 10,
+    "Cheese", 9,
+    "DishCloth", 8,
+    "Butter", 7,
+    "EmptyJar", 7,
+    "Yoghurt", 6,
+    "JarLid", 5,
+    "Apron_White", 4,
+    "Hat_SurgicalCap", 4,
+})
+
+goods("KhruschMilkCrate", 3, {
+    "MilkBottle", 30,
+    "Milk", 10,
+    "Butter", 6,
+})
+
+goods("KhruschFreight", 2, {
+    "EmptySandbag", 12,
+    "Garbagebag", 8,
+    "Twine", 7,
+    "Broom", 6,
+    "Bucket", 5,
+    "Rope", 5,
+    "Clipboard", 5,
+    "Gloves_LeatherGloves", 5,
+    "SheetPaper2", 5,
+    "EmptyJar", 5,
+    "DuctTape", 3,
+    "Tarp", 3,
+    "Salt", 3,
+    "CannedMilk", 3,
+    "CannedCornedBeef", 3,
+    "Macaroni", 3,
+})
+
 -- lists("Name", chance, ...): containers that take one of these lists each
 local function choice(name, chance)
     return { name = name, min = 0, max = 99, weightChance = chance }
@@ -382,6 +463,31 @@ table.insert(Distributions, {
     -- The power plant
     khruschworkclothes = {
         locker = lists("KhruschWorkClothes", 100),
+    },
+    -- The food plant
+    khruschfreight = {
+        metal_shelves = lists("KhruschFreight", 100),
+        counter = lists("KhruschFreight", 60, "KhruschMeatTable", 40),
+        crate = lists("KhruschFreight", 70, "CrateEmptyMixed", 30),
+    },
+    khruschbread = {
+        metal_shelves = lists("KhruschFlour", 100),
+        crate = lists("KhruschFlour", 100),
+        counter = lists("BakeryKitchenTrays", 60, "BakeryKitchenCutlery", 40),
+    },
+    khruschmeat = {
+        fridge = lists("KhruschMeatFridge", 100),
+        counter = lists("KhruschMeatTable", 100),
+        crate = lists("KhruschFreight", 100),
+    },
+    khruschsausage = {
+        fridge = lists("KhruschSausageFridge", 100),
+        counter = lists("KhruschMeatTable", 100),
+        crate = lists("KhruschFreight", 100),
+    },
+    khruschdairy = {
+        counter = lists("KhruschDairyTable", 100),
+        crate = lists("KhruschMilkCrate", 100),
     },
     -- Survivors
     khruschcampfood = {

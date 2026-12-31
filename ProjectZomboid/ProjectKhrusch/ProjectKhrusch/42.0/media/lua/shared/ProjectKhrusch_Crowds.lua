@@ -142,6 +142,15 @@ crowd("Sewing",
     "OfficeWorkerSkirt", 40, "office;officestorage",
     "Doctor", 40, "medical",
     "Cook_Generic", 50, COOKS)
+crowd("Food",
+    "Cook_Generic", 35, "khruschbread;khruschmeat;khruschsausage;khruschdairy;bakery;bakerykitchen;cafeteriakitchen",
+    "Sanitation", 12, "khruschfreight;khruschmeat;laundry;janitor",
+    "MetalWorker", 12, "khruschfreight;carpentryworkshop;toolstore",
+    "Foreman", 4, "khruschfreight;khruschbread;hall",
+    "OfficeWorker", 25, "office;officestorage",
+    "OfficeWorkerSkirt", 40, "office;officestorage",
+    "Doctor", 40, "medical;laboratory",
+    "DressNormal", 8, false)
 crowd("Builders",
     "ConstructionWorker", 70, false,
     "Foreman", 8, false)

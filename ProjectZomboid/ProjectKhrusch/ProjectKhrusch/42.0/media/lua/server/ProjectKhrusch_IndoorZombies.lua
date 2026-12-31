@@ -39,6 +39,7 @@ local PER_SQUARE = {
     lone = 1 / 490,         -- somebody in a living room as big as the floor (735 squares)
     factory = 1 / 60,       -- factory halls and galleries, thousands of squares each
     sewing = 1 / 150,       -- sewing halls, six on top of each other
+    food = 1 / 100,         -- the big rooms of a food plant, four on each of its six floors
     pool = 1 / 90,          -- the hall of a swimming pool, and its bottom
     workroom = 1 / 25,      -- any other room larger than a room in a flat (shops, wards, offices)
     cell = 1 / 20,          -- prison cells
@@ -54,6 +55,7 @@ local KINDS = { stairwell = "stairwell", prisoncells = "cell", khruschroom = "fl
     lobby = "service", construction = "yard", khruschkitchens = "closet",
     khruschlone = "lone", khruschfeast = "lone",
     khruschpool = "pool",
+    khruschfreight = "food", khruschbread = "food", khruschmeat = "food", khruschsausage = "food", khruschdairy = "food",
     khruschrats = false,    -- the rats have it to themselves
     empty = false }         -- open space above a hall: no floor
 local MEN_ONLY, WOMEN = "KhruschPrison", "KhruschSewing"        -- zones of ProjectKhrusch_Crowds.lua
