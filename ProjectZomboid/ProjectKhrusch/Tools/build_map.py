@@ -161,6 +161,8 @@ def write_parts(plan):
         kinds = [kind for kind in parts[at] if not kind.startswith("plant")]
         if at in taken:
             continue
+        if at in plan.strange:
+            continue
         if kinds:                       # if a part has two, the rarer one counts
             special[min(kinds, key=lambda kind: (counts[kind], kind))].append(number(*at))
         else:
@@ -191,6 +193,10 @@ def write_parts(plan):
              "    big = {", *(row(*it) for it in big if it[2]), "    },",
              "    special = {", *(row(kind, len(b) * share, b) for kind, b in sorted(special.items())), "    },",
              "    plain = { %s }," % ", ".join(map(str, plain)),
+             # Strange parts: those with one strange floor, with some, and with nothing else
+             "    strange = {", *("        { %s }," % ", ".join(
+                 str(number(*at)) for at in sorted(plan.strange, key=lambda at: number(*at)) if plan.strange[at] == step)
+                 for step in (1, 2, 3)), "    },",
              # The stair hall in this column and row has the name whose letters are this number and whose number is that
              f"    names = {{ at = {(x0 + HOME) // KB.MODULE + middle - 1}, letters = {len(letters)}, row = {named}, "
              f"column = {plan.hall(middle, middle)[1]} }},",

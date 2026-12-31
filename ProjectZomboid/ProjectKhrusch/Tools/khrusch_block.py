@@ -58,6 +58,7 @@ PLACES = {"hospital": 5, "police": 5, "school": 8, "market": 16, "kindergarten":
 PLANT_COURTS = 24                # a block this wide has a power plant in each quarter, a smaller one has one
 STRANGE, RUINED = 16, 34         # floors of each kind in khrusch_odd.py, one in a wing at the most
 ALIKE = 16                       # floors where every flat is the same, but for one
+STRANGE_PARTS = 45, 32, 18       # parts of the endless block with one strange floor, with some, with nothing else
 # Places to start in, as the start screen lists them: (name, place, which of its floors). A whole wing on the
 # ground floor, because from there the stairs lead up floor by floor. The prison stands on top of the police
 STARTS = (("Clinic", "hospital", 0), ("School", "school", 0), ("Police station", "police", 0),
@@ -132,13 +133,16 @@ class Block:
         self.paints = {w: self.rng(f"{wing_name(w)}/paint").randrange(len(kit.CORRIDOR_PAINTS))
                        for w in self.wings}
         self.alike = {}                 # (wing, floor) -> the number on all of its doors
-        if places:
+        self.strange = {}               # in the endless block: part -> how strange it is, 1 to 3
+        if places and not endless:
             rng = self.rng("alike")
             free = [(w, lv) for w in self.wings for lv in range(1, floors) if (w, lv) not in self.places]
             for spot in rng.sample(free, self._share(ALIKE)):
                 self.alike[spot] = rng.choice(tile_signs.FLATS)
         self.odd = {}                   # (wing, floor) -> kind of floor in khrusch_odd.py
-        if places:
+        if places and endless:
+            self._plan_strange()
+        elif places:
             self._plan_odd()
         self.stories, self.themes = {}, {}
         for w in self.wings:
@@ -268,6 +272,38 @@ class Block:
             wings.pop()
             mine[kind].append(wing_middle(w))
             self.odd[w, rng.choice(free[w])] = kind
+
+    def _plan_strange(self):
+        """The block that never ends gets stranger with time and with the distance from the middle. So it needs
+        parts without any strange floor, and strange ones in three steps: with one such floor, with some, and with
+        nothing else above the ground floor. The plan deals them out (ProjectKhrusch_Plan.lua). Floors in ruins are
+        nothing strange: some ordinary parts have one."""
+        rng, middle = self.rng("strange"), self.courts // 2
+        near = {(i + a, j + b) for i, j in (*self.factories, *self.plants) for a in (0, 1) for b in (0, 1)}
+        plain = [at for at, kinds in self.parts().items() if not kinds and at not in near]
+        # Those far from the middle: at home an ordinary part has to stand in for most of them
+        plain.sort(key=lambda at: max(abs(at[0] - middle), abs(at[1] - middle)) + rng.uniform(-3, 3), reverse=True)
+        floors, strange = range(1, self.floors), [k for k in Odd.KINDS if k not in Odd.RUINED] + ["alike"]
+        cards = []
+
+        def spread(at, spots):
+            for w, lv in spots:
+                if not cards:
+                    cards.extend(rng.sample(strange, len(strange)))
+                kind = cards.pop()
+                if kind == "alike":
+                    self.alike[w, lv] = rng.choice(tile_signs.FLATS)
+                else:
+                    self.odd[w, lv] = kind
+        for step, count in enumerate(STRANGE_PARTS, 1):
+            for at in plain[:count]:
+                spots = [((*at, vertical), lv) for vertical in (False, True) for lv in floors]
+                spread(at, rng.sample(spots, (1, rng.randint(3, 5), len(spots))[step - 1]))
+                self.strange[at] = step
+            plain = plain[count:]
+        ruins = sorted(Odd.RUINED)
+        for k, at in enumerate(rng.sample(plain, len(plain) // 3)):
+            self.odd[(*at, rng.random() < 0.5), rng.choice(floors)] = ruins[k % len(ruins)]
 
     def name(self, w):
         """The name of a wing: letters for how far south it is, a number for how far east, in half courtyards
