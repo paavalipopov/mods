@@ -55,21 +55,9 @@ Claude merged the first round on December 30 and changed two things: the game re
 
 Not yet: tiers 3 and 4, and the leader of a horde.
 
-## Step 4: the leader (tier 4 in `IDEAS.md`; nobody works on it yet)
+## Step 4: the leader (done)
 
-Tried in the game on December 31 (42.23), so this much is known:
-
-- **The body** is the game's own mannequin, not a tile and not a zombie: `IsoMannequin.new(getCell(), square, getSprite("location_shop_mall_01_65"))` (`_68` for a man), `setMannequinScriptName("FemaleWhite01")`, `setSquare`, `setDir`, `square:AddTileObject(it)`. It takes 15 ms to make.
-- **It wears what the dead player wore:** put each item into `getContainer()` and call `wearItem(item, player)`. Backpack and hat show too, and the white face makes it look right.
-- **It moves** like our tiles: `RemoveTileObject`, `setSquare`, `AddTileObject`, 1 ms, and it keeps its clothes and things.
-- **It isn't darkened** where only red lamps burn: it stands there as bright as by day. Find out why, or keep it because it looks eerie.
-
-Still to solve:
-
-1. **His things** have to survive when nobody is near and the horde is only a number. A Lua table can't hold items for a save. So keep the object in memory and put it back onto a loaded square when the game saves (`OnSave`), or leave the body standing where it was last and let the horde come back to it.
-2. **Its container** can be opened like any other one. The touch has to reach as far as a hand (two squares), or the container stays shut while it leads zombies.
-3. **The horde:** `ProjectKhrusch_Hordes.lua` moves a point. While a player is near, the body goes where the point is, but only when he sees neither its square nor the next one.
-4. **When does tier 4 happen?** By the design only in the strangest places. There is no such step yet: the three that exist are used up by tiers 1 to 3.
+Claude built it on December 31: `ProjectKhrusch_Doubles.lua`, and `DECISIONS.md` 059 to 061.
 
 ## Results
 

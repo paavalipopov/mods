@@ -1,5 +1,7 @@
 # Task: frost and steam
 
+**Done.** Claude merged it on December 31 and connected it (`ProjectKhrusch_Frost.lua`, and `DECISIONS.md`, 062). The icicles hang five pixels lower now, because our walls end below the top of `on_wall`.
+
 A job of its own for a second developer, on the branch `frost` from `main`. It doesn't need the game: it is pictures, drawn by a script. Last changed: December 31, 2026.
 
 Near strange floors, some floors are freezing and some are far too hot (`DECISIONS.md`, 057). So far the player only says so and then feels it. Now one should see it as well.

@@ -101,8 +101,9 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    the entries "Strange: ..." and "Ruined: ...", which take you to any floor of that kind.
    - Is it dark enough to be uneasy, but not too dark to walk? The burnt floor has red lamps only.
    - The mannequins: look at one, look away for a few seconds and look back. Some turn to you, and here some
-     come closer, but you should never see one move. When one touches you, you feel panic, sickness or
-     tiredness, and it falls to pieces, which hold its clothes. A blunt weapon breaks them. Is that too much?
+     come closer, but you should never see one move. If you don't turn around, it stands four squares behind you,
+     and two and a half seconds later right beside you. Its touch brings panic, sickness or tiredness, and it falls
+     to pieces, which hold its clothes. A blunt weapon breaks them. Is that too much?
    - Bricked-up flats: on each side of the corridor one doorway has been broken open. From that flat, holes in
      the walls lead to all the others.
    - Survivors: their food boxes should be nearly empty.
@@ -114,7 +115,10 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    - The red lamps: in a part with strange floors, and beside one, a few of them flicker every few minutes, and in the
      strangest parts they go out for up to 20 seconds. The test window has buttons for both. Is it too much?
    - Hot and cold floors: in some parts with strange floors, one floor of a wing. You say so when you come in, and after a
-     minute you feel it. Undress or dress up, or leave. The test window makes the floor you are on hot or cold.
+     minute you feel it. Undress or dress up, or leave. There is ice on the floor and rime on the walls, or peeling
+     paint and pipes with steam. The test window makes the floor you are on hot or cold, and back.
+   - The strangest places, far from home: no zombies, only mannequins, nearly all of them awake. A touch kills. The test
+     window takes you to one ("Strangest of all: no zombies"). Can one get through at all?
    - Marks on the floor of ordinary corridors (a hopscotch, footprints that end, a letter): they are rare, and more
      common beside a strange floor. Did you see any, and did you wonder what they mean?
    Which ones are boring, or don't belong here? Are there too many, or too few?
@@ -167,6 +171,12 @@ On Build 42.23.0 all four landings were stable after 3.5 seconds. A separate pat
 22. Mannequins: a blunt weapon makes one burst into a puff of dust, with a sound, and a heap of plaster with
    its clothes in it stays on the floor. A touch can make everything dim but for a small circle, which
    opens again over two minutes.
-23. The test window at the top left opens when the mouse is on its title. Each click on a kind of place goes
+   Doubles: in the test window, "Curse 3" takes you away without your backpack, and "Curse 4" kills you. From then on a
+   mannequin in your clothes leads a horde through the block. Make a new character in the same world, or begin a new
+   world: it is there too. "My double and its horde" brings it near you. As long as its zombies are around, nothing
+   hurts it. Then break it with something blunt: is everything back that you had? Whoever dies of anything else in the
+   block comes back like that as well, in his clothes and with his passport.
+23. Worlds of version 0.5 can be played on in 0.6, those of 0.4 and older can't.
+24. The test window at the top left opens when the mouse is on its title. Each click on a kind of place goes
    to the next one of that kind; the game stands still for some seconds meanwhile. The boxes stay as they
    are after loading. The sandbox option Test window takes it away.

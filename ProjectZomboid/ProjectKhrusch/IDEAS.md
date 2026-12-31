@@ -8,7 +8,7 @@
 
 ## Mannequins • 2026-12-30
 
-Pavel wants them to grow with strangeness and time, and to be at least as dangerous as zombies. Planned after the endless block.
+Pavel wants them to grow with strangeness and time, and to be at least as dangerous as zombies. All five rows of the table are built (`DECISIONS.md`, 040, 047, 059 to 061).
 
 **One rule:** a mannequin only moves while nobody can see it. So don't turn your back, keep the light on, close the door before you sleep.
 
@@ -21,7 +21,7 @@ Pavel wants them to grow with strangeness and time, and to be at least as danger
 | Strangest, no zombies | nearly all | tier 4: you die, and a mannequin in your clothes leads a horde |
 
 - **Sleeping and awake** ones have the same standard pose. A sleeping one never turns, an awake one faces you every time you look back. That is the only thing that gives it away.
-- **How many are awake** depends on how strange the place is, and on how often they got you lately. That fades over about a week and has a cap.
+- **How many are awake** depends on how strange the place is, and on how many doubles walk: each makes half as many again awake.
 - **After a touch** it shatters into a pile that can be searched for its clothes and things.
 - **Sound:** none at all.
 - **T-pose:** only in the strangest places, and then all of them at once, in rows. A single one looks like a broken model.
@@ -31,7 +31,7 @@ Pavel wants them to grow with strangeness and time, and to be at least as danger
 - **What gives a strange place away:** the red lamps flicker now and then, in stranger places they go out for longer. Slowly, and with an option to turn it off. Maybe handwriting on the walls later. Built on December 31 (`DECISIONS.md`, 056).
 - **Zombies** of places that stay unexplored for a long time could slowly be replaced by mannequins.
 
-**The leader** (Pavel's idea, tier 4): the mannequin in the dead player's clothes, with his things, leads a horde.
+**The leader** (Pavel's idea, tier 4, and since December 31 also tier 3): the mannequin in the player's clothes, with his things, leads a horde. Built on December 31 (`DECISIONS.md`, 059). Whoever died of something else gets one too, so that people who start again after a death meet him.
 
 - Our hordes already follow a point that walks the corridors (`DECISIONS.md`, 026). The mannequin is its body when somebody is near, so it costs one more figure.
 - Without zombies it goes looking for some.
@@ -49,13 +49,15 @@ The skin works (42.23): about a second after `createZombie`, `getHumanVisual():s
 
 - **Rats** (Pavel): built on December 31 (`DECISIONS.md`, 050). Later perhaps gnawed furniture and droppings. Cockroaches would only be pictures on the floor.
 - **Plaster growth** (Pavel asked for something like meat moss; this is Claude's proposal): grey-white, like lime on a damp wall, with a dull pink of skin where it is cracked. Mannequins grow out of it. Three steps with strangeness: patches in corners; a crust on walls and floors, with a hand or half a face; whole walls, and mannequins that are only half finished. The more of it, the more of them are awake. Broken, it puffs like they do. The first two steps are built as a floor of its own (`DECISIONS.md`, 051).
-- **Extreme temperatures** (Pavel): built on December 31 (`DECISIONS.md`, 057). Later perhaps something one can see: frost on the walls, or steam.
+- **Extreme temperatures** (Pavel): built on December 31 (`DECISIONS.md`, 057), with ice and steam (062).
 - **Labels on the floor** (Pavel), neutral or harmful: a hopscotch that doesn't stop at 10; footprints before a door, facing it; an arrow like all others that leads to a bare wall; another floor's letter; chalk outlines of chairs where none stand; "СТОЯТЬ ЗДЕСЬ" in front of nothing. Built on December 31 (`DECISIONS.md`, 052), without the chalk outlines.
 - **A long table** laid for forty in one room. Built on December 31.
 
 ## Other factories • 2026-12-30
 
 The same factory stands in several places of the endless block, which is part of the spookiness. There is a sewing factory (ШВЕЙНАЯ ФАБРИКА) too, since December 30. Later a bakery (ХЛЕБОЗАВОД) and a swimming pool (БАССЕЙН). Then the first one could stay the only one of its kind.
+
+The pool is there. The bakery has grown into a food plant (Pavel, December 31), on the branch `food-complex`.
 
 ## Project Vision
 A Project Zomboid map mod featuring a self-contained industrial apartment complex with unique environmental challenges, resource scarcity mechanics, and floor-based survival progression.
