@@ -153,6 +153,25 @@ def wide_window(facing, half, state, ss=4):
     return Image.fromarray(out, "RGBA")
 
 
+DARK = (24, 25, 28)                         # what one sees behind the glass of a room without light
+
+
+def blind_window(plain, piece, facing, half, curtain):
+    """A window that is only painted on the wall: from the street it looks like the others, inside there is none.
+    plain, piece: as for wide_wall; curtain: a picture of the curtain behind the glass."""
+    window, reveal = opening_masks(facing, half)
+    wall = np.asarray(wide_wall(plain, piece, facing, half))
+    out = np.zeros((T.FRAME_H, T.FRAME_W, 4), np.uint8)
+    out[reveal] = wall[reveal]
+    out[window] = (*DARK, 255)
+    img = Image.fromarray(out, "RGBA")
+    for layer in (curtain, wide_window(facing, half, "closed")):
+        a = np.asarray(layer).copy()
+        a[~window] = 0
+        img.alpha_composite(Image.fromarray(a, "RGBA"))
+    return img
+
+
 # ---------------------------------------------------------------------------------------
 # Grilles for the ground floor, after a photo Pavel sent: a sun in one lower corner and a frame,
 # welded from bars. The photo has 11 thin rays; at the game's scale they blurred together, so ours has

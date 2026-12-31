@@ -671,6 +671,14 @@ STEELWORK = {name: _on_wall(name, "khrusch_steel_01", 2 * k, 1)
              for k, name in enumerate(tile_steel.STEELWORK)}
 POSTERS = {name: _on_wall(name, "khrusch_posters_01", first, squares)
            for name, (first, squares) in tile_posters.index().items()}
+# Windows that are only painted on an outer wall (tile_windows.blind_window), by half and curtain; and curtains that hang
+# on a wall without a window
+BLIND = {(half, state): _on_wall(f"blind window {half}, {state}", "khrusch_blind_01", 4 * h + 2 * s, 1)
+         for h, half in enumerate("ABC") for s, state in enumerate(("closed", "open"))}
+BARE_CURTAINS = {(half, state): _f(f"curtain on a wall {half}, {state}", layer="WallFurniture",
+                                   **{side: [(0, 0, f"khrusch_curtains_01_{8 * h + 4 * s + k:03d}")]
+                                      for k, side in enumerate("WENS")})
+                 for h, half in enumerate("ABC") for s, state in enumerate(("closed", "open"))}
 RUINS = {name: _on_wall(name, "khrusch_ruins_01", 2 * k, 1) for k, name in enumerate(tile_ruins.ON_WALLS)}
 # What a fire leaves of vanilla's furniture (ours, blackened): pieces by name, and vanilla's tiles in our order
 CHARRED_FROM = []

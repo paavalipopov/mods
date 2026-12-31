@@ -1,9 +1,10 @@
 """Floors of a wing that aren't what they should be: a street with houses on the third floor, kitchens that
-only lead into kitchens, a corridor with a door on every square. And floors that something ordinary has
+only lead into kitchens, curtains with nothing but a wall behind them. And floors that something ordinary has
 happened to: a fire, plants, people who hid there, a building site that nobody finished.
 
 Nobody in the block has an explanation, so no official sign mentions them; the gates to them look like all
-others. From the outside a few can be told by their windows. Each function here draws one kind of floor on
+others. Nor can the strange ones be told from outside: where a floor has no windows, they are painted on the
+wall (blind_front). Each function here draws one kind of floor on
 the 49 x 15 squares that a floor of flats takes, with the gates in row 7 at both ends.
 
 A corridor is called "hall" where one can walk straight from gate to gate along row 7: hordes go there, and
@@ -95,6 +96,20 @@ def windows(p, side, curtains=None, glass=True, modules=range(FLATS_PER_SIDE)):
             w.curtains = kit.CURTAINS_OURS.get((half, curtains))
         out += three
     return out
+
+
+def blind_front(o):
+    """Windows painted on the outer wall that one sees from the courtyard, where an ordinary floor has its own."""
+    side = o.p.side("N")
+    for m in range(FLATS_PER_SIDE):
+        wide, narrow = (1, 5) if m % 2 == 0 else (4, 1)
+        living, kitchen = (o.rng.choice(("closed", "closed", "open")) for _ in range(2))
+        # Half A is the one on the left: the west square of a north wall, the south one of a west wall
+        a, b = (wide, wide + 1) if side == "N" else (wide + 1, wide)
+        for half, x, state in (("A", a, living), ("B", b, living), ("C", narrow, kitchen)):
+            beyond = o.p.outside(FLAT_W * m + x, WING_D - 1, "S")
+            if beyond:
+                o.f.furniture(kit.BLIND[half, state], side, *beyond)
 
 
 # On an outer wall with windows as above every seventh square is free, and so are two more near its ends
@@ -219,7 +234,7 @@ def scatter(o, share, x0, y0, w, h, soft=len(K.TUFTS)):
 
 
 # ---------------------------------------------------------------------------------------
-# Kitchens, and nothing else: three rows of seven, joined by doors. The gates lead into two of them
+# Kitchens, and nothing else: three rows of seven, joined by doors, without a window. The gates lead into two of them
 # ---------------------------------------------------------------------------------------
 KITCHEN_H = WING_D // 3
 
@@ -230,8 +245,7 @@ def kitchens(o):
     for k, r in grid:
         o.fill(f"Kitchen {k + 1}.{r + 1}", "khruschkitchens", kit.W_KITCHEN, kit.F_KITCHEN, FLAT_W * k, KITCHEN_H * r,
                FLAT_W, KITCHEN_H, (240, 220, 120), grime_floor=kit.GRIME_FLOOR_LIGHT)
-    for side in "NS":
-        windows(p, side, rng.choice(["open", "closed"]))
+    blind_front(o)
     # Along the middle row one can walk straight through. The others hang on it by doors taken at random
     joined = {(k, 1): 0 for k in range(FLATS_PER_SIDE)}
     ways = [((k, 1), (k + 1, 1)) for k in range(FLATS_PER_SIDE - 1)]
@@ -259,61 +273,57 @@ def kitchens(o):
         q.furniture(kit.CHAIR, "W", 1, 3)
         q.furniture(kit.KITCHEN_TABLE, "N", 2, 3)
         q.furniture(kit.CHAIR, "E", 3, 3)
-        if r:                                       # on a wall without windows
-            q.furniture(K.CLOCK, "N", 3, 0)
+        q.furniture(K.CLOCK, "N", 3, 0)
         if r == 1 and k % 2:
             q.furniture(kit.EMERGENCY_LAMP, "N", 6, 0)
         switches.place_in(q, 0, 0, FLAT_W, KITCHEN_H, (0, 2))
 
 
 # ---------------------------------------------------------------------------------------
-# Doors: one on nearly every square of the corridor. Behind each is a slice of some room, one square wide
-# and six deep, with a single thing at its far end, or nothing
+# Open doors: an ordinary floor, but every flat stands open, and in every hall a chair faces the corridor. In one of
+# them somebody stands in its place
 # ---------------------------------------------------------------------------------------
-BLANKS = (0, 1, 10, 19, 28, 37, 47, 48)         # squares of the corridor without a door
-SLICES = (          # (odds, walls, floors, what may be at the end)
-    (45, kit.WALLPAPERS, [kit.F_LIVING], [kit.CHAIR, kit.TV, kit.ARMCHAIR, kit.BOOKCASE, kit.LAMP, kit.PLANT,
-                                          kit.DRESSER, kit.BED_SINGLE, K.KID_CHAIR, K.BUST, K.FANCY_CHAIR,
-                                          K.DRAWING_BOARD]),
-    (14, [kit.W_KITCHEN], [kit.F_KITCHEN], [kit.STOVE, kit.FRIDGE, kit.KITCHEN_TABLE, kit.CHAIR]),
-    (16, kit.BATH_TILES, [kit.F_BATH], [kit.TOILET, kit.BATHTUB, kit.BATH_SINK, kit.WASHER]),
-    (25, [kit.W_UTILITY], [kit.F_UTILITY], [kit.CRATE, kit.BARREL, kit.BOXES, K.CLOTHES_LOCKER, kit.LITTER,
-                                            kit.OLD_CHAIR]),
-)
-P_NOTHING = 0.25
-SLICE_DOORS = [*kit.DOORS_FLAT.values(), kit.DOOR_INNER, kit.DOOR_SERVICE, kit.DOOR_RICH]
+def open_doors(o):
+    # The doors of flats whose hall goes by this name are open when somebody comes (ProjectKhrusch_Locks.lua)
+    o.wing(dict.fromkeys(FLATS, "normal"), names=[(at, "flat_hall", "khruschroom") for at in FLATS])
+    who = o.rng.choice(FLATS)
+    for at in FLATS:
+        q = o.flat(*at)
+        for x in range(5):                          # there is nothing else in the hall
+            for y in (4, 5):
+                for piece, _ in list(o.f.pieces.get(q.sq(x, y), ())):
+                    if piece.ftiles.layer == "Furniture":
+                        o.f.take_away(piece)
+        if at == who:
+            q.furniture(o.rng.choice(K.DUMMIES), "S", 2, 4)
+        else:
+            q.furniture(kit.CHAIR, "N", 2, 4)
 
 
-def doors(o):
-    p, rng = o.p, o.rng
-    p.fill(kit.corridor_room(o.paint), 0, FLAT_D, WING_L, CORRIDOR)
-    for side in "NS":
-        whole = Room(f"Closets {o.tag}{side}", "khruschclosets", (170, 160, 190), kit.W_UTILITY, kit.F_UTILITY)
-        y0, y, end = (0, FLAT_D, 0) if side == "N" else (SOUTH, LOW, WING_D - 1)
-        at = [x for x in range(WING_L) if x not in BLANKS]
-        for x in at:
-            left = 0 if x == at[0] else x
-            wide = 1 + next((k for k in range(3) if x + k + 1 in at), WING_L - 1 - x) + x - left
-            odds, walls, floors, things = rng.choices(SLICES, [s[0] for s in SLICES])[0]
-            room = Room(f"Closet {o.tag}{side}{x}", "khruschclosets", (170, 160, 190), rng.choice(walls),
-                        rng.choice(floors), grime_floor=kit.GRIME_FLOOR_LIGHT)
-            room.part_of = whole
-            p.fill(room, left, y0, wide, FLAT_D)
-            tile = rng.choice(SLICE_DOORS)
-            p.door(x, y, side, tile=tile, frame=kit.FRAME if tile is kit.DOOR_INNER else kit.FRAME_DARK)
-            G.narrow_window(p, x, end, side)
-            thing = rng.choice(things)
-            if rng.random() >= P_NOTHING and p.side(side) in thing.entries:
-                deep = thing.size(p.side(side))[0 if p.sw else 1]
-                p.furniture(thing, side, x, end if side == "N" else end + 1 - deep)
-        switches.place(o.f, [p.sq(0, b) for b in range(y0, y0 + FLAT_D)], p.sq(0, y0))
-    for x in range(WING_L):
-        p.furniture(kit.STEELWORK["conduit to a lamp" if x in BLANKS[2:6] else "conduit"], "N", x, FLAT_D)
-    for x in BLANKS[2:6]:
-        p.furniture(kit.EMERGENCY_LAMP, "N", x, FLAT_D)
-        p.furniture(kit.EMERGENCY_LAMP, "S", x, LOW)
-    o.names(FLAT_D)
-    p.furniture(kit.LIGHT_SWITCH, "N", 1, FLAT_D)
+# ---------------------------------------------------------------------------------------
+# Curtains: ordinary flats, but behind the curtains there is only a wall
+# ---------------------------------------------------------------------------------------
+P_SHUT = 0.85                                       # how many are closed, so that one has to draw them to see it
+
+
+def curtains(o):
+    f, first = o.f, len(o.f.objects)
+    o.wing(o.stories())
+    halves = {id(kit.WINDOW_WIDE["A"]): "A", id(kit.WINDOW_WIDE["B"]): "B", id(kit.WINDOW): "C"}
+    gone = [w for w in f.objects[first:] if w.kind == "window"]
+    inside, state = {o.p.sq(x, 0) for x in range(WING_L)}, None
+    for w in gone:                                  # A, B and C of one flat after the other (khrusch_gen.flat)
+        half = halves[id(w.tile)]
+        if half != "B":
+            state = "closed" if o.rng.random() < P_SHUT else "open"
+        x, y = (w.x, w.y - 1) if w.dir == "N" else (w.x - 1, w.y)
+        if (w.x, w.y) in inside:
+            f.furniture(kit.BARE_CURTAINS[half, state], w.dir, w.x, w.y)
+        else:                                       # a wall that one sees from the courtyard
+            f.furniture(kit.BLIND[half, state], w.dir, w.x, w.y)
+            f.furniture(kit.BARE_CURTAINS[half, state], "S" if w.dir == "N" else "E", x, y)
+    f.objects = [w for w in f.objects if not any(w is it for it in gone)]
+    f.openings -= {(w.x, w.y, w.dir) for w in gone}
 
 
 # ---------------------------------------------------------------------------------------
@@ -347,6 +357,7 @@ def one_room(o):
             p.furniture(seat, G.OPPOSITE[back] if at == turned else back, *at)
     for side, x in (("W", 0), ("E", WING_L - 1)):   # the gates can be found again
         p.furniture(kit.EMERGENCY_LAMP, side, x, MIDDLE + 2)
+    blind_front(o)
 
 
 # ---------------------------------------------------------------------------------------
@@ -718,7 +729,8 @@ KINDS = {
     "street": Kind(street, "Strange: street"),
     "yard": Kind(yard, "Strange: courtyard"),
     "kitchens": Kind(kitchens, "Strange: kitchens"),
-    "doors": Kind(doors, "Strange: doors"),
+    "open": Kind(open_doors, "Strange: open doors"),
+    "curtains": Kind(curtains, "Strange: curtains"),
     "one room": Kind(one_room, "Strange: one room", at=10),
     "moved": Kind(moved, "Strange: moved furniture"),
     "bricked": Kind(bricked, "Strange: bricked up"),
