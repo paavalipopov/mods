@@ -29,6 +29,7 @@ local HALF = 9                  -- the most rows of pieces that the game loads o
 local AHEAD = 1                 -- rows beyond them that have to be there before he goes on
 local WISH = 2                  -- more rows in the direction somebody walks
 local FAR = 6                   -- rows beyond them that are read into memory when there is nothing else to do
+local OPENING = 3               -- milliseconds of a frame after which no other new piece is opened
 local BUDGET, HASTE = 4, 12     -- milliseconds of a frame after which no new step begins, for rows of WISH and of AHEAD
 local REST = 1500               -- milliseconds before a piece that was just kept is read again. Right after it was
                                 -- written, the virus scanner of Windows makes that slow
@@ -723,25 +724,42 @@ local function haunt(x, y)
     if sq and sq:isOutside() and sq:isFree(false) then ProjectKhruschZombie(sq:getX(), sq:getY(), 0) end
 end
 
--- What the game does with new squares only: crops grow, doors get their locks... One piece per frame
-local function openPiece()
-    local at = table.remove(fresh, 1)
-    if not at then return end
+-- What the game does with new squares only: crops grow, doors get their locks... And the names go onto the walls
+local function openPiece(at)
     local started = now()
     local first = getCell():getGridSquare(at[1], at[2], 0)
-    if first and first:getModData()[MARK] then
-        first:getModData()[MARK] = nil
-        for z = 0, 7 do
-            for k = 0, 63 do
-                local sq = getCell():getGridSquare(at[1] + k % 8, at[2] + floor(k / 8), z)
-                if sq then
-                    MapObjects.newGridSquare(sq)
-                    ProjectKhruschPaint(sq)
-                end
+    if not first or not first:getModData()[MARK] then return end        -- it has unloaded again
+    first:getModData()[MARK] = nil
+    for z = 0, 7 do
+        for k = 0, 63 do
+            local sq = getCell():getGridSquare(at[1] + k % 8, at[2] + floor(k / 8), z)
+            if sq then
+                MapObjects.newGridSquare(sq)
+                ProjectKhruschPaint(sq)
             end
         end
-        if isYard(floor(at[1] / C), floor(at[2] / C)) then haunt(at[1], at[2]) end
-        count("open", started)
+    end
+    if isYard(floor(at[1] / C), floor(at[2] / C)) then haunt(at[1], at[2]) end
+    count("open", started)
+end
+
+-- The one nearest to somebody comes first
+local function openPieces()
+    local till = now() + OPENING
+    while #fresh > 0 do
+        local best, distance
+        for i, at in ipairs(fresh) do
+            for _, w in pairs(where) do
+                local d = max(abs(at[1] / C - w[1]), abs(at[2] / C - w[2]))
+                if not best or d < distance then best, distance = i, d end
+            end
+        end
+        if not best then return end
+        local at = fresh[best]
+        fresh[best] = fresh[#fresh]
+        fresh[#fresh] = nil
+        openPiece(at)
+        if now() >= till then return end
     end
 end
 
@@ -867,6 +885,6 @@ Events.OnGameStart.Add(guarded("taking a new character home", moveIn))
 Events.OnGameStart.Add(guarded("being ready for the next one", goOn))
 Events.LoadChunk.Add(guarded("a new piece", onLoadChunk))
 Events.OnTick.Add(guarded("printing", tick))
-Events.OnTick.Add(guarded("opening a piece", openPiece))
+Events.OnTick.Add(guarded("opening pieces", openPieces))
 Events.OnPlayerUpdate.Add(guarded("the wall", keepInside))
 Events.OnTick.Add(guarded("arriving", arrive))
