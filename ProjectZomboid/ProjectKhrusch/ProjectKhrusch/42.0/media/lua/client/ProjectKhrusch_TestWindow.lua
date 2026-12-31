@@ -269,7 +269,7 @@ local function onTick()
     if not player or player:isDead() then return end
     if window and window.goal then travel() end
     local mine = data(player)
-    if mine.god then heal(player) end
+    if mine.god and player:getBodyDamage():getOverallBodyHealth() < 100 then heal(player) end
     if mine.doors then unlock(player) end
     local now = getTimestampMs()
     if now < nextTime then return end
