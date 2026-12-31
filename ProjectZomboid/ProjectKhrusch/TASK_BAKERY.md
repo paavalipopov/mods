@@ -57,4 +57,63 @@ In the sewing factory all floors are alike. Here every floor is different, becau
 
 ## Results
 
-Write here which rooms you used, what you checked, which words you propose, and what is open.
+### Floors and landmarks
+
+Follow the four chutes around the 3 × 3 opening. Steel rails enclose it on the five upper floors.
+All four corridors connect to the crossings on every floor. Red lamps mark the aisle junctions.
+
+| Floor | What to look for | Preview |
+| --- | --- | --- |
+| Е · 6 | Flour sacks with red bands, screens and high hoppers | [Flour](Previews/bakery_floor_6.png) |
+| Д · 5 | Mixers, spare bowls on wheels and flour tracks | [Mixing](Previews/bakery_floor_5.png) |
+| Г · 4 | Resting batches, cloth covers and gaps where bowls have left the line | [Resting](Previews/bakery_floor_4.png) |
+| В · 3 | Dividers, shaping benches with dough and rolling pins, proofing cabinets | [Shaping](Previews/bakery_floor_3.png) |
+| Б · 2 | Four tunnel ovens with flues, feed belts and fire carts | [Ovens](Previews/bakery_floor_2.png) |
+| А · 1 | Loaded and empty bread trolleys, wrapping benches and two dispatch gates | [Packing](Previews/bakery_floor_1.png) |
+
+### Rooms and loot
+
+I checked the room and container names against Build 42.23.0. Loot is random. The custom machines,
+sacks, tea sets and bread trays are scenery. The game fills the vanilla containers.
+
+| Room names | Furniture and purpose |
+| --- | --- |
+| `bakerykitchen` | Steel counters and shelves for baking supplies. The baking and storage lists include flour, sugar and yeast. The yeast room has refrigeration. |
+| `bakery` | Four glass cases in dispatch use `displaycasebakery`, which can roll bread or other baked goods. Scales and pallets flank the route to the yard. |
+| `laboratory`, `medical` | Sample benches, microscopes, a sink and batch records in the lab. Separate first aid rooms have treatment couches and medical storage. |
+| `carpentryworkshop`, `toolstore`, `janitor` | Maintenance benches, tool cabinets, spares and cleaning supplies. |
+| `changeroom`, `bathroom`, `laundry` | Lockers, benches, showers, toilets and workwear laundry. |
+| `cafeteria`, `cafeteriakitchen`, `breakroom` | Tables, kitchen equipment and staff areas with tea, seating and water. |
+| `office`, `officestorage` | Desks, telephones, typewriters, filing cabinets and an archive. |
+| `hall`, `empty`, `stairwell` | Through routes and openings. No loot depends on the stairwell name. |
+
+### Switches
+
+If the door wall faces away, the door sits beside a visible return wall. Furniture placement reserves
+the approach. A dark plate frames the original light switch. The plate has no interaction of its own.
+
+### Proposed words
+
+ХЛЕБОЗАВОД · МУКА · ЗАМЕС · РАЗДЕЛКА · ПЕЧИ · ЭКСПЕДИЦИЯ
+
+### Checks and handoff
+
+Base `fc891b0`, seed `khrusch`, six floors. Set `KHRUSCH_MEDIA` to the matching B42 media folder.
+Run `python Tools/build_tiles.py`, then `python Tools/draw_place.py bakery out.png`.
+Use `--levels 5` for just the flour floor. The bakery uses tileset 41, `khrusch_bakery_01`.
+
+- The six-floor preview reached 32,681 squares with zero layout or furniture-piece errors.
+  The 3 × 3 block reached 155,716 squares with zero layout, spawn, partition or horde-route errors.
+- The same seed produced identical building XML. Two more seeds passed the layout check.
+- All 234 bakery switches faced north or west. No switch square had solid furniture.
+  The cover test measured zero obstruction. The nearest door was one or two grid steps away.
+- Excluding the four crossings, the bakery had 4,723 furniture placements versus 5,033 in the
+  sewing factory. Every floor also used fewer furniture tiles than its sewing counterpart.
+
+**Open for integration.** Register `khrusch_bakery.factory` in `WORKS` and choose its district share.
+Provide the `to bakery` direction sign before enabling it. I used the existing factory arrow in
+memory for the 3 × 3 test. No map registry, sign file or Lua changes are included.
+
+In the game, check that the plates sit behind the switches and that a player can operate them.
+Check light coverage with the power off, loot, the view down the opening, oven depth and frame time.
+The chutes show the production route. They do not transport items.
