@@ -561,28 +561,33 @@ local function shorten()
     rooms.Bag_TrashBag = sample(rooms.Bag_TrashBag)
 end
 
+-- What hangs on a clothes rail that isn't empty: the picture for a full one and for one with little on it. Vanilla has
+-- dresses for a party everywhere. Here they are only in shops. In a store of protective suits it is those, and
+-- everywhere else dresses and jackets in the colours of coats
+local function hangClothes()
+    local rails = { VERSION = 1 }
+    local function pair(tileset, many, few) return { tileset .. many, tileset .. few } end
+    for k, rail in ipairs({ 50, 51, 48, 49 }) do            -- as in Tools/tile_props.py, HANGERS
+        local i, dress = k - 1, ({ 26, 27, 24, 25 })[k]
+        local suit = k > 2 and i + 2 or i
+        rails["location_shop_generic_01_" .. rail] = {
+            { name = "khruschsuits", tiles = pair("khrusch_clothes_01_", suit, suit + 2) },
+            { name = "clothingstore", tiles = pair("clothing_01_", dress, dress + 4) },
+            { name = "clothingstore", tiles = pair("clothing_02_", dress, dress + 4) },
+            { name = "other", tiles = pair("khrusch_clothes_02_", i, i + 4) },
+            { name = "other", tiles = pair("khrusch_clothes_02_", i + 8, i + 12) },
+        }
+    end
+    getContainerOverlays():addOverlays(rails)
+end
+
 Events.OnPostDistributionMerge.Add(function()
     addKitchens()
     if not string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) then return end
     local started = getTimestampMs()
+    hangClothes()
     fillGaps()
     local ok, err = pcall(shorten)
     print("ProjectKhrusch: " .. (ok and "made lists of loot shorter in " .. getTimestampMs() - started .. " ms"
         or "making lists of loot shorter failed: " .. tostring(err)))
 end)
-
--- What hangs on a clothes rail that isn't empty: the picture for a full one and for one with little on it.
--- In a store of protective suits they are suits, and everywhere else what vanilla has
-getContainerOverlays():addOverlays({
-    VERSION = 1,
-    location_shop_generic_01_50 = {
-        { name = "khruschsuits", tiles = { "khrusch_clothes_01_0", "khrusch_clothes_01_2" } },
-        { name = "other", tiles = { "clothing_01_26", "clothing_01_30" } },
-        { name = "other", tiles = { "clothing_02_26", "clothing_02_30" } },
-    },
-    location_shop_generic_01_51 = {
-        { name = "khruschsuits", tiles = { "khrusch_clothes_01_1", "khrusch_clothes_01_3" } },
-        { name = "other", tiles = { "clothing_01_27", "clothing_01_31" } },
-        { name = "other", tiles = { "clothing_02_27", "clothing_02_31" } },
-    },
-})

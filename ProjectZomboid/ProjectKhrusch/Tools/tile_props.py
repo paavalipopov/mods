@@ -618,14 +618,27 @@ def painted_railing(sprites, i, paint):
 
 
 # ---------------------------------------------------------------------------------------
-# What hangs on vanilla's clothes rail (location_shop_generic_01_50 and 51) in a store of
-# protective suits. Vanilla shows dresses.
+# What hangs on vanilla's clothes rail (location_shop_generic_01_48 to 51). Vanilla shows dresses for a party. In a store
+# of protective suits it is these, and elsewhere the same dresses in the colours of coats.
 # ---------------------------------------------------------------------------------------
+HANGERS = 50, 51, 48, 49                        # a rail along a north wall, west to east, and one along a west wall
+DRESSES = (26, 27, 24, 25), (30, 31, 28, 29)    # what vanilla hangs on each of them, in clothing_01 and _02: many, few
 RAIL = (47.5, 120.5, 0.489)                     # the rail's west end in the frame of tile 50; its slope
 RUBBER = {"olive": (112, 116, 84), "grey": (122, 124, 116), "sand": (134, 126, 98)}
 SUITS = {"full": ((4, "grey"), (16, "olive"), (27, "olive"), (40, "sand"), (51, "olive"), (64, "olive"),
                   (76, "grey"), (87, "olive")),
          "half": ((9, "olive"), (22, "olive"), (62, "sand"), (84, "olive"))}
+
+
+def everyday(picture):
+    """Vanilla's dresses in the colours of coats and working clothes."""
+    h, s, v = (np.asarray(c).astype(np.float32) for c in picture.convert("RGB").convert("HSV").split())
+    violet, yellow, red = (h > 170) & (h < 225), (h > 22) & (h < 50), (h < 14) | (h >= 225)
+    h = np.where(violet, 158, np.where(yellow, 22, h))
+    v = v * np.select((yellow, violet, red), (0.62, 0.72, 0.52), 0.82)
+    out = Image.merge("HSV", [Image.fromarray(np.clip(c, 0, 255).astype(np.uint8)) for c in (h, s * 0.36, v)]).convert("RGB")
+    out.putalpha(picture.getchannel("A"))
+    return out
 
 
 def hanging_suits(fill, ss=6):

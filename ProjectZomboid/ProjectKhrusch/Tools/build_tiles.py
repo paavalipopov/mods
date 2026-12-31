@@ -34,8 +34,10 @@ The drawing is in the tile_*.py files. Tilesets (8 columns each):
   khrusch_props_01     foot grates (0, 1), rag mats (2, 3), a carpet runner (4, 5), mailboxes (8-23)
   khrusch_stairs_01    concrete steps in vanilla's layout: W 0-2, N 8-10
   khrusch_railings_01  painted railings, 8 per paint: level W, N, NW, SE, then for a north flight
-  khrusch_clothes_01   protective suits on vanilla's clothes rail: a full one (0, 1), a half-empty one
-                       (2, 3). ProjectKhrusch_Loot.lua hangs them there
+  khrusch_clothes_01   protective suits on vanilla's clothes rail: a full one (0, 1), a half-empty one (2, 3), the same
+                       along a west wall (4 to 7). ProjectKhrusch_Loot.lua hangs them there
+  khrusch_clothes_02   vanilla's dresses in the colours of coats, for the four tiles of tile_props.HANGERS: a full rail, a
+                       half-empty one, and both again with other dresses
   khrusch_ruins_01     bricked-up doorways, holes in walls, soot over windows (tile_ruins.ON_WALLS)
   khrusch_burnt_01     vanilla's furniture after a fire (kit.CHARRED)
   khrusch_dummies_01   mannequins in everyday clothes, four each: looking N, E, S, W (kit_places.DUMMIES)
@@ -441,10 +443,14 @@ def props(S):
                     rail[key] = f"{ts.name}_{8 * r + int(rail[key].rsplit('_', 1)[1]) - 28}"
             S.put(ts, 8 * r + k, P.painted_railing(S.sprites, src, paint), rail)
 
-    ts = S.tileset("khrusch_clothes_01", 20, 2 * len(P.SUITS))
+    ts = S.tileset("khrusch_clothes_01", 20, 4 * len(P.SUITS))
     for f, fill in enumerate(P.SUITS):
         for k, img in enumerate(P.hanging_suits(fill)):
             S.put(ts, 2 * f + k, img, {})
+            S.put(ts, 2 * len(P.SUITS) + 2 * f + 1 - k, img.transpose(Image.FLIP_LEFT_RIGHT), {})   # on a west wall
+    ts = S.tileset("khrusch_clothes_02", 51, 2 * sum(map(len, P.DRESSES)))
+    for i, (sheet, tile) in enumerate((sheet, tile) for sheet in ("01", "02") for tiles in P.DRESSES for tile in tiles):
+        S.put(ts, i, P.everyday(frame(S.sprites, f"clothing_{sheet}_{tile}")), {})
 
 
 def on_walls(S):
@@ -673,6 +679,7 @@ def contact_sheet(S):
     for r, paint in enumerate(P.RAILS):
         cells += [(f"rail {paint}", [f"khrusch_railings_01_{8 * r + k}"]) for k in (0, 1, 4, 7)]
     cells += [("suits", [f"location_shop_generic_01_{50 + k % 2}", f"khrusch_clothes_01_{k}"]) for k in range(4)]
+    cells += [("coats", [f"location_shop_generic_01_{P.HANGERS[k % 4]}", f"khrusch_clothes_02_{k}"]) for k in range(16)]
     cells += [(name, [f"khrusch_floors_02_{first}"]) for name, first in ruins.ground_index().items()]
     for k, name in enumerate(ruins.ON_WALLS):
         cells += [(name, [f"khrusch_walls_01_{16 + f}", f"khrusch_ruins_01_{2 * k + f}"]) for f in (0, 1)]
