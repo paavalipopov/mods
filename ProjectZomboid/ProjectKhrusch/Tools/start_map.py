@@ -31,7 +31,7 @@ ROWS = [("Residential", "ЖИЛЫЕ КВАРТИРЫ", "flats"), ("Industrial", 
         ("Medical", "ПОЛИКЛИНИКИ", "clinics"),
         ("CommunityServices", "УЧРЕЖДЕНИЯ", "police, schools, offices, baths"),
         ("RetailAndCommercial", "ТОРГОВЫЕ РЯДЫ, ДОМ БЫТА", "markets, services"),
-        ("RestaurantsAndEntertainment", "СТОЛОВЫЕ, ДОМ КУЛЬТУРЫ", "canteens, clubs"),
+        ("RestaurantsAndEntertainment", "СТОЛОВЫЕ, КЛУБЫ, БАССЕЙНЫ", "canteens, clubs, pools"),
         ("Hospitality", "ОБЩЕЖИТИЯ, СПЕЦЖИЛФОНД", "dormitories, better flats")]
 
 
@@ -111,10 +111,10 @@ def draw(plan):
             s.text(text, x + KB.WING_L / 2, y + KB.CROSS + 8, 7, most=KB.WING_L - 6)
     for ij, kind in (*plan.factories.items(), *dict.fromkeys(plan.farms, "farm").items()):
         x, y = (v + KB.CROSS + KB.WING_L / 2 for v in plan.crossing_at(*ij))
-        works = kind in KB.WORKS
+        dark = W.KINDS.get(kind) == "Industrial"
         lines = T.WAYS_TO[kind].split()
         for k, line in enumerate(lines):
-            s.text(line, x, y + (k - (len(lines) - 1) / 2) * 14 + (0 if works else 14), 9, PALE if works else INK,
+            s.text(line, x, y + (k - (len(lines) - 1) / 2) * 14 + (14 if kind == "farm" else 0), 9, PALE if dark else INK,
                    most=KB.WING_L - 6)
     for x, y in (plan.court_at(*ij) for ij in plan.plants):
         s.text(T.WAYS_TO["plant"], x + 17.5, y + 20, 11, PALE)

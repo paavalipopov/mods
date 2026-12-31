@@ -65,6 +65,7 @@ import tile_chalk as chalk
 import tile_growth as growth
 import tile_marks as marks
 import tile_models as models
+import tile_pool as pool
 import tile_posters as posters
 import tile_power as power
 import tile_props as P
@@ -404,6 +405,12 @@ def props(S):
         for v in range(count):
             S.put(ts, first[name] + v, P.lay_flat(np.clip(draw(v), 0, 255), outline),
                   {"CustomName": name.capitalize(), "attachedFloor": "", "diamondFloor": "", "solidfloor": "", **more})
+
+    ts = S.tileset(pool.TILESET, 50, len(pool.FLOORS),
+                   lambda i: ("preset_depthmaps_01" if pool.FLOORS[i] in pool.PLAIN else "floors_rugs_01", 0))
+    for name, i in pool.index().items():
+        S.put(ts, i, P.lay_flat(pool.floor(name), outline), {"CustomName": "Tiles", "MaterialType": "Ceramic", "attachedFloor": "",
+              **({"diamondFloor": "", "solidfloor": ""} if name in pool.PLAIN else {})})
 
     ts = S.tileset("khrusch_props_01", 10, 24,
                    lambda i: ("floors_rugs_01", 0) if i < 8 else ("lighting_indoor_01", ON_WALL[i % 4]),

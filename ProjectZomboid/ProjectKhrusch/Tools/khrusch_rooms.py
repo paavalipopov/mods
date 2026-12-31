@@ -1183,6 +1183,26 @@ def dance(r):
     r.hang(K.CLOCK, "W")
 
 
+def weights(r):
+    """Benches with weights before mirrors, and a mat to stretch on."""
+    r.hang(K.WALL_MIRROR, "N", n=9, gap=0)
+    for y in range(0 if r.door[1] else 1, r.h - 2, 3):
+        r.line(K.WEIGHT_BENCH, "N", at=y, start=1, gap=1, n=4 * r.m)
+    r.line(kit.BENCH_SEAT, "S", n=r.m, gap=2)
+    r.some([kit.METAL_SHELF], 1)
+
+
+def mats(r):
+    """Mats side by side, to wrestle on, and wall bars."""
+    r.hang(kit.STEELWORK["wall bars"], "N", n=99, gap=3)
+    x0, y0, w, h = r.p.rect(1, 1, r.w - 2, r.h - 2)         # they only lie one way
+    for y in range(y0, y0 + h - 1, 2):
+        for x in range(x0, x0 + w):
+            r.p.f.furniture(K.GYM_MAT, "N", x, y)
+    r.line(kit.BENCH_SEAT, "W", n=1)
+    r.line(kit.BENCH_SEAT, "E", n=2)
+
+
 def cinema(r):
     """Rows of seats towards a screen on the west wall, between drapes and loudspeakers."""
     for y in (0, r.h - 1):
@@ -1640,6 +1660,8 @@ KINDS = {
     "billiards": ("Billiard room", "recreation", (120, 180, 130), PAINT, F_PARQUET, billiards),
     "chess": ("Chess club", "recreation", (200, 190, 160), PAINT, F_PARQUET, chess),
     "dance": ("Dance hall", "recreation", (230, 190, 200), PAINT, F_PARQUET, dance),
+    "weights": ("Weights", "gym", (170, 190, 200), PAINT, F_DARK, weights),
+    "mats": ("Wrestling", "gym", (200, 180, 160), PAINT, F_BOARDS, mats),
     "cinema": ("Cinema", "theatre", (150, 110, 130), PAINT, F_CARPET, cinema),
     "bar": ("Bar", "bar", (190, 140, 100), PAINT, F_PARQUET, bar),
     "postoffice": ("Post office", "post", (230, 200, 120), PAINT, F_GREY, post),

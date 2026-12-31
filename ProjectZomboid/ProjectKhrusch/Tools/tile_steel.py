@@ -1,18 +1,20 @@
 """Steel on the walls of corridors and stair halls: switch cabinets, pipes, vents, conduit. And the wall
-bars of a gym.
+bars of a gym and the lifebelts of a swimming pool.
 
 They are drawn in relief on a W or N wall, and the game treats them as part of the wall."""
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+import tile_pool
 import tilepack as T
 from tile_base import WALL_FACES, WALL_PLANES, mix, noise, seeded, smooth
+from tile_posters import on_wall
 
 STEEL, PIPE, DARK = (92, 97, 93), (104, 106, 100), (30, 31, 30)
 RUST, YELLOW = (104, 64, 40), (190, 158, 62)
 WOOD = (142, 104, 66)
 CONDUIT = 177                    # px over the floor
-SPAN = 64
+SPAN, TALL = 64, 200              # one square of wall
 
 
 class Relief:
@@ -171,5 +173,9 @@ def wall_bars(facing):
 
 
 # Name -> how to draw it, in the order of khrusch_steel_01 (W, then N, of each)
+def lifebelt(facing):
+    return on_wall(tile_pool.lifebelt(SPAN, TALL), facing)
+
+
 STEELWORK = {"cabinet": cabinet, "pipes": pipes, "vent": vent, "conduit": conduit,
-             "conduit to a lamp": lambda facing: conduit(facing, drop=True), "wall bars": wall_bars}
+             "conduit to a lamp": lambda facing: conduit(facing, drop=True), "wall bars": wall_bars, "lifebelt": lifebelt}

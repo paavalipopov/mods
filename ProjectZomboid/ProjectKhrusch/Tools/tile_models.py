@@ -1,15 +1,18 @@
 """Furniture of our own, which vanilla doesn't have: drawing boards, typewriters, a computer of the seventies,
-a model of the block, a sandbox, laundry on a line, a frame to beat carpets on, a game of chess.
+a model of the block, a sandbox, laundry on a line, a frame to beat carpets on, a game of chess,
+a long table laid for many, what stands around a swimming pool (tile_pool.py).
 
 Each piece is built of flat faces in space and drawn the way the game draws its own: x runs east and y south
 in squares, z up in pixels. The painter keeps the depth of every pixel, and the game gets that too, so that
 it can sort our pieces among its own. A piece is modelled with its back to the north wall and turned for the
 other sides."""
 import math
+import sys
 
 import numpy as np
 from PIL import Image
 
+import tile_pool
 import tilepack as T
 from tile_base import noise, seeded
 
@@ -335,6 +338,69 @@ def chess_board():
     return m
 
 
+def laid_table(what):
+    """One square of a long table under a white cloth, laid for two: one sits north of it, one south. what: "candle",
+    "bowl", "bottle", "eaten" (somebody was here) or "end", which closes it to the west."""
+    m = Model("laid table, " + what, stains=0.03)
+    z, cloth, west = TABLE, (212, 208, 196), 0.30 if what == "end" else 0
+    m.shadow(west, 0.10, 1, 0.98, 0.55)
+    for y in (0.22, 0.74):
+        m.box(west + 0.42 * (1 - west), y, 0, west + 0.42 * (1 - west) + 0.07, y + 0.07, z - 3, (70, 50, 36))
+    m.box(west, 0.13, z - 2, 1, 0.87, z, cloth)
+    n = 7
+    for y, way in ((0.13, -1), (0.87, 1)):              # the cloth hangs in folds
+        for k in range(n):
+            a, b = west + (1 - west) * k / n, west + (1 - west) * (k + 1) / n
+            deep = [0.014 * way * (1 if i % 2 else -0.3) for i in (k, k + 1)]
+            low = z - 34 + 2 * (k % 3)
+            m.face([(a, y, z), (b, y, z), (b, y + deep[1], low), (a, y + deep[0], low)], cloth, 0.98 if k % 2 else 0.86)
+    if what == "end":
+        for k in range(4):
+            a, b = 0.13 + 0.185 * k, 0.13 + 0.185 * (k + 1)
+            m.face([(west, a, z), (west, b, z), (west - 0.012 * (k % 2), b, z - 34), (west - 0.012 * (1 - k % 2), a, z - 34)],
+                   cloth, 0.84 if k % 2 else 0.76)
+        return m
+    for y, way in ((0.28, 1), (0.72, -1)):              # way: towards the middle of the table
+        used = what == "eaten" and way < 0
+        m.disc((0.5, y, z + 0.6), 11.5, (188, 186, 178), "top", 1)
+        m.disc((0.5, y, z + 1.2), 10.6, (232, 230, 222), "top", 2)
+        m.disc((0.5, y, z + 1.4), 6.6, (216, 213, 204), "top", 3)
+        fork, knife = ((0.42, 0.40), (0.55, 0.62)) if used else ((0.33, 0.33), (0.67, 0.67))
+        for a, b in (fork, knife):
+            m.rod((a, y - 0.07, z + (3 if used else 1)), (b, y + 0.07, z + (3 if used else 1)), 0.75, (150, 152, 150), 4)
+        gx, gy = 0.71, y + 0.15 * way
+        if used:                                        # what is left, and the glass that fell over
+            for k in range(7):
+                m.disc((0.5 + 0.07 * math.cos(2.3 * k), y + 0.05 * math.sin(3.1 * k), z + 1.7), 1.7, (126, 84, 54), "top", 4, 7)
+            m.disc((gx + 0.05, gy + 0.03, z + 0.4), 7, (118, 34, 40), "top", 1, 11)
+            m.disc((gx + 0.13, gy - 0.02, z + 0.4), 3.4, (118, 34, 40), "top", 1, 9)
+            m.rod((gx - 0.04, gy, z + 2.4), (gx + 0.07, gy + 0.03, z + 2.4), 2.4, (170, 184, 188), 8)
+        else:
+            m.rod((gx, gy, z), (gx, gy, z + 1.2), 2.6, (176, 188, 192), 8)
+            m.rod((gx, gy, z + 1), (gx, gy, z + 6), 0.7, (176, 188, 192), 6)
+            m.rod((gx, gy, z + 6), (gx, gy, z + 13), 2.7, (184, 196, 200), 8)
+    if what == "candle":
+        m.disc((0.5, 0.5, z + 0.8), 5.5, (150, 120, 62), "top", 1)
+        m.rod((0.5, 0.5, z), (0.5, 0.5, z + 5), 1.5, (164, 130, 66), 8)
+        m.rod((0.5, 0.5, z + 5), (0.5, 0.5, z + 21), 1.9, (234, 224, 190), 8)
+        for r, h, c in ((1.7, 7.5, (255, 176, 74)), (1.0, 5.0, (255, 236, 168))):
+            for way in (1, -1):
+                m.face([(0.5 - r / 90, 0.5 + way * r / 90, z + 22.5), (0.5, 0.5, z + 21),
+                        (0.5 + r / 90, 0.5 - way * r / 90, z + 22.5), (0.5, 0.5, z + 22 + h)], c, 1.5, 5)
+    elif what == "bottle":
+        m.rod((0.5, 0.5, z), (0.5, 0.5, z + 19), 3.6, (58, 80, 58), 10)
+        m.rod((0.5, 0.5, z + 19), (0.5, 0.5, z + 29), 1.4, (58, 80, 58), 8)
+        m.rod((0.3, 0.52, z), (0.3, 0.52, z + 5), 1.6, (222, 220, 212), 8)
+    elif what == "bowl":
+        m.disc((0.5, 0.5, z + 1), 6, (196, 192, 180), "top", 1)
+        m.rod((0.5, 0.5, z + 1), (0.5, 0.5, z + 6), 9.5, (218, 214, 202), 14)
+        for k in range(9):
+            a, r = 2.4 * k, 0.028 * math.sqrt(k)
+            m.rod((0.5 + r * math.cos(a), 0.5 + r * math.sin(a), z + 6), (0.5 + r * math.cos(a), 0.5 + r * math.sin(a), z + 9.5 - 0.3 * k),
+                  2.6, ((150, 58, 44), (168, 112, 60), (132, 128, 70))[k % 3], 7)
+    return m
+
+
 def _cabinet(name, height=150, colour=GREY):
     """A steel cabinet of a computer. -> the model, and a way to draw on its front: (x, z) -> a point"""
     m = Model(name, stains=0.035)
@@ -531,8 +597,14 @@ MODELS = {
     "carpet frame": (carpet_frame, dict(SOLID, MaterialType="Metal_Solid")),
     "street lamp": (street_lamp, dict(SOLID, MaterialType="Concrete")),
     "chess board": (chess_board, dict(ON_TABLE, MaterialType="Wood")),
+    **{f"laid table, {what}": (lambda what=what: laid_table(what), dict(SOLID, MaterialType="Wood"))
+       for what in ("candle", "bowl", "bottle", "eaten", "end")},
+    **{name: (lambda make=make: make(sys.modules[__name__]), dict(BlocksPlacement="", MaterialType=stuff, **(
+        {} if name == "pool ladder" else {"solidtrans": ""})))
+       for (name, (make, _)), stuff in zip(tile_pool.THINGS.items(), ("Concrete", "Wood", "Metal_Solid", "Wood", "Plastic"))},
 }
-SIZES = {"model of the block": (2, 2), "sandbox": (2, 2), "laundry line": (3, 1), "carpet frame": (2, 1)}
+SIZES = {"model of the block": (2, 2), "sandbox": (2, 2), "laundry line": (3, 1), "carpet frame": (2, 1),
+         "springboard": (1, 3)}
 SIDES = "WNES"
 
 
@@ -559,7 +631,6 @@ def count():
 
 
 if __name__ == "__main__":
-    import sys
     pics = []
     for name in MODELS:
         for side in "NWSE":

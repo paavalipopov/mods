@@ -132,6 +132,7 @@ HOOP = _item("basketball hoop", "recreational_sports_01",
              W=(25,), N=(24,), E=(27,), S=(26,), wall=True)
 WEIGHT_BENCH = _item("weight bench", "recreational_sports_01",
                      W=(42, 43), N=(41, 40), E=(46, 47), S=(45, 44), deep=True)
+GYM_MAT = _f("gym mat", layer="FloorFurniture", N=[(0, 0, "recreational_sports_01_035"), (0, 1, "recreational_sports_01_034")])
 # A volleyball net along a west or a north edge: its first square, those between, its last
 NET_FIRST, NET, NET_LAST = (_item("net", "recreational_sports_01", W=(_w,), N=(_n,))
                             for _w, _n in ((93, 88), (92, 89), (91, 90)))
@@ -237,6 +238,7 @@ _CHURCH = "location_community_church_small_01"
 TYPEWRITER, DRAWING_BOARD, BLOCK_MODEL = MODELS["typewriter"], MODELS["drawing board"], MODELS["model of the block"]
 TAPE_CABINET, LOGIC_CABINET = MODELS["tape cabinet"], MODELS["logic cabinet"]
 CHESS_BOARD = MODELS["chess board"]
+LAID_TABLE = {what: MODELS[f"laid table, {what}"] for what in ("candle", "bowl", "bottle", "eaten", "end")}
 SAFE = _item("safe", "location_business_bank_01", W=(43,), N=(42,), E=(45,), S=(44,))
 CONSOLE = _item("console", "appliances_com_01", W=(53,), N=(52,), E=(55,), S=(54,))
 BUST = _item("bust", "location_entertainment_gallery_02", W=(48,), N=(51,))

@@ -13,6 +13,7 @@ import zlib
 from functools import lru_cache
 
 import tile_models
+import tile_pool
 import tile_posters
 import tile_power
 import tile_ruins
@@ -119,7 +120,7 @@ WIDE_WALLS = ([EXT_WALL] + WALLPAPERS + _PLACE_WALLS + [W_KITCHEN, W_UTILITY] + 
 NARROW_WALLS = ([EXT_WALL, W_KITCHEN] + CORRIDOR_PAINTS + DIRTY_PAINTS + PAINTS[1:] + [W_UTILITY]
                 + _PLACE_WALLS + [PAINTS[0]] + WALLPAPERS + _RICH_WALLS + [W_BURNT] + BATH_TILES[::2])
 FRONT_WALLS = [EXT_WALL, W_UTILITY, W_KITCHEN, W_LAUNDRY, CORRIDOR_PAINTS[0], DIRTY_PAINTS[1], *BATH_TILES,
-               *PLACE_PAINTS.values(), *PAINTS]
+               *PLACE_PAINTS.values(), *PAINTS, *_RICH_WALLS]
 
 
 def window_wall(entry, window):
@@ -860,6 +861,9 @@ VARIANTS = {f"khrusch_floors_01_{_v:03d}": ([f"khrusch_floors_01_{_v + _k:03d}" 
 for _name, (_, _count, _, _odds) in tile_ruins.GROUND.items():
     _first = tile_ruins.ground_index()[_name]
     VARIANTS[GROUND[_name].tile("Floor")] = [f"khrusch_floors_02_{_first + _k:03d}" for _k in range(_count)], _odds
+for _plain, _odds in (("bottom", (14, 1)), ("deck", (18, 1))):         # tiles of the swimming pool
+    VARIANTS[f"{tile_pool.TILESET}_{tile_pool.index()[_plain]:03d}"] = (
+        [f"{tile_pool.TILESET}_{tile_pool.index()[_n]:03d}" for _n in (_plain, _plain + ", stained")], _odds)
 for _p, _entry in enumerate(CORRIDOR_PAINTS + DIRTY_PAINTS + list(PLACE_PAINTS.values()) + [W_BURNT]):
     for _f_, _side in enumerate(("West", "North")):        # as in tile_walls.WEAR
         VARIANTS[_entry.tile(_side)] = (

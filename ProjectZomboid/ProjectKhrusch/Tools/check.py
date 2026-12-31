@@ -22,7 +22,7 @@ CARRIES = {"counter", "steel counter", "glass counter", "bread case", "meat case
            "dark table", "desk", "office desk", "army crate", "tree", "swings", "boiler", "narrow track",
            "crane rail", "operating table"}
 # May stand on a square without a floor, and in the open on upper floors
-OVER_HOLES = {"railing", "steel column", "boiler", "bridge crane", "crane rail"}
+OVER_HOLES = {"railing", "steel column", "boiler", "bridge crane", "crane rail", "springboard"}
 OUTSIDE = {"chimney", "cooling tower", "conveyor", "steam vent", "skylight, west", "skylight, middle",
            "skylight, east", *(f"letter {k}" for k in range(7))}
 HALVED = {"single bed"}         # half of a double bed on purpose: it is cut along the middle and looks whole

@@ -387,6 +387,37 @@ def rats(o):
 
 
 # ---------------------------------------------------------------------------------------
+# A long table laid for forty, with candles that burn. Only one has eaten
+# ---------------------------------------------------------------------------------------
+SEATED = 20                             # on each side of it
+
+
+def feast(o):
+    p, rng, west = o.p, o.rng, (WING_L - SEATED) // 2
+    o.fill("Banquet hall", "khruschfeast", rng.choice(kit.RICH_WALLPAPERS), rooms.F_PARQUET, 0, 0, WING_L, WING_D,
+           (200, 120, 100), grime_floor=kit.GRIME_FLOOR_LIGHT)
+    eaten = rng.randrange(3, SEATED - 3)
+    p.furniture(K.LAID_TABLE["end"], "N", west - 1, MIDDLE)
+    p.furniture(K.LAID_TABLE["end"], "S", west + SEATED, MIDDLE)
+    for k in range(SEATED):
+        x = west + k
+        what = "eaten" if k == eaten else "candle" if k % 4 == 2 else rng.choice(("bowl", "bottle", "bowl"))
+        p.furniture(K.LAID_TABLE[what], "N", x, MIDDLE)
+        p.furniture(K.FANCY_CHAIR, "N", x, MIDDLE - 1)
+        p.furniture(K.FANCY_CHAIR, "S", x, MIDDLE + 1 + (k == eaten))       # he pushed his chair back
+    p.furniture(rng.choice(K.DUMMIES), "E", west - 3, MIDDLE)               # at the head of the table
+    for x in (6, 13, 20, 27, 34, 41):
+        p.furniture(kit.SIDEBOARD, "N", x, 0)
+    for x in (10, 17, 24, 31, 38):
+        p.furniture(rng.choice(K.PICTURES), "N", x, 0)
+    for side, x in (("W", 0), ("E", WING_L - 1)):
+        p.furniture(kit.EMERGENCY_LAMP, side, x, MIDDLE + 2)
+        for y in (2, WING_D - 3):
+            p.furniture(kit.PLANT, side, x, y)
+    blind_front(o)
+
+
+# ---------------------------------------------------------------------------------------
 # Everything that was in the flats stands in the corridor, in order. The flats are bare
 # ---------------------------------------------------------------------------------------
 # What stands against each side of the corridor: (from, to) along it, and pieces that take turns. Doors are at
@@ -868,6 +899,7 @@ KINDS = {
     "curtains": Kind(curtains, "Strange: curtains"),
     "one room": Kind(one_room, "Strange: one room", at=10),
     "rats": Kind(rats, "Strange: rats", "KhruschRats", at=3),
+    "feast": Kind(feast, "Strange: laid table", at=4),
     "moved": Kind(moved, "Strange: moved furniture"),
     "bricked": Kind(bricked, "Strange: bricked up"),
     "dummies": Kind(dummies, "Strange: dummies", "KhruschDummies"),

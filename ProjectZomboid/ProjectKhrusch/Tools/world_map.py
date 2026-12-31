@@ -21,6 +21,7 @@ CELL, XML_CELL = 256, 300
 KINDS = {"hospital": "Medical", "market": "RetailAndCommercial", "services": "RetailAndCommercial",
          "canteen": "RestaurantsAndEntertainment", "club": "RestaurantsAndEntertainment",
          "dormitory": "Hospitality", "rich": "Hospitality", **dict.fromkeys(KB.WORKS, "Industrial"),
+         "pool": "RestaurantsAndEntertainment",
          **{place: "Industrial" for place in P.WINGS if place.startswith("plant")}}
 PUBLIC, FLATS = "CommunityServices", "Residential"      # every other place; flats and crossings
 # In a wing with a place the line of its title and that of its name, in squares from the middle of the wing
@@ -40,13 +41,14 @@ def rectangles(plan):
     for ij in plan.crossings:
         out.append((*plan.crossing_at(*ij), KB.CROSS, KB.CROSS, "building", FLATS))
     whats = {w: place for (w, _), (place, _) in plan.places.items()}
+    whats.update((w, kind) for ij, kind in plan.factories.items() for w in KB.court_wings(*ij))
     for w in KB.wing_list(plan.courts):
         size = (KB.CROSS, KB.WING_L) if w[2] else (KB.WING_L, KB.CROSS)
-        place = whats.get(w) or (None if w in plan.wings else "factory")
+        place = whats.get(w)
         out.append((*plan.wing_at(w), *size, "building", KINDS.get(place, PUBLIC) if place else FLATS))
-    for ij in plan.factories:
+    for ij, kind in plan.factories.items():
         x, y = plan.crossing_at(*ij)
-        out.append((x + KB.CROSS, y + KB.CROSS, KB.WING_L, KB.WING_L, "building", KINDS["factory"]))
+        out.append((x + KB.CROSS, y + KB.CROSS, KB.WING_L, KB.WING_L, "building", KINDS[kind]))
     for x, y in (plan.court_at(*ij) for ij in plan.plants):
         out.append((x, y, Power.W, Power.DEPTH, "building", KINDS["factory"]))
         for at, size in ((Power.TOWER, 12), (Power.CHIMNEY, 5)):
@@ -128,7 +130,7 @@ def labels(plan):
         x, y = plan.crossing_at(*ij)
         middle = KB.CROSS + khrusch_farm.YARD / 2
         size = min(9, 80 / len(T.WAYS_TO[kind]))
-        out.append((kind, -1, -1, x + middle, y + middle, size, 0, kind not in KB.WORKS))
+        out.append((kind, -1, -1, x + middle, y + middle, size, 0, KINDS.get(kind) != "Industrial"))
     for x, y in (plan.court_at(*ij) for ij in plan.plants):
         out.append(("plant", -1, -1, x + Power.W / 2, y + Power.DEPTH / 2, 9, 0, False))
     return out
