@@ -1,8 +1,23 @@
 # ProjectKhrusch
 
-A Project Zomboid Build 42 map set inside one Soviet apartment block (a khrushchyovka megastructure) that never ends, with small inner courtyards. Work in progress. `HOW_IT_WORKS.md` says how it plays: all its systems, their numbers, and how they act on each other. `WORKING_ON.md` says what is being worked on right now, `IDEAS.md` is the design document, and `DECISIONS.md` says why things are the way they are.
+A Project Zomboid Build 42 map set inside one Soviet apartment block (a khrushchyovka megastructure) that never ends, with small inner courtyards. Work in progress.
 
 This folder holds a playable test map, the BuildingEd templates for the megastructure's generic kit, and the Python tools that generate, check and preview them.
+
+## What is written where
+
+| File | What is in it |
+|---|---|
+| `HOW_IT_WORKS.md` | how the mod plays: all its systems, their numbers, and how they act on each other |
+| `IDEAS.md` | every idea and what became of it: not built, dropped or built. Then the details, and the first design |
+| `DECISIONS.md` | why things are the way they are: an entry for every decision, with what else was possible and what was measured |
+| `WORKING_ON.md` | what is being worked on right now, which faults are known, and what comes next |
+| `TOPICS.md` | open questions to talk over |
+| `TESTING.md` | what to look at in the game |
+| `README.md` | this file: what there is in the block, the files, the tools, and how to build the map |
+| `INDUSTRIAL_COURTYARDS.md`, `KHRUSCH_SURVIVAL.md` | longer proposals by Codex, with Claude's answers |
+| `TASK_*.md` | jobs for a second developer (Codex), and what came out of them |
+| `CLAUDE.md`, `AGENTS.md` | rules for the AI tools that work on it |
 
 ## The map
 
