@@ -60,6 +60,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 057 | Hot and cold floors | in use, where 064 puts them |
 | 019 | A script holds the fog | in use |
 | 067 | The yards are deadly | in use |
+| 069 | The fumes of a generator fill one floor, not the block | in use |
 | **Look and words** | | |
 | 020 | Our own tiles | in use |
 | 021 | Dummies are flat pictures | in use |
@@ -512,6 +513,13 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Not the neck:** a burn there costs 3.5 of 100 health a second, on an arm 0.3. With it he was dead after 49 seconds, before anything else could happen.
 - **Instead of:** crowds of 20 or 30 zombies in the fog. They would cost more time in every frame than all the rest.
 - **A sandbox option** turns it off.
+
+### 069 The fumes of a generator fill one floor, not the block (Dec 31)
+
+- **Problem:** a generator that runs indoors makes its whole building poisonous, and for the game the endless block is one building (038). With one in a corridor, somebody two parts away and two floors up lost a health point a second, and was dead in under two minutes.
+- **Decided:** the fumes fill the floor of the hall or wing where it runs, with the flats along it. They cost as much health as in the game, a gas mask with a filter helps, and he coughs. On the roof and in a yard it does no harm, as ever.
+- **How:** the game notes the poison at the building (`setToxic`), but not in every frame: a script that took the note back saw it once in 686 frames. So it takes it back every time, and remembers the places of the generators that run indoors in the world's mod data. Checked in all six cases, and after loading.
+- **Power:** a generator reaches 20 squares around, its own floor and three below, none above. It doesn't heat. So the best place for one is the roof over one's home.
 
 ## Look and words
 
