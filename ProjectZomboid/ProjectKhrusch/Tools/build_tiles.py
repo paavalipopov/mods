@@ -80,6 +80,7 @@ import tile_farm
 import tile_food
 import tile_sewing
 import tile_water
+import tile_printing
 import tile_radio
 import tile_signs as signs
 import tile_steam
@@ -633,6 +634,7 @@ def build(preview=True):
     tile_food.build(S)
     tile_farm.build(S)
     tile_radio.build(S)
+    tile_printing.build(S)
     tile_water.build(S, frame(S.sprites, "floors_interior_tilesandwood_01_18"), P.lay_flat)
     S.sets.sort(key=lambda ts: ts.id)
 
