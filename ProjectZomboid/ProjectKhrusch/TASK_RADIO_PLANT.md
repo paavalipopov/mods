@@ -58,3 +58,26 @@ One courtyard of 49 × 49 squares and its four wings of 49 × 15, on 6 floors, w
 - `python Tools/draw_place.py "radio plant" out.png` says "0 problems", the same seed gives the same building, and two more seeds pass too.
 - A picture of every floor is in `Previews/`.
 - Below, under "Results": floors and landmarks, rooms and loot, proposed words, what you checked, what is open.
+
+## Results
+
+Built against main 01fb863. The [bridge cutaway](Previews/radio_bridge.png) shows how assembly remains visible below the tower. Floor links show one level at a time.
+
+| Floor | Work | Approaches |
+|---|---|---|
+| [А](Previews/radio_floor_1.png) | Assembly belts, receiver benches, packing and dispatch | Four doors |
+| [Б](Previews/radio_floor_2.png) | Copper coil winders | North and west |
+| [В](Previews/radio_floor_3.png) | Circuit boards and soldering lamps | West and east |
+| [Г](Previews/radio_floor_4.png) | Picture tubes | North and south |
+| [Д](Previews/radio_floor_5.png) | TV testing | West and south |
+| [Е](Previews/radio_floor_6.png) | Transmitter racks, tape cabinets and a separate [aerial room](Previews/radio_antenna.png) | North and east |
+
+The internal stair rises in the southwest part of the 17 × 17 tower. Each upper floor has two three-square bridges. Use `khrusch_radio.plant` and `START = (23, 13, 0)`. Tileset 60 is `khrusch_radio_01`.
+
+**Loot and rooms.** Vanilla names include electronicsstorage, electronicstore, metalfabrication, laboratory, factorystorage, storage, office, officestorage, bathroom, breakroom, cafeteria, cafeteriakitchen, changeroom, grocerystorage, hall, janitor and lobby. Existing Lua covers khruschradio and khruschworkclothes. Empty space, hallway and stairwell need no new loot. Custom equipment is static scenery. No new loot keys required.
+
+**Suggested signs.** Радиозавод, Сборка, Намотка, Монтаж, Испытания, Аппаратная. No lettering on the models.
+
+**Verification.** Built the texture pack and ran `python Tools/draw_place.py "radio plant" out.png` from the project root or equivalent from Tools. The default six-floor render and tile conversion each reported zero problems. Seeds `khrusch`, `north` and `south` passed building, route and furniture checks. Repeating the default seed produced identical building XML. The camera-side visibility check found no switch over its obstruction limit. The new central switches have free standing space. The shared wing generator sometimes places a visible switch over low furniture or several squares from a door. Verify reach from the adjacent square in game.
+
+**Integration still open.** Claude handles the block registry, signs, spawn weights, loot and zombie integration. No installed game files, Lua or shared room generators changed. No live playtest.
