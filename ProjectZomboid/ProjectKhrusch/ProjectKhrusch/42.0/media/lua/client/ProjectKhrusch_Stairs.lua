@@ -19,7 +19,6 @@
 --
 -- The player's own computer moves him. Nobody has tried this in multiplayer yet.
 
-require "ISUI/ISModalRichText"
 require "TimedActions/WalkToTimedAction"
 
 local START, MODULE = ProjectKhruschOrigin or 64, 64            -- squares: where the block begins, from crossing to crossing
@@ -180,14 +179,7 @@ end)
 local BOARD, FIRST_TILE, LAST_TILE = "khrusch_posters_01_", 8, 11       -- Tools/tile_posters.py
 
 local function read(player)
-    local text = " <CENTRE> <SIZE:large> " .. getText("IGUI_KhruschRoster_Title") ..
-        " <LINE> <LINE> <SIZE:medium> " .. getText("IGUI_KhruschRoster_Text") ..
-        " <LINE> <LINE> <RGB:0.6,0.8,0.6> " .. getText("IGUI_KhruschRoster_Pencil")
-    local w, h, n = 420, 200, player:getPlayerNum()
-    local window = ISModalRichText:new(getPlayerScreenLeft(n) + (getPlayerScreenWidth(n) - w) / 2,
-        getPlayerScreenTop(n) + (getPlayerScreenHeight(n) - h) / 2, w, h, text, false, nil, nil, n)
-    window:initialise()
-    window:addToUIManager()
+    ProjectKhruschPaper(player, "IGUI_KhruschRoster_Title", "IGUI_KhruschRoster_Text", "IGUI_KhruschRoster_Pencil")
 end
 
 local function isBoard(object)
