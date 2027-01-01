@@ -87,9 +87,20 @@ local function chosen(x, y, z, what, seed)
     return h / prime < SHARE[what]
 end
 
+-- The sandbox lets the number of zombies grow from the first day to a peak, usually by half in four weeks. Outdoors the
+-- game does that. Here it makes places fuller that somebody comes to later, and hordes bigger (ProjectKhrusch_Hordes.lua)
+function ProjectKhruschGrowth()
+    local zc = SandboxVars and SandboxVars.ZombieConfig
+    if not zc then return 1 end
+    local first, peak = tonumber(zc.PopulationStartMultiplier) or 1, tonumber(zc.PopulationPeakMultiplier) or 1
+    local hours = ProjectKhruschPlan and ProjectKhruschPlan.hours() or getGameTime():getWorldAgeHours()
+    local days = hours / 24 + 30 * ((tonumber(SandboxVars.TimeSinceApo) or 1) - 1)
+    return first + (peak - first) * math.min(1, days / math.max(1, tonumber(zc.PopulationPeakDay) or 28))
+end
+
 local function populationMultiplier()
     local zc = SandboxVars and SandboxVars.ZombieConfig
-    return (zc and tonumber(zc.PopulationMultiplier)) or 1
+    return (zc and tonumber(zc.PopulationMultiplier) or 1) * ProjectKhruschGrowth()
 end
 
 -- A whole number that is this much on average

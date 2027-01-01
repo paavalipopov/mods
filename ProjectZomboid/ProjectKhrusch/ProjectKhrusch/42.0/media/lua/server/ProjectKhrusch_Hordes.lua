@@ -81,7 +81,7 @@ local function option(name, default)
 end
 
 local function usualSize()
-    return math.max(5, option("HordeSize", SIZE))
+    return math.max(5, option("HordeSize", SIZE) * ProjectKhruschGrowth())
 end
 
 -- Seconds of play at normal speed: they stop in a pause and run when the game does
@@ -480,7 +480,8 @@ local function trade(h, share, limit)
     local lost = math.min(h.n, math.floor(LEFT * (h.n / usualSize()) ^ 2 + ZombRandFloat(0, 1)))
     if not room then        -- in the block that never ends the game only knows the rooms near a player
         local zc = SandboxVars and SandboxVars.ZombieConfig
-        local found = FOUND * (zc and tonumber(zc.PopulationMultiplier) or 1) * share * ZombRandFloat(0.2, 1.8)
+        local found = FOUND * (zc and tonumber(zc.PopulationMultiplier) or 1) * ProjectKhruschGrowth() * share
+            * ZombRandFloat(0.2, 1.8)
         h.n = h.n + math.min(limit, math.floor(found)) - lost
         return
     end

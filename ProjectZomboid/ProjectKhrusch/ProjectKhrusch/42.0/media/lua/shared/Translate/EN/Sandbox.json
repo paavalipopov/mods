@@ -3,7 +3,7 @@
     "Sandbox_ProjectKhrusch_Hordes": "Travelling hordes",
     "Sandbox_ProjectKhrusch_Hordes_tooltip": "How many hordes walk the corridors at a time. They take along zombies that are already in the block, so its total stays the same. 0: none.",
     "Sandbox_ProjectKhrusch_HordeSize": "Horde size",
-    "Sandbox_ProjectKhrusch_HordeSize_tooltip": "About how many zombies a horde settles at. A bigger one loses followers faster than it finds new ones, so it shrinks again. The bigger a horde, the better it sees, hears and remembers.",
+    "Sandbox_ProjectKhrusch_HordeSize_tooltip": "About how many zombies a horde settles at on the first day. Like all zombies, hordes grow until the peak day. A bigger one loses followers faster than it finds new ones, so it shrinks again. The bigger a horde, the better it sees, hears and remembers.",
     "Sandbox_ProjectKhrusch_HordeStart": "First horde after (hours)",
     "Sandbox_ProjectKhrusch_HordeStart_tooltip": "Hours into the world before the first horde sets out. The others follow an hour apart.",
     "Sandbox_ProjectKhrusch_OpenStairs": "Chance to get out by the stairs (percent)",
@@ -27,5 +27,5 @@
     "Sandbox_ProjectKhrusch_DeadlyYards": "Deadly yards",
     "Sandbox_ProjectKhrusch_DeadlyYards_tooltip": "The fog in the yards burns bare skin and makes you ill, unless you wear a gas mask with a filter. It takes you back to the middle when you try to leave, but not along the walls. And something hunts you in it. Farms have clean air.",
     "Sandbox_ProjectKhrusch_TestWindow": "Test window",
-    "Sandbox_ProjectKhrusch_TestWindow_tooltip": "A small window with every kind of place in the block, to jump there, and with God mode and invisibility. It is there as long as the mod is being made."
+    "Sandbox_ProjectKhrusch_TestWindow_tooltip": "For testing: a small window that jumps to every kind of place in the block, with God mode and invisibility."
 }
