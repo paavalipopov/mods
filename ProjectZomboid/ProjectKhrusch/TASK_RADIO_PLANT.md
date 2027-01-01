@@ -1,5 +1,7 @@
 # Task: a radio plant around a tower
 
+**Done and merged on December 31.** Claude connected it to the block: two near home, the sign РАДИОЗАВОД, outfits, and about 20 zombies in the assembly hall.
+
 A job of its own for a second developer (Codex), on the branch `radio-plant` from `main`. It doesn't need the game: the tools check it and draw it. Last changed: December 31, 2026.
 
 It is complex 3 of `INDUSTRIAL_COURTYARDS.md` (radios, televisions, appliances), with the floor plan that no other building has yet: a tower in the middle of an open hall. When it is done and merged, `TASK_PRINTING_HOUSE.md` is the next one.

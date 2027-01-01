@@ -2,6 +2,8 @@
 
 Open design log for ProjectKhrusch 0.6. Read alongside [late-game survival](KHRUSCH_SURVIVAL.md). Review the proposals before implementing them.
 
+**State on December 31, 2026.** Built: the water station (complex 5), the radio plant (complex 3), the printing house (complex 2) and the farm variants. Anomalies that one can switch off still wait for Pavel's word.
+
 **Direction agreed in discussion.** Group related trades into seven substantial industrial complexes. Give each a recognisable shape and believable production process. Vary the farm as well. Layer stranger versions onto working layouts. Players should have a way to reclaim essential infrastructure and recover useful materials.
 
 **Still open.** The exact departments, floor plans, anomaly effects and repair steps below are examples. We interpreted “multiplicity compatible” as multiplayer compatibility. We also cover several anomalies sharing a site. Confirm the intended scope before choosing a technical design.

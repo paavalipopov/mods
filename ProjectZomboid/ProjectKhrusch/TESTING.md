@@ -24,7 +24,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    roof. There are always stair halls, wings and courtyards ahead, never grass or black nothing. Do you
    ever run against an invisible wall, and for how long? No roof or upper floor hides what you should
    see: along a corridor, through a gate, out of a window. The game never drops to the main menu while
-   new places load. Leave the game, load the world again: everything is as before.
+   new places load. Close the game, start it again and go on with the world: everything is as before, and you can
+   walk on through ten courtyards or more.
 4. Names: only stair halls have one, letters over a number (ХРУШ 374 is north-west of the factory at home).
    Letters go up to the south (ХРУЧ, ХРУШ, ХРУЩ, ХРУЭ, ХРФА), numbers to the east. At each end of a corridor
    an arrow and the part that changes say which hall is there, and that must be true. In about half of the
@@ -85,13 +86,20 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    - the offices: typewriters and lamps stand on their desks, drawing boards in rows, the computer's
      cabinets along the walls, a model of the block in the design bureau;
    - a floor of better flats (СПЕЦЖИЛФОНД): two flats in one, a red runner in the corridor.
-   - the sewing factory (start there, or go five courtyards south from the factory at home): six halls full of
+   - the sewing factory (start there): six halls full of
      sewing machines. Does the game stutter in there? Are the zombies mostly women?
    - the food plant (ПИЩЕКОМБИНАТ; start there): six floors, each with another trade. Can one tell the floors apart?
      Is there too much food, or too little? Does the game stutter in there?
    - the swimming pool (БАССЕЙН; start there): a dry basin as deep as a floor, and its edge has no railing. Do you see
      the edge in time? Do zombies fall in when they come for you, and do you get out by the steps in the north? Climb
      the diving tower too.
+   - the water station (ВОДОКАНАЛ; start there): dark water on А, В and Г. Can you fill a bottle from it (it must be
+     boiled)? The game offers fishing there as well: should that stay? Does it look like water? Do you see the
+     bridges on Д and Е in time, and the water below from them? There are gas masks and filters in the chlorine stores.
+   - the radio plant (РАДИОЗАВОД; start there): a tower in an open hall, with bridges on other sides on each floor. Do you
+     find the way up? Does it stutter in the assembly hall?
+   - the printing house (ТИПОГРАФИЯ; start there): presses two floors high, and a flat with two walls among the shelves.
+     Do the nine mannequins in the toy workshop (floor Б) look right?
 14. Farms: crops grow and can be picked, in the fields and (at any time of the year) in the
    greenhouses; the greenhouse roof is glass, seen from above too; troughs can be filled, hens live
    in the hutches, and cows, pigs or sheep in the yard. The fences' gates open. There are six kinds to start in:

@@ -1,20 +1,19 @@
 # What is being worked on
 
-Last changed: December 31, 2026. When something here is finished, it moves to `DECISIONS.md` and `README.md`.
+Last changed: January 1, 2027. When something here is finished, it moves to `DECISIONS.md` and `README.md`.
 
-## 1. Version 0.7 (December 31)
+## 1. Version 0.8 (January 1)
 
 It needs a new world. Pavel tests it, and what he finds comes first.
 
-- **Strangeness** grows on a curve (063), creeps into places that somebody has seen (064), and stays away where people live (065).
-- **Yards** are deadly (067): a fog that burns, makes ill and moves people, and a mannequin that hunts in it.
-- **Hordes** try several gates before they break one (066), and find their way without a pause.
-- **The food plant** by the second developer is in the block.
-- **Zombies that crawl** don't stop the game any more when the first one comes (055).
+- **The water station** with real water (072), **the radio plant** and **the printing house** (073).
+- **Six kinds of farm** (071). On abandoned ones there is fog, as in the yards.
+- **The player says nothing** any more (068), and a generator's fumes stay on one floor (069).
+- **Saved worlds** don't end any more when one goes on with them later, and they survive a crash of the game (074).
 
-Open questions about it:
+Open questions:
 
-- Is a yard too deadly, or not deadly enough? Is there anything in a yard that is worth the risk?
+- Is a yard too deadly, or not deadly enough? Is there anything in a yard that is worth the risk? An abandoned farm is a first try.
 - Does the block get strange too fast now?
 - How often should a horde break into a home that keeps quiet? In a model it is every third time that one tries its gate.
 

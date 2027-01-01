@@ -1,5 +1,7 @@
 # Task: a printing house
 
+**Done and merged on December 31.** Claude connected it to the block: two near home, the sign ТИПОГРАФИЯ, outfits, about 20 zombies on each floor of the workshops, and nine mannequins on the places that were kept free.
+
 A job of its own for a second developer (Codex), on the branch `printing-house` from `main`. Begin when `TASK_RADIO_PLANT.md` is merged. Last changed: December 31, 2026.
 
 It is complex 2 of `INDUSTRIAL_COURTYARDS.md` (paper, print, furniture, toys), with a floor plan that isn't symmetric: a tall press hall on one side, workshops stacked on the other.

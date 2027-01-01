@@ -18,6 +18,8 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 013 | Big places take whole wings | in use |
 | 043 | Several kinds of factory | in use |
 | 071 | Six kinds of farm | in use |
+| 072 | A water station with real water | in use |
+| 073 | A radio plant around a tower, and a printing house | in use |
 | 001 | Where the mod's files go | in use |
 | 034 | Generated files stay out of Git | in use |
 | 005 | At most two render workers | in use |
@@ -40,6 +42,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 064 | Strange things creep in where somebody has been | in use |
 | 065 | Where people live, it stays calm | in use |
 | 058 | The printer and the game never read at the same time | in use in 035 |
+| 074 | A world can go on after the game was closed or has crashed | in use in 035 |
 | 009 | Opposite stair halls are connected | in use without 035 |
 | 006 | What happens at the edges | replaced by 035 |
 | 024 | The ground floor and the roof stay | in use |
@@ -154,6 +157,25 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Why:** with one per processor, drawing the plant's machines ran out of memory on Windows.
 - **Costs:** time on bigger computers.
 - **Also:** read the sprite index before starting the workers of a map check, because they can't start workers of their own.
+
+### 072 A water station with real water (Dec 31)
+
+- **Wanted** (Pavel, Dec 30 and 31): more kinds of whole-block buildings, and floors with other plans. `INDUSTRIAL_COURTYARDS.md` suggests two parallel halls for a water station.
+- **Decided:** the way of the water leads down through the building, and every floor is another step: settling tanks, filters, pumps, reservoir. The halls over the tanks are three floors high. Bridges cross them at another place on each floor.
+- **Real water:** a floor tile with the properties of vanilla's water is water for the game, on every floor and indoors: 10,000 units, and nobody can walk on it. So the basins need no script. All of it must be boiled: even a tile without the property `taintedWater` fills a bottle with tainted water, only the menu doesn't say so. The game offers fishing there as well.
+- **Nobody gets in, so nobody has to get out:** somebody who fell from a bridge could turn in his square of water, but not leave it. Pavel wanted no script for that. So the railings of the bridges have a wire mesh and can't be climbed (`khrusch_railings_02`).
+- **Chlorine stores** hold gas masks and filters, which help in the yards (067). So there is a reason to come.
+- **Cheap:** nine or ten zombies on the footways of a floor, no light or sound of its own.
+- **At home** there are two, not three: they are big, and ordinary parts get rare.
+
+### 073 A radio plant around a tower, and a printing house (Dec 31)
+
+- **Wanted:** halls with other floor plans (`INDUSTRIAL_COURTYARDS.md`). Codex built both from `TASK_RADIO_PLANT.md` and `TASK_PRINTING_HOUSE.md`.
+- **The radio plant** has a tower of 17 × 17 squares in an open hall. On each floor two bridges lead to it, always from other sides.
+- **The printing house** isn't symmetric: a press hall open to the roof on one side, workshops on top of each other on the other, and a furnished flat with two walls among the shelves.
+- **Mannequins:** nine in the toy workshop, where they were made. They are like those in ordinary flats, so one in five is awake.
+- **Very big rooms** have fewer zombies for their size. A room of more than 1,000 squares counts as a factory hall, or there would be 50 on each floor of the workshops.
+- **At home** there are 21 whole-block buildings of eight kinds now: three each of the older ones, two each of the new ones. They take 84 of 484 parts.
 
 ## Size and speed
 
@@ -296,7 +318,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
   - Rooms that are added to a cell give all others in it new numbers, and loaded squares keep the old ones. So all rooms of a cell must be there before its first square loads.
   - While rooms are made, all other cells must be off the list. Otherwise rooms at the rim of the loaded area get lost, and the game ends a few seconds later ("roomLight.room.def" is null). New buildings aren't always at the end of the list: look for `isUserDefined()`.
   - The game loads pieces in a thread of its own. If a script reads one with `LoadChunk` or `LoadFromBuffer` at the same time, one of the two fails ("SANITY CHECK FAIL"). The loader is at rest when `getCell():getChunkMap(n):getChunk(i, j)` is there for the whole window, but see 058. `SafeWrite` works at any time, and a buffer can be written again and again once `LoadFromBuffer` has moved it to its end.
-  - When the first piece of a cell loads, the game lays paths for deer and rabbits through the cell and looks at its map files. There are none, and the world ends. `animals_path_config = {}` in a Lua file that comes after vanilla's `AnimalsPathConfig.lua` prevents that.
+  - When the first piece of a cell loads, the game lays paths for deer and rabbits through the cell and looks at its map files. There are none, and the world ends. `animals_path_config = {}` in a Lua file that comes after vanilla's `AnimalsPathConfig.lua` prevents that. The game reads this table before it knows which map a saved world has, so the file asks the save (`getSaveInfo`). Until version 0.7 it asked `getMap()`, and worlds ended that somebody went on with after starting the game anew (074).
   - While a new character is being made, the loader already works. He starts in the wilderness, his place is printed at `OnGameTimeLoaded`, and he is moved at `OnGameStart`.
   - Lua rounds room numbers from cell y = 32 on, so `isSpawnedRoom` and the like can't tell some rooms apart.
   - Containers in a printed piece are empty and not explored as long as the rooms of the box are off the list. The game fills them when somebody opens them.
@@ -390,6 +412,17 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 - **Decided:** players can still get to the ground floor and the roof.
 - **Why:** leaving them out would save only a sixth of the rooms. Four tries in five on the stairs already go in circles, and the sandbox option can close the rest.
+
+### 074 A world can go on after the game was closed or has crashed (Jan 1)
+
+- **Found** while testing version 0.8:
+  - After starting the game anew and going on with a saved world, the game ended the world at the first cell where nobody had been. The file that takes away the paths of deer (035) had asked for the map before the game knew it.
+  - After a crash, the player stood in a block without rooms, up to black corridors and floors seen from above. The game writes the player and the pieces as it goes along, but the world's data only when somebody sleeps or leaves. So the world looked for him where he was hours ago, and it didn't know which strange parts stood around him.
+- **Decided:** the printer writes down what it does in a file of its own, `Zomboid/mod_storage/projectkhrusch/ProjectKhrusch_Bricks_<world>.txt`. It gets a line for every part before anything of it is printed, and one whenever a cell is made or forgotten. When a world loads, all cells are made that were there at the end, in whatever way it ended.
+- **Why a file:** scripts can't make the game write its data without writing everything, which stops the game for a second or more.
+- **Why not look where he is:** the game knows that from `OnPostMapLoad` on. By then its loader has begun, and one to four pieces stayed without rooms.
+- **Costs:** one or two lines in a file every few seconds of walking. It begins anew whenever a world loads whose save knows all of it.
+- **Tested:** a world with data from 580 squares ago. All 24,745 squares around the player had the right room, and 64 parts came from the file, some of them strange.
 
 ## Zombies
 
