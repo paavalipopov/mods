@@ -25,5 +25,8 @@
     "MapLabel_Khrusch_bureau": "ПРОЕКТНОЕ БЮРО",
     "MapLabel_Khrusch_plant": "ТЭЦ",
     "MapLabel_Khrusch_pool": "БАССЕЙН",
-    "MapLabel_Khrusch_food": "ПИЩЕКОМБИНАТ"
+    "MapLabel_Khrusch_food": "ПИЩЕКОМБИНАТ",
+    "MapLabel_Khrusch_water": "ВОДОКАНАЛ",
+    "MapLabel_Khrusch_radio": "РАДИОЗАВОД",
+    "MapLabel_Khrusch_printing": "ТИПОГРАФИЯ"
 }
