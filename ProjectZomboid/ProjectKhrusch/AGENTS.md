@@ -7,7 +7,7 @@ Read HOW_IT_WORKS.md for how the mod plays, README.md for the generator and map 
 - Read the working tree and recent history. Preserve other changes, private saves and local releases.
 - Allow for voice transcription errors. Use context to recognize ProjectKhrusch, KhruschLab, wings, map size, BRICC and PC-BRICK. Respect the last correction. Ask when competing readings would change the work. Never infer approval from a guessed correction.
 - Answer open review questions before changing the code they concern. Keep changes small. Prefer clear names, short comments and a blank line between steps.
-- Keep design goals in IDEAS.md. Record significant choices in DECISIONS.md with their date, evidence, alternatives, owner, costs and revisit conditions. Label proposals as open. Link superseded entries instead of deleting them. When a rule or a number of the game changes, change it in HOW_IT_WORKS.md too.
+- Keep design goals in IDEAS.md. It begins with a list of every idea and what became of it: add each new idea of Pavel's there on the same day, and move its line when it is built or dropped. Record significant choices in DECISIONS.md with their date, evidence, alternatives, owner, costs and revisit conditions. Label proposals as open. Link superseded entries instead of deleting them. When a rule or a number of the game changes, change it in HOW_IT_WORKS.md too.
 
 ## Build and test
 

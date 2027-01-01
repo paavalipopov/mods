@@ -5,6 +5,7 @@
 Read WORKING_ON.md first: it says what is being worked on, how far it is and what comes next. Then HOW_IT_WORKS.md, AGENTS.md, DECISIONS.md and TESTING.md, the branch, the status and the last commits.
 
 - `HOW_IT_WORKS.md` says how the mod plays, with all rules and numbers. Whoever changes one in a script changes it there in the same push.
+- `IDEAS.md` begins with a list of every idea and what became of it. Write each new idea of Pavel's into it on the same day, also when he only says it in passing, with the date. When one is built or dropped, move its line. He dictates many ideas at once and doesn't follow everything that is built, so tell him in the reply which ones are only written down (Pavel, January 1).
 - `DECISIONS.md` says why things are the way they are. Look there before changing anything big, and add an entry for every new decision and for every test that rules something out, with what was measured.
 - The building never ends since Dec 30 (035, 041). Read 035 before touching `ProjectKhrusch_Printer.lua`; it has the method and its traps.
 - `check_map.py` for all parts of the endless block passed on Jan 1: 6.7 million squares, no problem. That map (build 27) is the one of versions 0.9 to 0.11. Pavel shares it with friends, so a new map is worth it only when scripts can't do it.
@@ -13,7 +14,7 @@ Read WORKING_ON.md first: it says what is being worked on, how far it is and wha
 - Not tried in multiplayer: stairs, locks, hordes, the script that places zombies, dummies, edges, power plants, lamps, nights.
 - Keep normal saves, the two rooms per flat, and everything in places where somebody lives.
 
-Project Zomboid Build 42 map mod set inside one endless khrushchyovka megastructure. `README.md` describes the folders, tools and template rules; `IDEAS.md` is Pavel's design document.
+Project Zomboid Build 42 map mod set inside one endless khrushchyovka megastructure. `README.md` describes the folders, tools and template rules, and says which document holds what.
 
 ## Working on it
 
