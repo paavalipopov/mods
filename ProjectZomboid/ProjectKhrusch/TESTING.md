@@ -34,8 +34,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    the walls of floor Б by hand. What a place is called (ШКОЛА, ПОЧТА) stands beside its gate in the stair
    hall, and nowhere inside.
 5. Light: switches turn room lights on and off while the power is on; you can see one in every
-   room, and four along a corridor. In a flat, the kitchen shares its light with the room, and the
-   bathroom with the hall. Corridors, stair halls, passages and the factory have red
+   room, at most two squares from its door, and four along a corridor. In a flat, the kitchen shares its light with the room, and the
+   bathroom with the hall, where its switch often is. Corridors, stair halls, passages and the factory have red
    emergency lamps that glow dimly, with or without power.
 6. Getting around: flat doors, the gates between corridors and crossings, and the stairs. On the
    roof: a booth with a metal door, a concrete floor, and a low parapet you can climb over.
@@ -201,7 +201,7 @@ On Build 42.23.0 all four landings were stable after 3.5 seconds. A separate pat
    world: it is there too. "My double and its horde" brings it near you. As long as its zombies are around, nothing
    hurts it. Then break it with something blunt: is everything back that you had? Whoever dies of anything else in the
    block comes back like that as well, in his clothes and with his passport.
-23. Version 0.7 needs a new world. In an older one the mod says so and prints nothing.
-24. The test window at the top left opens when the mouse is on its title. Each click on a kind of place goes
+23. Every new map needs a new world. In an older one the mod says so and prints nothing.
+24. The test window comes only with the sandbox option Test window, on the page Khrusch. At the top left, it opens when the mouse is on its title. Each click on a kind of place goes
    to the next one of that kind; the game stands still for some seconds meanwhile. The boxes stay as they
-   are after loading. The sandbox option Test window takes it away.
+   are after loading.

@@ -2,14 +2,14 @@
 
 Last changed: January 1, 2027. When something here is finished, it moves to `DECISIONS.md` and `README.md`.
 
-## 1. Version 0.8 (January 1)
+## 1. Version 0.9, for friends (January 1)
 
-It needs a new world. Pavel tests it, and what he finds comes first.
+It needs a new world. Pavel wants friends to try it, each of them alone: nothing of this works in multiplayer yet.
 
-- **The water station** with real water (072), **the radio plant** and **the printing house** (073).
-- **Six kinds of farm** (071). On abandoned ones there is fog, as in the yards.
-- **The player says nothing** any more (068), and a generator's fumes stay on one floor (069).
-- **Saved worlds** don't end any more when one goes on with them later, and they survive a crash of the game (074).
+- **New since 0.7:** the water station, the radio plant and the printing house (072, 073), six kinds of farm (071), and saved worlds that survive a restart and a crash (074).
+- **For friends:** the test window is off, and the start screen offers five homes (076).
+- **Light switches** hang beside the doors (075).
+- **Zombies and hordes** grow in number with the sandbox's curve (077).
 
 Open questions:
 

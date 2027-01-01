@@ -53,6 +53,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 059 | A mannequin in your clothes leads a horde | in use |
 | 061 | The strangest places have mannequins instead of zombies | in use |
 | 066 | Hordes try several gates before they break one | in use |
+| 077 | Zombies and hordes grow in number with the sandbox | in use |
 | **Stairs, doors, light, weather** | | |
 | 022 | Stairs that go in circles | in use |
 | 023 | Falls that go in circles | in use |
@@ -65,6 +66,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 019 | A script holds the fog | in use |
 | 067 | The yards are deadly | in use |
 | 069 | The fumes of a generator fill one floor, not the block | in use |
+| 075 | Light switches beside the door | in use |
 | 070 | No trodden path along the walls | tried and dropped |
 | **Look and words** | | |
 | 020 | Our own tiles | in use |
@@ -91,7 +93,8 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 004 | Tests run in a folder of their own | in use |
 | 032 | The game isn't decompiled | in use |
 | 033 | The test laptop keeps Windows | in use |
-| 049 | A test window with cheats of its own | in use until the first release |
+| 049 | A test window with cheats of its own | in use, off by default since 076 |
+| 076 | What friends get | in use |
 
 ## Map and generator
 
@@ -478,6 +481,12 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Speed:** to find its way, a horde searched all crossings around the player, up to 0.18 seconds in one frame. Now it looks towards its goal first and takes the way that it finds. Everything that hordes do takes 8 ms at most in one frame.
 - **Also fixed:** followers could appear behind a shut gate, where they never reached their leader.
 
+### 077 Zombies and hordes grow in number with the sandbox (Jan 1)
+
+- **Found:** our script (016) put as many zombies into a new place on day 60 as on day 1. Elsewhere in the game their number grows, in most presets by half until day 28.
+- **Decided:** `ProjectKhruschGrowth()` follows the sandbox's own numbers: population at the start, at the peak, and the peak day. Places that somebody comes to later are that much fuller, and hordes settle at that much bigger a size. A bigger horde is also cleverer, so a home is in more danger after four weeks than on the first day.
+- **Stays as it is:** places that somebody has cleared. Only hordes bring zombies there.
+
 ## Stairs, doors, light, weather
 
 ### 022 Stairs that go in circles (Dec 24)
@@ -564,6 +573,22 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Decided:** the fumes fill the floor of the hall or wing where it runs, with the flats along it. They cost as much health as in the game, a gas mask with a filter helps, and he coughs. On the roof and in a yard it does no harm, as ever.
 - **How:** the game notes the poison at the building (`setToxic`), but not in every frame: a script that took the note back saw it once in 686 frames. So it takes it back every time, and remembers the places of the generators that run indoors in the world's mod data. Checked in all six cases, and after loading.
 - **Power:** a generator reaches 20 squares around, its own floor and three below, none above. It doesn't heat. So the best place for one is the roof over one's home.
+
+### 075 Light switches beside the door (Jan 1)
+
+- **Wanted** (Pavel, Dec 30): switches near the entrance, in sight, and not at the very edge of a wall.
+- **Measured** by Codex's `Tools/test_switches.py`, all 364,414 switches of the map files:
+
+| | at most two squares from a door | over furniture | hidden by it | at the end of a wall |
+|---|---|---|---|---|
+| before | 85.7 % | 33.6 % | 277 | 1.5 % |
+| Codex's version | 95.6 % | 12.4 % | 149 | 26.3 % |
+| now | 95.6 % | 10.5 % | 84 | no problem any more |
+
+- **Decided:** two squares from the door at most, if there is a free wall. Codex keeps a square beside the door free in many kinds of rooms. Where a bathroom has no free wall, its switch is in the hall, as in real flats; for the game both are one room (002).
+- **Our own switch** (`khrusch_switches_01`): vanilla's hangs near one end of its square. So moving switches closer to doors put one in four on the edge of a wall. Ours hangs in the middle, and it looks like those of the time, with one wide key.
+- **Left as it is:** switches over kitchen counters, sofas and dresser tops right beside the door. The hidden ones are on strange floors, where furniture stands in the corridor. Halls and corridors have several switches, and doors don't matter there.
+- **Order:** switches come after all furniture, also that of the next room, which can hide them too.
 
 ### 070 No trodden path along the walls (Dec 31)
 
@@ -728,6 +753,15 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 - **Decided:** no Ubuntu on it, which Pavel had asked about.
 - **Why:** the mod is played on Windows, and the tests already ran there.
+
+### 076 What friends get (Jan 1)
+
+- **Wanted** (Pavel, Jan 1): let friends try the map. Nobody has played it for weeks yet, and our tests are mostly scripts with God mode.
+- **Decided:**
+  - The test window (049) is off unless the sandbox option is on.
+  - The start screen offers five homes instead of 56 places. Names such as "Strange: rats" gave the surprises away. The test window still jumps to every kind of place.
+  - In multiplayer, a window says that the map is for one player.
+- **Rule:** friends keep the same map for some weeks. Scripts can change meanwhile, but every new map needs a new world.
 
 ### 049 A test window with cheats of its own (Dec 30)
 

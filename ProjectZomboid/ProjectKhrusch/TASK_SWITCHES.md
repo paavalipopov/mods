@@ -1,5 +1,7 @@
 # Task: light switches where one looks for them
 
+**Done and merged on January 1.** The results are in `DECISIONS.md`, 075, and `Previews/switches.png` shows a floor before and after.
+
 A small job for a second developer (Codex), on the branch `switches` from `main`. It doesn't need the game. Last changed: December 31, 2026.
 
 Codex noticed in the radio plant that a switch sometimes hangs over low furniture, or several squares from the door. Pavel has found the same while playing: in a storage room, at the entrance to the roof, at the two entrances on А. In the dark one has to find a switch quickly.
