@@ -2,7 +2,13 @@
 
 Last changed: January 1, 2027. When something here is finished, it moves to `DECISIONS.md` and `README.md`.
 
-**Now:** version 0.13 with the new flats (Pavel, January 1). Apart from that, nothing new is built until Pavel has decided on the next ideas.
+**Now:** version 0.13 with the new flats (Pavel, January 1). All of it is pushed. Pavel takes a break now. To go on, begin here:
+
+1. Ask him how 0.13 plays. `TESTING.md` ends with what to look at.
+2. Look for new branches by Codex (section 3).
+3. Ask for his word on strangeness by hand: `IDEAS.md` has the numbers and two questions. Until then, nothing else is built.
+
+The map isn't in Git, because it is generated. `README.md` says how to build it.
 
 ## 1. Version 0.13 (January 1)
 

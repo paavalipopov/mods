@@ -1,6 +1,6 @@
 # Task: flats that somebody lived in
 
-A job of its own for a second developer (Codex), on the branch `flats` from `main`. It doesn't need the game: the tools check it and draw it. Last changed: December 31, 2026.
+A job of its own for a second developer (Codex), on the branch `flats` from `main`. It doesn't need the game: the tools check it and draw it. Last changed: December 31, 2026. **Done:** all sixteen are on the map since version 0.13 (`DECISIONS.md`, 084).
 
 Most of the block is flats, about 72,000 near home, and a player sees more of them than of anything else. But there are only four ordinary kinds: normal, poor, empty and abandoned. A normal one gets a wardrobe, a sofa, a bed and a television by chance, so nobody can tell who lived there. This job gives the flats people.
 
