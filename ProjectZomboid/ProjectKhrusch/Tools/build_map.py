@@ -256,6 +256,10 @@ def write_layout(plan):
                (plan.origin[0] + plan.extent - 1, plan.floors, KB.MODULE, KB.CROSS))
 
 
+# The start screen offers homes only. All other places are a surprise, and the test window jumps to them (write_parts)
+HOMES = ("Better flats", "Dormitory", "Run-down wing")
+
+
 def write_map_files(plan, spawns):
     write_layout(plan)
     factory = " There is a factory in the middle." if plan.factories else ""
@@ -276,7 +280,7 @@ def write_map_files(plan, spawns):
     regions = [(MAP_NAME, "spawnpoints.lua")]        # listed under the map's title
     write_spawns("spawnpoints.lua", spawns, (w / 2, h / 2))
     places = {"Beside the factory": plan.spawns(near=KB.CROSS)} if plan.factories else {}
-    for name, spots in {**places, **plan.starts()}.items():
+    for name, spots in {**places, **{name: spots for name, spots in plan.starts().items() if name in HOMES}}.items():
         regions.append((name, f"spawnpoints_{re.sub('[^a-z]+', '_', name.lower())}.lua"))
         write_spawns(regions[-1][1], spots, (w / 2, h / 2))
     write_text(os.path.join(MAP_DIR, "spawnregions.lua"), "\n".join(
