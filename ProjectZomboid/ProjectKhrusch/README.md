@@ -25,9 +25,9 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
   - Offices, also single floors: an administration (accounts, a cash desk, personnel, typists, a meeting hall, the director) and the bureau that designed the block, with a hall of drawing boards, a computer and a model of the block.
   - Better flats: a floor where each flat is two ordinary ones in one, with a salon, a study and a panelled hall. The two flats left over are for everybody: a laundry, a club or a reading room.
   - Combined heat and power plants (ТЭЦ, `Tools/khrusch_power.py`), each a courtyard and its four wings: boilers five floors high with gratings around them, a turbine hall, coal mills, pumps, switchgear, a control room, water treatment and workshops, and a yard with transformers, a chimney and a cooling tower.
-  - In some courtyards, farms: soil beds, greenhouses where crops grow all year, a barn with cows, pigs or sheep, a hen house.
+  - In some courtyards, farms of six kinds: mixed ones (a field, greenhouses where crops grow all year, a barn with cows, pigs or sheep, a hen house), and others for milk, poultry, vegetables or meat. Some have been given up, and the fog has come there (`DECISIONS.md`, 071).
 - All other courtyards (`Tools/khrusch_yard.py`) have grass, two overgrown paths of slabs that cross in the middle, and one that people have trodden along the walls (`DECISIONS.md`, 070). In each quarter some groups of things stand at random: swings, a sandbox with a slide and a roundabout, laundry lines with a carpet frame, a table under trees, flower beds, vegetable beds, bushes, bins, dumped furniture. About one in six is nearly empty.
-  - They are deadly. The fog there burns bare skin and makes one ill, it takes people back to the middle, and a mannequin hunts in it. Clothes, a gas mask with a filter and the walls help (`DECISIONS.md`, 067). Farms have clean air.
+  - They are deadly. The fog there burns bare skin and makes one ill, it takes people back to the middle, and a mannequin hunts in it. Clothes, a gas mask with a filter and the walls help (`DECISIONS.md`, 067). Farms where somebody works have clean air.
 - Strange floors (`Tools/khrusch_odd.py`), about 40 of each kind among the parts. No official text mentions them, and they aren't on the map. From outside one can't tell them: where a floor has no windows, some are painted on the wall:
   - a street: houses with windows and doors, a pavement, a road, a kiosk, trees; a courtyard with grass and a playground, under a ceiling;
   - kitchens that only lead into kitchens; one room as big as the floor, without windows, where one lamp never goes out and all chairs but one face the middle;
@@ -108,6 +108,7 @@ This folder holds a playable test map, the BuildingEd templates for the megastru
 | `khrusch_power_01`, `_02` | the machines of the power plant, drawn from 3D models and cut into squares and floors | `tile_power.py` |
 | `khrusch_sewing_01` | a sewing machine on its table, an ironing board, each against all four sides | `tile_sewing.py` |
 | `khrusch_bakery_01`, `khrusch_food_01` | machines, bowls, trolleys and ovens for bread, flour on the floor, a plate for light switches; tanks, bottles, cutting tables, smoke chambers, racks with cheese and sausages, a freight lift | `tile_bakery.py`, `tile_food.py` |
+| `khrusch_farm_01` | a grain bin, milk cans, a stall for milking, trays of eggs, tables with seedlings, a feed hopper, a hay rack | `tile_farm.py` |
 | `khrusch_school_01`, `_02` | red drapes for a stage; the screen of a cinema, a barre, children's drawings for west walls | `tile_school.py` |
 | `khrusch_growth_01`, `_02` | plaster that grows on floors, with mounds, and on walls | `tile_growth.py` |
 | `khrusch_marks_01` | what somebody drew on the floor of a corridor | `tile_marks.py` |
@@ -212,7 +213,7 @@ On the map that ends, the block is more than a thousand buildings for the game: 
 - `khrusch_rich.py`: the floor of better flats.
 - `khrusch_odd.py`: the floors that are strange or in ruins, one function each (`KINDS`).
 - `khrusch_power.py`: the power plant. `test_plant.py` checks its layout.
-- `khrusch_farm.py`: a farm in a courtyard. The game turns its tiles into real crops, troughs and hutches when they first load; the animals come from `Ranch` zones in `objects.lua`.
+- `khrusch_farm.py`: a farm in a courtyard. `KINDS` says what each kind has on its four plots. The game turns its tiles into real crops, troughs and hutches when they first load; the animals come from `Ranch` zones in `objects.lua`.
 - `draw_place.py`: checks and draws one place or strange floor without building the map (`python Tools/draw_place.py market market.png`).
 - `world_map.py`: writes the in-game map and the file with the names on it, `MapLabel.json`. `start_map.py`: the picture for the start screen, and `Previews/map_places.png`.
 - `switches.py`: puts a room's light switch on a wall we see, near the door and not behind furniture (tested with the real sprites).

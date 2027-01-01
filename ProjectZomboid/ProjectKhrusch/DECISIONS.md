@@ -17,6 +17,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 012 | The same rules always give the same map | in use |
 | 013 | Big places take whole wings | in use |
 | 043 | Several kinds of factory | in use |
+| 071 | Six kinds of farm | in use |
 | 001 | Where the mod's files go | in use |
 | 034 | Generated files stay out of Git | in use |
 | 005 | At most two render workers | in use |
@@ -125,6 +126,15 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **The swimming pool** (Dec 31) has the same outline too, so it is in `WORKS` although nothing is made there. Its basin is as deep as a floor: the bottom is on А, the deck on Б, and the platforms of its tower are on В, Г and Д. The edge of the basin has no railing, and stairs in this game only climb north or west, so there are steps at its north edge alone. Zombies fall in, and so does whoever doesn't look.
 - **The food plant** (Dec 31, Codex) began as a bakery with five floors of bread. Pavel wanted a whole food plant, so that every floor has a trade of its own. Its rooms have names of their own, because vanilla's shops and kitchens would fill the 1,000 containers with hundreds of kilos of food: a container holds about one thing, which makes some 110 pieces of meat and 50 of sausage in a plant.
 - **At home** (`BIG`): three of each kind, on a loose grid around the factory in the middle, but not where a wing would lie across a cell border.
+
+### 071 Six kinds of farm (Dec 31)
+
+- **Wanted** (Pavel, Dec 30): more farms. `INDUSTRIAL_COURTYARDS.md` asks for farms that differ.
+- **Decided:** a farm is still four plots of 20 × 20 squares around the crossing of the paths. Its kind says which plots: mixed as before, or milk, poultry, vegetables, meat, or given up. At home there are 26 farms, and the mixed ones are the most frequent.
+- **Why plots:** every plot can stand in every corner, so a few more of them make many farms that differ, and the ways in and out always stay free.
+- **Given up because of the fog:** these have no animals, and the fog of the yards is there. So a yard can hold something worth the risk, here tools, without another system.
+- **Which yards are clean** now stands in `ProjectKhrusch_Layout.lua`. Before, a farm with a canteen in one of its wings counted as a canteen, and its animals stood in the fog: seven of 26.
+- **Tiles of our own** (`tile_farm.py`): a grain bin, milk cans, a stall for milking, trays of eggs, tables with seedlings, a feed hopper and a hay rack.
 
 ### 001 Where the mod's files go (Dec 20 to 23)
 
@@ -510,7 +520,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 - **How deadly:** somebody in a T-shirt who stands in the middle is sick after 20 seconds, has a fever after 30 and is dead after 100. To walk straight across takes 25.
 - **How one learns it:** by trying. The mannequin whispers when it is near. At first he said it himself, "I should stay close to the walls", until 068.
-- **Clean air:** on farms, or nobody could keep animals, on the roof, and where a factory, a power plant or the like takes the place of a yard.
+- **Clean air:** on farms, or nobody could keep animals (but see 071), on the roof, and where a factory, a power plant or the like takes the place of a yard.
 - **Not the neck:** a burn there costs 3.5 of 100 health a second, on an arm 0.3. With it he was dead after 49 seconds, before anything else could happen.
 - **Instead of:** crowds of 20 or 30 zombies in the fog. They would cost more time in every frame than all the rest.
 - **A sandbox option** turns it off.

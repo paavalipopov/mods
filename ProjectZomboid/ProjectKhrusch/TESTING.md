@@ -94,7 +94,9 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
      the diving tower too.
 14. Farms: crops grow and can be picked, in the fields and (at any time of the year) in the
    greenhouses; the greenhouse roof is glass, seen from above too; troughs can be filled, hens live
-   in the hutches, and cows, pigs or sheep in the yard. The fences' gates open.
+   in the hutches, and cows, pigs or sheep in the yard. The fences' gates open. There are six kinds to start in:
+   mixed, dairy, poultry, greenhouses, livestock and abandoned. Do they look different enough? The abandoned one has
+   the fog of the yards.
 15. Loot in places: medicine in the clinic, food in canteens and grocers' shops, books in the
    library, guns only behind the armoury's door, tinned beef and condensed milk in the shelter's
    food reserve.
