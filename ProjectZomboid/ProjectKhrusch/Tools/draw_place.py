@@ -106,45 +106,6 @@ def save(img, path):
     img.convert("RGB").quantize(256).save(path)
 
 
-def flats(out, seed, scale):
-    """Check both sides of both wing axes, including alternate plumbing mirrors."""
-    import random
-    from PIL import ImageDraw, ImageFont
-    from khrusch_lives import LIVES
-
-    problems, pictures = [], []
-    for name in LIVES:
-        for vertical in (False, True):
-            for south in (False, True):
-                for mirror in (False, True):
-                    w, h = (6, 7) if vertical else (7, 6)
-                    b = G.new_building(w, h, 1)
-                    p = G.Place(b.floors[0], 0, 0, 7, 6, flip_x=mirror, flip_y=south, swap=vertical)
-                    rng = random.Random(f"{seed}/flats/{name}")
-                    G.flat(p, kit.flat_rooms(rng=rng), rng, story=name)
-                    errors, _ = check(b, starts=[(*p.sq(2, 4), 0)])
-                    problems.extend(f"{name} {vertical}/{south}/{mirror} {e}" for e in errors)
-                    if not vertical and not south and not mirror:
-                        image = render.iso(b, [0], None, cut=lambda s: s.x >= w or s.y >= 4, scale=scale)
-                        pictures.append((name, image))
-
-    w, h = pictures[0][1].size
-    caption = round(80*scale)
-    try:
-        font = ImageFont.truetype("DejaVuSans.ttf", round(39*scale))
-    except OSError:
-        font = ImageFont.load_default(size=round(39*scale))
-    page = Image.new("RGB", (4*w, ((len(pictures)+3)//4)*(h+caption)), (30, 32, 36))
-    draw = ImageDraw.Draw(page)
-    for i, (name, image) in enumerate(pictures):
-        x, y = i%4*w, i//4*(h+caption)
-        page.paste(image, (x, y))
-        draw.text((x+w//2, y+h), name, fill=(244, 215, 160), anchor="ma", font=font)
-    save(page, out)
-    return problems
-
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("place", choices=[*P.WINGS, "market", *P.FLOORS, *Odd.KINDS, "farm", "power plant", "sewing", "pool", "bakery", "food complex",
@@ -160,7 +121,9 @@ def main():
     a = ap.parse_args()
     levels = a.levels and [int(k) for k in a.levels.split(",")]
     if a.place == "flats":
-        problems = flats(a.out, a.seed, a.scale)
+        import khrusch_lives
+        page, problems = khrusch_lives.preview(a.seed, a.scale)
+        save(page, a.out)
     elif a.place in ("farm", "power plant"):
         problems = court(a.place, a.out, a.scale, a.seed, levels)
     else:
