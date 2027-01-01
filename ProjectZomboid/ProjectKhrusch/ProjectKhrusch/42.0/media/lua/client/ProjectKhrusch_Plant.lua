@@ -225,6 +225,7 @@ function Feed:new(player, boiler, item, minutes)
     return ISKhruschWork:new(player, { x = boiler.x, y = boiler.y, time = FEED, low = true, sound = "FireplaceAddFuel", needs = { item },
         can = function() return Power.get(boiler.key).fuel + minutes / 60 <= Power.FULL end,
         done = function()
+            if ProjectKhruschThings then ProjectKhruschThings.dispose(item) end
             useUp(player, item)
             Power.feed(boiler.key, minutes / 60)
         end })

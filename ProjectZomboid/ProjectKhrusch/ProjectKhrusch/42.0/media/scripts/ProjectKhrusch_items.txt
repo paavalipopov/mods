@@ -31,4 +31,59 @@ module ProjectKhrusch
         Icon = KhruschRelay,
         MetalValue = 5.0,
     }
+
+    /* Things that don't belong where they are (ProjectKhrusch_Things.lua). In a power plant each burns for a day */
+    item StoppedClock
+    {
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = AlarmClock,
+        WorldStaticModel = AlarmClock,
+        Tooltip = Tooltip_KhruschThing,
+        FireFuelRatio = 24.0,
+    }
+
+    item HotKettle
+    {
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = Kettle,
+        WorldStaticModel = KettleGround,
+        Tooltip = Tooltip_KhruschThing,
+        FireFuelRatio = 24.0,
+    }
+
+    item PlasterHand
+    {
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = KhruschHand,
+        Tooltip = Tooltip_KhruschThing,
+        FireFuelRatio = 24.0,
+    }
+
+    item OldDoll
+    {
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = Doll,
+        WorldStaticModel = Doll,
+        Tooltip = Tooltip_KhruschThing,
+        FireFuelRatio = 24.0,
+    }
+
+    item LostShoes
+    {
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = ShoesBrown,
+        WorldStaticModel = Shoes_Ground,
+        Tooltip = Tooltip_KhruschThing,
+        FireFuelRatio = 24.0,
+    }
 }

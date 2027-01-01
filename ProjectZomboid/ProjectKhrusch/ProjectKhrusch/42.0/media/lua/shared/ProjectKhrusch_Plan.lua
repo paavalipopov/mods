@@ -131,7 +131,7 @@ local function key(mx, my) return mx * 100000 + my end
 -- from: the table in the world's mod data that remembers what can't be worked out
 function Plan.reset(seed, from)
     kept = from or {}
-    kept.taken, kept.calm = kept.taken or {}, kept.calm or {}
+    kept.taken, kept.calm, kept.quiet, kept.things = kept.taken or {}, kept.calm or {}, kept.quiet or {}, kept.things or {}
     Plan.seed, districts, taken, lists = seed, {}, kept.taken, {}
 end
 
@@ -268,10 +268,20 @@ local EACH = 0.125                      -- how much stranger from one corridor t
 Plan.STEP = 0.2                         -- and from one step to the next in the same corridor
 Plan.forced = {}                        -- for the test window: "mx/my/3E" -> { what, how far }
 
+-- Somebody has taken out what didn't belong there (ProjectKhrusch_Things.lua), so nothing creeps in for a month
+local MONTH = 30 * 24
+function Plan.hush(mx, my, z, way)
+    local id = mx .. "/" .. my .. "/" .. z .. way
+    kept.quiet[id], Plan.forced[id] = Plan.hours() + MONTH, nil
+end
+function Plan.things() return kept.things end           -- corridor -> since when something lies there, for that script
+
 -- -> what is in a corridor and the flats along it, and how far it has come, over 0; or nil. way: "E" or "S"
 function Plan.symptom(mx, my, z, way)
-    local forced = Plan.forced[mx .. "/" .. my .. "/" .. z .. way]
+    local id = mx .. "/" .. my .. "/" .. z .. way
+    local forced, quiet = Plan.forced[id], kept.quiet[id]
     if forced then return forced[1], forced[2] end
+    if quiet and Plan.hours() < quiet then return nil end
     local k = key(mx, my)
     if not lists[k] then
         local throw, floors = dice(mx, my, Plan.seed + 11), {}

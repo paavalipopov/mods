@@ -106,6 +106,24 @@ def relay():
     i.done("KhruschRelay")
 
 
+def hand():
+    """A hand of plaster, broken off at the wrist."""
+    i, plaster = Icon(), (214, 210, 200)
+    light, mid, dim = shade(plaster, 1.08), shade(plaster, 0.9), shade(plaster, 0.68)
+    for (x0, y0), (x1, y1), w in (((13, 15), (10.6, 4.6), 3.1), ((16, 14), (15.2, 2.8), 3.2), ((19, 14.4), (20, 3.8), 3.1),
+                                  ((21.4, 16.4), (24.6, 7.4), 2.7), ((11.6, 20), (5.2, 14.2), 3.3)):
+        xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
+        i.line([(x0, y0), (xm, ym), (x1, y1)], dim, w)
+        i.line([(x0 - 0.4, y0), (xm - 0.4, ym), (x1 - 0.3, y1 + 0.2)], mid, w * 0.72)
+        i.line([(x0 - 0.7, y0), (xm - 0.7, ym), (x1 - 0.6, y1 + 0.4)], light, w * 0.34)
+    i.polygon([(10.6, 14), (21.6, 13.4), (23.2, 18), (21, 24), (20, 29), (13.2, 29), (12, 24), (9.4, 20)], dim)
+    i.polygon([(10.6, 14), (20.4, 13.4), (21.8, 17.8), (19.6, 23.6), (18.8, 28), (13.2, 28.4), (12, 24), (9.4, 20)], mid)
+    i.polygon([(11.4, 14.8), (16.4, 14), (16.6, 19), (14.6, 24), (13.6, 24), (10.8, 19.6)], light)
+    i.polygon([(13, 27.4), (14.6, 29.8), (16, 27.8), (17.6, 30.2), (20, 27.4), (20, 29.6), (13.4, 30)], (120, 112, 104))
+    i.line([(17.6, 18), (16.4, 21), (17.8, 24)], (96, 92, 86), 0.45)
+    i.done("KhruschHand")
+
+
 def lamp():
     """A round glass in a ring, white: the board gives it its colour. And its light."""
     n = 64
@@ -132,4 +150,4 @@ def lamp():
 if __name__ == "__main__":
     for folder in ("textures", "ui"):
         (MEDIA / folder).mkdir(exist_ok=True)
-    belt(), coupling(), relay(), lamp()
+    belt(), coupling(), relay(), hand(), lamp()

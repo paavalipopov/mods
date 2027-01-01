@@ -1,5 +1,10 @@
 {
     "ProjectKhrusch.DriveBelt": "Drive belt",
     "ProjectKhrusch.Coupling": "Turbine coupling",
-    "ProjectKhrusch.Relay": "Relay"
+    "ProjectKhrusch.Relay": "Relay",
+    "ProjectKhrusch.StoppedClock": "Stopped clock",
+    "ProjectKhrusch.HotKettle": "Hot kettle",
+    "ProjectKhrusch.PlasterHand": "Plaster hand",
+    "ProjectKhrusch.OldDoll": "Old doll",
+    "ProjectKhrusch.LostShoes": "Somebody's shoes"
 }

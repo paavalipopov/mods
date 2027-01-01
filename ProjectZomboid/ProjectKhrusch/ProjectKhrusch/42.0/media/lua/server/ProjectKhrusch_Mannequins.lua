@@ -15,6 +15,7 @@
 --   - After that they shatter: a puff of dust, and a heap of broken plaster on the floor with their clothes in it. But
 --     after tier 3 and 4 they turn into a double of him (ProjectKhrusch_Doubles.lua).
 --   - Blunt weapons smash them, loudly. Blades do nothing.
+--   - In the heap is a hand as well, for the rubbish room (ProjectKhrusch_Things.lua).
 --   - One of them hunts whoever is out in a yard (client/ProjectKhrusch_Yards.lua): it is faster, and in the fog he only
 --     sees it when it is near. That script says what its touch does.
 --
@@ -28,7 +29,9 @@ ProjectKhruschMannequins = M
 -- many again. Of the others, those below TURN do nothing else
 local AWAKE = { { 1.1, 0.9 }, { 0.9, 0.5 }, { 0.5, 0.25 }, { 0.01, 0.1 } }
 local MORE, MOST, TURN = 0.5, 0.9, 0.2
-local CALMS = 0.15                      -- how much calmer a place gets when somebody breaks one there
+local CALMS = 0.05                      -- how much calmer a place gets when somebody breaks one there. The rest is up to what
+                                        -- is left of it (ProjectKhrusch_Things.lua)
+local CARRIED = 2                       -- so many times as many are awake while somebody carries something like that
 local prefix, COUNT = "khrusch_dummies_01_", 48
 local offsets = {{1,0}, {-1,0}, {0,1}, {0,-1}}
 
@@ -71,6 +74,7 @@ function M.mode(object)
         if strange >= AWAKE[i][1] then share = AWAKE[i][2] end
     end
     local doubles = ProjectKhruschDoubles and ProjectKhruschDoubles.leading() or 0
+    if ProjectKhruschThings and ProjectKhruschThings.carried() then share = share * CARRIED end
     if data.khruschOwn < math.min(MOST, share * (1 + MORE * doubles)) then return "follow" end
     return data.khruschOwn < TURN and "turn" or "sleep"
 end
@@ -274,6 +278,7 @@ local function shatter(object, p, loud)
     q:RemoveTileObject(object)
     M.crumble(q, p, loud, function(inside)
         for _, id in ipairs(outfit) do inside:AddItem("Base." .. id) end
+        if ProjectKhruschThings then ProjectKhruschThings.mark(inside:AddItem("ProjectKhrusch.PlasterHand"), q:getX(), q:getY()) end
     end)
 end
 

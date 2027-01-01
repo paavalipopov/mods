@@ -6,6 +6,7 @@
 --     ProjectKhrusch_Air.lua.
 --   - Plaster: patches, then a crust that reaches halfway up the wall and onto the floor, then all over, with hands in it.
 --   - Mannequins: one, then up to four. And marks that somebody has drawn on the floor.
+--   - And one thing that doesn't belong there (ProjectKhrusch_Things.lua).
 -- The pictures (Tools/tile_frost.py, tile_steam.py, tile_growth.py, tile_marks.py) become part of the wall or the floor, so
 -- the game keeps them. Everything follows from the place, so the same steps backwards take it all off again. We only see
 -- walls in the north and in the west, so there is nothing on the others.
@@ -330,6 +331,9 @@ local function look(at)
                 data[WORN] = worn or {}
                 data[WORN][name] = new[name]
                 return true, true               -- the rest can wait for the next round
+            end
+            if new[name] and ProjectKhruschThings then
+                ProjectKhruschThings.look(at, z, way, new[name], seen)
             end
         end
     end
