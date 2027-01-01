@@ -1,8 +1,8 @@
 -- ProjectKhrusch: a small window for trying things out. Only the sandbox option TestWindow brings it.
 --
 -- It lists every kind of place in the block. A click goes to one of them, the next click to the next one. "Back" goes
--- to where the first jump began. There are boxes to tick, and buttons for gear, lamps, zombies, hot and cold floors, and
--- for what a mannequin's touch does. Left alone, the window folds up to its title.
+-- to where the first jump began. There are boxes to tick, and buttons for gear, lamps, zombies, hot and cold floors, power,
+-- and for what a mannequin's touch does. Left alone, the window folds up to its title.
 --
 -- The game has cheats of its own, but it ignores them unless it was started with -debug. So this heals the player all
 -- the time, and it makes the zombies around him "useless", which is what the game calls those that do nothing at all.
@@ -172,6 +172,7 @@ function ISKhruschTest:createChildren()
     y = self:row(y, { "Cold", "Hot", "Plaster" })
     y = self:row(y, { "Figures", "Marks" })
     y = self:row(y, { "Later", "Calmer", "Stranger" })
+    y = self:row(y, { "Plant", "Blackout" })
     self.about = y
     y = y + LINE + PAD
     y = self:row(y, { "Curse1", "Curse2", "Curse3", "Curse4" })
@@ -247,6 +248,21 @@ end
 function ISKhruschTest:onLater() turn(function() ProjectKhruschPlan.later(240) end) end
 function ISKhruschTest:onCalmer() turn(function() local mx, my = here() ProjectKhruschPlan.live(mx, my, 0.5) end) end
 function ISKhruschTest:onStranger() turn(function() ProjectKhruschPlan.stir(here()) end) end
+-- The nearest power plant runs, and this stair hall has power. And the power of the grid goes for good, or comes back
+function ISKhruschTest:onPlant() if ProjectKhruschPower then ProjectKhruschPower.ready(here()) end end
+function ISKhruschTest:onBlackout()
+    local option = getSandboxOptions():getOptionByName("ElecShutModifier")
+    local mine = data(getSpecificPlayer(0))
+    if mine.grid then
+        option:setValue(mine.grid)
+        mine.grid = nil
+    else
+        mine.grid = option:getValue()
+        option:setValue(-1)
+    end
+    SandboxVars.ElecShutModifier = option:getValue()
+    getSandboxOptions():toLua()
+end
 function ISKhruschTest:onCurse1() ProjectKhruschMannequins.touch(getSpecificPlayer(0), 1) end
 function ISKhruschTest:onCurse2() ProjectKhruschMannequins.touch(getSpecificPlayer(0), 2) end
 function ISKhruschTest:onCurse3() ProjectKhruschMannequins.touch(getSpecificPlayer(0), 3) end
