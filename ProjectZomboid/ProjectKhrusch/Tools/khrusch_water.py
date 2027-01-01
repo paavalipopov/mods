@@ -8,7 +8,7 @@ to 19, the spine 20 to 28, the east hall 29 to 48. Water comes in at the top of 
   - Д and Е: bridges cross the halls high over the water, each at another place, and lead into the spine.
   - В: 24 filters, square pools with a bed of sand under the water, and a console for each. Some are dry.
   - Б: pumps, and the pipes that run through the whole hall.
-  - А: the reservoir. Footways between four basins of still, clean water, and a forest of columns that stand in it.
+  - А: the reservoir. Footways between four basins of still, clear water, and a forest of columns that stand in it.
 
 The water is real for the game (tile_water.py): one can fill bottles there, and nobody can walk into it. Nobody who stands
 in it can walk out either, so the railings of the bridges have a wire mesh that can't be climbed."""
@@ -150,7 +150,7 @@ def reservoir(p, R, rng):
     p.fill(R["reservoir"], 0, 0, HALL, HALL)
     for x, w in ((3, 19), (25, 21)):
         for y, h in ((3, 19), (25, 21)):
-            basin(p, R["water"], x, y, w, h, "clean")
+            basin(p, R["water"], x, y, w, h, "clear")
     for x in (5, 10, 15, 20, 27, 32, 37, 42):
         row_down(p, OWN["Column in water"], "N", x, (5, 10, 15, 20, 27, 32, 37, 42))
     on_walls(p, (3, 10, 17, 31, 38, 45), (20, 34))

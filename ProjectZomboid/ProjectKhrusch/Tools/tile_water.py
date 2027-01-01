@@ -18,13 +18,14 @@ from tile_props import TEXELS
 FLOORS, SET = "khrusch_water_01", "khrusch_water_02"
 N = 4                                   # squares after which the water repeats
 DEEP = 14                               # px from the floor down to the water
-# The water of the reservoir is clean, all other is not. Sand: a filter that has run dry
-WATERS = {"clean": ((17, 37, 42), (50, 92, 98)), "green": ((32, 58, 50), (84, 124, 104)),
+# Clear for the reservoir, green for filters, murky for mud. Sand: a filter that has run dry
+WATERS = {"clear": ((17, 37, 42), (50, 92, 98)), "green": ((32, 58, 50), (84, 124, 104)),
           "murky": ((44, 50, 34), (104, 108, 74)), "sand": ((138, 120, 86), (170, 152, 112))}
 RIMS = "N", "S", "W", "E", "NW", "NE", "SW", "SE"       # the side on which the water is, or the corner
-# What the game wants to know about water: one can fill bottles there, and not walk on it
+# What the game wants to know about water: one can fill bottles there, and not walk on it. Whatever a bottle gets from
+# such a square is tainted, even without that property, and then the menu doesn't say so
 WET = {"FloorMaterial": "Water", "attachedFloor": "", "fireRequirement": "800", "solidfloor": "", "solidtrans": "", "water": "",
-       "waterAmount": "9999"}
+       "taintedWater": "", "waterAmount": "9999"}
 
 
 def index():
@@ -47,7 +48,7 @@ def _surface(kind):
     wide, fine = noise(rng, 34, 34, size, True), noise(rng, 7, 15, size, True)
     a = mix(np.ones((*size, 3), np.float32) * low, high, smooth(wide, -0.9, 1.6) * 0.34)
     line = np.exp(-(np.abs(wide + 0.55 * fine) / 0.07) ** 2)                                  # faint light on slow waves
-    a = mix(a, high * 1.25, line * (0.30 if kind == "clean" else 0.22))
+    a = mix(a, high * 1.25, line * (0.30 if kind == "clear" else 0.22))
     if kind == "murky":                                                                        # foam and flakes
         a = mix(a, (132, 128, 96), smooth(noise(rng, 5, 5, size, True), 1.15, 1.5) * 0.5)
     return a
@@ -102,8 +103,7 @@ def floors(sheets, outline, lay_flat):
             sheets.put(ts, i, lay_flat(floor(what), outline), {"CustomName": "Filter Sand", "attachedFloor": "", "diamondFloor": "",
                                                                "solidfloor": "", "MaterialType": "Dirt"})
         else:
-            sheets.put(ts, i, lay_flat(floor(what), outline), dict(WET, CustomName="Water", **(
-                {} if what[0] == "clean" else {"taintedWater": ""})))
+            sheets.put(ts, i, lay_flat(floor(what), outline), dict(WET, CustomName="Water"))
 
 
 # ---------------------------------------------------------------------------------------
