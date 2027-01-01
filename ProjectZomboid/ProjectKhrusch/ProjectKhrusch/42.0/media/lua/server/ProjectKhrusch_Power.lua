@@ -36,7 +36,7 @@ local CALMS = 48                        -- hours with power until a place is as 
 local HEARD, HOURLY = 400, 0.3          -- squares: how far away hordes hear the turbine, and the chance that they do, by the hour
 local NEAR, LOUD = 45, 10               -- squares: zombies this close come to it; minutes from one time to the next
 local DATA = "ProjectKhrusch_Plants"
-local LIT = "KhruschLit"                -- on the first square of a piece: since when it has had power, once its lamps are on
+local LIT = "KhruschLamps"              -- on the first square of a piece: since when it has had power, once its lamps are on
 local AROUND = 13                       -- pieces around a player that can be loaded
 local TOP = 9                           -- levels
 
@@ -146,7 +146,7 @@ local function lightUp(px, py)
             for i = 0, room and LIGHTS[room:getRoomDef():getName()] and sq:getObjects():size() - 1 or -1 do
                 local o = sq:getObjects():get(i)
                 if instanceof(o, "IsoLightSwitch") and not o:isActivated() and o:canSwitchLight() then
-                    o:setActive(true)
+                    ProjectKhruschLamps.on(o)
                     done = false
                 end
             end

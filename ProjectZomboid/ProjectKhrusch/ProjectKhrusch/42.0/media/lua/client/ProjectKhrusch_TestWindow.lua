@@ -102,7 +102,7 @@ local function lampsOn(player)
             local sq = getCell():getGridSquare(x, y, pz)
             for i = 0, sq and sq:getObjects():size() - 1 or -1 do
                 local lamp = sq:getObjects():get(i)
-                if instanceof(lamp, "IsoLightSwitch") and not lamp:isActivated() then lamp:setActive(true) end
+                if instanceof(lamp, "IsoLightSwitch") and not lamp:isActivated() then ProjectKhruschLamps.on(lamp) end
             end
         end
     end
