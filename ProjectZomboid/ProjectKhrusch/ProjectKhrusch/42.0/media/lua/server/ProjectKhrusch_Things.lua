@@ -10,7 +10,7 @@
 --   - The boilers of a power plant do as well, and one of them burns for a day (client/ProjectKhrusch_Plant.lua).
 --   - A mannequin that breaks leaves a hand (ProjectKhrusch_Mannequins.lua).
 --   - While somebody carries one, more mannequins are awake.
---   - None is lost for good. After a week another one lies in that corridor.
+--   - None is lost for good. If one doesn't get there, another one lies in its corridor after a week.
 --
 -- Single player only, like the endless block.
 

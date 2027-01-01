@@ -67,6 +67,8 @@ function Power.plantOf(mx, my)
     if at then return mx - at[1], my - at[2] end
 end
 
+function Power.isOurs() return ours end         -- is this our map?
+
 -- The same for a square: the name of the plant, and the square as Tools/khrusch_power.py counts them; or nil
 function Power.at(x, y)
     local mx, my = Power.plantOf(floor(x / M), floor(y / M))

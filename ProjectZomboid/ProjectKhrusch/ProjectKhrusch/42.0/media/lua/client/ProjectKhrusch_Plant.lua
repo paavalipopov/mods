@@ -362,7 +362,7 @@ end
 
 Events.OnFillWorldObjectContextMenu.Add(function(n, context, objects, test)
     local player = getSpecificPlayer(n)
-    if not player or player:getVehicle() or not ProjectKhruschPower then return end
+    if not player or player:getVehicle() or not ProjectKhruschPower or not ProjectKhruschPower.isOurs() then return end
     local seen, done = {}, false
     for _, object in ipairs(objects) do
         local sq = object:getSquare()
