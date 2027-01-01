@@ -1,4 +1,4 @@
--- ProjectKhrusch: floors that are far too hot, or freezing.
+-- ProjectKhrusch: floors that are far too hot, or freezing. And rooms that a power plant heats.
 --
 -- Where the block gets strange, heat or cold creeps into some corridors and the flats along them (Plan.symptom). At first
 -- one only sees it (server/ProjectKhrusch_Creep.lua). From the second step on the player feels it as well, and the game's own
@@ -9,6 +9,9 @@
 --   - Cold: a heat source can't cool, and the game keeps every room at 22 degrees as long as there is power. So this
 --     draws the warmth from the player himself. Naked he gets very cold within a minute or two, in ordinary clothes a
 --     bit cold, and dressed for the winter he doesn't mind.
+--
+-- Without power from the grid, rooms get as cold as it is outside, nearly. Where a power plant runs again
+-- (server/ProjectKhrusch_Power.lua), they stay warm in the same way.
 
 if isServer() or isClient() or not ProjectKhruschPlan then return end
 
@@ -16,6 +19,7 @@ local Plan = ProjectKhruschPlan
 local M, HALL = 64, 15                  -- squares: a part of the block, and its stair hall
 
 local HEAT, REACH, STEP = 60, 20, 5     -- the heat source: how hot, how far it reaches, and when it follows him
+local RADIATORS = 29                    -- the same where a power plant heats the rooms: it makes 22 degrees
 local COLDEST, CLOTHES = 20, 7          -- what draws at a naked body, and how much each step of insulation helps
 local DRAW = 0.02 / 24                  -- the share of the difference that goes in a second of the game's time
 
@@ -43,12 +47,19 @@ local function leave()
     here, source, at, hour = nil, nil, nil, nil
 end
 
-local function warm(p)
+local function warm(p, heat)
     local sq = p:getCurrentSquare()
     if not sq or source and at:getRoom() == sq:getRoom() and at:DistToProper(sq) < STEP then return end
     if source then getCell():removeHeatSource(source) end
-    source, at = IsoHeatSource.new(sq:getX(), sq:getY(), sq:getZ(), REACH, HEAT), sq
+    source, at = IsoHeatSource.new(sq:getX(), sq:getY(), sq:getZ(), REACH, heat), sq
     getCell():addHeatSource(source)
+end
+
+-- Is he in a room that only a power plant heats?
+local function isHeated(p)
+    local sq = p:getCurrentSquare()
+    return sq ~= nil and sq:getRoom() ~= nil and not sq:hasGridPower() and ProjectKhruschPower ~= nil
+        and ProjectKhruschPower.has(math.floor(p:getX() / M), math.floor(p:getY() / M))
 end
 
 local function insulation(body)
@@ -74,10 +85,11 @@ local function tick()
     if ProjectKhruschMoving or not p or p:isDead() then return end
     local key, mx, my, z, way = floorOf(p)
     local kind = key and airOf(mx, my, z, way)
+    if not kind and isHeated(p) then key, kind = "", "heated" end
     if here and (not kind or here ~= key .. kind) then leave() end
     if not kind then return end
     here = key .. kind
-    if kind == "cold" then chill(p) else warm(p) end
+    if kind == "cold" then chill(p) else warm(p, kind == "hot" and HEAT or RADIATORS) end
 end
 
 -- For the test window: is he on a floor that can get something strange?
