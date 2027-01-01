@@ -78,7 +78,7 @@ end
 local function flickers(strange, mx, my)
     if strange < STRANGE then return false end
     local spell = floor(getTimestampMs() / SPELL)
-    return Plan.dice(mx, my, spell % 100000)(1000) < 45 * strange
+    return Plan.chance(mx, my, spell % 100000)(1000) < 45 * strange
 end
 
 function ISKhruschBoard:render()

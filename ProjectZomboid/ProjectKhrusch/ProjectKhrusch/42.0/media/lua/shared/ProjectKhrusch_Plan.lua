@@ -47,6 +47,17 @@ local function dice(a, b, c)
 end
 Plan.dice = dice
 
+-- What dice gives for one place and for the next always differs by the same amount, and so does what it gives for two
+-- purposes. Where that would show, in rows of places or in the same few parts again and again, this stirs the numbers
+-- first. What places already have must go on with dice, or worlds that go on would change: the order of the cards (deal),
+-- and what creeps into which corridor (symptom, ProjectKhrusch_Creep.lua)
+local STIR = 67108859                   -- a prime. Its square is as big as Lua's numbers can be without rounding
+function Plan.chance(a, b, c)
+    local h = ((a * 7919 + c) % STIR + STIR) % STIR
+    for _, n in ipairs({ b * 104729, c, a * 31 + b }) do h = ((h * h + n) % STIR + STIR) % STIR end
+    return dice(h, 0, 0)
+end
+
 local function shuffled(list, throw)
     local out = {}
     for i = 1, #list do out[i] = list[i] end
@@ -198,7 +209,7 @@ end
 -- From 0 to 1, if nobody does anything about it. Every place has a number of its own, and it turns strange when the share
 -- gets beyond that
 local function level(mx, my)
-    local own, limit = dice(mx, my, Plan.seed + 3)(10000) / 10000, shareOf(mx, my)
+    local own, limit = Plan.chance(mx, my, Plan.seed + 3)(10000) / 10000, shareOf(mx, my)
     if isPlain[dealt(mx, my)] then
         if own >= 1 - STAY then return 0 end
         limit = limit * FIRST
@@ -239,7 +250,7 @@ local FARTHEST, CERTAIN = 15, 100       -- courtyards from the middle: from here
                                         -- much farther
 local function isStrangest(mx, my)
     local far = math.max(math.abs(mx - Box.names.at), math.abs(my - Box.names.at)) - FARTHEST
-    return dice(mx, my, Plan.seed + 13)(2 * CERTAIN) < math.min(far, CERTAIN)
+    return Plan.chance(mx, my, Plan.seed + 13)(2 * CERTAIN) < math.min(far, CERTAIN)
 end
 function Plan.strangeness(mx, my)
     local step = steps[taken[key(mx, my)] or -1] or 0
@@ -256,7 +267,7 @@ function Plan.settle(mx, my)
     local strange = isPlain[brick] and level(mx, my) - Plan.calm(mx, my) or 0
     if strange > 0 then
         local all = Box.strange[math.min(#Box.strange, math.ceil(strange * #Box.strange))]
-        brick = all[dice(mx, my, Plan.seed + 5)(#all) + 1]
+        brick = all[Plan.chance(mx, my, Plan.seed + 5)(#all) + 1]
     end
     taken[k] = brick
 end
@@ -303,7 +314,7 @@ function Plan.strangest()
         local my = Box.names.at
         if not taken[key(mx, my)] and isPlain[dealt(mx, my)] and isStrangest(mx, my) then
             local all = Box.strange[#Box.strange]
-            taken[key(mx, my)] = all[dice(mx, my, Plan.seed + 17)(#all) + 1]
+            taken[key(mx, my)] = all[Plan.chance(mx, my, Plan.seed + 17)(#all) + 1]
             return mx * M + 2, my * M + 7
         end
     end

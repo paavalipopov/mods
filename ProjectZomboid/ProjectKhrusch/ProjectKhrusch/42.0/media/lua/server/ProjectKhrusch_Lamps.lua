@@ -38,7 +38,7 @@ local function wanted(def)
     local part, id = names(def)
     local noted = all[part] and all[part][id]
     if noted ~= nil then return noted end
-    return Plan.dice(def:getX() * 8 + def:getZ(), def:getY(), Plan.seed + 47)(100) < ON
+    return Plan.chance(def:getX() * 8 + def:getZ(), def:getY(), Plan.seed + 47)(100) < ON
 end
 
 -- Somebody has just used this switch. All switches of a room go together
