@@ -4,5 +4,19 @@
     "ContextMenu_KhruschBar": "Bar the door",
     "ContextMenu_KhruschUnbar": "Take the bar off",
     "ContextMenu_KhruschBarred": "Barred from the other side",
-    "ContextMenu_KhruschForce": "Force the lock"
+    "ContextMenu_KhruschForce": "Force the lock",
+    "ContextMenu_KhruschNeeds": "Needs: %1",
+    "ContextMenu_KhruschTake_belt": "Take the drive belt off",
+    "ContextMenu_KhruschTake_coupling": "Take the coupling off",
+    "ContextMenu_KhruschTake_relay": "Take a relay out",
+    "ContextMenu_KhruschFit_belt": "Fit a new drive belt",
+    "ContextMenu_KhruschFit_coupling": "Fit a new coupling",
+    "ContextMenu_KhruschFit_relay": "Fit a new relay",
+    "ContextMenu_KhruschBoiler": "Boiler",
+    "ContextMenu_KhruschCoal": "Shovel in coal",
+    "ContextMenu_KhruschCoalLeft": "The coal here lasts one stair hall for another %1",
+    "ContextMenu_KhruschNoCoal": "No coal left",
+    "ContextMenu_KhruschNoWater": "No water in the boilers: the belt of the feed pump has torn",
+    "ContextMenu_KhruschShift": "Read the shift log",
+    "ContextMenu_KhruschBoard": "Use the control board"
 }

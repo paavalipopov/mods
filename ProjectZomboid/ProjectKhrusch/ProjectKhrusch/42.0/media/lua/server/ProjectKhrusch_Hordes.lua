@@ -1042,6 +1042,10 @@ function ProjectKhruschHordes.lead(id, x, y, z, prey)
     log("%d has a leader, %s", id, describe(h))
 end
 
+-- Something loud that goes on and on, such as a power plant (ProjectKhrusch_Power.lua): hordes this close go there, if they
+-- don't have something better to do
+function ProjectKhruschHordes.hear(x, y, z, radius) heard(x, y, z, radius) end
+
 -- It has none any more
 function ProjectKhruschHordes.dismiss(id)
     for _, h in ipairs(saved().list) do if h.leader == id then h.leader = nil end end
