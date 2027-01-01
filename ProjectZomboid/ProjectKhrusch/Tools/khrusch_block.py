@@ -42,6 +42,7 @@ import khrusch_yard
 import tile_signs
 import khrusch_gen as G
 from khrusch_gen import CROSS, WING_L, FLAT_D, FLATS_PER_SIDE, PASSAGE
+from khrusch_lives import LIVES
 
 CELL = 256
 MODULE = CROSS + WING_L          # 64
@@ -53,6 +54,7 @@ MIX_NORMAL = {"normal": 78, "poor": 8, "empty": 7, "abandoned": 7}
 MIX_POOR = {"poor": 80, "abandoned": 12, "empty": 8}
 SIDE_ROOMS = {"mailroom": 30, "watch": 35, "prams": 35}     # what stands beside a passage
 P_GUEST = 1 / 60                 # ordinary flats with a dummy in them (khrusch_odd.py)
+P_LIVES = 0.25                   # and ordinary flats that show who lived there (khrusch_lives.py)
 P_MARK = 1 / 80, 0.25, 0.4, 0    # ordinary corridors with something on the floor, by how strange the part is (Odd.mark)
 HALL = 2, 4                      # a square of every flat's hall that has no furniture
 P_POINTER, POINT_TO = 0.35, 5    # corridors that say where something is: one of the nearest so many places
@@ -165,6 +167,10 @@ class Block:
         rng = self.rng("guests")        # (wing, floor, side, number) of flats where a dummy stands
         self.guests = {(*at, *key) for at, flats in self.stories.items() if at[1] and at not in self.alike
                        for key, story in flats.items() if story == "normal" and rng.random() < P_GUEST}
+        rng = self.rng("lives")         # the same for flats that show who lived there -> which kind. Their rooms are
+        self.lives = {(*at, *key): rng.choices(list(LIVES), [often for often, _ in LIVES.values()])[0]  # the usual ones
+                      for at, flats in self.stories.items() if at not in self.alike for key, story in flats.items()
+                      if story == "normal" and (*at, *key) not in self.guests and rng.random() < P_LIVES}
         rng = self.rng("marks")         # (wing, floor) -> what is drawn on the floor of an ordinary corridor
         self.marks = {at: rng.choice(Odd.MARKS) for at in sorted(self.stories) if at[1] and at not in self.alike
                       and rng.random() < P_MARK[self.strange.get(at[0][:2], 0)]}
@@ -676,7 +682,8 @@ def build_cell(plan, cx, cy, size=CELL):
                         passages[side] = (kit.passage_room(tag, paint, dirty),
                                           kit.side_room(kind, tag, dirty), kind)
                 G.wing(f, lv, *at, dict(shared[dirty], corridor=corridors[dirty]), rooms,
-                       seed=f"{plan.seed}/{name}", vertical=vertical, stories=stories, bars=lv == 0,
+                       seed=f"{plan.seed}/{name}", vertical=vertical, bars=lv == 0,
+                       stories={key: plan.lives.get((w, lv, *key), st) for key, st in stories.items()},
                        passages=passages, name=plan.name(w), pointer=plan.pointer(w, lv),
                        alike=plan.alike.get((w, lv)))
                 if (w, lv) in plan.marks:
