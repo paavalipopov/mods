@@ -62,16 +62,15 @@ HUTCH = _f("hutch", N=[(0, 0, f"{_HUTCH}_041"), (1, 0, f"{_HUTCH}_043"), (0, 1, 
 HUTCH_DOOR = _f("hutch door", N=[(0, 0, f"{_HUTCH}_044"), (1, 0, f"{_HUTCH}_045")])
 
 
-def _own(tiles):
-    """{name: piece} of a tileset of ours. What is drawn from one side only looks the same from behind"""
-    sides = {}
-    for first, name, _, w, h, *side in tiles.pieces():
-        sides.setdefault(name, {})[side[0] if side else "N"] = [
-            (x, y, f"{tiles.SET}_{first + y * w + x:03d}") for y in range(h) for x in range(w)]
-    return {name: _f(name, N=looks["N"], S=looks.get("S", looks["N"])) for name, looks in sides.items()}
+def _dairy():
+    """Two pieces of the food plant, which look the same from all sides."""
+    for first, name, _, w, h in tile_food.pieces():
+        if name in ("Dairy vat", "Milk bottles"):
+            tiles = [(x, y, f"{tile_food.SET}_{first + y * w + x:03d}") for y in range(h) for x in range(w)]
+            yield name, _f(name, N=tiles, S=tiles)
 
 
-OWN = _own(tile_farm) | {name: piece for name, piece in _own(tile_food).items() if name in ("Dairy vat", "Milk bottles")}
+OWN = kit.machines(tile_farm) | dict(_dairy())
 
 
 # Farms of several kinds: how often each comes, and what is on its four plots. After a colon: whose yard it is

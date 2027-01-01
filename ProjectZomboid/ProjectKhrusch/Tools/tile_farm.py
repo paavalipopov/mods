@@ -1,11 +1,12 @@
 """What stands on farms and vanilla doesn't have: a bin for grain, milk cans, a stall for milking, eggs, pots with
 seedlings, a hopper for feed, a rack with hay."""
 import math
+import sys
 
 import tile_models as M
-from tile_bakery import CREAM, DARK, DOUGH, IRON, PAINT, RIM, RUST, STEEL, taper
+import tile_pieces
+from tile_bakery import CREAM, DARK, IRON, PAINT, RIM, RUST, STEEL, taper
 from tile_base import seeded
-from tile_power import Big
 
 SET = "khrusch_farm_01"
 ZINC, ZINC_DARK, HAY = (158, 164, 163), (118, 125, 126), (176, 150, 78)
@@ -145,49 +146,14 @@ def hayrack(m):
               (HAY, (194, 168, 96), (150, 126, 64))[rng.integers(3)], n=3)
 
 
-# (name, what draws it, width, depth, the walls it can stand with its back to: round things look the same from all sides)
-PIECES = [("Grain bin", bin_, 3, 3, "N"), ("Milk cans", cans, 1, 1, "N"), ("Milking stall", stall, 2, 1, "NS"),
-          ("Egg trays", eggs, 1, 1, "N"), ("Potting bench", pots, 2, 1, "N"), ("Feed hopper", feeder, 1, 1, "NS"),
-          ("Hay rack", hayrack, 2, 1, "NS")]
-
-
-def pieces():
-    """(first tile, name, what draws it, width, depth, side)"""
-    first = 0
-    for name, make, w, h, sides in PIECES:
-        for side in sides:
-            yield first, name, make, w, h, side
-            first += w * h
+PIECES = [("Grain bin", bin_, 3, 3, "N", 1), ("Milk cans", cans, 1, 1, "N", 1), ("Milking stall", stall, 2, 1, "NS", 1),
+          ("Egg trays", eggs, 1, 1, "N", 1), ("Potting bench", pots, 2, 1, "N", 1), ("Feed hopper", feeder, 1, 1, "NS", 1),
+          ("Hay rack", hayrack, 2, 1, "NS", 1)]
 
 
 def build(sheets):
-    made, depths = list(pieces()), {}
-    ts = sheets.tileset(SET, 57, sum(w * h for _, _, _, w, h, _ in made), lambda i: depths[i])
-    for first, name, make, w, h, side in made:
-        model = Big(name, w, h, stains=.07)
-        make(model)
-        tiles = M.paint(model, side)
-        for y in range(h):
-            for x in range(w):
-                i = first + y * w + x
-                image, depths[i] = tiles[x, y]
-                sheets.put(ts, i, image, dict(M.SOLID, CustomName=name, Facing={"N": "S", "S": "N"}[side]))
+    tile_pieces.build(sheets, sys.modules[__name__], 57)
 
 
 if __name__ == "__main__":
-    import sys
-    from PIL import Image
-    shots = []
-    for _, name_, make_, w_, h_, side_ in pieces():
-        model_ = Big(name_, w_, h_, stains=.07)
-        make_(model_)
-        picture = Image.new("RGBA", ((w_ + h_) * 64, (w_ + h_) * 32 + 192), (92, 92, 84, 255))
-        for (x_, y_), (image_, _) in sorted(M.paint(model_, side_).items(), key=lambda it: sum(it[0])):
-            picture.alpha_composite(image_, (h_ * 64 + 64 * (x_ - y_) - 64, 32 * (x_ + y_)))
-        shots.append(picture)
-    out = Image.new("RGB", (sum(s.width for s in shots), max(s.height for s in shots)), (60, 60, 56))
-    at = 0
-    for s in shots:
-        out.paste(s.convert("RGB"), (at, out.height - s.height))
-        at += s.width
-    out.save(sys.argv[1])
+    tile_pieces.sheet(sys.modules[__name__], sys.argv[1])

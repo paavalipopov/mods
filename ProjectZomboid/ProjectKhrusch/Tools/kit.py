@@ -13,6 +13,7 @@ import zlib
 from functools import lru_cache
 
 import tile_models
+import tile_pieces
 import tile_pool
 import tile_posters
 import tile_power
@@ -711,6 +712,14 @@ def power(name, level=0):
     sides = tile_power.PIECES[name][1]
     return _f(name, **{side: [(i, j, tile) for (i, j), tile in tile_power.squares(
         name, side if side in sides else sides[0], level).items()] for side in (sides if len(sides) > 1 else "WNES")})
+
+
+def machines(tiles):
+    """{name: piece} of a tileset of ours that is drawn from models (tile_pieces.py), {(name, floor): piece} for what is
+    higher than one"""
+    high = {name for name, _, _, _, _, floors in tiles.PIECES if floors > 1}
+    return {(name, level) if name in high else name: _f(name, **sides)
+            for (name, level), sides in tile_pieces.looks(tiles).items()}
 
 
 POWER_BLOCK = _f("machine", **{side: [(0, 0, tile_power.tile_name(0))] for side in "WNES"})     # can't be seen
