@@ -78,6 +78,7 @@ import tile_bakery
 import tile_farm
 import tile_food
 import tile_sewing
+import tile_water
 import tile_signs as signs
 import tile_steam
 import tile_steel as steel
@@ -620,6 +621,7 @@ def build(preview=True):
     tile_bakery.build(S)
     tile_food.build(S)
     tile_farm.build(S)
+    tile_water.build(S, frame(S.sprites, "floors_interior_tilesandwood_01_18"), P.lay_flat)
     S.sets.sort(key=lambda ts: ts.id)
 
     os.makedirs(os.path.join(MEDIA, "texturepacks"), exist_ok=True)
