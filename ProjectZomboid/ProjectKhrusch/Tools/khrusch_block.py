@@ -243,9 +243,10 @@ class Block:
                 for lv in range(self.floors):
                     self.places[w, lv] = f"plant {side}", lv
         courts = [c for c in clear(*self.factories, *self.plants) if self.used(*c)]
-        for i, j in choose("farm", FARMS, courts or [(0, 0)], lambda c: (c[0] + 0.5, c[1] + 0.5)):
+        chosen = choose("farm", FARMS, courts or [(0, 0)], lambda c: (c[0] + 0.5, c[1] + 0.5))
+        for (i, j), kind in zip(chosen, khrusch_farm.deal(len(chosen), self.rng("farms"))):
             x, y = self.crossing_at(i, j)
-            self.farms[i, j] = khrusch_farm.Farm(x + CROSS, y + CROSS, f"{self.seed}/farm{i}.{j}")
+            self.farms[i, j] = khrusch_farm.Farm(x + CROSS, y + CROSS, f"{self.seed}/farm{i}.{j}", kind)
             self.listing.append(("farm", (i, j), 0))
         by_farm = {w for ij in self.farms for w in court_wings(*ij)}
         for kind, count in PLACES.items():
@@ -504,7 +505,9 @@ class Block:
                       ("Power plant", self.plants, Power.START))}}
         for name, place, part in STARTS:
             out[name] = [corridor(w, lv) for (w, lv), what in sorted(self.places.items()) if what == (place, part)]
-        out["Farm"] = [yard(i, j) for i, j in sorted(self.farms)]
+        for kind in khrusch_farm.KINDS:
+            name = "Farm" if kind == "mixed" else f"{kind.capitalize()} farm"
+            out[name] = [yard(*ij) for ij, farm in sorted(self.farms.items()) if farm.kind == kind]
         out["Run-down wing"] = [corridor(w, lv) for (w, lv), theme in sorted(self.themes.items())
                                 if theme == "poor wing" and lv]
         courts = [(i, j) for j in range(self.courts) for i in range(self.courts)]

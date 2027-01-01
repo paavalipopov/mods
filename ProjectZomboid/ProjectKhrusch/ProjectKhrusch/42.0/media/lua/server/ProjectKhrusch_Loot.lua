@@ -366,6 +366,13 @@ goods("KhruschMilkCrate", 3, {
     "Butter", 6,
 })
 
+goods("KhruschEggs", 3, {
+    "Egg", 25,
+    "Egg", 25,
+    "EggCarton", 20,
+    "TurkeyEgg", 5,
+})
+
 goods("KhruschFreight", 2, {
     "EmptySandbag", 12,
     "Garbagebag", 8,
@@ -499,6 +506,11 @@ table.insert(Distributions, {
     khruschdairy = {
         counter = lists("KhruschDairyTable", 100),
         crate = lists("KhruschMilkCrate", 100),
+    },
+    khruscheggs = {         -- on a poultry farm
+        fridge = lists("KhruschEggs", 100),
+        freezer = lists("KhruschMeatFreezer", 100),
+        metal_shelves = lists("KhruschFreight", 60, "CrateAnimalFeed", 40),
     },
     -- Survivors
     khruschcampfood = {
