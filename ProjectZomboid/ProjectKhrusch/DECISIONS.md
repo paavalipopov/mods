@@ -62,7 +62,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 019 | A script holds the fog | in use |
 | 067 | The yards are deadly | in use |
 | 069 | The fumes of a generator fill one floor, not the block | in use |
-| 070 | A trodden path shows that the walls are safe | in use |
+| 070 | No trodden path along the walls | tried and dropped |
 | **Look and words** | | |
 | 020 | Our own tiles | in use |
 | 021 | Dummies are flat pictures | in use |
@@ -532,12 +532,11 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **How:** the game notes the poison at the building (`setToxic`), but not in every frame: a script that took the note back saw it once in 686 frames. So it takes it back every time, and remembers the places of the generators that run indoors in the world's mod data. Checked in all six cases, and after loading.
 - **Power:** a generator reaches 20 squares around, its own floor and three below, none above. It doesn't heat. So the best place for one is the roof over one's home.
 
-### 070 A trodden path shows that the walls are safe (Dec 31)
+### 070 No trodden path along the walls (Dec 31)
 
-- **Problem:** the fog takes people back to the middle of a yard, but not along the walls (067). Since he says nothing any more (068), one could only learn that by luck.
-- **Decided:** in ordinary yards a path of bare soil runs around the yard, two to three squares from the walls. The two paved paths that cross in the middle are overgrown. So one sees that people lived here, which way they took, and which one they gave up.
-- **Instead of:** writing on a wall, which would say it in words, and marks that only some yards have.
-- **Nothing stands on it:** playgrounds and beds start four squares from the walls.
+- **Problem:** the fog takes people back to the middle of a yard, but not along the walls (067). Since he says nothing any more (068), nothing tells one so.
+- **Tried:** a path of bare soil around each yard, and weeds on the two paved ones in the middle.
+- **Dropped** (Pavel, Dec 31): nobody would have made such a path while the yards were normal. Whoever walks through the fog may get disoriented, and should find out himself that something isn't right.
 
 ## Look and words
 
@@ -646,7 +645,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Decided:** he says nothing any more. Three lines on the stairs, two on hot and cold floors and five in the yards are gone.
 - **Coughing in the yards** stays, because zombies hear it, but without "Cough!" or "Ah-choo!" over his head. The game writes that whenever it lets him cough (`TriggerSneezeCough`), so the script plays the voice and the movement itself. If he catches a cold there, the game does it its own way again.
 - **Kept:** the note "It's barred from the other side" when he tries such a door. The game has the same kind of note for barricaded doors. From the south or the east the bar is hidden behind the door, and he would look for a key that doesn't exist.
-- **Costs:** nothing tells him now that the fog doesn't take him back along the walls. 070 is the answer.
+- **Costs:** nothing tells him now that the fog doesn't take him back along the walls. That may stay so (070).
 
 ### 048 Two strange floors in place of the one with all the doors (Dec 30)
 
