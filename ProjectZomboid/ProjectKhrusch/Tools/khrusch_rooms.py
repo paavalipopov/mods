@@ -1723,4 +1723,15 @@ def make(kind, tag, paint):
 
 
 def furnish(kind, p, w, h, doors, rng):
-    KINDS[kind][5](Fit(p, w, h, doors, rng))
+    fit = Fit(p, w, h, doors, rng)
+    # Reserve space beside the door. With the entrance on a blind wall, save the
+    # closest strip of the perpendicular wall that the camera can see.
+    x, y, side = doors[0]
+    if side in "NS":
+        spot = (x-1 if x else 1, y, "N") if side == "N" else (0, y, "W")
+    else:
+        spot = (x, y-1 if y else 1, "W") if side == "W" else (x, 0, "N")
+    if not fit.opening(*spot):
+        fit.keep.add(spot[:2])
+        fit.hung.add(spot)
+    KINDS[kind][5](fit)

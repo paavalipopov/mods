@@ -11,8 +11,6 @@ import kit
 from pzdata import norm
 
 HIDDEN = 0.25           # a switch with more of it covered than this is hidden
-EDGE = 2.5              # squares: it may be so much farther from the door if it isn't at the very end of a wall then
-FAR = 2                 # squares: rather than put it so much farther from the door, a shelf goes away
 SHELVES = ("bookcase", "pale bookcase", "metal shelves", "shop shelves", "metal cabinet", "metal locker")
 IN_FRONT = [(0, 0), (1, 0), (0, 1), (1, 1), (2, 1), (1, 2), (2, 2)]     # squares drawn over the wall
 
@@ -57,29 +55,6 @@ def spots(f, squares):
             yield x, y, side
 
 
-def place(f, squares, door):
-    """Put one switch in a room. squares: all of the room; door: the square just inside its door."""
-    squares = list(squares)
-    x, y, side = _best(f, squares, door)
-    away = abs(x - door[0]) + abs(y - door[1])
-    near = [spot for spot in spots(f, squares) if abs(spot[0] - door[0]) + abs(spot[1] - door[1]) <= away - FAR
-            and not at_end(f, *spot)]
-    for spot in sorted(near, key=lambda s: abs(s[0] - door[0]) + abs(s[1] - door[1])):
-        cover = _covering(f, *spot)
-        if len(cover) == 1 and cover[0].ftiles.label in SHELVES:
-            f.take_away(cover[0])
-            x, y, side = spot
-            break
-    return f.furniture(kit.LIGHT_SWITCH, side, x, y)
-
-
-def _covering(f, x, y, side):
-    """The furniture that hides a switch there."""
-    found = {id(o): o for dx, dy in IN_FRONT for o, tile in f.pieces.get((x + dx, y + dy), ())
-             if o.ftiles.layer == "Furniture" and _covered(tile, dx, dy, side) > HIDDEN}
-    return list(found.values())
-
-
 def at_end(f, x, y, side):
     """Does the wall end beside this square, on the side where the switch hangs? The picture has it near the east end of
     a north wall and near the south end of a west one, so there it would be right on the edge."""
@@ -88,21 +63,55 @@ def at_end(f, x, y, side):
     return next_ is not here or f.room_at(x + dx - dy, y + dy - dx) is here
 
 
-def _best(f, squares, door):
-    best = None
-    for x, y, side in spots(f, squares):
-        cover = hidden(f, x, y, side)
-        over_furniture = any(o.ftiles.layer == "Furniture" for o, _ in f.pieces.get((x, y), ()))
-        score = (cover > HIDDEN, abs(x - door[0]) + abs(y - door[1]) + 4 * cover
-                 + 0.75 * over_furniture + EDGE * at_end(f, x, y, side))
-        if best is None or score < best[0]:
-            best = (score, x, y, side)
-    if best is None:
+def _occupied(f, x, y):
+    return any(o.ftiles.layer == "Furniture" for o, _ in f.pieces.get((x, y), ()))
+
+
+def _rank(f, spot, door):
+    x, y, side = spot
+    dx, dy = x-door[0], y-door[1]
+    d = abs(dx) + abs(dy)
+    cover = hidden(f, x, y, side)
+    occupied = _occupied(f, x, y)
+    # The template gives the doorway but not its hinge. Prefer the same wall.
+    same = (side == "N" and not dy) or (side == "W" and not dx)
+    return (cover > HIDDEN, d > 2, occupied, max(0, d-2), at_end(f, x, y, side), not same, d == 0, d, cover)
+
+
+def place(f, squares, door):
+    """Choose a visible switch near the inside square of the doorway."""
+    options = list(spots(f, squares))
+    if not options:
         raise ValueError(f"no wall for a light switch in the room at {door}")
-    return best[1:]
+    rank, (x, y, side) = min((_rank(f, spot, door), spot) for spot in options)
+    if rank[0] or rank[1]:
+        # Only sacrifice a shelf if that alone gives us a clear, reachable position.
+        for a, b, wall in sorted(options, key=lambda q: abs(q[0]-door[0]) + abs(q[1]-door[1])):
+            if abs(a-door[0]) + abs(b-door[1]) > 2:
+                break
+            blockers = {o for dx, dy in IN_FRONT for o, t in f.pieces.get((a+dx, b+dy), ())
+                        if o.ftiles.layer == "Furniture" and
+                        ((dx, dy) == (0, 0) or _covered(t, dx, dy, wall) > HIDDEN)}
+            if len(blockers) == 1 and next(iter(blockers)).ftiles.label in SHELVES:
+                f.take_away(blockers.pop())
+                x, y, side = a, b, wall
+                break
+    return f.furniture(kit.LIGHT_SWITCH, side, x, y)
 
 
 def place_in(p, lx, ly, w, h, door):
-    """place(), for a rectangle and a door square in the coordinates of a template."""
-    return place(p.f, [p.sq(x, y) for y in range(ly, ly + h) for x in range(lx, lx + w)],
-                 p.sq(*door))
+    """Consider both sides of a shared light circuit, but only inside the same flat."""
+    squares = [p.sq(x, y) for y in range(ly, ly+h) for x in range(lx, lx+w)]
+    room = p.f.room_at(*p.sq(*door))
+    if room and room.part_of and room.internal == "bathroom" and not any(
+            not _occupied(p.f, a, b)
+            for a, b, _ in spots(p.f, squares)):
+        # A fitted bathroom often has no free visible wall. The adjacent hall
+        # controls the same lights (lotgen._rooms). Never cross into another flat.
+        for x in range(max(0, door[0]-2), min(p.w, door[0]+3)):
+            for y in range(max(0, door[1]-2), min(p.h, door[1]+3)):
+                q = p.sq(x, y)
+                if p.f.room_at(*q) is room.part_of and abs(x-door[0])+abs(y-door[1]) <= 2:
+                    if not any(o.ftiles == kit.LIGHT_SWITCH for o, _ in p.f.pieces.get(q, ())):
+                        squares.append(q)
+    return place(p.f, squares, p.sq(*door))
