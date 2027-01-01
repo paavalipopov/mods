@@ -123,7 +123,7 @@ local function skin(p)
 end
 
 -- The game's own way (body:TriggerSneezeCough) writes "Cough!" or "Ah-choo!" over his head
-local function cough(p, masked)
+function ProjectKhruschCough(p, masked)
     p:playerVoiceSound(masked and "MuffledCough" or "Cough")
     p:setVariable("Ext", "Cough")                       -- the movement, if he stands still
     p:reportEvent("EventDoExt")
@@ -142,7 +142,7 @@ local function lungs(p, dt, now, inFog)
     local body, stats = p:getBodyDamage(), p:getStats()
     if now >= nextCough then
         nextCough = now + (13 - 8 * breath / 100) * ZombRandFloat(0.7, 1.3)
-        cough(p, inFog and safe)
+        ProjectKhruschCough(p, inFog and safe)
     end
     if safe then return breath end
     if breath >= SICK then

@@ -337,6 +337,7 @@ local function build(mx, my)
 end
 
 S.test, S.cellAt = build, function(cx, cy) return cellAt(cx, cy) end
+function S.isBlock(building) return building:getDef() == block end      -- for client/ProjectKhrusch_Fumes.lua
 
 function S.size()
     local n = 0
