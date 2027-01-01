@@ -232,3 +232,12 @@ On Build 42.23.0 with 404,579 rooms and a 3 GB heap, four 200-square routes at f
 Use Tools/lab/edges.lua on an isolated full map with the generated layout. This test uses LAB.put to step onto thresholds. Wait for "edge checks complete" and inspect the five positions. West and east at y=263 on floor 2 should land at x=2189 and 65. North and south at x=263 on floor 4 should land at y=2189 and 65. The ground-floor west door should remain at (64,263,0).
 
 On Build 42.23.0 all four landings were stable after 3.5 seconds. A separate pathfinding walk from (68,263,3) to the west threshold reached the east hall on floor 3. At ground level, right-click on the exit mat and select "Continue through the block". The west-to-east round trip preserved an opened door in the same session. Still test saving and reopening, blocked landings, split-screen and zombies in pursuit. Multiplayer crossings are disabled.
+
+### Version 0.13: flats that show who lived there
+
+Checked without the game only (084). One ordinary flat in four has them. Jump to a few wings with the test window and look into the flats.
+
+- Suitcases, the birthday table, paint cans, stacks of tins and drying racks (`khrusch_lives_01`) look right from all four sides, and nothing stands in a wall.
+- Desks, tool cabinets and bedside tables have something in them.
+- A sewing machine in a flat offers no belt. One in a sewing factory does.
+- An old world goes on. Where nobody has been yet there are new flats, and at the edge of what somebody has seen a bed may be cut in two.
