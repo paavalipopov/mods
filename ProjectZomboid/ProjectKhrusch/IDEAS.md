@@ -1,40 +1,217 @@
 # ProjectKhrusch - Design Document & Ideas
 
-`HOW_IT_WORKS.md` says how the mod plays today. This file has wishes and proposals, and at its end the first design.
+Every idea for the mod, and what became of it. How the mod plays today is in `HOW_IT_WORKS.md`, and why it is that way in `DECISIONS.md`. Numbers in brackets, such as (063), are entries there.
 
-## Strangeness by hand, and floors that change • 2027-01-01 — open proposals
+**Rule:** every idea that Pavel tells gets a line in this list on the same day, also when he only says it in passing. When it is built or dropped, its line moves to another part of the list. No line is deleted.
 
-Pavel's ideas of January 1. Nothing of this is built: first he wants to look at how everything works together. How it is today: `HOW_IT_WORKS.md`, "Strangeness".
+1. [Pavel's ideas that aren't built](#1-pavels-ideas-that-arent-built)
+2. [Other ideas that aren't built](#2-other-ideas-that-arent-built), by Claude and Codex
+3. [Dropped, or built in another way](#3-dropped-or-built-in-another-way)
+4. [Pavel's ideas that are built](#4-pavels-ideas-that-are-built)
+5. Details: [strangeness by hand](#strangeness-by-hand--2027-01-01--open-proposal), [rooms that change](#rooms-that-change--2027-01-01--put-aside), [industrial courtyards](#industrial-courtyards-and-farms--open-proposals), [late game](#late-game-survival-and-exploration--open-proposals), [atmosphere](#atmosphere-proposals--2026-12-29), [mannequins](#mannequins--2026-12-30), [strange floors](#more-for-strange-floors--2026-12-30), [factories](#other-factories--2026-12-30)
+6. [The first design](#the-first-design--2026-12-15), as Pavel wrote it
 
-### Less strange only by hand
+## 1. Pavel's ideas that aren't built
 
-**What he wants:** keeping places calm must not become tedious. Taking strange things out and breaking mannequins should make a place less strange. Living there, or power from a plant, should only keep it from growing.
+Collected on January 1, 2027, from everything that he has told since December 15.
 
-| | Today | Proposed by Claude |
+### Strangeness
+
+| Idea | Told | Where it stands |
 |---|---|---|
-| Live there | down to nothing within 36 hours | it stops growing; next door it grows half as fast |
-| Give it power from a plant | down to nothing within 48 hours | it stops growing |
-| Take a strange thing to a rubbish room | 10 less, worn off after 34 hours | 10 less, and it stays down |
-| Break a mannequin | 5 less, worn off after 17 hours | 5 less, and 10 more for its hand in a rubbish room |
-| Break a double | 50 less, worn off after a week | 50 less |
-| Nobody does anything | what people did wears off by 7 a day | the place grows by about 3 a day |
+| What one takes out or breaks makes a place less strange. Living there, or power, only keeps it from growing | Jan 1 | open, [proposal below](#strangeness-by-hand--2027-01-01--open-proposal) |
+| Each thing has a weight, each part of the block has a cap of its own, and everything drifts back to what is natural there. So nothing ends on day 60 | Jan 1 | open, in the same proposal |
+| It should grow in some way, but not necessarily on the curve of the zombies | Jan 1 | open, in the same proposal |
+| Rooms that somebody has explored change later, each at a percentage of its own | Jan 1 | put aside, [details below](#rooms-that-change--2027-01-01--put-aside) |
+| Weather, temperature and growth show how strange an explored place is | Jan 1 | partly built: cold, heat, plaster, mannequins and marks creep in since 0.7 (064). Weather doesn't yet, such as mist in a corridor or thicker fog in a yard |
+| Something that grows inside, that harms, that a gas mask helps against, and that one can clean away (spores) | Dec 24 | not important for now (Pavel). The fog in the yards does part of it (067) |
+| Strange noises | Dec 24 | open, `TOPICS.md`, 6. So far only the hunter in the yards whispers |
+| The unsettling ringing that he has heard in the game when there was fog | Dec 20 | he wanted to find out which sound it is, by changing fog and wind in the game. Then the weather script can keep it on |
+| Mannequins in a T-pose | Dec 30 | open. Only in the strangest places, and then all of them at once: a single one looks like a broken model |
+| Cockroaches | Dec 30 | rats are built instead (050). Cockroaches would only be pictures on the floor |
 
-- **How it could work:** each place has a clock of its own, which stands still while somebody lives there or while it has power.
-- **The work in it:** a place at 50 percent has about four things to take out, all of them in one stair hall and its two wings.
-- **The first home** begins at 0.
-- **Still to decide:** today nothing grows after day 60. Then a place that somebody has cleaned would stay clean for good. Is that right?
+### The building
 
-### Floors that change
+| Idea | Told | Where it stands |
+|---|---|---|
+| A flooded lowest floor: cold, a maze, fish, and the way to other blocks | Dec 15 | open, `TOPICS.md`, 2. Only water stations have water (072) |
+| A burning top floor, with weapons and supplies behind the fire | Dec 15 | open |
+| Water that one switches on again | Dec 15 | open. Power is built (078) |
+| More floors: 12, perhaps up to 32 | Dec 15 | open. "Start with 6" |
+| Floors without an end, like the block itself | Dec 30 | possible only while somebody is on the stairs, because the floor that he leaves would be gone (035) |
+| Clinics, schools and police stations that one enters on a few floors only: the lowest, one in the middle, the top. Behind those doors a small room for triage, and stairs or lifts of their own | Dec 16 | only the first factory is like that, with doors on А and Г. All others have doors on every floor |
+| Police not on the ground floor | Dec 19 | open, with the idea above. Now their duty room is on А |
+| Lifts, as scenery | Dec 19 | open |
+| Utility floors with generators, boilers and pumps | Dec 15 | open. Power plants have all of that, and stair halls have electrical rooms |
+| An industrial district with flats around it | Dec 15 | open. Now factories stand one by one among the flats |
+| More kinds of factories and other big buildings | Dec 30 | eight kinds are built. Candidates are in the next list |
+| Flats with other floor plans | Dec 15 | open. All have the same one, but for the better flats |
+| Flats whose things tell who lived there | Dec 15 | `TASK_FLATS.md`, a job for Codex |
+| More wallpapers | Dec 20 | open, "maybe later" |
+| Rearranging the furniture of flats himself | Dec 19 | open. He can look at the flats in TileZed (`Templates/`), but the generator doesn't read them back |
+| Whole parts that are damaged or half flooded | Dec 15 | only single floors in ruins are built |
+| A courtyard with a machine that nobody understands. Rooms that tell one story | Dec 24 | open. Both are from a list of ideas from the game Metal Garden that he liked |
 
-**What he wants:** on day one he walks through an ordinary wing. Later, one of its floors is a small overgrown courtyard that isn't supposed to be there. The same for floors that are there already, but that nobody has looked at.
+### Living there
 
-Today a place is decided once, all six floors together, and never changes (`DECISIONS.md`, 042). Proposed by Claude:
+| Idea | Told | Where it stands |
+|---|---|---|
+| Claiming a flat as a safehouse, or a whole part of the block once it is cleared | Dec 15 | open, belongs to multiplayer. For one player, the place where he lives gets calm (065) |
+| More zombies where there is blood, an open window or no power, as a reward for keeping a place in order | Dec 15 | open |
+| Mould that one grows, cooking with mould and insects, planks and twigs from the water | Dec 15 | open, "later". There are farms (071) |
+| Food in flats | Jan 1 | stays as it is, balance later. One wing feeds one person for about a month |
+| Televisions and radios, which still have the game's news from Kentucky | Dec 24 | stay as they are for now |
 
-- It only happens while the player is far away, four courtyards or more.
-- Above 33 percent one floor changes, above 67 percent several. Floors that he knows go first.
-- Never a floor where somebody lives, or where he has left or built something (the rule in 006).
-- When the place has been cleaned, the old floor comes back as he left it.
-- **The hard part:** the game saves all six floors of a piece together. So one floor would have to be swapped inside pieces that are saved already, with its rooms. One corridor should be the first test.
+### More than one player
+
+| Idea | Told | Where it stands |
+|---|---|---|
+| Multiplayer | Dec 15 | open. The endless block and nearly all scripts are for one player |
+| Each mannequin belongs to one player, and only he can freeze it by looking at it | Dec 30 | open, [details below](#mannequins--2026-12-30) |
+
+## 2. Other ideas that aren't built
+
+By Claude and Codex. Each needs Pavel's word first.
+
+| Idea | Where it stands |
+|---|---|
+| A source of strangeness for a whole area, which one finds and switches off | explained to Pavel on January 1, no word yet. `INDUSTRIAL_COURTYARDS.md` |
+| A wire with a bell that warns at home | `KHRUSCH_SURVIVAL.md` |
+| Something in the yards that is worth the risk | abandoned farms with tools are a first try (071) |
+| Something to do in the swimming pool and the printing house | `TOPICS.md`, 3 |
+| Sirens that announce a horde and open the gates | open |
+| A big horde that remembers where it lost somebody, and comes back there | open |
+| Ordinary posters of the time, such as СЛАВА ТРУДУ | would fit 029. Corridors have few posters since Pavel went through them |
+| Rubbish chutes that take things down. Lifts that work while there is power | open |
+| More big buildings: a covered market, a stadium, garages, a metro station with tunnels, fish ponds in flooded yards, a house of culture with a cinema, a wing with scaffolding that was never finished, a landfill | open, since December 19 |
+| Another layout for the big buildings that are there: a foundry, a cold store two floors high, a hall for cloth | `INDUSTRIAL_COURTYARDS.md` |
+| Bulbs that are broken from the start. A loud noise in a stair hall that one hears on other floors | [below](#atmosphere-proposals--2026-12-29) |
+| Treated water, lit windows that give a home away, a second home to fall back on | `KHRUSCH_SURVIVAL.md` |
+| Zombies of places where nobody comes for long turn into mannequins | [below](#mannequins--2026-12-30) |
+| What draws a player on, what makes one floor different from the next, what happened to the people, what the block sounds like, how one finds the way | `TOPICS.md` |
+
+## 3. Dropped, or built in another way
+
+| Idea | Whose, when | What became of it |
+|---|---|---|
+| Mannequins become zombies at night, and zombies become mannequins | Pavel, Dec 30 | dropped (Pavel, Jan 1). They come while one sleeps instead (082) |
+| Mannequins instead of all zombies | Pavel, Dec 30 | only in the strangest places (061) |
+| Bullets, fire and explosions against mannequins | Pavel, Dec 30 | dropped, hardly worth the work (Pavel, Jan 1). Blunt weapons break them |
+| The more often they get somebody, the more of them wake up, and it wears off | Pavel, Dec 30 | each double that walks makes half as many again awake, until it is broken (059) |
+| Tentacles or other monsters that stay in the yards | Pavel, Dec 24 | too much work. The fog and a mannequin that hunts (067) |
+| Flesh or moss on the walls | Pavel, Dec 30 | plaster that grows (051) |
+| An invisible zombie that leads a horde | Pavel, Dec 23 | a point that moves (026) |
+| A loop of floors without a ground floor and a roof | Pavel, Dec 25 | both stay (024) |
+| Names for stair halls with numbers and letters, then for wings | Pavel, Dec 23 and 24 | only stair halls have names (039) |
+| Blocks that are thrown away and made again from scratch | Pavel, Dec 25 | the endless block (035). It lives on in [rooms that change](#rooms-that-change--2027-01-01--put-aside) |
+| A bakery | Claude | a whole food plant (Pavel, Dec 31; 043) |
+| The character says what he feels | Claude | dropped (Pavel, Dec 31; 068) |
+| A trodden path along the walls of the yards | Claude | dropped (Pavel, Dec 31; 070) |
+| Yards where it gets calm | Claude | dropped (Pavel, Dec 31). Yards are dangerous |
+| Help for somebody who has fallen into water | Claude | dropped (Pavel, Dec 31; 072) |
+| Official signs about strange floors and the stairs | Claude | dropped (Pavel, Dec 24). Only handwriting, and rarely (029) |
+| A corridor with a door on every square | Claude | replaced, not eerie (Pavel, Dec 30; 048) |
+| A room for prams and bicycles in stair halls | Claude | dropped (Pavel, Dec 16) |
+| Hours that are gone when a mannequin has taken somebody away | Claude | dropped, for the sake of multiplayer (Pavel, Dec 30) |
+
+## 4. Pavel's ideas that are built
+
+| | Told | Where |
+|---|---|---|
+| **The block:** a building of cells around small foggy yards, with stair halls in the corners. Flats on both sides of a corridor, each with a view of a yard | Dec 15 | 011, 019 |
+| It never ends, its parts come like cards, and the names go on | Dec 25, 30 | 035, 039, 041 |
+| Panel walls, square windows with curtains, faded wallpapers, painted halls, steel and concrete, bars with a sun on the lowest windows, less dirt | Dec 19 to 23 | 020, 037 |
+| Rich, ordinary, poor, empty and abandoned flats; poor wings; better flats made of two | Dec 19, 24 | `README.md` |
+| Laundries, storage rooms and rubbish rooms in the stair halls | Dec 15 | `README.md` |
+| Clinics, schools with a gym, police with civil defense and a prison, as whole wings | Dec 16, 24 | 013 |
+| Factories, farms, markets with kiosks, kindergartens, offices, a power plant, and the big buildings since December 30 | Dec 16 to 31 | 013, 043, 071 to 073 |
+| A roof to walk on, furnished yards | Dec 23, 30 | `README.md` |
+| **Getting around:** stairs that go in circles, by chance. Falls that go in circles | Dec 24 | 022, 023 |
+| Locked flats and corridors, keys on zombies, bars that open from one side | Dec 24, 30 | 025, 044 |
+| Signs that show only what changes, places named outside, few labels in plain words, a map | Dec 23 to 30 | 029, 039, 045 |
+| Dim red lamps, light switches beside the door | Dec 20, 30 | 018, 075 |
+| **Zombies:** hordes that walk the block, break gates, lose some of their people, and get cleverer with their size | Dec 23, 24 | 026, 027 |
+| They try some gates before they break one | Dec 31 | 066 |
+| A siren like in an air raid | Dec 23 | `README.md` |
+| **Strangeness:** strange and ruined floors, rats, marks on the floor, heat and cold, lamps that flicker, windows that are only painted | Dec 24, 30 | 046, 048, 050 to 052, 056, 057 |
+| More of it with time and distance, also where somebody has been | Dec 30, 31 | 042, 063, 064 |
+| Calm where somebody lives | Dec 31 | 065 |
+| Strange things go out with the rubbish | Jan 1 | 079 |
+| **Mannequins** in flats and on strange floors, most asleep. Four tiers of what a touch does, dark eyes, plaster in pieces | Dec 24 to 30 | 040, 047, 060 |
+| One in the player's clothes that leads a horde, three at a time | Dec 30, 31 | 059 |
+| More to fear from them at night | Jan 1 | 082 |
+| **Yards** that are deadly: burns, sickness, a narrow view, being moved, something that hunts | Dec 31 | 067 |
+| **A use for power plants** | Jan 1 | 078 |
+| **For testing:** a window that jumps to every kind of place, with cheats | Dec 30 | 049 |
+
+## Strangeness by hand • 2027-01-01 — open proposal
+
+**What Pavel wants:** keeping places calm must not become tedious.
+
+- Strange things that one takes out and mannequins that one breaks make a place less strange. Living there, or power from a plant, only keeps it from growing.
+- Each thing has a weight. Each part of the block has a cap of its own, and all parts drift back to what is natural there. Then it doesn't matter that nothing grows after day 60.
+- It has to grow in some way, but not necessarily on the same curve as the zombies.
+
+**Proposed by Claude,** tried in a model only:
+
+1. **Natural level:** what time and distance make of a part, as today (063). This is its cap. At home on day 60 it is 0 in a third of all parts, and 90 or more in a bit more than a quarter.
+2. **Real level:** never above the natural one. What people take out or break brings it down, and then it drifts back up, 2 points a day, until it is natural again. That also works after day 60.
+3. **One strange thing is one corridor,** 12.5 points. The first corridor turns strange at 12.5 (today at 6), so a part at 100 has eight of them, with one thing in each. Who takes out all eight gets to 0. So one sees how strange a place still is: as strange as the things that are left. The corridor that was cleaned goes to the end of the queue.
+
+| What one does | Today | Proposed |
+|---|---|---|
+| Takes a strange thing to a rubbish room | 10 less, worn off after 34 hours | 12.5 less, and it takes 6 days to come back |
+| Breaks a mannequin | 5 less, worn off after 17 hours | 3 less |
+| Takes its hand to a rubbish room | 10 less, worn off after 34 hours | 3 less |
+| Breaks a double | 50 less, 25 next door, worn off after a week | 50 less, 25 next door |
+| Lives there | 100 less within 36 hours, half as much next door | it stands still. Next door it grows half as fast |
+| Gives it power from a plant | 100 less within 48 hours | it stands still |
+| Nothing | grows back by 7 a day | grows back by 2 a day |
+
+**Why mannequins weigh so little:** where they live, about 30 of them stand on one floor.
+
+**How much work that is,** in a model of 48 homes, for a part of the block that one lives in and the eight around it:
+
+| Grows back by | Things to take out in the first month | In the second | In every other month |
+|---|---|---|---|
+| 1 a day | 2 | 3 | 5 |
+| **2 a day** | **3** | **8** | **11** |
+| 3.5 a day | 5 | 15 | 19 |
+| 7 a day, as now | 10 | 28 | 38 |
+
+That is for somebody who wants no strange corridor at all around him. Who takes out nothing has about 22 of them there from the fourth month on. His own part stays clean without any work, if it was clean when he moved in. Otherwise he has to take out eight things once, at most.
+
+**A curve that doesn't stop,** in place of the straight line to day 60: 90 percent less 78 percent that gets smaller and smaller (`0.90 - 0.78 * exp(-day / 50)`). Strange places at home, of 484:
+
+| Day | 1 | 14 | 28 | 60 | 90 | 120 | 180 |
+|---|---|---|---|---|---|---|---|
+| Today | 62 | 121 | 185 | 326 | 326 | 326 | 326 |
+| Proposed | 65 | 152 | 224 | 323 | 376 | 404 | 428 |
+
+**To decide:**
+
+- Is one thing every two or three days too much, or too little?
+- Should the block go on getting stranger after day 60?
+
+## Rooms that change • 2027-01-01 — put aside
+
+**What Pavel wants:** on day one he walks through an ordinary wing. Later, something there is different: one of its floors is a small overgrown courtyard that isn't supposed to be there.
+
+**What he added the same day:**
+
+- Only rooms that somebody has explored need to change, if the game knows which ones those are. Otherwise any room can.
+- Each room changes by itself, at a percentage of its own, instead of whole floors at 33 and 67 percent.
+- He isn't sure that a place should change back once it has been cleaned. To be thought about later.
+- For now it is put aside. It matters more that temperature, growth and the like show how strange a known place is (064).
+
+**How it is today:** what stands at a place is decided once, all six floors together, and never changes (042).
+
+**What is known about doing it:**
+
+- **Which rooms he has explored:** the game's own mark for explored rooms is of no use, because our script sets it everywhere, so that the game doesn't fill rooms with zombies of its own (016). But it also has a mark for every square that the player has seen (`isSeen`; not tested yet whether that is saved). And a list of our own, with every flat that he has been in, would be small.
+- **When:** only while he is far away, four courtyards or more.
+- **Where never:** in a room where somebody lives, or where he has left or built something (the rule in 006).
+- **The hard part:** the game saves all six floors of a piece of 8 × 8 squares together, and rooms are on a list. Furniture, walls and floors of one room can be changed by a script, as plaster and ice are now. Other rooms, such as a courtyard instead of flats, need new entries on that list. One corridor should be the first test.
 
 ## Industrial courtyards and farms — open proposals
 
