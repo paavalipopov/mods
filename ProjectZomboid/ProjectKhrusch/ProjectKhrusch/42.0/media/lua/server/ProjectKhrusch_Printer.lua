@@ -1078,11 +1078,7 @@ end
 local function tellOutdated()
     if not outdated then return end
     log("this world was made with another version of the map. Nothing is printed in it")
-    local w, h = 420, 130
-    local window = ISModalRichText:new((getCore():getScreenWidth() - w) / 2, (getCore():getScreenHeight() - h) / 2, w, h,
-        getText("IGUI_KhruschOldWorld"), false)
-    window:initialise()
-    window:addToUIManager()
+    ProjectKhruschTell("IGUI_KhruschOldWorld")
 end
 
 -- Whoever goes on with a new character in the running game chooses a place in the box as well. This time the script comes

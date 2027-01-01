@@ -7,6 +7,7 @@
     "IGUI_KhruschKey_Wing": "%1, %2 (gates)",
     "IGUI_KhruschKey_Cells": "%1 (cells)",
     "IGUI_KhruschOldWorld": "This world was made with an older version of Khrusch, and the building has changed since. Please start a new one.",
+    "IGUI_KhruschAlone": "Khrusch is for one player so far. In multiplayer the block ends, and much of it doesn't work.",
     "IGUI_KhruschBarred": "It's barred from the other side.",
     "IGUI_KhruschPassport": "Passport: %1",
     "IGUI_KhruschTest_Title": "Khrusch: go to...",
