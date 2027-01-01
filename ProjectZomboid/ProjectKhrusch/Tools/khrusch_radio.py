@@ -32,7 +32,7 @@ def wings(f, level, hx, hy, seed, names, stairs):
         centre = "lobby" if side in SIDES[level] else "store"
         near = [("stairs" if side == "N" else "cleaner", 1), (NEAR[level], 2),
                 (centre, 1), (NEAR[(level+i+1) % 6], 2), ("stairs" if side == "S" else "staff", 1)]
-        wing(f, level, side, hx, hy, (FAR[(level+i) % 6], near), "water",
+        wing(f, level, side, hx, hy, (FAR[(level+i) % 6], near), "radio",
              seed, names and names[side], stairs)
 
 

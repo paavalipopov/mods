@@ -70,6 +70,7 @@ local function kind(room)
     local squares = room:getArea()
     if (name == "hall" or name == "hallway") and squares > 40 then return squares > 300 and "yard" or "corridor" end
     if name == "metalfabrication" and squares > 300 then return "factory" end
+    if name == "factorystorage" and squares > 1000 then return "factory" end     -- the assembly hall of a radio plant
     if name == "tailoringworkshop" and squares > 300 then return "sewing" end
     if squares > 30 then return "workroom" end
     return "flat"
