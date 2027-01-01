@@ -205,6 +205,9 @@ def write_parts(plan):
              "    big = {", *(row(*it) for it in big if it[2]), "    },",
              "    special = {", *(row(kind, len(b) * share, b) for kind, b in sorted(special.items())), "    },",
              "    plain = { %s }," % ", ".join(map(str, plain)),
+             # No fog in these yards (ProjectKhrusch_Yards.lua): halls, power plants, and farms where somebody works
+             "    clean = { %s }," % ", ".join(map(str, sorted(number(*ij) for ij in (
+                 *plan.factories, *plan.plants, *(ij for ij, farm in plan.farms.items() if farm.kind != "abandoned"))))),
              # Strange parts: those with one strange floor, with some, and with nothing else
              "    strange = {", *("        { %s }," % ", ".join(
                  str(number(*at)) for at in sorted(plan.strange, key=lambda at: number(*at)) if plan.strange[at] == step)

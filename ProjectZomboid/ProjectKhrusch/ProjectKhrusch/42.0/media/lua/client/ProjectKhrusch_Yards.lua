@@ -10,8 +10,9 @@
 --   - A mannequin hunts him. It comes whenever he doesn't see it, and in the fog he sees only what is near. Its touch breaks
 --     a bone and leaves him in the middle. The stranger the place, the faster it is. One can hear it whisper.
 --
--- The air is clean on farms, on the roof, and where a factory, a power plant or the like takes the place of a yard. The
--- sandbox option DeadlyYards turns all this off. Single player only so far.
+-- The air is clean on farms, on the roof, and where a factory, a power plant or the like takes the place of a yard. Some
+-- farms have been given up, because the fog has come there too. The sandbox option DeadlyYards turns all this off.
+-- Single player only so far.
 
 if isServer() or isClient() or not ProjectKhruschPlan then return end
 
@@ -53,12 +54,7 @@ local BONES = { "Hand_L", "Hand_R", "ForeArm_L", "ForeArm_R", "UpperArm_L", "Upp
     "Foot_L", "Foot_R" }
 
 local clean = {}                        -- bricks with clean air
-for _, big in ipairs(Box.big) do
-    for _, brick in ipairs(big.bricks) do clean[brick] = true end
-end
-for _, sort in ipairs(Box.special) do
-    for _, brick in ipairs(sort.kind == "farm" and sort.bricks or {}) do clean[brick] = true end
-end
+for _, brick in ipairs(Box.clean) do clean[brick] = true end
 local function isClean(mx, my)
     local bx, by = Plan.brick(mx, my)
     return clean[by * Box.n + bx] == true
