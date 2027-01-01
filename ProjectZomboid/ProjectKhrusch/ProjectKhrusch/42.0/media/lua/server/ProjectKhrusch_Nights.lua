@@ -85,15 +85,14 @@ function ProjectKhruschNight(p)
     if #near == 0 then return 0, 0 end
     table.sort(near, function(a, b) return a[2] < b[2] end)
     local of, his = regions(bed)
-    -- Around the bed, but not all in one corner
-    local around = {}
+    -- Around the bed, but not all in one corner, and rather not in a flower pot
+    local around, order = {}, {}
     for _, t in ipairs(his) do
-        if t:getRoom() == bed:getRoom() and apart(t, bed) >= NEAR and apart(t, bed) <= WIDE then around[#around + 1] = t end
+        if t:getRoom() == bed:getRoom() and apart(t, bed) >= NEAR and apart(t, bed) <= WIDE then
+            around[#around + 1], order[t] = t, t:getObjects():size() * 10 + ZombRandFloat(0, 9)
+        end
     end
-    for i = #around, 2, -1 do
-        local k = ZombRand(i) + 1
-        around[i], around[k] = around[k], around[i]
-    end
+    table.sort(around, function(a, b) return order[a] < order[b] end)
     local beside, atDoors, there = {}, 0, {}
     for _, it in ipairs(near) do
         local region = of[it[1]:getSquare()]
