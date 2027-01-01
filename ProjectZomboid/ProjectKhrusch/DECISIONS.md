@@ -88,6 +88,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 039 | Names belong to the stair halls | in use in 035 |
 | 045 | Places have their names outside, by the gates | in use in 035 |
 | 046 | Windows that are only painted | in use |
+| 084 | Flats that show who lived there | in use |
 | 029 | Official texts know nothing of strange floors | in use |
 | 030 | No more systems than needed | in use, but for the yards (067) |
 | 068 | The player doesn't comment on what happens | in use |
@@ -761,6 +762,14 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Wanted** (Pavel, Dec 30): strange floors that one can't tell from outside.
 - **Decided:** a floor without windows has pictures of the usual ones on its outer wall, with curtains (`khrusch_blind_01`). Inside there is a plain wall.
 - **Instead of:** real windows with a wall behind them. The game would let people look in, climb in and break them.
+
+### 084 Flats that show who lived there (Jan 1)
+
+- **Wanted** (Pavel, Dec 15): things in a flat should tell who lived there. Until now a player could hardly tell one ordinary flat from the next.
+- **Decided:** one ordinary flat in four is one of sixteen kinds, which Codex drew (`Tools/khrusch_lives.py`, `TASK_FLATS.md`): eight show who lived there, eight what happened there last.
+- **Same rooms:** only the furniture differs, so the map keeps its number (041) and worlds that began with 0.9 or later go on. Places where nobody has been yet have the new flats. At the edge of what somebody has seen, a flat can have half of its old and half of its new things.
+- **Chosen last,** with chance of their own, so that guests, marks and starting places stay where they were.
+- **Their sewing machines have no belt** for a power plant (078), or nobody would have to go to a sewing factory.
 
 ### 029 Official texts know nothing of strange floors (Dec 24)
 

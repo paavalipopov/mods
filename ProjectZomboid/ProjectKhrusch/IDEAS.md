@@ -47,7 +47,7 @@ Collected on January 1, 2027, from everything that he has told since December 15
 | An industrial district with flats around it | Dec 15 | open. Now factories stand one by one among the flats |
 | More kinds of factories and other big buildings | Dec 30 | eight kinds are built. Candidates are in the next list |
 | Flats with other floor plans | Dec 15 | open. All have the same one, but for the better flats |
-| Flats whose things tell who lived there | Dec 15 | sixteen kinds are drawn on Codex's branch `flats` (January 1), but not on the map yet. `WORKING_ON.md`, 3, says how |
+| Poor and abandoned flats that tell something too | Dec 15 | `TASK_POOR_FLATS.md`, a job for Codex |
 | More wallpapers | Dec 20 | open, "maybe later" |
 | Rearranging the furniture of flats himself | Dec 19 | open. He can look at the flats in TileZed (`Templates/`), but the generator doesn't read them back |
 | Whole parts that are damaged or half flooded | Dec 15 | only single floors in ruins are built |
@@ -123,6 +123,7 @@ By Claude and Codex. Each needs Pavel's word first.
 | It never ends, its parts come like cards, and the names go on | Dec 25, 30 | 035, 039, 041 |
 | Panel walls, square windows with curtains, faded wallpapers, painted halls, steel and concrete, bars with a sun on the lowest windows, less dirt | Dec 19 to 23 | 020, 037 |
 | Rich, ordinary, poor, empty and abandoned flats; poor wings; better flats made of two | Dec 19, 24 | `README.md` |
+| Flats whose things tell who lived there | Dec 15 | 084 |
 | Laundries, storage rooms and rubbish rooms in the stair halls | Dec 15 | `README.md` |
 | Clinics, schools with a gym, police with civil defense and a prison, as whole wings | Dec 16, 24 | 013 |
 | Factories, farms, markets with kiosks, kindergartens, offices, a power plant, and the big buildings since December 30 | Dec 16 to 31 | 013, 043, 071 to 073 |

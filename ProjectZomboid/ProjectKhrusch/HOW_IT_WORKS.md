@@ -1,6 +1,6 @@
 # How ProjectKhrusch works
 
-What happens in the block, and what acts on what. This is version 0.12 (January 1, 2027). The numbers come from the scripts. Where there is a sandbox option, they are its default.
+What happens in the block, and what acts on what. This is version 0.13 (January 1, 2027). The numbers come from the scripts. Where there is a sandbox option, they are its default.
 
 - **Why** something is as it is: `DECISIONS.md`. Numbers in brackets, such as (063), are its entries.
 - **Files, tools and how to build the map:** `README.md`.
@@ -34,7 +34,7 @@ Hours and days are the game's. With the usual day of an hour and a half, an hour
 ## The block
 
 - **A part** is what everything here is made of: 64 × 64 squares with a stair hall (15 × 15), the wing to its east, the wing to its south, and the yard between them (49 × 49). It has six floors, А to Е, and a flat roof.
-- **A wing** has 14 flats on each floor, seven on each side of a corridor. Of 100 flats, 58 are ordinary, 27 poor, 8 abandoned and 7 empty.
+- **A wing** has 14 flats on each floor, seven on each side of a corridor. Of 100 flats, 58 are ordinary, 27 poor, 8 abandoned and 7 empty. One ordinary flat in four shows who lived there, or what happened there last: a radio amateur, a piano teacher, packed suitcases, a birthday (084).
 - **A stair hall** has four small rooms on each floor. One is always the rubbish room. The others are a laundry, a storage room, an electrical room and the like.
 - **The home region** is 22 × 22 parts, the same in every world, with a factory in the middle. You start there, on any floor but А: in a flat anywhere or beside the factory, among the better flats, in a dormitory or in a run-down wing. The in-game map shows this region, and nothing beyond.
 - **Beyond it** the same parts come again in another order, like cards that are dealt, with each kind of place at its own rate. The order differs from world to world (035, 041). What stands at a place is decided when somebody comes near for the first time, and then it stays (042).
@@ -311,7 +311,7 @@ Scripts without `ProjectKhrusch_` in their names, in `ProjectKhrusch/42.0/media/
 | What creeps in, strange things, cold and heat | `server/Creep`, `server/Things`, `client/Air` | 057, 062, 064, 079 |
 | Mannequins, nights, doubles, dark eyes | `server/Mannequins`, `server/Dummies`, `server/Nights`, `server/Doubles`, `client/Curse` | 040, 047, 059 to 061, 082 |
 | Yards, weather | `client/Yards`, `server/Weather` | 019, 067 |
-| Loot, animals, rats | `server/Loot`, `server/Herds`, `server/Rats` | 017, 050, 053, 055, 071 |
+| Loot, animals, rats | `server/Loot`, `server/Herds`, `server/Rats` | 017, 050, 053, 055, 071, 084 |
 | Windows with a few words, test window | `client/Tell`, `client/TestWindow` | 049, 076 |
 
 ## Ideas that wait for a decision
