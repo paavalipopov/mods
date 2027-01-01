@@ -71,6 +71,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 078 | Power plants can run again | in use |
 | 075 | Light switches beside the door | in use |
 | 081 | Lamps stay as somebody left them | in use in 035 |
+| 083 | Chance without a pattern | in use in 035 |
 | 070 | No trodden path along the walls | tried and dropped |
 | **Look and words** | | |
 | 020 | Our own tiles | in use |
@@ -642,6 +643,14 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Checked:** every switch of a part of the block was right after loading, and after the player had been far away.
 - **Cost:** 0.13 ms a frame on a walk, 9 ms at worst.
 - **Not noted:** switches that another mod uses without the game's own action for it.
+
+### 083 Chance without a pattern (Jan 1)
+
+- **Problem:** what `Plan.dice` gives for one place and for the next always differs by the same amount, and so does what it gives for two purposes. So strange places lay in rows from west to east, only 4 of 32 and 14 of 45 strange parts ever turned up on the first day, the same flats were lit on every floor, and fifty courtyards from home 0.6 percent of all places were among the strangest (061), not 4.
+- **Decided:** `Plan.chance` stirs the numbers first: it squares them three times, modulo a prime whose square Lua can still hold without rounding. It decides how strange a place is, which strange part it gets, which places are the strangest, and which lamps are lit.
+- **What keeps `dice`:** the order of the cards (041) and what creeps into which corridor (064). Otherwise worlds that go on would get half a factory, or ice that nobody takes off.
+- **In worlds that go on,** other places are strange than before. What stands where somebody has been stays (042).
+- **Tested:** `Tools/lab/kahlua/test_chance.lua` runs in the game's own Lua, without the game. The old function fails it, the new one passes. In the game, in a world of 0.11 that goes on: the same numbers as outside, strange places without rows, 17 of 84 living rooms lit, without a pattern. A new world loads without errors.
 
 ### 070 No trodden path along the walls (Dec 31)
 

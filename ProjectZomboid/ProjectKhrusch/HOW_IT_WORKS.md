@@ -1,6 +1,6 @@
 # How ProjectKhrusch works
 
-What happens in the block, and what acts on what. This is version 0.11 (January 1, 2027). The numbers come from the scripts. Where there is a sandbox option, they are its default.
+What happens in the block, and what acts on what. This is version 0.12 (January 1, 2027). The numbers come from the scripts. Where there is a sandbox option, they are its default.
 
 - **Why** something is as it is: `DECISIONS.md`. Numbers in brackets, such as (063), are its entries.
 - **Files, tools and how to build the map:** `README.md`.
@@ -171,7 +171,7 @@ What happens in an ordinary place, counted from its own day, if day 60 doesn't c
 - **A strange thing** lies in every one of these corridors, in a pale blue light: a stopped clock (cold), a hot kettle (heat), a plaster hand, an old doll (mannequins) or somebody's shoes (marks). If it doesn't get to a rubbish room, another one lies there after a week (079).
 - **Red lamps** (056) flicker in a strange place, about every 90 seconds at 100 percent and every five minutes at 30, and half as often next door. From 60 percent on they also go out, for 4 to 20 seconds.
 - **No sign and no voice says so,** but for rare handwriting on a wall (029, 068).
-- **The strangest places** (061) have 133 percent: some of the parts with nothing but strange floors, from 15 courtyards on. Fifty courtyards out, fewer than one place in 100 is like that (it should be four, see `WORKING_ON.md`), 115 out one in ten. There are no zombies, only mannequins.
+- **The strangest places** (061) have 133 percent: some of the parts with nothing but strange floors, from 15 courtyards on. Fifty courtyards out, four places in 100 are like that, 115 out one in eight. There are no zombies, only mannequins.
 
 ### What brings it down
 

@@ -208,7 +208,7 @@ That is for somebody who wants no strange corridor at all around him. Who takes 
 
 **What is known about doing it:**
 
-- **Which rooms he has explored:** the game's own mark for explored rooms is of no use, because our script sets it everywhere, so that the game doesn't fill rooms with zombies of its own (016). But it also has a mark for every square that the player has seen (`isSeen`; not tested yet whether that is saved). And a list of our own, with every flat that he has been in, would be small.
+- **Which rooms he has explored:** the game's own mark for explored rooms is of no use, because our script sets it everywhere, so that the game doesn't fill rooms with zombies of its own (016). But it also has a mark for every square that the player has seen (`isSeen`, also after loading: tested on January 1). And a list of our own, with every flat that he has been in, would be small.
 - **When:** only while he is far away, four courtyards or more.
 - **Where never:** in a room where somebody lives, or where he has left or built something (the rule in 006).
 - **The hard part:** the game saves all six floors of a piece of 8 × 8 squares together, and rooms are on a list. Furniture, walls and floors of one room can be changed by a script, as plaster and ice are now. Other rooms, such as a courtyard instead of flats, need new entries on that list. One corridor should be the first test.

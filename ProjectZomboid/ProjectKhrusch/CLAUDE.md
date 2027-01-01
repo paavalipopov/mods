@@ -31,6 +31,7 @@ Project Zomboid Build 42 map mod set inside one endless khrushchyovka megastruct
 - `Zomboid\Lua\khrusch_args.txt` gives the test game a folder of its own, such as `-cachedir=C:\Users\me\Zomboid\khrusch_tmp\lab1` (decision 004). Pass that folder to `run.sh` then.
 - What makes it stutter: record with Java's profiler while `runs.lua` walks, and read it with `Tools/lab/profile.py`. The game's jar isn't decompiled for this; the profiler names the methods.
 - The game empties `console.txt` now and then; `Zomboid\Logs` has the same lines with the time.
+- `Tools/lab/kahlua/RunLua.java` runs scripts that only calculate, such as `ProjectKhrusch_Plan.lua`, in the game's own Lua without the game. `test_chance.lua` there checks the chance of places (083).
 - `TESTING.md` lists the in-game checks; the user's `Zomboid\console.txt` holds the errors of the last game.
 - The claude.ai project "PZ modding" keeps the longer research notes: `claude/khrusch-map-pipeline.md` (formats, tools, constraints), `claude/khrusch-roadmap.md` (phases and decisions), `claude/khrusch-factory-plan.md` and `claude/khrusch-hordes-plan.md`.
 
