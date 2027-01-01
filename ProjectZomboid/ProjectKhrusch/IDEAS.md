@@ -1,5 +1,41 @@
 # ProjectKhrusch - Design Document & Ideas
 
+`HOW_IT_WORKS.md` says how the mod plays today. This file has wishes and proposals, and at its end the first design.
+
+## Strangeness by hand, and floors that change • 2027-01-01 — open proposals
+
+Pavel's ideas of January 1. Nothing of this is built: first he wants to look at how everything works together. How it is today: `HOW_IT_WORKS.md`, "Strangeness".
+
+### Less strange only by hand
+
+**What he wants:** keeping places calm must not become tedious. Taking strange things out and breaking mannequins should make a place less strange. Living there, or power from a plant, should only keep it from growing.
+
+| | Today | Proposed by Claude |
+|---|---|---|
+| Live there | down to nothing within 36 hours | it stops growing; next door it grows half as fast |
+| Give it power from a plant | down to nothing within 48 hours | it stops growing |
+| Take a strange thing to a rubbish room | 10 less, worn off after 34 hours | 10 less, and it stays down |
+| Break a mannequin | 5 less, worn off after 17 hours | 5 less, and 10 more for its hand in a rubbish room |
+| Break a double | 50 less, worn off after a week | 50 less |
+| Nobody does anything | what people did wears off by 7 a day | the place grows by about 3 a day |
+
+- **How it could work:** each place has a clock of its own, which stands still while somebody lives there or while it has power.
+- **The work in it:** a place at 50 percent has about four things to take out, all of them in one stair hall and its two wings.
+- **The first home** begins at 0.
+- **Still to decide:** today nothing grows after day 60. Then a place that somebody has cleaned would stay clean for good. Is that right?
+
+### Floors that change
+
+**What he wants:** on day one he walks through an ordinary wing. Later, one of its floors is a small overgrown courtyard that isn't supposed to be there. The same for floors that are there already, but that nobody has looked at.
+
+Today a place is decided once, all six floors together, and never changes (`DECISIONS.md`, 042). Proposed by Claude:
+
+- It only happens while the player is far away, four courtyards or more.
+- Above 33 percent one floor changes, above 67 percent several. Floors that he knows go first.
+- Never a floor where somebody lives, or where he has left or built something (the rule in 006).
+- When the place has been cleaned, the old floor comes back as he left it.
+- **The hard part:** the game saves all six floors of a piece together. So one floor would have to be swapped inside pieces that are saved already, with its rooms. One corridor should be the first test.
+
 ## Industrial courtyards and farms — open proposals
 
 Give each of seven industrial complexes a recognisable layout. Use tall machine halls, bridges, smaller wells and stacked workshops where the production process calls for them. Build specialised farms around the existing livestock and chicken facilities.
@@ -78,6 +114,25 @@ The skin works (42.23): about a second after `createZombie`, `getHumanVisual():s
 The same factory stands in several places of the endless block, which is part of the spookiness. There is a sewing factory (ШВЕЙНАЯ ФАБРИКА) too, since December 30. Later a bakery (ХЛЕБОЗАВОД) and a swimming pool (БАССЕЙН). Then the first one could stay the only one of its kind.
 
 The pool is there. The bakery has grown into a food plant (Pavel, December 31), and that is in the block since version 0.7.
+
+## The first design • 2026-12-15
+
+Everything from here on is Pavel's first design, as it was. What became of it:
+
+| First design | Today |
+|---|---|
+| 4 to 10 floors, a block that covers the whole world | six floors and a roof, without an end (`DECISIONS.md`, 035) |
+| A flooded lowest floor with fish | not built. Water stations have real water (072). `TOPICS.md`, 2 |
+| A burning top floor | not built |
+| Cold below, hot above | cold and heat creep into single corridors where the block gets strange (057, 064) |
+| Power that one switches on again | power plants (078) |
+| Water that one switches on again | not built |
+| Courtyards in the mist | the fog is there, and it is deadly (019, 067) |
+| Locked floors, keys on zombies | built, with bars and crowbars too (025, 044) |
+| No farming but mould | farms in some yards, with greenhouses (071) |
+| Flats whose things tell who lived there | four kinds of flats. `TASK_FLATS.md` has more |
+| More zombies where there is blood, an open window or no power | not built |
+| Several kinds of blocks | 484 parts with places, ruins and strange floors |
 
 ## Project Vision
 A Project Zomboid map mod featuring a self-contained industrial apartment complex with unique environmental challenges, resource scarcity mechanics, and floor-based survival progression.
