@@ -44,3 +44,41 @@ These are only examples. Choose the sixteen that one recognises best from the do
 - `python Tools/draw_place.py flats out.png` says "0 problems" for all sixteen in all four positions, and three seeds pass.
 - `Previews/flats.png` shows them all.
 - Below, under "Results": what each kind is and by what one recognises it, containers, own furniture, what is open.
+
+## Results
+
+[See the sixteen flats together](Previews/flats.png). Read each row from left to right.
+
+| Who lived here | What to look for |
+|---|---|
+| Radio amateur | A receiver and lamp on the desk, tools by the bed |
+| Home seamstress | A sewing machine and an ironing board beside the window |
+| Too many books | Shelves down both sides and a single reading chair |
+| Children at home | Drawings above a little table with two small chairs |
+| Window garden | Pots along the windows and more in the hall |
+| Piano teacher | An upright piano and bench opposite a single bed |
+| Convalescence | A hospital bed, bedside cabinet, trolley and visitor's chair |
+| Room for four | Four mattresses side by side with belongings in boxes |
+
+| What just happened | What to look for |
+|---|---|
+| Packed to leave | Pairs of strapped cases in the hall and living room |
+| Birthday | Four plates and a cake with candles on a red cloth |
+| Fresh paint | Open paint cans and rollers with the sofa pushed aside |
+| Stocked for winter | Pyramids of tins along the living room walls |
+| Wash day | Two full drying racks beside the ironing board |
+| Unfinished chess game | Two armchairs facing each other over a chessboard |
+| Neighbours watching TV | Rows of mismatched seats facing a single television |
+| Just moved in | A mattress on the floor and sealed boxes in three rooms |
+
+### Integration
+
+Rebuild the tile pack before drawing. Tileset 63 (`khrusch_lives_01`) adds static cases, a birthday table, paint cans with roller, stacked tins and a drying rack. None opens or supplies items.
+
+Pass a key from `khrusch_lives.LIVES` as `story` to `khrusch_gen.flat`. All weights start at 1. Claude owns the selection frequency and any special loot. Ordinary generation still uses the previous mix. The floor plan, bathroom and kitchen fittings stay in place.
+
+The existing flat lists cover `shelves`, `cardboardbox` and `sidetable`. The game provides defaults for `desk`, `toolcabinet`, `fridge`, `counter` and `stove`. Keep normal household contents. If Claude adds story-specific loot, try batteries and wire in the radio desk, sewing supplies in the seamstress's boxes, children's toys in the nursery boxes and extra canned food in the winter kitchen. Keep the pictured props separate from that loot.
+
+### Checks
+
+Run `python Tools/draw_place.py flats out.png` from the project directory. Repeat with `--seed north` and `--seed south`. Each seed checks 16 layouts on both wing axes, both corridor sides and both plumbing mirrors, starting at local (2, 4). The three runs reported zero problems across 384 layouts. These are Python renders. In-game appearance and actual loot rolls still need a game test.

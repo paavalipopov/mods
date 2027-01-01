@@ -184,7 +184,11 @@ def flat(p, R, rng, story="normal", bars=False, entrance=True, ways=False):
     elif story == "chair":
         p.furniture(kit.CHAIR, "N", 2, 1)
     elif story not in STORIES:
-        raise ValueError(f"unknown flat story {story}")
+        from khrusch_lives import LIVES
+        if story not in LIVES:
+            raise ValueError(f"unknown flat story {story}")
+        LIVES[story][1](p, rng)
+        story = "normal"
     hang_curtains(windows, rng, story)
 
     # A light switch in every room, near its door and in sight (see switches.py)
