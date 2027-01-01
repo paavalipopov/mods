@@ -2,7 +2,7 @@
 
 Open design log for ProjectKhrusch 0.6. Read alongside [late-game survival](KHRUSCH_SURVIVAL.md). Review the proposals before implementing them.
 
-**State on December 31, 2026.** Built: the water station (complex 5), the radio plant (complex 3), the printing house (complex 2) and the farm variants. Anomalies that one can switch off still wait for Pavel's word.
+**State on December 31, 2026.** Built: the water station (complex 5), the radio plant (complex 3), the printing house (complex 2) and the farm variants. Since January 1, power plants can run again (`DECISIONS.md`, 078), and strange things go out with the rubbish (079). Anomalies that one can switch off still wait for Pavel's word.
 
 **Direction agreed in discussion.** Group related trades into seven substantial industrial complexes. Give each a recognisable shape and believable production process. Vary the farm as well. Layer stranger versions onto working layouts. Players should have a way to reclaim essential infrastructure and recover useful materials.
 
@@ -151,7 +151,7 @@ What every layout has to live with:
 
 | | What the game does | What a script can do |
 |---|---|---|
-| Power | on or off for the whole world. A generator reaches 20 squares around, its own floor and three below. The sandbox goes up to 100 squares and 15 floors | put a hidden generator on a roof, only where the land is loaded |
+| Power | on or off for the whole world. A generator reaches 20 squares around, its own floor and three below. The sandbox goes up to 100 squares and 15 floors | note places in the pieces that are loaded, as if generators stood there (078) |
 | Heat | rooms have 22 degrees as long as there is power from the grid. A generator doesn't heat | warm or cool the player himself (`DECISIONS.md`, 057) |
 | Water | after the shut-off a sink or a bath keeps 20 to 100 units | fill single sinks and baths again |
 | Rain | never, because our weather script keeps it off. So rain barrels stay empty | |

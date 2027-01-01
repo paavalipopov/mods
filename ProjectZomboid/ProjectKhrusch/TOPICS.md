@@ -36,7 +36,8 @@ Questions:
 The factory, the sewing factory, the power plant, the swimming pool, farms, clinics, schools and police stations all look different. But hardly any of them gives a player something that he can't find elsewhere.
 
 - One reason to go to each of them, and one danger that belongs only there.
-- Can a power plant be started again? What would that change, and for how far around it?
+
+**Since January 1** the power plant has one: it can run again and give stair halls power (`DECISIONS.md`, 078). It also sends people to the sewing factory, the factory and the radio plant, where the parts are. The food plant has food, the water station water, the clinics medicine, the police weapons. The swimming pool, the printing house and schools still have nothing of their own.
 
 ## 4. What makes one floor different from the next?
 

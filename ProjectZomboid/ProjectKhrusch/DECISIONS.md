@@ -41,6 +41,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 063 | Strangeness grows like the number of zombies | in use |
 | 064 | Strange things creep in where somebody has been | in use |
 | 065 | Where people live, it stays calm | in use |
+| 079 | Strange things go out with the rubbish | in use |
 | 058 | The printer and the game never read at the same time | in use in 035 |
 | 074 | A world can go on after the game was closed or has crashed | in use in 035 |
 | 009 | Opposite stair halls are connected | in use without 035 |
@@ -66,6 +67,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 019 | A script holds the fog | in use |
 | 067 | The yards are deadly | in use |
 | 069 | The fumes of a generator fill one floor, not the block | in use |
+| 078 | Power plants can run again | in use |
 | 075 | Light switches beside the door | in use |
 | 070 | No trodden path along the walls | tried and dropped |
 | **Look and words** | | |
@@ -399,6 +401,18 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Not in the yard,** because Pavel wants yards to be dangerous (067).
 - **How one can tell:** the red lamps stop flickering, ice and plaster go away, mannequins too. There is no number, except in the test window.
 
+### 079 Strange things go out with the rubbish (Jan 1)
+
+- **Wanted** (Pavel, Jan 1): a player should be able to make a place less strange on purpose, by collecting something and taking it to the rubbish room. What lies in that room doesn't count any more.
+- **Decided:** one thing lies in every corridor where something has crept in (064), and it shows what: a clock that has stopped, a hot kettle, a hand of plaster, an old doll, somebody's shoes. In any rubbish room, on any floor, in a bin or in a bag, it is harmless for good. Its corridor is back to normal for a month, and the part of the block gets calmer by 0.1.
+- **Why one thing for each corridor,** and not many that are counted: one sees what belongs together, and every thing knows where it came from. Counting what lies about in a part would mean looking at some 10,000 squares again and again.
+- **Nothing builds up** in the rubbish rooms, and nobody has to burn anything (Pavel, Jan 1). A power plant takes them as fuel, for a day each (078).
+- **Mannequins:** to break one calmed a place by 0.15. Now it is 0.05, and its hand brings 0.1 more in a rubbish room.
+- **The price:** while somebody carries one that still counts, twice as many mannequins are awake.
+- **How one finds them:** they have a pale blue light. In the red light of a corridor one could hardly see them.
+- **None is lost for good:** if one doesn't get to a rubbish room, another one lies in its corridor after a week.
+- **Still open:** one source of strangeness for a whole area, which one can switch off (`INDUSTRIAL_COURTYARDS.md`).
+
 ### 009 Opposite stair halls are connected (Dec 30)
 
 - **Decided:** on the upper floors, whoever steps onto the outer end of a stair hall at the edge stands in the opposite one, on the same floor. On the ground floor it's a choice in the right-click menu. Single player only.
@@ -573,6 +587,24 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Decided:** the fumes fill the floor of the hall or wing where it runs, with the flats along it. They cost as much health as in the game, a gas mask with a filter helps, and he coughs. On the roof and in a yard it does no harm, as ever.
 - **How:** the game notes the poison at the building (`setToxic`), but not in every frame: a script that took the note back saw it once in 686 frames. So it takes it back every time, and remembers the places of the generators that run indoors in the world's mod data. Checked in all six cases, and after loading.
 - **Power:** a generator reaches 20 squares around, its own floor and three below, none above. It doesn't heat. So the best place for one is the roof over one's home.
+
+### 078 Power plants can run again (Jan 1)
+
+- **Wanted** (Pavel, Jan 1). The plants had everything but a use.
+- **Decided:** three things are broken in each, and each repair shows at once. With a belt for the feed pump one can light the boilers, with a coupling the turbine turns and the plant has light, with a relay the control board works. There, one gives up to six stair halls power, each with its wings and its yard, up to six courtyards away.
+- **The parts** are on machines that other big places have: sewing machines, lathes, transmitters. So there is a reason to go there. The log of the last shift says all this. A shovel, a wrench and a screwdriver lie where they are needed.
+- **Power for some parts only:** the game notes in each piece of 8 × 8 squares which generators reach it, and a script can note places without a generator (`addGeneratorPos`). Measured: 26 pieces in a millisecond, then all 1,664 squares of a stair hall and its wings had power on every floor, and none beside them. Lights, fridges, stoves and televisions work.
+- **Instead of** hidden generators on the roof, the idea of `INDUSTRIAL_COURTYARDS.md`: nothing stands in the world, nothing makes fumes, and the border is exact.
+- **Two traps:**
+  - When the game loads a piece, it goes through the ones beside it for some 20 frames and drops every such place that has no generator. So the script goes over the parts with power 0.3 seconds after something has loaded, and every 3 seconds. That takes 2 ms. Places above the roof aren't dropped, not even in the save, so it takes them away itself where there is no power.
+  - All switches of a room go together. When the next piece with a bit of a stair hall loads, its lamps go off again. So the script looks a second time before it is content.
+- **Light:** corridors, stair halls and the plant light up once when they get power. Flats keep their switches as they are.
+- **Warmth:** rooms without the grid get nearly as cold as it is outside: -0.4 degrees at -12. A heat source of 29 degrees that goes with the player makes 22, as the grid does.
+- **Fuel** counts in hours for one stair hall. Whatever burns in a campfire burns there, for as long as there, a log for six hours. The coal in a plant lasts one hall for two months and six halls for ten days.
+- **Calm:** with power a place gets calm in 48 hours, as where people live (065).
+- **Danger:** the turbine is loud. Zombies within 45 squares come to it, and now and then a horde from up to 400 squares away.
+- **The board** shows where it is strange: lamps of such halls light up now and then by themselves. Nobody explains it, except in pencil on the log.
+- **Worlds stay:** all of it is scripts, so worlds of version 0.9 go on.
 
 ### 075 Light switches beside the door (Jan 1)
 

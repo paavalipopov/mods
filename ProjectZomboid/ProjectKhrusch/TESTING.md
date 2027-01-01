@@ -154,6 +154,25 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    key, ..." the cells of the prison there. Your own flat is open, and your "Home key" says where it is.
    The sandbox page "Khrusch" sets how many are locked.
 
+## A power plant that runs
+
+The quick way: a world with the sandbox option Test window, then "Power cut" and "Power plant runs". The nearest plant runs, and the stair hall you are in has power if it is at most six courtyards away. The long way, which is the one to play:
+
+1. In the control room (В) of a plant (ТЭЦ), right-click the desk: the shift log says what is broken, and the board shows it.
+2. Right-click a sewing machine, a lathe (factory) and a transmitter (radio plant, Е): each has one part. Lathes want a wrench, transmitters a screwdriver. Afterwards that machine has none any more.
+3. Fit the belt at a pump beside the coal mills (А), the coupling at a turbine (Б), and the relay in the relay room (Б).
+4. Boilers (А): wood and the like go in by the game's own menu, coal with a shovel. Light them with matches and something that burns. The hall in front of them glows, and you hear the fire. With the coupling, the turbine hums and lamps go on all over the plant.
+5. On the board, click halls. They and the lines east and south of them light up, six at most. Go there: corridors and the stair hall are lit, switches, fridges and stoves work, and next door it is as dark as before. In the winter it is warm.
+6. Walk away for ten courtyards and come back, save and load, let the fuel run out, light the boilers again: each time the lamps are as they should be.
+7. Stay for a few hours: zombies come to the turbine, and now and then a horde.
+
+## Things for the rubbish room
+
+1. In a corridor, with the test window: "Cold", "Hot", "Plaster", "Mannequins" or "Marks". A thing lies there in a pale blue light: a clock, a kettle, a hand, a doll, shoes. In the game it is the same wherever something has crept in.
+2. Take it to the rubbish room of any stair hall, and drop it or put it into a bin. The red lamps flicker, its tooltip says "Just rubbish now", and the corridor is normal when you come back.
+3. Break a mannequin with a blunt weapon: in the heap is a hand. It counts as well.
+4. Burn one in a boiler: fuel for 24 hours.
+
 ## Combined heat and power plant
 
 Use the seven-courtyard fixture and the default seed for a plant at courtyard (2, 5). Run the following from the mod source directory.
