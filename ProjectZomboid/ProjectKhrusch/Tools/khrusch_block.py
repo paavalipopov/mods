@@ -378,10 +378,6 @@ class Block:
         """Squares of the world that are bare earth."""
         return set().union(*(yard.soil() for yard in chain(self.farms.values(), self.yards.values())))
 
-    def verges(self):
-        """{square of the world: [tile]}: what lies on the grass beside the trails in the courtyards."""
-        return {at: tiles for yard in self.yards.values() for at, tiles in yard.verge().items()}
-
     def zones(self):
         """[(name, type, x, y, z, width, height)] for objects.lua: who the zombies of each place were, and
         the farms' animals."""
