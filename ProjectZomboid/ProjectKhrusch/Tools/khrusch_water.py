@@ -10,8 +10,7 @@ to 19, the spine 20 to 28, the east hall 29 to 48. Water comes in at the top of 
   - Б: pumps, and the pipes that run through the whole hall.
   - А: the reservoir. Footways between four basins of still, clean water, and a forest of columns that stand in it.
 
-The water is real for the game (tile_water.py): one can fill bottles and not walk on it. ProjectKhrusch_Water.lua gets
-people out who fall in."""
+The water is real for the game (tile_water.py): one can fill bottles there, and nobody can walk into it."""
 import random
 
 import khrusch_places as P
