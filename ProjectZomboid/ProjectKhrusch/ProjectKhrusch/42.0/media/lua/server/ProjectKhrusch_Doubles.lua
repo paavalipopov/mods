@@ -42,6 +42,7 @@ local DATA, KEY = "ProjectKhrusch_Doubles", "khruschDouble"
 local FILE = "ProjectKhrusch_Dead.txt"  -- in Zomboid/mod_storage, for all worlds: the last one who died in the block
 
 local looks = {}                        -- every double that stands in the loaded world
+local bared = {}                        -- those that have just been loaded: the game has saved them without clothes
 local bodies = {}                       -- of those that lead: number -> { object, where its horde is, ... }
 local busy = false                      -- something waits for the printer
 local dead                              -- what is in FILE
@@ -318,7 +319,7 @@ MapObjects.OnLoadWithSprite({ WOMAN, MAN }, function(o)
     local it = find(id)
     if it and not it.leads and it.x == q:getX() and it.y == q:getY() and it.z == q:getZ() then
         o:removeAllContainers()
-        looks[o] = true
+        looks[o], bared[o] = true, id
     else
         q:RemoveTileObject(o)
     end
@@ -504,6 +505,26 @@ local function act(b, now)
     if chase then face(o, p:getX(), p:getY()) else face(o, b.x + 0.5, b.y + 0.5) end
 end
 
+-- One that waited while the world was closed gets its looks back from the store
+local function dress()
+    for o, id in pairs(bared) do
+        errand(function()
+            local m
+            if there(o) then m = fetch(id) end
+            if m == false then return end                       -- the game was reading: another time
+            bared[o] = nil
+            if not m then return end
+            local q, dir = o:getSquare(), o:getDir()
+            m:removeAllContainers()
+            away(o)
+            put(m, q)
+            m:setDir(dir)
+            if bodies[id] and bodies[id].object == o then bodies[id].object = m end
+        end)
+        return
+    end
+end
+
 -- Those whose turn it is set out, and the last one who died
 local function wake()
     local data, n, hour = saved(), D.leading(), getGameTime():getWorldAgeHours()
@@ -570,6 +591,7 @@ local function run()
     for _, b in pairs(bodies) do act(b, now) end
     if now >= nextWake and ProjectKhruschHordes and not ProjectKhruschMoving then
         nextWake = now + 1000
+        dress()
         wake()
     end
 end
@@ -585,7 +607,7 @@ end
 local function isOurs() return string.find(tostring(getWorld():getMap()), "ProjectKhrusch", 1, true) ~= nil end
 
 -- Before the first place loads
-Events.OnInitGlobalModData.Add(function() looks, bodies, busy = {}, {}, false end)
+Events.OnInitGlobalModData.Add(function() looks, bared, bodies, busy = {}, {}, {}, false end)
 
 Events.OnGameStart.Add(function()
     Events.OnTick.Remove(tick)
