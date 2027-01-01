@@ -174,6 +174,8 @@ end
 local function sourceMenu(player, context, object, test)
     local sprite, sq = object:getSprite(), object:getSquare()
     local from = sprite and sprite:getName() and SOURCES[sprite:getName()]
+    local room = from and sq:getRoom()
+    if room and room:getRoomDef():getName() == "khruschroom" then return false end     -- a seamstress's own is too small
     local first = from and getCell():getGridSquare(sq:getX() - from[2], sq:getY() - from[3], sq:getZ())
     if not first or first:getModData()[TAKEN] then return false end
     if test then return true end
