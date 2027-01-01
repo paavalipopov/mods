@@ -10,14 +10,4 @@ module Base
             distanceMax = 400,
         }
     }
-    sound KhruschSplash
-    {
-        category = World,
-        clip
-        {
-            file = media/sound/waterSplash.ogg,
-            distanceMin = 2,
-            distanceMax = 30,
-        }
-    }
 }
