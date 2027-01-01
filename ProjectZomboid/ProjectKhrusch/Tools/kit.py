@@ -20,6 +20,7 @@ import tile_power
 import tile_ruins
 import tile_signs
 import tile_steel
+import tile_water
 from tbx import TileEntry, FurnitureTiles, Room
 
 
@@ -721,6 +722,8 @@ def machines(tiles):
     return {(name, level) if name in high else name: _f(name, **sides)
             for (name, level), sides in tile_pieces.looks(tiles).items()}
 
+
+WATERWORKS = machines(tile_water)
 
 POWER_BLOCK = _f("machine", **{side: [(0, 0, tile_power.tile_name(0))] for side in "WNES"})     # can't be seen
 

@@ -122,7 +122,7 @@ def check(b, start_room="Stair hall", ground=False, lays=None, starts=()):
         s = lays[lv][x, y]
         if s.stairs is not None:
             return False
-        return any(solid(t) for t in s.furniture)
+        return any(solid(t) for t in s.furniture) or s.floor is not None and solid(s.floor)      # water
 
     def floor_ok(lv, x, y):
         s = lays[lv].get((x, y))

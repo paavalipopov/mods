@@ -1370,6 +1370,15 @@ def reagents(r):
     r.line(kit.BARREL, "E", start=1)
 
 
+def chlorine(r):
+    """Bottles of it, chained to racks, and masks by the door."""
+    for y in (1, 3):
+        r.line(kit.WATERWORKS["Chlorine"], "N", at=y, start=2, stop=r.w - 2, gap=1)
+    r.line(K.ARMY_LOCKER, "W", n=3)
+    r.line(K.SCALE, "N", start=1, n=1, cover=True)
+    r.line(K.FIRE_CART, "E", n=1, cover=True)
+
+
 def cablestore(r):
     r.line(kit.power("cable reel"), "N", start=1, gap=1, cover=True)
     r.line(kit.power("cable reel"), "N", at=3, start=3, gap=2)
@@ -1687,6 +1696,7 @@ KINDS = {
     "batteryroom": ("Battery room", "electronicsstorage", (150, 190, 150), W_TILES, kit.F_LAUNDRY, batteryroom),
     "chemfilters": ("Water treatment", "metalfabrication", (130, 190, 200), W_GREY_TILES, kit.F_LAUNDRY, chemfilters),
     "reagents": ("Reagents", "factorystorage", (190, 180, 140), W_CONCRETE, kit.F_UTILITY, reagents),
+    "chlorine": ("Chlorine store", "khruschchlorine", (190, 200, 130), W_GREY_TILES, kit.F_LAUNDRY, chlorine),
     "cablestore": ("Cable store", "factorystorage", (170, 150, 120), W_CONCRETE, kit.F_UTILITY, cablestore),
     "fanroom": ("Ventilation", "factorystorage", (150, 160, 170), W_CONCRETE, kit.F_UTILITY, fanroom),
     "dispatcher": ("Dispatcher", "controlroom", (170, 200, 210), PAINT, F_CHECKS, dispatcher),
