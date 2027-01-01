@@ -58,8 +58,8 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    - when you walk out of the middle, you are often back in it. Close to a wall that never happens;
    - after 12 seconds a mannequin comes for you. It stands still while you look at it, and in the fog you
      only see seven squares far. Its touch breaks a bone and leaves you in the middle.
-   Is it too deadly, or not enough? Can one learn how it works without being told? On farms and on the roof
-   the air is clean. The box "Yards are harmless" in the test window turns it off.
+   Is it too deadly, or not enough? A trodden path runs along the walls, and the slabs across the middle are
+   overgrown: does that tell you where it is safe? On farms and on the roof the air is clean. The box "Yards are harmless" in the test window turns it off.
 8. Flats: poor ones (mattresses, boxes), empty ones (fittings only) and abandoned ones
    (junk, darker grime), and whole poor wings or floors. Baths, showers and basins give water.
 9. Zombies: up to about 10 per corridor, a few per stair hall, some flats empty; densities are at
