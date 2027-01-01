@@ -13,18 +13,15 @@ In squares of the hall, 49 x 49, where rows count southwards and columns eastwar
 The wings have what belongs to such a place: changing rooms, showers, halls to train in, a bath, an athletes' hostel."""
 import random
 
-import khrusch_factory as F
-import khrusch_gen as G
 import khrusch_places as P
-import khrusch_rooms as rooms
 import kit
 import kit_places as K
 import switches
 import tile_pool
-from khrusch_gen import CORRIDOR, CROSS, FLAT_D, FLAT_W, WING_D, WING_L, Place
+from khrusch_gen import FLAT_D, Place
+from khrusch_hall import HALL, alone, cores, fences, flight, row, row_down, wing
 from tbx import Room
 
-HALL = WING_L
 BASIN = 5, 12, 36, 24                           # x, y, width, depth
 LANE = 3                                        # rows
 STEPS = (8, 9, 37, 38)                          # columns of the flights down into it, which end on the row north of it
@@ -35,7 +32,6 @@ CATWALK = 0, 21, 42, 3                          # on the uppermost floor
 BRIDGE = 47, 22, 2, 3                           # from the tower to the east wing, on all floors over the deck
 DECK, STANDS = 1, 2                             # floors
 START = 2, 23, DECK                             # where a character starts who starts here
-RAIL = kit.RAILING_STEEL
 
 _AT = tile_pool.index()
 F_BOTTOM = kit._e("floors", "pool, bottom", Floor=f"{tile_pool.TILESET}_{_AT['bottom']:03d}")
@@ -88,8 +84,6 @@ FLOORS = [
      "E": ([("dorm", 1), ("dorm", 1), ("dorm", 1), ("dormkitchen", 1), ("dorm", 1), ("dorm", 1), ("wc", 1)],
            [("store", 3), ("lobby", 1), ("redcorner", 3)])},
 ]
-INNER = {"N": "S", "S": "N", "W": "S", "E": "N"}       # the side of a wing that is beside the hall, in its own squares
-DOORS = (10, 24, 38)                            # columns of the doors from a corridor to where the hall goes on
 
 
 def hall_rooms():
@@ -107,49 +101,6 @@ def hall_rooms():
     }
 
 
-def _row(p, item, xs, y, against="N"):
-    for x in xs:
-        p.furniture(item, against, x, y)
-
-
-def _row_down(p, item, against, x, ys):
-    for y in ys:
-        p.furniture(item, against, x, y)
-
-
-# ---------------------------------------------------------------------------------------
-# The wings
-# ---------------------------------------------------------------------------------------
-def wing(f, level, side, hx, hy, R, seed, name):
-    x0, y0 = {"N": (hx, hy - WING_D), "S": (hx, hy + HALL), "W": (hx - WING_D, hy), "E": (hx + HALL, hy)}[side]
-    s = P.Story(f, level, x0, y0, side in "WE", "pool", level, f"{seed}/{side}", f"pool {side}", name, "pool")
-    p, inner = s.p, INNER[side]
-    p.fill(s.room("Corridor", P.STRAIGHT, (120, 190, 170), kit.F_PUBLIC), 0, FLAT_D, WING_L, CORRIDOR)
-    far, near = FLOORS[level][side]
-    beside = P.SOUTH if inner == "S" else FLAT_D - 1            # the row along the corridor, towards the hall
-    spec = {G.OPPOSITE[inner]: far, inner: near or [("open", 7)]}
-    for at, kinds in spec.items():
-        x = 0
-        for k, (kind, modules) in enumerate(kinds):
-            w = FLAT_W * modules
-            if kind in ("open", "stairs"):
-                p.fill(R["stairs" if kind == "stairs" else "stands" if level == STANDS else "deck"], x,
-                       P.SOUTH if at == "S" else 0, w, FLAT_D)
-                for d in DOORS if kind == "open" else (x + 3,):
-                    p.door(d, beside, G.OPPOSITE[inner], tile=kit.DOOR_SECTION, frame=kit.FRAME_DARK)
-            else:
-                s.steel = at == inner                           # their windows look into the hall
-                P.room(s, kind, x, w, at, f"{s.name}{at}{k + 1}")
-            x += w
-        assert x == WING_L, (level, side, at)
-    s.steel = False
-    P.corridor_things(s, spec, FLAT_D)
-    for x in range(4, WING_L, FLAT_W):
-        p.furniture(kit.EMERGENCY_LAMP, "S", x, P.SOUTH - 1)
-    for x, end in ((0, "W"), (WING_L - 1, "E")):
-        p.door(x, P.MIDDLE, end, tile=kit.DOOR_SECTION, frame=kit.FRAME_DARK)
-
-
 # ---------------------------------------------------------------------------------------
 # The hall
 # ---------------------------------------------------------------------------------------
@@ -164,7 +115,7 @@ def under(p, R, rng):
     for x in (x0 + 6, x0 + 18, x0 + 30):
         p.furniture(LINES["drain"], "N", x, y0 + h // 2)
     for x in STEPS:
-        flight(p, x, y0 - 1)
+        flight(p, x, y0 - 1, STEPS)
     for x in (16, 17, 22, 23, 24, 29, 30):                  # the coaches' windows
         p.window(x, y0, "N", tile=kit.WINDOW_METAL, curtains=None)
         p.window(x, y0 + h - 1, "S", tile=kit.WINDOW_METAL, curtains=None)
@@ -172,34 +123,25 @@ def under(p, R, rng):
         p.window(x0, y, "W", tile=kit.WINDOW_METAL, curtains=None)
         p.window(x0 + w - 1, y, "E", tile=kit.WINDOW_METAL, curtains=None)
     for side, y in (("N", y0), ("S", y0 + h - 1)):
-        _row(p, kit.EMERGENCY_LAMP, (13, 20, 26, 33), y, side)
+        row(p, kit.EMERGENCY_LAMP, (13, 20, 26, 33), y, side)
     for side, x in (("W", x0), ("E", x0 + w - 1)):
-        _row_down(p, kit.EMERGENCY_LAMP, side, x, (17, 30))
+        row_down(p, kit.EMERGENCY_LAMP, side, x, (17, 30))
     # Around it: filters in the north, pumps beside the windows, heaters, tanks and compressors in the south
-    _row(p, kit.power("water filter"), range(3, 44, 5), 2)
-    _row(p, kit.power("pump"), range(5, 40, 6), 6)
-    _row(p, kit.power("heater"), range(5, 45, 4), 40)
-    _row(p, kit.TANK, (3, 11, 19, 30, 38), 43)
-    _row(p, kit.power("compressor"), (4, 14, 32, 41), 46)
+    row(p, kit.power("water filter"), range(3, 44, 5), 2)
+    row(p, kit.power("pump"), range(5, 40, 6), 6)
+    row(p, kit.power("heater"), range(5, 45, 4), 40)
+    row(p, kit.TANK, (3, 11, 19, 30, 38), 43)
+    row(p, kit.power("compressor"), (4, 14, 32, 41), 46)
     for y in (15, 29):
         p.furniture(kit.power("fan"), "N", 0, y)
-    _row(p, kit.SWITCHGEAR, (44,), 34)
+    row(p, kit.SWITCHGEAR, (44,), 34)
     for x, y in ((1, 8), (2, 8), (47, 10), (46, 42), (1, 38), (27, 46), (28, 46)):
         p.furniture(rng.choice([kit.BARREL, kit.CRATE]), "N", x, y)
     for y in (9, 37):
-        _row(p, kit.COLUMN_LAMP, (6, 17, 28, 39), y)
-    _row(p, kit.COLUMN, (11, 22, 33), 37)
+        row(p, kit.COLUMN_LAMP, (6, 17, 28, 39), y)
+    row(p, kit.COLUMN, (11, 22, 33), 37)
     for x, y in ((2, 13), (2, 34), (44, 13), (44, 31), (24, 47)):
         p.furniture(kit.COLUMN_LAMP, "N", x, y)
-
-
-def flight(p, x, y):
-    """Steps that climb north over (x, y + 1 .. y + 3) and end on (x, y) one floor up. Two side by side have a rail
-    on either side."""
-    for off in (0, 1):
-        if x + 2 * off - 1 not in STEPS:
-            p.furniture(RAIL.slope, "W", x + off, y + 1)
-    p.f.stairs(*p.sq(x, y), "N")
 
 
 def around(p, x0, y0, w, h):
@@ -219,14 +161,14 @@ def deck(p, R, rng):
     p.fill(R["deck"], 0, 0, HALL, HALL)
     p.fill(R["void"], x0, y0, w, h)
     around(p, x0, y0, w, h)
-    _row_down(p, BLOCK, "W", x0 - 1, range(y0 + 1, y0 + h, LANE))
+    row_down(p, BLOCK, "W", x0 - 1, range(y0 + 1, y0 + h, LANE))
     for x in (15, 32):
         p.furniture(LADDER, "N", x, y0 - 1)
         p.furniture(LADDER, "S", x, y0 + h)
-    _row_down(p, SPRINGBOARD, "E", x0 + w - 1, (16, 30))
+    row_down(p, SPRINGBOARD, "E", x0 + w - 1, (16, 30))
     p.furniture(GUARD, "N", 23, y0 - 2)
     p.furniture(GUARD, "S", 23, y0 + h + 1)
-    _row_down(p, REEL, "W", 0, (13, 15, 31, 33))
+    row_down(p, REEL, "W", 0, (13, 15, 31, 33))
     for k in range(2):
         p.furniture(K.BIG_TABLE, "W", 0, 21 + 3 * k)
         for i in range(K.BIG_TABLE.size("W")[1]):
@@ -251,8 +193,8 @@ def deck(p, R, rng):
         p.furniture(K.SPEAKER, "E", x, y)
     for x, y in ((1, 9), (1, 38), (47, 9), (47, 38), (22, 39), (38, 47)):
         p.furniture(kit.PLANT, "N", x, y)
-    _row(p, kit.COLUMN_LAMP, (7, 20, 28, 41), 7)
-    _row(p, kit.COLUMN_LAMP, (20, 31, 41), 39)
+    row(p, kit.COLUMN_LAMP, (7, 20, 28, 41), 7)
+    row(p, kit.COLUMN_LAMP, (20, 31, 41), 39)
     for x, y in ((2, 18), (2, 29)):
         p.furniture(kit.COLUMN_LAMP, "N", x, y)
 
@@ -267,26 +209,10 @@ def tower(p, level, R, rng):
         p.furniture(kit.COLUMN_LAMP, "N", x + w - 1, y + (h - 1 if level == 3 else 0))
         return {(x, y + k, "W") for k in range(h)}
     p.fill(R["catwalk"], *CATWALK)
-    _row(p, kit.COLUMN_LAMP, (6, 20, 34), CATWALK[1])
+    row(p, kit.COLUMN_LAMP, (6, 20, 34), CATWALK[1])
     x, y = CATWALK[:2]
     switches.place_in(p, x, y, 1, CATWALK[3], (x, y + 1))
     return set()
-
-
-def fences(p, R, free):
-    """Railings wherever one could fall, but for free, edges (x, y, "N" or "W"). The basin has none at all."""
-    walk, space = [R[k] for k in ("deck", "stands", "tower", "catwalk")], R["void"]
-    for y in range(HALL + 1):
-        for x in range(HALL + 1):
-            for side, q in (("N", (x, y - 1)), ("W", (x - 1, y))):
-                if (x if side == "N" else y) == HALL:
-                    continue
-                gx, gy = p.x0 + x, p.y0 + y
-                a, b = p.f.room_at(gx, gy), p.f.room_at(p.x0 + q[0], p.y0 + q[1])
-                if a is b or not (a in walk and (b is space or b in walk) or b in walk and a is space):
-                    continue
-                bare = a in walk and b in walk or R["deck"] in (a, b) or (x, y, side) in free
-                p.f.wall(gx, gy, "W" if side == "N" else "N", 1, **({} if bare else RAIL.walls))
 
 
 def beside_hall(b, level, hx, hy, R, seed):
@@ -310,14 +236,14 @@ def beside_hall(b, level, hx, hy, R, seed):
         for y in (4, 14, 30, 42):
             east.furniture(kit.BENCH_SEAT, "E", FLAT_D - 1, y)
         for p in (north, south):
-            _row(p, kit.COLUMN_LAMP, (16, 32), 3)
+            row(p, kit.COLUMN_LAMP, (16, 32), 3)
     else:
         for p, back, rows_ in ((north, "N", (2, 4)), (south, "S", (1, 3))):
             for y in rows_:
                 for x in range(9, HALL - 1) if back == "N" else range(1, HALL - 9):
                     if x % 14 not in (10, 11):                  # aisles from the doors
                         p.furniture(K.THEATRE_SEATS, back, x, y)
-        _row(north, kit.EMERGENCY_LAMP, (13, 20, 27, 34, 41), 0)
+        row(north, kit.EMERGENCY_LAMP, (13, 20, 27, 34, 41), 0)
         switches.place_in(north, 0, 0, HALL, FLAT_D, (24, 0))
 
 
@@ -327,7 +253,8 @@ def pool(b, hx, hy, floors, seed="pool", names=None):
     for level, f in enumerate(b.floors[:floors]):
         rng = random.Random(f"{seed}/{level}")
         for side in "NSWE":
-            wing(f, level, side, hx, hy, R, seed, names and names[side])
+            wing(f, level, side, hx, hy, FLOORS[level][side], "pool", seed, names and names[side], R["stairs"],
+                 R["stands" if level == STANDS else "deck"])
         p, free = Place(f, hx, hy, HALL, HALL), set()
         if level == 0:
             under(p, R, rng)
@@ -339,18 +266,10 @@ def pool(b, hx, hy, floors, seed="pool", names=None):
         if level in (DECK, STANDS):
             beside_hall(b, level, hx, hy, R, seed)
         if level:
-            fences(p, R, free)
-        for x, y in (F.core_at("N", hx, hy), F.core_at("S", hx, hy), (hx + TOWER[0], hy + TOWER[1])):
-            G.stair_core(f, level, floors - 1, x, y, {"well": R["well"]}, rail=RAIL)
+            fences(p, [R[k] for k in ("deck", "stands", "tower", "catwalk")], R["void"], (R["deck"],), free)
+        cores(f, level, floors, hx, hy, R["well"], (hx + TOWER[0], hy + TOWER[1]))
     return R
 
 
 def build_pool(floors=6, seed="pool"):
-    b = G.new_building(HALL + 2 * CROSS, HALL + 2 * CROSS, floors)
-    shared = kit.rooms()
-    for level, f in enumerate(b.floors):
-        for x in (0, CROSS + HALL):
-            for y in (0, CROSS + HALL):
-                G.crossing(f, level, floors - 1, x, y, shared)
-    pool(b, CROSS, CROSS, floors, seed)
-    return b
+    return alone(pool, floors, seed)
