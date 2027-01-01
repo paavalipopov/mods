@@ -170,7 +170,7 @@ function ISKhruschTest:createChildren()
     y = self:row(y, { "Lamps", "Zombies" })
     y = self:row(y, { "Flicker", "Outage" })
     y = self:row(y, { "Cold", "Hot", "Plaster" })
-    y = self:row(y, { "Figures", "Marks" })
+    y = self:row(y, { "Figures", "Marks", "Night" })
     y = self:row(y, { "Later", "Calmer", "Stranger" })
     y = self:row(y, { "Plant", "Blackout" })
     self.about = y
@@ -248,6 +248,8 @@ end
 function ISKhruschTest:onLater() turn(function() ProjectKhruschPlan.later(240) end) end
 function ISKhruschTest:onCalmer() turn(function() local mx, my = here() ProjectKhruschPlan.live(mx, my, 0.5) end) end
 function ISKhruschTest:onStranger() turn(function() ProjectKhruschPlan.stir(here()) end) end
+-- Mannequins come as if he slept here
+function ISKhruschTest:onNight() if ProjectKhruschNight then ProjectKhruschNight(getSpecificPlayer(0)) end end
 -- The nearest power plant runs, and this stair hall has power. And the power of the grid goes for good, or comes back
 function ISKhruschTest:onPlant() if ProjectKhruschPower then ProjectKhruschPower.ready(here()) end end
 function ISKhruschTest:onBlackout()

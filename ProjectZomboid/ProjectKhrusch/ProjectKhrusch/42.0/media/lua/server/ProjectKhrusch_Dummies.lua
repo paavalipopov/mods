@@ -26,7 +26,16 @@ local function watch(object)
 end
 for i = 0, COUNT - 1 do MapObjects.OnLoadWithSprite(TILES .. i, watch, 5) end
 Events.OnInitGlobalModData.Add(function() all, awake, round = {}, {}, nil end)
-Events.OnGameStart.Add(function() ProjectKhruschMannequins.watch = watch end)
+Events.OnGameStart.Add(function()
+    ProjectKhruschMannequins.watch = watch
+    ProjectKhruschMannequins.all = function()           -- those that are there
+        local list = {}
+        for object in pairs(all) do
+            if object:getSquare() and object:getObjectIndex() >= 0 and ProjectKhruschMannequins.tile(object) then list[#list + 1] = object end
+        end
+        return list
+    end
+end)
 
 -- Is it still there? Has it stayed too long, or has it woken up or gone to sleep? A few at a time, because there can be
 -- hundreds, and all at once took up to 45 ms

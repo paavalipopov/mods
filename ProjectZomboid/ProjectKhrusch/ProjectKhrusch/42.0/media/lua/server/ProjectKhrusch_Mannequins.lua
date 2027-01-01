@@ -9,6 +9,7 @@
 --   - In the light, a player also sees what is within three squares behind his back, so they stop at four. But when one
 --     has stood there for a few seconds with nothing in between, it is beside him all at once.
 --   - They don't open doors. They wait behind them, and after a while they wander about.
+--   - At night twice as many are awake, and while he sleeps they come to him (ProjectKhrusch_Nights.lua).
 --   - A touch is worse the stranger the place is. Tier 1: a random mix of panic, nausea, tiredness and a curse on the
 --     eyes (ProjectKhrusch_Curse.lua). Tier 2: he gets sick or breaks a bone in a hand or an arm as well. Tier 3: his eyes
 --     go dark for sure, and when he can see again he is somewhere else, some courtyards away. Tier 4: he dies.
@@ -29,6 +30,7 @@ ProjectKhruschMannequins = M
 -- many again. Of the others, those below TURN do nothing else
 local AWAKE = { { 1.1, 0.9 }, { 0.9, 0.5 }, { 0.5, 0.25 }, { 0.01, 0.1 } }
 local MORE, MOST, TURN = 0.5, 0.9, 0.2
+local NIGHT, DUSK, DAWN = 2, 22, 5      -- at night, between these hours, so many times as many are awake, and turn
 local CALMS = 0.05                      -- how much calmer a place gets when somebody breaks one there. The rest is up to what
                                         -- is left of it (ProjectKhrusch_Things.lua)
 local CARRIED = 2                       -- so many times as many are awake while somebody carries something like that
@@ -68,6 +70,10 @@ end
 function M.mode(object)
     local data, q = object:getModData(), object:getSquare()
     if data.khruschHunter then return "follow" end
+    if data.khruschStill and ProjectKhruschPlan then             -- it came to his bed (ProjectKhrusch_Nights.lua)
+        if ProjectKhruschPlan.hours() < data.khruschStill then return "sleep" end
+        data.khruschStill = nil
+    end
     data.khruschOwn = data.khruschOwn or ZombRandFloat(0, 1)
     local strange, share = strangeness(q:getX(), q:getY(), q:getZ()), 0
     for i = #AWAKE, 1, -1 do
@@ -75,8 +81,10 @@ function M.mode(object)
     end
     local doubles = ProjectKhruschDoubles and ProjectKhruschDoubles.leading() or 0
     if ProjectKhruschThings and ProjectKhruschThings.carried() then share = share * CARRIED end
-    if data.khruschOwn < math.min(MOST, share * (1 + MORE * doubles)) then return "follow" end
-    return data.khruschOwn < TURN and "turn" or "sleep"
+    local hour = getGameTime():getTimeOfDay()
+    local night = (hour >= DUSK or hour < DAWN) and NIGHT or 1
+    if data.khruschOwn < math.min(MOST, share * night * (1 + MORE * doubles)) then return "follow" end
+    return data.khruschOwn < TURN * night and "turn" or "sleep"
 end
 
 local function delta(q, player)
@@ -342,11 +350,21 @@ function M.touch(p, tier, object)
     if object and not double then shatter(object, p, false) end
 end
 
-local function touch(object, p)
+-- One of them touches him. How bad that is depends on the place
+function M.strike(object, p)
     local q, tier = object:getSquare(), 1
     local strange = strangeness(q:getX(), q:getY(), q:getZ())
     for i = 1, #tiers do if strange >= tiers[i] then tier = i + 1 end end
     M.touch(p, tier, object)
+end
+
+-- It turns to him
+function M.face(object, p)
+    local _, dx, dy = delta(object:getSquare(), p)
+    local direction = dy > 0 and 2 or 0
+    if math.abs(dx) > math.abs(dy) then direction = dx > 0 and 1 or 3 end
+    local tile = M.tile(object)
+    if tile % 4 ~= direction then object:setSprite(getSprite(prefix .. (tile - tile % 4 + direction))) end
 end
 
 -- Lets one of them act. Returns false when it isn't there any more
@@ -357,11 +375,11 @@ function M.update(state, now)
     local p, distance = owner(q)
     local hunt = o == ProjectKhruschHunter and ProjectKhruschHunt or nil        -- { pace, sight, lurk, touch, step }
     local far = hunt and 40 or 16
-    if not p or distance > far * far then return true end
+    if not p or distance > far * far or p:isAsleep() and not hunt then return true end       -- (ProjectKhrusch_Nights.lua)
     state.sight, state.lurk = hunt and hunt.sight, hunt and hunt.lurk
     local follow = state.mode == "follow"
     if follow and M.reaches(state, q, p, distance, now) then
-        (hunt and hunt.touch or touch)(o, p)
+        (hunt and hunt.touch or M.strike)(o, p)
         return false
     end
     if visible(q, p, state.sight) then return true end
@@ -371,11 +389,7 @@ function M.update(state, now)
         q = M.step(state, q, p, now)
         if hunt and q ~= from then hunt.step(q, p) end
     end
-    local _, dx, dy = delta(q, p)
-    local direction = dy > 0 and 2 or 0
-    if math.abs(dx) > math.abs(dy) then direction = dx > 0 and 1 or 3 end
-    local tile = M.tile(o)
-    if tile % 4 ~= direction then o:setSprite(getSprite(prefix .. (tile - tile % 4 + direction))) end
+    M.face(o, p)
     return true
 end
 
