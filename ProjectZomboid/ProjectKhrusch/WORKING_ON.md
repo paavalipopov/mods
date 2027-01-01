@@ -15,7 +15,9 @@ Open questions:
 
 - Is a yard too deadly, or not deadly enough? Is there anything in a yard that is worth the risk? An abandoned farm is a first try.
 - Does the block get strange too fast now?
-- How often should a horde break into a home that keeps quiet? In a model it is every third time that one tries its gate.
+- How often should a horde break into a home that keeps quiet? In a model it is every third time that one tries its gate. In a test of four and a half days, the gate of her own corridor was hit once (`TOPICS.md`, 2).
+- Is there too much food in flats? One wing feeds one person for a month.
+- Do friends need the names on the in-game map in English too?
 
 ## 2. Next, in this order
 

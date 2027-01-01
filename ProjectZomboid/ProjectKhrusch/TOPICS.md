@@ -1,6 +1,6 @@
 # Topics to talk over
 
-Questions that need ideas more than code. Last changed: December 31, 2026.
+Questions that need ideas more than code. Last changed: January 1, 2027.
 
 **How to use it:** Pavel picks a topic and talks it over with Codex or Claude. To begin, tell it:
 
@@ -19,6 +19,13 @@ So far nothing pulls a player through the block but hunger. What does somebody h
 ## 2. Living here for months
 
 Water and power fail after some weeks, as in the game. There are no lakes, no woods and hardly any soil: only farms in some courtyards. The first design in `IDEAS.md` had a flooded lowest floor with fish and a burning top floor, where water and power could be switched on again.
+
+**Measured** on January 1 in version 0.9 with the preset Apocalypse, around a flat on Г:
+
+- One wing with 70 flats holds 201,800 kcal of food, and 74,800 of them in food that keeps. That feeds one person for about a month, and the next wing is next door. So food is hardly ever a reason to go anywhere.
+- In four and a half days, hordes went for 24 gates in the stair halls at both ends of the wing. They left ten of them after a few seconds and hit the others for longer. One of those was the gate of the corridor with the flat. Nobody got in there. (The time ran about 28 times as fast, and gates break less often then.)
+
+Questions:
 
 - What does a player eat, drink and burn in the second month?
 - Does the flooded floor still fit? Maybe as one kind of place instead of a floor everywhere?
