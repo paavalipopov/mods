@@ -37,7 +37,7 @@ The factory, the sewing factory, the power plant, the swimming pool, farms, clin
 
 - One reason to go to each of them, and one danger that belongs only there.
 
-**Since January 1** the power plant has one: it can run again and give stair halls power (`DECISIONS.md`, 078). It also sends people to the sewing factory, the factory and the radio plant, where the parts are. The food plant has food, the water station water, the clinics medicine, the police weapons. The swimming pool, the printing house and schools still have nothing of their own.
+**Since January 1** the power plant has one: it can run again and give stair halls power (`DECISIONS.md`, 078). It also sends people to the sewing factory, the factory and the radio plant, where the parts are. The food plant has food, the water station water, the clinics medicine, the police weapons. Schools have books, and that is enough (Pavel, January 1). The swimming pool and the printing house still have nothing of their own.
 
 ## 4. What makes one floor different from the next?
 

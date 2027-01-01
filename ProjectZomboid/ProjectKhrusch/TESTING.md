@@ -166,6 +166,14 @@ The quick way: a world with the sandbox option Test window, then "Power cut" and
 6. Walk away for ten courtyards and come back, save and load, let the fuel run out, light the boilers again: each time the lamps are as they should be.
 7. Stay for a few hours: zombies come to the turbine, and now and then a horde.
 
+## Nights
+
+1. Sleep in a strange part of the block with a mannequin on the same floor, and shut the door first. In the morning it stands in front of it, or some do. The red lamps that flicker say where it is strange.
+2. The same with the door open: they stand around your bed when you wake up, and do nothing for about two minutes.
+3. The quick way: the button "Night visit" in the test window does it at once, wherever it is strange ("Stranger") and there are some ("Mannequins").
+4. Lamps: with power, switch some on and some off, save, load. They are as you left them.
+5. Let zombies break a door near you. The game must not stand still.
+
 ## Things for the rubbish room
 
 1. In a corridor, with the test window: "Cold", "Hot", "Plaster", "Mannequins" or "Marks". A thing lies there in a pale blue light: a clock, a kettle, a hand, a doll, shoes. In the game it is the same wherever something has crept in.

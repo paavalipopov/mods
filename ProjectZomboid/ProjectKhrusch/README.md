@@ -194,6 +194,8 @@ Lua in `ProjectKhrusch/42.0/media/lua/`, in `server/` unless it says otherwise:
   - `client/ProjectKhrusch_Board.lua`: the control board, a window with a lamp for every stair hall around.
   - `client/ProjectKhrusch_Hum.lua`: the light of the fire in front of the boilers, and what one hears.
 - `ProjectKhrusch_Things.lua`: the things that go out with the rubbish (`DECISIONS.md`, 079).
+- `ProjectKhrusch_Lamps.lua`: notes which lamps are on, because the game forgets it with every loading (`DECISIONS.md`, 081).
+- `ProjectKhrusch_Nights.lua`: where mannequins stand when a player has slept (`DECISIONS.md`, 082).
 - `client/ProjectKhrusch_Curse.lua`: what such a touch can do to the eyes: everything goes dim but for a small circle, which opens again over two minutes. The fog in the yards uses the same circle.
 - `client/ProjectKhrusch_TestWindow.lua`: the window "Khrusch: go to...", only with the sandbox option Test window. It jumps to every kind of place, and has boxes and buttons for God mode, invisibility, ordinary stairs, open doors, harmless yards, gear, lamps, zombies, a power cut, a power plant that runs, the four tiers of a touch, a double with its horde, whatever can creep into a corridor, and the time. It also says how strange and how calm the place is.
 - `client/ProjectKhrusch_Tell.lua`: a window with a few words: this world is too old, or this map is for one player. And the one for papers, such as the duty roster.

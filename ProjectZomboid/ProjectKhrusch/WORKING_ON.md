@@ -2,13 +2,14 @@
 
 Last changed: January 1, 2027. When something here is finished, it moves to `DECISIONS.md` and `README.md`.
 
-## 1. Version 0.10 (January 1)
+## 1. Version 0.11 (January 1)
 
-Worlds of version 0.9 go on with it, because only scripts are new. Nothing of this works in multiplayer yet.
+Worlds of version 0.9 and 0.10 go on with it, because only scripts are new. Nothing of this works in multiplayer yet.
 
-- **Power plants** can run again and give stair halls power, light and warmth (078).
-- **Strange things** go out with the rubbish, and then a corridor is normal again (079).
-- **English names** everywhere but on walls, signs, keys and the in-game map (Pavel, January 1). Only the title of the duty roster was left.
+- **The freeze is gone:** the game stood still for some seconds whenever a zombie broke a door (080).
+- **Lamps** stay as somebody left them, also after loading (081).
+- **Mannequins** come while you sleep, and more of them are awake at night (082).
+- From 0.10, also of January 1: **power plants** can run again (078), and **strange things** go out with the rubbish (079).
 
 Open questions:
 
@@ -20,10 +21,8 @@ Open questions:
 
 ## 2. Next, in this order
 
-1. **Mannequins at night:** in a room where a player sleeps, zombies could become mannequins, and mannequins zombies.
-2. **Bullets, fire and explosions** against mannequins (`TASK_MANNEQUINS.md`, step 3).
-3. **Ideas** that wait for Pavel's word: a source of strangeness for a whole area, which one finds and switches off (`INDUSTRIAL_COURTYARDS.md`), and a wire with a bell that warns at home (`KHRUSCH_SURVIVAL.md`).
-4. **Zones** for clothes stay on the game's list when a cell is forgotten. Harmless so far, but the list grows.
+1. **Ideas** that wait for Pavel's word: a source of strangeness for a whole area, which one finds and switches off (`INDUSTRIAL_COURTYARDS.md`), and a wire with a bell that warns at home (`KHRUSCH_SURVIVAL.md`).
+2. **Zones** for clothes stay on the game's list when a cell is forgotten. Harmless so far, but the list grows.
 
 `TOPICS.md` has open design questions that Pavel wants to talk over.
 

@@ -6,9 +6,10 @@ Read WORKING_ON.md first: it says what is being worked on, how far it is and wha
 
 - `DECISIONS.md` says why things are the way they are. Look there before changing anything big, and add an entry for every new decision and for every test that rules something out, with what was measured.
 - The building never ends since Dec 30 (035, 041). Read 035 before touching `ProjectKhrusch_Printer.lua`; it has the method and its traps.
-- `check_map.py` for all parts of the endless block passed on Jan 1: 6.7 million squares, no problem. That map (build 27) is the one of versions 0.9 and 0.10. Pavel shares it with friends, so a new map is worth it only when scripts can't do it.
+- `check_map.py` for all parts of the endless block passed on Jan 1: 6.7 million squares, no problem. That map (build 27) is the one of versions 0.9 to 0.11. Pavel shares it with friends, so a new map is worth it only when scripts can't do it.
 - Power plants (078) and things for the rubbish room (079) are scripts. Power comes from places that the scripts note in the loaded pieces, and the game drops them at each load: read 078 before touching `ProjectKhrusch_Power.lua`.
-- Not tried in multiplayer: stairs, locks, hordes, the script that places zombies, dummies, edges, power plants.
+- For the game the whole block is one building. Keep both of its rooms near the player (080), or the game stands still for seconds whenever a zombie breaks a door.
+- Not tried in multiplayer: stairs, locks, hordes, the script that places zombies, dummies, edges, power plants, lamps, nights.
 - Keep normal saves, the two rooms per flat, and everything in places where somebody lives.
 
 Project Zomboid Build 42 map mod set inside one endless khrushchyovka megastructure. `README.md` describes the folders, tools and template rules; `IDEAS.md` is Pavel's design document.

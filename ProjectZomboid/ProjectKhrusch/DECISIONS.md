@@ -34,6 +34,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 055 | One animal of each kind behind the loading screen | in use |
 | 036 | The game keeps saving its list of rooms | in use, replaces 008 |
 | 038 | One building for the endless block | in use in 035 |
+| 080 | Both rooms of the block are near the player | in use in 035 |
 | 008 | Saves and the regular pause | replaced by 036 |
 | **Edges** | | |
 | 035 | The building never ends | in use |
@@ -69,6 +70,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 069 | The fumes of a generator fill one floor, not the block | in use |
 | 078 | Power plants can run again | in use |
 | 075 | Light switches beside the door | in use |
+| 081 | Lamps stay as somebody left them | in use in 035 |
 | 070 | No trodden path along the walls | tried and dropped |
 | **Look and words** | | |
 | 020 | Our own tiles | in use |
@@ -76,6 +78,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 | 040 | Mannequins that move are still tiles | in use |
 | 047 | Mannequins shatter into plaster, and can darken one's sight | in use |
 | 060 | Mannequins stand beside you all at once | in use |
+| 082 | Mannequins come while you sleep | in use |
 | 062 | Ice and steam show what a floor is like | in use, where 064 puts them |
 | 003 | The layout of the power plant | in use |
 | 031 | How the plant's machines are drawn | in use |
@@ -257,6 +260,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Why:** the game reads the skeleton and the movements of an animal when the first one of its kind is made. That takes 0.3 to 0.7 s each on the laptop, the next one of that kind 1 to 5 ms. A ewe, a ram and a lamb in one yard come to a second and a half.
 - **Decided:** `ProjectKhrusch_Herds.lua` makes one of each of our 14 kinds behind the loading screen and takes it away again.
 - **Costs:** loading takes 9 s longer on the laptop the first time after Windows has started, and 1 s after that.
+- **Found later** (Jan 1): zombies that broke a door froze the game for even longer (080).
 - **The same with zombies that crawl:** when the first one moves, the game reads some 125 small files, for up to a second. So one of them moves behind the loading screen too (0.15 s on the laptop).
 
 ### 036 The game keeps saving its list of rooms (Dec 30)
@@ -281,6 +285,15 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Why not all rooms on its list:** the game makes them all at once (014).
 - **Tried before:** a hall that counts as part of two buildings. A square has the building of its room and an associated one, that of the lowest room over it, noted when the square loads (`grid:getAssociatedBuildingAt(x, y)`). With another one there, the hall looks right from the wing, but goes black in some of its own corners.
 - **Costs:** the wings across a courtyard are cut off at your own floor when you look out of a window. The map without 035 keeps the problem.
+- **Since 080** the upper one goes along with the player as well.
+
+### 080 Both rooms of the block are near the player (Jan 1)
+
+- **Problem:** the game stood still for 6 to 10 seconds, again and again, as soon as some hordes were near. On a faster computer that is one or two seconds. It is most likely the lag that Pavel had on December 30, which 055 put down to the first animals.
+- **Found** in a test of some days at home near a running power plant, with Java's profiler: whenever a zombie breaks a door, the game goes through every square between the ends of the building to wake people up (`IsoDoor.destroy`, `IsoBuilding.forceAwake`). One of the two rooms of the block (038), the one on the roof, was still in its far cell. So for the game the building was 16,000 squares long and as wide: 7,127 ms.
+- **Decided:** both rooms go along with the player. Now the building is 384 squares long: 12 ms.
+- **Checked:** six places, in halls, corridors, a yard and on the roof, look the same with the room here and there. In two and a half days with up to 221 zombies no frame took a second. Before, eight did within two minutes.
+- **To keep in mind:** whatever belongs to the block must not be far away, because other parts of the game may go over a building in the same way.
 
 ### 008 Saves and the regular pause (Dec 29, replaced by 036)
 
@@ -602,7 +615,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Warmth:** rooms without the grid get nearly as cold as it is outside: -0.4 degrees at -12. A heat source of 29 degrees that goes with the player makes 22, as the grid does.
 - **Fuel** counts in hours for one stair hall. Whatever burns in a campfire burns there, for as long as there, a log for six hours. The coal in a plant lasts one hall for two months and six halls for ten days.
 - **Calm:** with power a place gets calm in 48 hours, as where people live (065).
-- **Danger:** the turbine is loud. Zombies within 45 squares come to it, and now and then a horde from up to 400 squares away.
+- **Danger:** the turbine is loud. Zombies within 45 squares come to it, and two or three times a day all hordes within some distance, at most 400 squares. At first it was every three hours. Then the same five hordes never left, and after five days there were 325 zombies around a home two courtyards away.
 - **The board** shows where it is strange: lamps of such halls light up now and then by themselves. Nobody explains it, except in pencil on the log.
 - **Worlds stay:** all of it is scripts, so worlds of version 0.9 go on.
 
@@ -621,6 +634,14 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Our own switch** (`khrusch_switches_01`): vanilla's hangs near one end of its square. So moving switches closer to doors put one in four on the edge of a wall. Ours hangs in the middle, and it looks like those of the time, with one wide key.
 - **Left as it is:** switches over kitchen counters, sofas and dresser tops right beside the door. The hidden ones are on strange floors, where furniture stands in the corridor. Halls and corridors have several switches, and doors don't matter there.
 - **Order:** switches come after all furniture, also that of the next room, which can hide them too.
+
+### 081 Lamps stay as somebody left them (Jan 1)
+
+- **Problem:** after loading a world, other lamps were on than before. The game keeps in a room whether its light is on, and the rooms of the endless block are made anew with their part of the map (035). Then chance decides: of 314 rooms with their lights on, 89 still had them on.
+- **Decided:** `ProjectKhrusch_Lamps.lua` notes what people do with switches, and puts every room with power right when its squares have loaded. Where nobody has touched a switch, chance decides too, but always in the same way: one in four is on.
+- **Checked:** every switch of a part of the block was right after loading, and after the player had been far away.
+- **Cost:** 0.13 ms a frame on a walk, 9 ms at worst.
+- **Not noted:** switches that another mod uses without the game's own action for it.
 
 ### 070 No trodden path along the walls (Dec 31)
 
@@ -647,7 +668,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Instead of:** a zombie with the skin of a mannequin. Codex tried both in the running game (`TASK_MANNEQUINS.md`). With 30 zombies it couldn't get a still pose, silence, or protection from blades.
 - **Speed** (main PC): 0.05 ms a frame for 30 of either kind.
 - **What counts as seen:** `isCanSee`, which needs light. `isCouldSee` ignores the dark. So in a dark room they may move in front of somebody.
-- **Costs:** every weapon needs a rule of its own. Blunt ones have one. Bullets, fire and explosions don't yet.
+- **Costs:** every weapon needs a rule of its own. Blunt ones have one, long and short. Blades, bullets, fire and explosions do nothing. Pavel doubts that more is worth the work (Jan 1), and one simple rule is easier to learn.
 
 ### 047 Mannequins shatter into plaster, and can darken one's sight (Dec 30)
 
@@ -661,6 +682,19 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 - **Found:** in the light, and red lamps are light enough, the game shows a player everything within three squares, even behind his back. So a mannequin that moves only unseen stopped at four squares, and a touch only happened in the dark.
 - **Decided:** when one has stood within 4.7 squares for two and a half seconds, unseen and with no wall, door or window in between, it is beside him. Whoever turns around in time is safe.
 - **Instead of:** letting it walk the last three squares. The player would see it move, and that breaks the one rule they have.
+
+### 082 Mannequins come while you sleep (Jan 1)
+
+- **Wanted** (Pavel, Jan 1): something eerie about them at night, more of it where it is stranger. They needn't become zombies for it, as in his idea of December 30.
+- **Decided:**
+  - At night, from 22 to 5, twice as many are awake as by day, and twice as many turn to the player.
+  - While he sleeps, those that are awake come as far as they can without opening a door. If one is shut, they stand in front of it in the morning. If none is, they stand around his bed.
+  - There they do nothing for half an hour, some two minutes at normal speed. But where it is very strange (from 0.9 on), one of them touches him in his sleep.
+  - At least one comes if there are any within 45 squares. In ordinary places none does.
+- **Why:** they only move while nobody sees them, and nobody does for hours. And now it matters whether a door is shut.
+- **How:** an hour and a half after he has fallen asleep, a script looks for the way from his bed across all squares, and puts them where it ends for them. That takes a tenth of a second, while the screen is dark.
+- **Instead of** letting them walk: a night takes 15 seconds, and their steps go by real time.
+- **Found on the way:** a double (059) that was still waiting stood there without clothes after loading, because the game had saved it without its things. Now it gets its looks back from its store.
 
 ### 062 Ice and steam show what a floor is like (Dec 31)
 

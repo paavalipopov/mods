@@ -45,7 +45,8 @@ Pavel wants them to grow with strangeness and time, and to be at least as danger
 - **Sound:** none at all.
 - **T-pose:** only in the strangest places, and then all of them at once, in rows. A single one looks like a broken model.
 - **Doors:** they don't open or break them. They wait behind them, and wander off after a while. A frozen one can be shoved over.
-- **Weapons:** blunt ones work but are loud, bullets work slowly, explosions and fire work. Blades do nothing.
+- **Weapons:** blunt ones work, long and short, but they are loud. Nothing else does (Pavel, January 1: bullets, fire and explosions are hardly worth the work).
+- **At night** twice as many are awake, and while you sleep they come: to your door if it is shut, and around your bed if it isn't. Built on January 1 (`DECISIONS.md`, 082).
 - **No lost hours** when somebody is moved, for the sake of multiplayer.
 - **What gives a strange place away:** the red lamps flicker now and then, in stranger places they go out for longer. Slowly, and with an option to turn it off. Maybe handwriting on the walls later. Built on December 31 (`DECISIONS.md`, 056).
 - **Zombies** of places that stay unexplored for a long time could slowly be replaced by mannequins.
