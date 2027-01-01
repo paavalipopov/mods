@@ -49,7 +49,7 @@ def nearest(f, index, x, y):
     return min(choices, default=(-1, x, y, "-"))
 
 
-FIELDS = "cell_x cell_y level x y room loot wall distance door dx dy furniture coverage end".split()
+FIELDS = "cell_x cell_y level x y room loot wall distance door dx dy furniture coverage".split()
 
 
 def measure(b, cx, cy):
@@ -63,7 +63,7 @@ def measure(b, cx, cy):
             d, a, c, side = nearest(f, index, x, y)
             items = sorted({t.ftiles.label for t, _ in f.pieces[x, y] if t.ftiles.layer == "Furniture"})
             yield (cx, cy, z, x, y, room.name, room.internal, wall, d, side, x-a, y-c,
-                   "|".join(items), switches.hidden(f, x, y, wall), int(switches.at_end(f, x, y, wall)))
+                   "|".join(items), switches.hidden(f, x, y, wall))
 
 
 def fingerprint(b):
@@ -121,11 +121,10 @@ def summary(folder):
                     c["no door"] += d < 0
                     c["furniture"] += bool(r["furniture"])
                     c["hidden"] += float(r["coverage"]) > switches.HIDDEN
-                    c["end"] += int(r["end"])
-    print("room count near far no-door furniture hidden end")
+    print("room count near far no-door furniture hidden")
     for key in sorted(stats, key=lambda k: -stats[k]["count"]):
         c = stats[key]
-        print(key, *(c[k] for k in ("count", "near", "far", "no door", "furniture", "hidden", "end")))
+        print(key, *(c[k] for k in ("count", "near", "far", "no door", "furniture", "hidden")))
 
 
 def main():
