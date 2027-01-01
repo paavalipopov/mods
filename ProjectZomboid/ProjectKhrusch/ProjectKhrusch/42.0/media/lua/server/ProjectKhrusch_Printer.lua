@@ -198,7 +198,9 @@ end
 -- building, the block. The game makes the rooms on a building's own list all at once, so there are just two on it,
 -- in a cell where nobody goes. They have a common name, because the game looks up all of them when it makes loot.
 -- Where a building reaches goes by the size of its rooms: the lower one is as big as the
--- land around the players (reach), the upper one is there because the block has a roof
+-- land around the players (reach), the upper one is there because the block has a roof. Both must be near them:
+-- whenever a zombie breaks a door, the game goes through every square between the ends of the building to wake
+-- people up. With the upper one still in its cell, it stood still for eight seconds on the laptop
 local where = {}                -- player -> { px, py, the direction of his last steps, which rows are done }
 local reached                   -- where they were when the size was set
 
@@ -275,13 +277,15 @@ local function reach()
     local started = now()
     reached = {}
     for n, w in pairs(where) do reached[n] = { w[1], w[2] } end
-    local room = block:getRooms():get(0)
-    if room:getZ() > 0 then room = block:getRooms():get(1) end
-    room:getRects():clear()
-    for _, r in pairs(reached) do
-        room:getRects():add(RoomDef.RoomRect.new(r[1] * C - REACH, r[2] * C - REACH, 2 * REACH, 2 * REACH))
+    for i = 0, 1 do
+        local room = block:getRooms():get(i)
+        local size = room:getZ() > 0 and C / 2 or REACH
+        room:getRects():clear()
+        for _, r in pairs(reached) do
+            room:getRects():add(RoomDef.RoomRect.new(r[1] * C - size, r[2] * C - size, 2 * size, 2 * size))
+        end
+        room:CalculateBounds()
     end
-    room:CalculateBounds()
     block:CalculateBounds(ArrayList.new())
     count("reach", started)
 end
