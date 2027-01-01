@@ -623,11 +623,12 @@ SHELF_LOW = _f("low shelf",
                N=[(0, 0, "furniture_shelving_01_019")],
                E=[(0, 0, "furniture_shelving_01_055")],
                S=[(0, 0, "furniture_shelving_01_051")])
+# Ours (build_tiles.py): vanilla's hangs near one end of its square
 LIGHT_SWITCH = _f("light switch", layer="WallFurniture",
-                  W=[(0, 0, "lighting_indoor_01_001")],
-                  N=[(0, 0, "lighting_indoor_01_000")],
-                  E=[(0, 0, "lighting_indoor_01_002")],
-                  S=[(0, 0, "lighting_indoor_01_003")])
+                  W=[(0, 0, "khrusch_switches_01_000")],
+                  N=[(0, 0, "khrusch_switches_01_001")],
+                  E=[(0, 0, "khrusch_switches_01_002")],
+                  S=[(0, 0, "khrusch_switches_01_003")])
 # Ours (build_tiles.py): a red emergency lamp high on the wall; its light comes from
 # media/lua/server/ProjectKhrusch_EmergencyLights.lua and works without power
 EMERGENCY_LAMP = _f("emergency lamp", layer="WallFurniture",

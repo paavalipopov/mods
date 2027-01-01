@@ -26,6 +26,7 @@ The drawing is in the tile_*.py files. Tilesets (8 columns each):
   khrusch_fixtures_01  red emergency lamps: on a W, N, E or S wall (0-3), on a steel column (4, 5); a floor
                        lamp that always burns (6). Their light comes from ProjectKhrusch_EmergencyLights.lua,
                        not from the tile, so it shines with the power off
+  khrusch_switches_01  a light switch in the middle of a W, N, E or S wall
   khrusch_doors_01     doors, 4 per style (tile_props.DOORS, all of steel, and the wooden one of better
                        flats): W, N, open W, open N; then the gate with its bar across (32-35), and a bar on the
                        far side of a W or N gate, for the square behind it (36, 37)
@@ -386,6 +387,11 @@ def props(S):
     for k, (column, _) in enumerate(P.COLUMN_LAMPS):
         S.put(ts, 4 + k, P.column_lamp(S.sprites, k), S.props(column))
     S.put(ts, 6, P.burning_lamp(S.sprites), {"CustomName": "Lamp", "BlocksPlacement": ""})
+
+    ts = S.tileset("khrusch_switches_01", 64, 4, lambda i: ("lighting_indoor_01", ON_WALL[i]),
+                   lambda i: (WALL_BOXES[i], SHEER))
+    for i, facing in enumerate(P.LAMP_FACINGS):
+        S.put(ts, i, P.light_switch(facing), P.switch_props(S.props(f"lighting_indoor_01_{ON_WALL[i]}")))
 
     styles = *P.DOORS, "rich", *P.BARRED
     bars = 4 * len(styles)

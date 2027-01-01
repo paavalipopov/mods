@@ -50,6 +50,51 @@ def emergency_lamp(facing, plane=None, start=22, ss=4):
     return img.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS)
 
 
+def light_switch(facing, ss=8):
+    """What one had then: a square plate with one wide key, no longer quite white. It hangs in the middle of its square.
+    Vanilla's hangs near one end, and at the end of a wall that looks wrong."""
+    _, (ax, ay), (nx, ny) = WALL_PLANES[facing]
+    ox, oy = WALL_FACES.get(facing, WALL_PLANES[facing][0])
+    light = 0.88 if facing in "WE" else 1.0
+    s0, s1, t0, t1, depth = 25.5, 38.5, 101, 118, 2.0
+
+    def p(s, t, out=0.0):
+        return ((ox + ax * s + nx * out) * ss, (oy + ay * s - t + ny * out) * ss)
+
+    def shade(k, colour=(226, 220, 202)):
+        return tuple(int(min(255, v * k * light)) for v in colour) + (255,)
+
+    size = (T.FRAME_W * ss, T.FRAME_H * ss)
+    img = Image.new("RGBA", size, (0, 0, 0, 0))
+    if facing in "WN":
+        shadow = Image.new("RGBA", size, (0, 0, 0, 0))
+        ImageDraw.Draw(shadow).polygon([p(s0 - 1, t0 - 3), p(s1 + 1.5, t0 - 3), p(s1 + 1.5, t1 - 1), p(s0 - 1, t1 - 1)],
+                                       fill=(0, 0, 0, 130))
+        img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(1.3 * ss)))
+    d = ImageDraw.Draw(img)
+
+    def face(a, b, lo, hi, colour, out=depth):
+        d.polygon([p(a, lo, out), p(b, lo, out), p(b, hi, out), p(a, hi, out)], fill=colour)
+
+    d.polygon([p(s0, t1), p(s1, t1), p(s1, t1, depth), p(s0, t1, depth)], fill=shade(1.1))
+    if facing in "ES":
+        face(s0, s1, t0, t1, shade(0.5), out=0)
+        return img.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS)
+    end = s0 if facing == "W" else s1                       # the end that faces the camera
+    d.polygon([p(end, t0), p(end, t0, depth), p(end, t1, depth), p(end, t1)], fill=shade(0.62))
+    face(s0, s1, t0, t1, shade(0.94))
+    face(s0 + 2.6, s1 - 2.6, t0 + 2.6, t1 - 2.6, shade(0.45))                       # the gap around the key
+    middle = (t0 + t1) / 2
+    face(s0 + 3.3, s1 - 3.3, t0 + 3.3, middle, shade(1.12))                         # its lower half looks up
+    face(s0 + 3.3, s1 - 3.3, middle, t1 - 3.3, shade(0.84))
+    return img.resize((T.FRAME_W, T.FRAME_H), Image.LANCZOS)
+
+
+def switch_props(vanilla):
+    """Vanilla's, but there is no second picture of ours for when the light is on."""
+    return {name: value for name, value in vanilla.items() if name != "HasLightOnSprite"}
+
+
 def column_lamp(sprites, k):
     """Vanilla's steel column k (of COLUMN_LAMPS) with an emergency lamp on it."""
     tile, plane = COLUMN_LAMPS[k]

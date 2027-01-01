@@ -35,6 +35,8 @@ for _i in (0, 8, 16, 24, 32, 40, 48, 56, 64, 4, 12, 20, 28, 36, 44, 52, 60):
     _META[f"fixtures_doors_01_{_i + 1}"] = DOOR_N
 for _i in range(8):
     _META[f"lighting_indoor_01_{_i}"] = LIGHT_SWITCH
+for _i in range(4):
+    _META[f"khrusch_switches_01_{_i}"] = LIGHT_SWITCH
 for _i in (10, 26, 42, 58, 14, 30):
     _META[f"walls_exterior_house_01_{_i}"] = DOOR_W
     _META[f"walls_exterior_house_01_{_i + 1}"] = DOOR_N
