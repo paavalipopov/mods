@@ -25,7 +25,7 @@ def equipment():
 
 
 PARTS = equipment()
-# Reserved for scripts, relative to the courtyard. Keep the path between the rows clear.
+# Made here for shop windows. Scripts move some of them, so the path between the rows stays clear.
 MANNEQUINS = [(x, y, 1) for y in (32, 36, 40) for x in (28, 31, 34)]
 FAR = (
     [("books", 3), ("office", 2), ("cloak", 1), ("wc", 1)],
@@ -55,7 +55,7 @@ def wings(f, level, hx, hy, seed, names, stairs):
             near = [("store", bay), ("lobby", 1), ("machineshop", 6-bay)]
         else:
             near = [("engineer", 2), ("instruments", 2), ("electricians", 2), ("cleaner", 1)]
-        wing(f, level, side, hx, hy, (FAR[(level+i) % 6], near), "offices",
+        wing(f, level, side, hx, hy, (FAR[(level+i) % 6], near), "printing",
              seed, names and names[side], stairs)
 
 
@@ -172,6 +172,8 @@ def workshop(p, level, rng):
     if level == 1:
         row(p, K.RED_TABLE, [28, 31, 34], 44)
         row(p, PARTS["Toy cars", 0], [27, 35], 30)
+        for x, y, _ in MANNEQUINS:
+            p.furniture(rng.choice(K.DUMMIES), rng.choice("NESW"), x, y)
     switches.place_in(p, 34, 0, 7, 3, (37, 0))
     if level in CROSSINGS:
         y = CROSSINGS[level]

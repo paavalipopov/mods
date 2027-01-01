@@ -172,6 +172,16 @@ crowd("Radio",
     "OfficeWorkerSkirt", 40, "office;officestorage;khruschradio;electronicstore;hall",
     "Cook_Generic", 50, COOKS,
     "DressNormal", 6, false)
+crowd("Printing",
+    "MetalWorker", 20, "factorystorage;metalfabrication;storage;carpentryworkshop;hall;cafeteria;khruschworkclothes",
+    "Mechanic", 20, "factorystorage;metalfabrication;storage;carpentryworkshop;hall;cafeteria;khruschworkclothes",
+    "DressNormal", 30, "toystore;bookstore;tailoringworkshop;furniturestore;hall;cafeteria;changeroom",
+    "Retiree", 10, "toystore;bookstore;tailoringworkshop;furniturestore;carpentryworkshop;hall",
+    "Foreman", 5, "factorystorage;carpentryworkshop;furniturestore;hall",
+    "OfficeWorker", 30, "office;officestorage;bookstore;hall",
+    "OfficeWorkerSkirt", 40, "office;officestorage;bookstore;hall",
+    "Cook_Generic", 50, COOKS,
+    "DressNormal", 6, false)
 crowd("Builders",
     "ConstructionWorker", 70, false,
     "Foreman", 8, false)

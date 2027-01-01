@@ -161,7 +161,7 @@ MARKET = [dict(own="market", part=0), dict(own="market", part=1)]
 PAINT_OF = {"kindergarten": "ochre", "canteen": "ochre", "library": "brown", "baths": "sky",
             "housing": "slate", "club": "brown", "services": "ochre", "post": "sky", "dormitory": "brown",
             "hospital": "mint", "school": "sky", "police": "slate", "market": "ochre", "rich": "brown",
-            "offices": "brown", "bureau": "sky", "pool": "sky", "water": "mint", "radio": "slate", **{place: "slate" for place in WINGS if place.startswith("plant")}}
+            "offices": "brown", "bureau": "sky", "pool": "sky", "water": "mint", "radio": "slate", "printing": "brown", **{place: "slate" for place in WINGS if place.startswith("plant")}}
 # What is painted beside a room's door, where that isn't its kind; None: nothing. Pavel wants few words on the walls:
 # in one corridor each only once and two at the most, and only those that somebody would look for. Shops all have theirs
 PLATE_OF = {"director": "principal", **dict.fromkeys((
