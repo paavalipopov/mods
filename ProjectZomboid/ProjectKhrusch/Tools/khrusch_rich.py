@@ -65,14 +65,16 @@ def pair(p, first, side, tag, rng):
             w.curtains = kit.CURTAINS_OURS[half, drawn]
         G.narrow_window(p, FLAT_W * m + narrow, row, side).curtains = kit.CURTAINS_OURS["C", drawn]
 
-    papers = rng.sample(kit.RICH_WALLPAPERS, 2)
+    papers, done = rng.sample(kit.RICH_WALLPAPERS, 2), []
     for kind, (x, y, w, h) in layout.items():
         if south:
             y = FLAT_D - y - h
         q = _room(p, kind, f"{tag}: ", papers[kind != "salon"], x0 + x, y0 + y, w, h)
         inside = [(a - x, b - y, s) for a, b, s in ways[kind]]
         rooms.furnish(kind, q, w, h, inside, rng)
-        switches.place_in(q, 0, 0, w, h, inside[0][:2])
+        done.append((q, w, h, inside[0][:2]))
+    for q, w, h, door in done:                  # furniture of the next room can hide a switch too
+        switches.place_in(q, 0, 0, w, h, door)
 
 
 def _room(p, kind, tag, paint, x, y, w, h):
