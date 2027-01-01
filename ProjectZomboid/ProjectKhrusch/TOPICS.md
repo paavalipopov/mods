@@ -4,7 +4,7 @@ Questions that need ideas more than code. Last changed: January 1, 2027.
 
 **How to use it:** Pavel picks a topic and talks it over with Codex or Claude. To begin, tell it:
 
-> Read `TOPICS.md`, `HOW_IT_WORKS.md` and `IDEAS.md`, and `DECISIONS.md` 029, 030 and 035. Then talk with me about topic 1. Ask one question at a time. Give me two or three options each time, and say what speaks against each. Don't write code. At the end, write what I decided into `IDEAS.md`, under a heading with today's date.
+> Read `TOPICS.md`, `HOW_IT_WORKS.md` and `IDEAS.md`, and `DECISIONS.md` 029, 030 and 035. Then talk with me about topic 1. Ask one question at a time. Give me two or three options each time, and say what speaks against each. Don't write code. At the end, write what I decided into `IDEAS.md`: a line in the list of ideas, and the details under a heading with today's date.
 
 **What is settled already:** people lived here more or less all right until a short while ago. Official texts know nothing of anything strange (029). No more systems than needed (030). The block never ends, and it gets stranger with time and with distance from the factory at home (035, 042).
 
@@ -68,10 +68,10 @@ There are about twenty kinds of strange floors and effects now. They come more o
 - What should a player see only once?
 - When is it too much?
 
-**Since January 1** there are two ideas of Pavel's to talk over, with a proposal for each (`IDEAS.md`, "Strangeness by hand, and floors that change"):
+**Since January 1** there are two ideas of Pavel's (`IDEAS.md`):
 
-- A place gets less strange only by what one takes out or breaks there. Living there only keeps it from growing. Should a place that has been cleaned stay clean for good after day 60?
-- Floors that one knows can change while one is far away. How much may change before a player can't trust his own map any more?
+- **Strangeness by hand:** a place gets less strange by what one takes out or breaks there. Living there only keeps it from growing, and everywhere else it drifts back to what is natural there. There is a proposal with numbers. Is one thing every two or three days too much work, or too little? And should the block go on getting stranger after day 60?
+- **Rooms that change** after somebody has explored them. Put aside for now. How much may change before a player can't trust his own map any more?
 
 ## 8. How does one find the way?
 

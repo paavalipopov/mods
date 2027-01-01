@@ -4,7 +4,7 @@ What happens in the block, and what acts on what. This is version 0.11 (January 
 
 - **Why** something is as it is: `DECISIONS.md`. Numbers in brackets, such as (063), are its entries.
 - **Files, tools and how to build the map:** `README.md`.
-- **What isn't built:** `IDEAS.md` and `TOPICS.md`. The last section here lists the ideas that wait for a decision.
+- **What isn't built:** `IDEAS.md` has a list of every idea and what became of it, and `TOPICS.md` has open questions. The last section here names the ideas that come next.
 
 Whoever changes a rule or a number in a script changes it here as well.
 
@@ -316,11 +316,12 @@ Scripts without `ProjectKhrusch_` in their names, in `ProjectKhrusch/42.0/media/
 
 ## Ideas that wait for a decision
 
-None of this is built.
+None of this is built. `IDEAS.md` begins with the whole list: what isn't built, what was dropped, and what is built. These are the next ones to decide:
 
-- **Strangeness that only goes down by hand** (Pavel, January 1): strange things and broken mannequins bring it down, and living there or power only keep it from growing. The rules as proposed are in `IDEAS.md`.
-- **Floors that change after you have seen them** (Pavel, January 1): one floor of an ordinary wing becomes an overgrown little courtyard, for example. Also in `IDEAS.md`.
+- **Strangeness by hand** (Pavel, January 1): what you take out or break brings it down. Living there or power only keeps it from growing. Everywhere else it drifts back to what time and distance make of the place. `IDEAS.md` has a proposal with numbers.
 - **A source of strangeness** for a whole area, which you find and switch off (`INDUSTRIAL_COURTYARDS.md`).
 - **A wire with a bell** that warns you at home (`KHRUSCH_SURVIVAL.md`).
 - **Something in the yards** that is worth the risk.
 - **Multiplayer.**
+
+Put aside by Pavel: **rooms that change** after you have explored them.
