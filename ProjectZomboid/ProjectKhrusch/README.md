@@ -1,6 +1,6 @@
 # ProjectKhrusch
 
-A Project Zomboid Build 42 map set inside one Soviet apartment block (a khrushchyovka megastructure) that never ends, with small inner courtyards. Work in progress. `WORKING_ON.md` says what is being worked on right now, `IDEAS.md` is the design document, and `DECISIONS.md` says why things are the way they are.
+A Project Zomboid Build 42 map set inside one Soviet apartment block (a khrushchyovka megastructure) that never ends, with small inner courtyards. Work in progress. `HOW_IT_WORKS.md` says how it plays: all its systems, their numbers, and how they act on each other. `WORKING_ON.md` says what is being worked on right now, `IDEAS.md` is the design document, and `DECISIONS.md` says why things are the way they are.
 
 This folder holds a playable test map, the BuildingEd templates for the megastructure's generic kit, and the Python tools that generate, check and preview them.
 
@@ -196,7 +196,7 @@ Lua in `ProjectKhrusch/42.0/media/lua/`, in `server/` unless it says otherwise:
 - `ProjectKhrusch_Things.lua`: the things that go out with the rubbish (`DECISIONS.md`, 079).
 - `ProjectKhrusch_Lamps.lua`: notes which lamps are on, because the game forgets it with every loading (`DECISIONS.md`, 081).
 - `ProjectKhrusch_Nights.lua`: where mannequins stand when a player has slept (`DECISIONS.md`, 082).
-- `client/ProjectKhrusch_Curse.lua`: what such a touch can do to the eyes: everything goes dim but for a small circle, which opens again over two minutes. The fog in the yards uses the same circle.
+- `client/ProjectKhrusch_Curse.lua`: what such a touch can do to the eyes: everything goes dim but for a small circle, which opens again over three minutes. The fog in the yards uses the same circle.
 - `client/ProjectKhrusch_TestWindow.lua`: the window "Khrusch: go to...", only with the sandbox option Test window. It jumps to every kind of place, and has boxes and buttons for God mode, invisibility, ordinary stairs, open doors, harmless yards, gear, lamps, zombies, a power cut, a power plant that runs, the four tiers of a touch, a double with its horde, whatever can creep into a corridor, and the time. It also says how strange and how calm the place is.
 - `client/ProjectKhrusch_Tell.lua`: a window with a few words: this world is too old, or this map is for one player. And the one for papers, such as the duty roster.
 - `ProjectKhrusch_Cells.lua`: unlocks two thirds of the prison's barred doors, and leaves some of them open. The others need the cell key.
@@ -288,10 +288,3 @@ On the map that ends, the block is more than a thousand buildings for the game: 
 - What limits the size of the block is the list of all rooms that the game keeps writing (see Scripts), long before its memory runs out: 33 × 33 courtyards with four rooms in each flat took 2.1 GB of the 3 GB that it may have, and vanilla's Knox County takes 1.6 (Dec 24, 42.23).
 - The in-game map is `worldmap.xml.bin`. The game only looks whether `worldmap.xml` is there; 42.23 can't read that one. Without `spawnSelectImagePyramid.zip`, the start screen draws this map itself and ends in an error box.
 - Loading time grows with the number of rooms in a building. One building over all cells is possible, with rects that run on into other cells, as in vanilla; but then a new area took 11 seconds to load instead of 2 (Dec 23, 42.23).
-
-## Next
-
-- `WORKING_ON.md` has what comes next.
-- Play the map (`TESTING.md`) and decide what to change.
-- Crossings: the checkerboard of common rooms and one random room per crossing.
-- More floors.
