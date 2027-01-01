@@ -10,7 +10,8 @@ to 19, the spine 20 to 28, the east hall 29 to 48. Water comes in at the top of 
   - Б: pumps, and the pipes that run through the whole hall.
   - А: the reservoir. Footways between four basins of still, clean water, and a forest of columns that stand in it.
 
-The water is real for the game (tile_water.py): one can fill bottles there, and nobody can walk into it."""
+The water is real for the game (tile_water.py): one can fill bottles there, and nobody can walk into it. Nobody who stands
+in it can walk out either, so the railings of the bridges have a wire mesh that can't be climbed."""
 import random
 
 import khrusch_places as P
@@ -413,7 +414,7 @@ def station(b, hx, hy, floors, seed="water", names=None):
             (reservoir, pumps, filters, tanks)[level](p, R, rng)
         if level in IN_SPINE:
             spine(p, level, seed)
-        fences(p, [R[k] for k in ("reservoir", "filters", "tanks", "bridge", "water")], R["void"])
+        fences(p, [R[k] for k in ("reservoir", "filters", "tanks", "bridge", "water")], R["void"], rail=kit.RAILING_MESH)
         cores(f, level, floors, hx, hy, R["well"])
     return R
 

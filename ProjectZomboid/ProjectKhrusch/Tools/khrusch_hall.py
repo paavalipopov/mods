@@ -74,7 +74,7 @@ def flight(p, x, y, steps=()):
     p.f.stairs(*p.sq(x, y), "N")
 
 
-def fences(p, walk, space, bare=(), free=()):
+def fences(p, walk, space, bare=(), free=(), rail=RAIL):
     """Railings in the hall wherever one could fall from a room of walk into one of space, and nothing between two rooms
     of walk. bare: rooms that have none. free: edges (x, y, "N" or "W") without one"""
     for y in range(HALL + 1):
@@ -87,7 +87,7 @@ def fences(p, walk, space, bare=(), free=()):
                 if a is b or not (a in walk and (b is space or b in walk) or b in walk and a is space):
                     continue
                 none = a in walk and b in walk or a in bare or b in bare or (x, y, side) in free
-                p.f.wall(gx, gy, "W" if side == "N" else "N", 1, **({} if none else RAIL.walls))
+                p.f.wall(gx, gy, "W" if side == "N" else "N", 1, **({} if none else rail.walls))
 
 
 def alone(make, floors=6, seed="alone"):

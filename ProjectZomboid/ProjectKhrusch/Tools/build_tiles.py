@@ -34,6 +34,7 @@ The drawing is in the tile_*.py files. Tilesets (8 columns each):
   khrusch_props_01     foot grates (0, 1), rag mats (2, 3), a carpet runner (4, 5), mailboxes (8-23)
   khrusch_stairs_01    concrete steps in vanilla's layout: W 0-2, N 8-10
   khrusch_railings_01  painted railings, 8 per paint: level W, N, NW, SE, then for a north flight
+  khrusch_railings_02  a railing with a wire mesh, which nobody can climb: W, N, NW, SE
   khrusch_clothes_01   protective suits on vanilla's clothes rail: a full one (0, 1), a half-empty one (2, 3), the same
                        along a west wall (4 to 7). ProjectKhrusch_Loot.lua hangs them there
   khrusch_clothes_02   vanilla's dresses in the colours of coats, for the four tiles of tile_props.HANGERS: a full rail, a
@@ -448,6 +449,15 @@ def props(S):
                 if key in rail:
                     rail[key] = f"{ts.name}_{8 * r + int(rail[key].rsplit('_', 1)[1]) - 28}"
             S.put(ts, 8 * r + k, P.painted_railing(S.sprites, src, paint), rail)
+
+    # Vanilla's steel railing under its wire mesh, without what makes them climbable
+    ts = S.tileset("khrusch_railings_02", 62, 4)
+    for k, mesh in enumerate((58, 57, 60, 61)):
+        img = frame(S.sprites, f"fixtures_railings_01_{36 + k}")
+        img.alpha_composite(frame(S.sprites, f"fencing_01_{mesh}"))
+        S.put(ts, k, img, {"wall": "", "CustomName": "Railing", **(
+            {"WallWTrans": ""}, {"WallNTrans": ""},
+            {"WallNWTrans": "", "CornerNorthWall": f"{ts.name}_1", "CornerWestWall": f"{ts.name}_0"}, {"WallSE": ""})[k]})
 
     ts = S.tileset("khrusch_clothes_01", 20, 4 * len(P.SUITS))
     for f, fill in enumerate(P.SUITS):

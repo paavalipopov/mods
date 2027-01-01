@@ -180,6 +180,8 @@ class Railing:
 
 RAILING_WOOD = Railing("railing: steel, wooden handrail", "fixtures_railings_01", 28, (5, 6, 7))
 RAILING_STEEL = Railing("railing: dark steel", "fixtures_railings_01", 36, (21, 22, 23), (18, 17, 16))
+# With a wire mesh over it, for places where one must not climb over: nobody gets out of water again
+RAILING_MESH = Railing("railing: wire mesh", "khrusch_railings_02", 0, ())
 # Ours: the bars in the wall's colour, a red-brown handrail. Not in the map now: Pavel liked it too, but
 # chose steel (Dec 23)
 RAILINGS_PAINTED = [Railing(f"railing: {c} bars, brown handrail", "khrusch_railings_01", 8 * k,
