@@ -21,6 +21,7 @@ Collected on January 1, 2027, from everything that he has told since December 15
 |---|---|---|
 | What one takes out or breaks makes a place less strange. Living there, or power, only keeps it from growing | Jan 1 | open, [proposal below](#strangeness-by-hand--2027-01-01--open-proposal) |
 | Each thing has a weight, each part of the block has a cap of its own, and everything drifts back to what is natural there. So nothing ends on day 60 | Jan 1 | open, in the same proposal |
+| A double weighs as much as any other mannequin | Jan 1 | decided for the same proposal |
 | It should grow in some way, but not necessarily on the curve of the zombies | Jan 1 | open, in the same proposal |
 | Rooms that somebody has explored change later, each at a percentage of its own | Jan 1 | put aside, [details below](#rooms-that-change--2027-01-01--put-aside) |
 | Weather, temperature and growth show how strange an explored place is | Jan 1 | partly built: cold, heat, plaster, mannequins and marks creep in since 0.7 (064). Weather doesn't yet, such as mist in a corridor or thicker fog in a yard |
@@ -46,7 +47,7 @@ Collected on January 1, 2027, from everything that he has told since December 15
 | An industrial district with flats around it | Dec 15 | open. Now factories stand one by one among the flats |
 | More kinds of factories and other big buildings | Dec 30 | eight kinds are built. Candidates are in the next list |
 | Flats with other floor plans | Dec 15 | open. All have the same one, but for the better flats |
-| Flats whose things tell who lived there | Dec 15 | `TASK_FLATS.md`, a job for Codex |
+| Flats whose things tell who lived there | Dec 15 | sixteen kinds are drawn on Codex's branch `flats` (January 1), but not on the map yet. `WORKING_ON.md`, 3, says how |
 | More wallpapers | Dec 20 | open, "maybe later" |
 | Rearranging the furniture of flats himself | Dec 19 | open. He can look at the flats in TileZed (`Templates/`), but the generator doesn't read them back |
 | Whole parts that are damaged or half flooded | Dec 15 | only single floors in ruins are built |
@@ -163,7 +164,7 @@ By Claude and Codex. Each needs Pavel's word first.
 | Takes a strange thing to a rubbish room | 10 less, worn off after 34 hours | 12.5 less, and it takes 6 days to come back |
 | Breaks a mannequin | 5 less, worn off after 17 hours | 3 less |
 | Takes its hand to a rubbish room | 10 less, worn off after 34 hours | 3 less |
-| Breaks a double | 50 less, 25 next door, worn off after a week | 50 less, 25 next door |
+| Breaks a double | 50 less, 25 next door, worn off after a week | 3 less, like any mannequin, and nothing next door (Pavel, January 1) |
 | Lives there | 100 less within 36 hours, half as much next door | it stands still. Next door it grows half as fast |
 | Gives it power from a plant | 100 less within 48 hours | it stands still |
 | Nothing | grows back by 7 a day | grows back by 2 a day |

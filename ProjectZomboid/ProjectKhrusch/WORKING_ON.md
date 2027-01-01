@@ -31,7 +31,11 @@ Open questions:
 ## 3. Next, in this order
 
 1. **Ideas** that wait for Pavel's word. `IDEAS.md` has all of them. The next ones to decide: strangeness by hand, with the numbers proposed there; a source of strangeness that one switches off, a wire with a bell, something in the yards that is worth the risk, multiplayer.
-2. **Zones** for clothes stay on the game's list when a cell is forgotten. Harmless so far, but the list grows.
+2. **Sixteen kinds of lived-in flats** by Codex, finished on the branch `flats` (January 1), wait for Pavel's word.
+   - Merge the branch (no conflicts), then let some of the "normal" flats in `khrusch_block.py` take a key of `khrusch_lives.LIVES` as their story. Choose them after the guests (`self.guests`), with chance of their own, so that everything else on the map stays as it is.
+   - The rooms stay the same, so the map's number (`rooms_number`) should too. Then worlds from 0.9 on can go on, and the new flats turn up where nobody has been yet. Check that number first.
+   - Checks without the game: `draw_place.py flats`, then `build_map.py` and `check_map.py`. In the game, one look at the new furniture (`khrusch_lives_01`) is enough.
+3. **Zones** for clothes stay on the game's list when a cell is forgotten. Harmless so far, but the list grows.
 
 `TOPICS.md` has open design questions that Pavel wants to talk over.
 
