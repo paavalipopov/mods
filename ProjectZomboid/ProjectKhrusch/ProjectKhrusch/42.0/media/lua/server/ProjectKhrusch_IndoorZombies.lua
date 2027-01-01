@@ -40,7 +40,7 @@ local PER_SQUARE = {
     factory = 1 / 60,       -- factory halls and galleries, thousands of squares each
     sewing = 1 / 150,       -- sewing halls, six on top of each other
     food = 1 / 100,         -- the big rooms of a food plant, four on each of its six floors
-    pool = 1 / 90,          -- the hall of a swimming pool, and its bottom
+    pool = 1 / 90,          -- the hall of a swimming pool, and its bottom; the footways in a water station
     workroom = 1 / 25,      -- any other room larger than a room in a flat (shops, wards, offices)
     cell = 1 / 20,          -- prison cells
     flat = 1 / 35,          -- rooms in flats
@@ -54,7 +54,8 @@ local KINDS = { stairwell = "stairwell", prisoncells = "cell", khruschroom = "fl
     laundry = "service", garbage = "service", storageunit = "service", janitor = "service", post = "service",
     lobby = "service", construction = "yard", khruschkitchens = "closet",
     khruschlone = "lone", khruschfeast = "lone",
-    khruschpool = "pool",
+    khruschpool = "pool", khruschwater = "pool",
+    khruschbasin = false,   -- water
     khruschfreight = "food", khruschbread = "food", khruschmeat = "food", khruschsausage = "food", khruschdairy = "food",
     khruschrats = false,    -- the rats have it to themselves
     empty = false }         -- open space above a hall: no floor

@@ -373,6 +373,23 @@ goods("KhruschEggs", 3, {
     "TurkeyEgg", 5,
 })
 
+goods("KhruschWaterStore", 3, {
+    "Bleach", 10,
+    "WaterPurificationTablets", 8,
+    "BucketEmpty", 8,
+    "MetalPipe", 7,
+    "Shoes_Wellies", 6,
+    "PipeWrench", 5,
+    "RubberHose", 5,
+    "Boilersuit", 5,
+    "Hat_BuildersRespirator", 4,
+    "RespiratorFilters", 4,
+    "Mop", 4,
+    "Rope", 3,
+    "Funnel", 3,
+    "Plunger", 3,
+})
+
 goods("KhruschFreight", 2, {
     "EmptySandbag", 12,
     "Garbagebag", 8,
@@ -511,6 +528,14 @@ table.insert(Distributions, {
         fridge = lists("KhruschEggs", 100),
         freezer = lists("KhruschMeatFreezer", 100),
         metal_shelves = lists("KhruschFreight", 60, "CrateAnimalFeed", 40),
+    },
+    -- The water station
+    khruschwater = {
+        crate = lists("KhruschWaterStore", 75, "KhruschFreight", 25),
+        metal_shelves = lists("KhruschWaterStore", 100),
+    },
+    khruschchlorine = {
+        militarylocker = lists("KhruschGasMasks", 50, "KhruschFilters", 50),
     },
     -- Survivors
     khruschcampfood = {

@@ -298,6 +298,7 @@ GATES = {
     "services": ("ДОМ БЫТА",), "post": ("ПОЧТА",), "dormitory": ("ОБЩЕЖИТИЕ",), "rich": ("СПЕЦЖИЛФОНД",),
     "offices": ("УПРАВЛЕНИЕ",), "bureau": ("ПРОЕКТНОЕ", "БЮРО"), "factory": ("ЗАВОД",),
     "sewing": ("ШВЕЙНАЯ", "ФАБРИКА"), "plant": ("ТЭЦ",), "pool": ("БАССЕЙН",), "food": ("ПИЩЕВОЙ", "КОМБИНАТ"),
+    "water": ("ВОДОКАНАЛ",),
 }
 # On maps and on the walls of corridors elsewhere: what there is, and in which wing (_pointers)
 WAYS_TO = {
@@ -306,7 +307,7 @@ WAYS_TO = {
     "baths": "БАНЯ", "housing": "ЖЭК", "club": "ДОМ КУЛЬТУРЫ", "services": "ДОМ БЫТА", "post": "ПОЧТА",
     "dormitory": "ОБЩЕЖИТИЕ", "farm": "ФЕРМА", "factory": "ЗАВОД", "sewing": "ШВЕЙНАЯ ФАБРИКА",
     "rich": "СПЕЦЖИЛФОНД", "offices": "УПРАВЛЕНИЕ", "bureau": "ПРОЕКТНОЕ БЮРО", "plant": "ТЭЦ",
-    "pool": "БАССЕЙН", "food": "ПИЩЕКОМБИНАТ",
+    "pool": "БАССЕЙН", "food": "ПИЩЕКОМБИНАТ", "water": "ВОДОКАНАЛ",
 }
 
 

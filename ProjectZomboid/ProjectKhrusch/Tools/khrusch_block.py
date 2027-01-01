@@ -35,6 +35,7 @@ import khrusch_places as P
 import khrusch_power as Power
 import khrusch_pool
 import khrusch_sewing
+import khrusch_water
 import khrusch_yard
 import tile_signs
 import khrusch_gen as G
@@ -62,8 +63,8 @@ PLACES = {"hospital": 5, "police": 5, "school": 8, "market": 16, "kindergarten":
           "rich": 12, "offices": 16, "bureau": 12}
 # What builds each kind of building that takes a courtyard with its four wings
 WORKS = {"factory": F.factory, "sewing": khrusch_sewing.factory, "pool": khrusch_pool.pool,
-         "food": khrusch_food.factory}
-BIG = {"factory": 3, "sewing": 3, "plant": 3, "pool": 3, "food": 3}     # how many the endless block has around home
+         "food": khrusch_food.factory, "water": khrusch_water.station}
+BIG = {"factory": 3, "sewing": 3, "plant": 3, "pool": 3, "food": 3, "water": 2}     # how many the endless block has around home
 PLANT_COURTS = 24                # a block this wide has a power plant in each quarter, a smaller one has one
 STRANGE, RUINED = 16, 34         # floors of each kind in khrusch_odd.py, one in a wing at the most
 ALIKE = 16                       # floors where every flat is the same, but for one
@@ -393,7 +394,8 @@ class Block:
                 whole(w, lv, Odd.KINDS[kind].crowd)
         for (i, j), kind in self.factories.items():
             x, y = self.crossing_at(i, j)
-            crowd = {"factory": "Factory", "sewing": "KhruschSewing", "pool": "KhruschPool", "food": "KhruschFood"}[kind]
+            crowd = {"factory": "Factory", "sewing": "KhruschSewing", "pool": "KhruschPool", "food": "KhruschFood",
+                     "water": "KhruschWater"}[kind]
             out += [(crowd, "ZombiesType", x, y, lv, MODULE + CROSS, MODULE + CROSS) for lv in range(self.floors)]
         for i, j in self.plants:
             x, y = self.court_at(i, j)
@@ -498,6 +500,7 @@ class Block:
                   for name, courts, (a, b, lv) in (
                       ("Food plant", [ij for ij, kind in self.factories.items() if kind == "food"], khrusch_food.START),
                       ("Swimming pool", [ij for ij, kind in self.factories.items() if kind == "pool"], khrusch_pool.START),
+                      ("Water station", [ij for ij, kind in self.factories.items() if kind == "water"], khrusch_water.START),
                       ("Power plant", self.plants, Power.START))}}
         for name, place, part in STARTS:
             out[name] = [corridor(w, lv) for (w, lv), what in sorted(self.places.items()) if what == (place, part)]

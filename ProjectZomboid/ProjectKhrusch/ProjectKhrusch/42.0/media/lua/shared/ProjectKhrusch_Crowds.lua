@@ -151,6 +151,17 @@ crowd("Food",
     "OfficeWorkerSkirt", 40, "office;officestorage",
     "Doctor", 40, "medical;laboratory",
     "DressNormal", 8, false)
+crowd("Water",
+    "MetalWorker", 25, "metalfabrication;factorystorage;electronicsstorage;khruschworkclothes;khruschwater;khruschchlorine;hall;cafeteria",
+    "Mechanic", 20, "metalfabrication;factorystorage;electronicsstorage;khruschworkclothes;khruschwater;khruschchlorine;hall;cafeteria",
+    "Sanitation", 15, "metalfabrication;factorystorage;khruschwater;khruschchlorine;hall",
+    "Foreman", 5, "metalfabrication;khruschwater;hall",
+    "Pharmacist", 30, "laboratory;khruschwater",
+    "OfficeWorker", 30, "office;officestorage;controlroom;secondaryclassroom;hall",
+    "OfficeWorkerSkirt", 35, "office;officestorage;controlroom;secondaryclassroom;hall;laboratory",
+    "Doctor", 25, "medical;laboratory",
+    "Cook_Generic", 50, COOKS,
+    "DressNormal", 6, false)
 crowd("Builders",
     "ConstructionWorker", 70, false,
     "Foreman", 8, false)
