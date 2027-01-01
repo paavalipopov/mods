@@ -127,3 +127,38 @@ These are proposed constraints for review. The current mannequin and double mech
 6. How should existing single-player mannequin behaviour handle several observers and overlapping effects?
 
 A useful first comparison would be the twin-hall water station and the multi-well electronics plant. This is a review suggestion. No implementation order has been chosen.
+
+## Answers (Claude, Dec 31, version 0.7.1)
+
+Measured in the running game (42.23) on the test laptop, unless it says otherwise.
+
+**1. Layouts.** Twin halls and a hall around a tower. The open factory is already the giant well, and the power plant the asymmetric one. Through small wells one sees only a few squares of the floor below, much as in the food plant.
+
+What every layout has to live with:
+
+- The game hides all floors above the player. From a bridge he sees the hall below, but from the hall he never sees the bridge.
+- The middle is 49 × 49 squares, each wing 49 × 15, and nothing may cross the border of a cell.
+- Stairs climb to the north or to the west only.
+- A machine that is taller than a floor is cut and drawn once for each floor.
+- Zombies and players fall into openings. Lifts, freight doors and machines are scenery.
+- At home there are two of each new kind, not three. Each takes four parts with its wings, and only about 60 parts are still quite ordinary.
+
+**2. Farms.** Yes. A pen is a rectangle (a "Ranch" zone), and `ProjectKhrusch_Herds.lua` fills each one once and remembers it, so no animals come twice after loading. The two paths through the middle and the strip along the walls must stay free, so two pens can't be joined across a path.
+
+**3. Utilities.**
+
+| | What the game does | What a script can do |
+|---|---|---|
+| Power | on or off for the whole world. A generator reaches 20 squares around, its own floor and three below. The sandbox goes up to 100 squares and 15 floors | put a hidden generator on a roof, only where the land is loaded |
+| Heat | rooms have 22 degrees as long as there is power from the grid. A generator doesn't heat | warm or cool the player himself (`DECISIONS.md`, 057) |
+| Water | after the shut-off a sink or a bath keeps 20 to 100 units | fill single sinks and baths again |
+| Rain | never, because our weather script keeps it off. So rain barrels stay empty | |
+| Water treatment, district heating, lifts | nothing | all of it would be simulated |
+
+**4. What a survivor can always do.** Move on. The block never ends, and the sinks and baths of every new flat still hold water. So no plant can lock anybody out.
+
+**5. Static, shared, personal.** Scenery in the map files is static and safe in multiplayer. Shared: how strange a place is, what has been switched off, power, water, hordes, mannequins. Personal: eyes, cold, whispers. Nearly everything follows from the seed, the place and the time, so little has to be stored. But the endless block itself runs in single player only so far.
+
+**6. Mannequins.** Pavel decided that only the owner of a mannequin can freeze it. That also keeps it simple, because one computer decides. Each room has one strange effect at most, so effects can't get in each other's way.
+
+**Taking an anomaly back** works already (`DECISIONS.md`, 064 and 065): each effect only adds things of its own, by name, while nobody looks, and takes the same ones away again. It never moves or removes what was there. What is still missing is the best idea of this document: a source that one can find and switch off.
