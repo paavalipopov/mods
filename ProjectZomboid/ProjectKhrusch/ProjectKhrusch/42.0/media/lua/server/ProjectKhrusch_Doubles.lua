@@ -30,7 +30,7 @@ local D = {}
 ProjectKhruschDoubles = D
 
 local MOST = 3                          -- how many walk at a time
-local READY = 0.5                       -- hours of the game's clock until a new one sets out. That is 75 seconds
+local READY = 0.5                       -- hours of the game's clock until a new one sets out. That is almost two minutes
 local EVERY, STEP, HUNT = 150, 1000, 500        -- milliseconds: between two looks at them; for a step; for one in a hunt
 local REST = 30000                      -- milliseconds until it can touch him again
 local NEAR = 16                         -- squares: from here on it goes for the player instead of with its horde

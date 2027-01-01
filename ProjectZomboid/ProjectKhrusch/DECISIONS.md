@@ -674,7 +674,7 @@ Times come from the test laptop, pc-brick, unless an entry says otherwise. Its s
 
 - **Decided:** a broken mannequin becomes a heap of plaster on the floor, with its clothes in it, after a short puff of dust and the sound of breaking ceramics. Before, a bag called "Shattered Mannequin" lay there.
 - **The puff** is a tile whose picture changes every 80 ms. If the game closes in the middle of it, the tile goes when the place loads again.
-- **The curse on the eyes** (Pavel's idea): everything goes dim but for a circle of 1.5 squares, which opens again over about two minutes. It is the circle of the game's search mode with other numbers, so nobody can search for things meanwhile.
+- **The curse on the eyes** (Pavel's idea): everything goes dim but for a circle of 1.5 squares, which opens again over three minutes. It is the circle of the game's search mode with other numbers, so nobody can search for things meanwhile.
 - **Tier 3** takes the player away. The printer makes his new place first, some 20 seconds while the game goes on, and by then he can hardly see.
 
 ### 060 Mannequins stand beside you all at once (Dec 31)

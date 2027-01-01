@@ -2,6 +2,8 @@
 
 Open proposals for design review. These are design questions and candidate mechanics. No implementation is approved. Research priorities below reflect the discussion and can change.
 
+**Written for version 0.6.** `HOW_IT_WORKS.md` says how it is today. Built since then, each with Pavel's word (`DECISIONS.md`): hordes try several gates before they break one (066), a power plant gives some stair halls power (078), zombies and hordes grow in number with the sandbox (077), lamps give strange places away (056), and mannequins come while one sleeps (082). Still open: a wire with a bell, treated water, a lift beside the refuse chute, bright windows, a fallback home.
+
 ## What a successful late game feels like
 
 Players should be able to make a permanent home safe. A bad decision can still force everyone to scatter, lose access to supplies and reclaim the base later. A player who stays home should face occasional, manageable danger. Hoarding is a valid achievement. Avoid automatic raids, arbitrary stockpile loss and daily chores designed to undo it.

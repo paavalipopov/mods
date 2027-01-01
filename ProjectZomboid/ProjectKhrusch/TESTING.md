@@ -10,10 +10,10 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
 (Steam: Properties > Launch options) allows teleporting and ghost mode.
 
 1. Start: ProjectKhrusch shows in Mods with its poster. After enabling it and restarting the
-   game, Solo shows Select World with "Khrusch", then a map of the block with a legend and a
-   choice of where to start: anywhere, beside the factory, or in one kind of place (a clinic, a
-   police station, the roof, "Strange: street", "Ruined: burnt out"...). There is no error box. In the
-   first two you start in a flat's hall, on any floor but the ground floor.
+   game, Solo shows Select World with "Khrusch", then a map of the block with a legend and five homes
+   to choose from: anywhere, beside the factory, better flats, a dormitory, a run-down wing. There is no
+   error box. In the first two you start in a flat's hall, on any floor but the ground floor. Every other
+   kind of place in this list ("jump there") is in the test window, which the sandbox option Test window turns on.
 2. Looks: walls, doors, windows, floors and furniture appear as in the previews; no red
    question marks or missing walls. Doors, mailboxes, railings and steps don't cut through each
    other or through you. Signs, pipes and cabinets vanish with the wall when it is cut away.
@@ -86,23 +86,23 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    - the offices: typewriters and lamps stand on their desks, drawing boards in rows, the computer's
      cabinets along the walls, a model of the block in the design bureau;
    - a floor of better flats (СПЕЦЖИЛФОНД): two flats in one, a red runner in the corridor.
-   - the sewing factory (start there): six halls full of
+   - the sewing factory (jump there): six halls full of
      sewing machines. Does the game stutter in there? Are the zombies mostly women?
-   - the food plant (ПИЩЕКОМБИНАТ; start there): six floors, each with another trade. Can one tell the floors apart?
+   - the food plant (ПИЩЕКОМБИНАТ; jump there): six floors, each with another trade. Can one tell the floors apart?
      Is there too much food, or too little? Does the game stutter in there?
-   - the swimming pool (БАССЕЙН; start there): a dry basin as deep as a floor, and its edge has no railing. Do you see
+   - the swimming pool (БАССЕЙН; jump there): a dry basin as deep as a floor, and its edge has no railing. Do you see
      the edge in time? Do zombies fall in when they come for you, and do you get out by the steps in the north? Climb
      the diving tower too.
-   - the water station (ВОДОКАНАЛ; start there): dark water on А, В and Г. Can you fill a bottle from it (it must be
+   - the water station (ВОДОКАНАЛ; jump there): dark water on А, В and Г. Can you fill a bottle from it (it must be
      boiled)? The game offers fishing there as well: should that stay? Does it look like water? Do you see the
      bridges on Д and Е in time, and the water below from them? There are gas masks and filters in the chlorine stores.
-   - the radio plant (РАДИОЗАВОД; start there): a tower in an open hall, with bridges on other sides on each floor. Do you
+   - the radio plant (РАДИОЗАВОД; jump there): a tower in an open hall, with bridges on other sides on each floor. Do you
      find the way up? Does it stutter in the assembly hall?
-   - the printing house (ТИПОГРАФИЯ; start there): presses two floors high, and a flat with two walls among the shelves.
+   - the printing house (ТИПОГРАФИЯ; jump there): presses two floors high, and a flat with two walls among the shelves.
      Do the nine mannequins in the toy workshop (floor Б) look right?
 14. Farms: crops grow and can be picked, in the fields and (at any time of the year) in the
    greenhouses; the greenhouse roof is glass, seen from above too; troughs can be filled, hens live
-   in the hutches, and cows, pigs or sheep in the yard. The fences' gates open. There are six kinds to start in:
+   in the hutches, and cows, pigs or sheep in the yard. The fences' gates open. There are six kinds to jump to:
    mixed, dairy, poultry, greenhouses, livestock and abandoned. Do they look different enough? The abandoned one has
    the fog of the yards.
 15. Loot in places: medicine in the clinic, food in canteens and grocers' shops, books in the
@@ -119,7 +119,7 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    three minutes). Behind your own gate, can you tell what they are doing? When they chase you, they
    always break it. Do they leave the doors of flats alone that they only pass? Does a
    big one lose its slow ones? One of 10 should forget you after 18 seconds, one of 60 after 90.
-18. Strange and ruined floors: few near the factory at home, more with time and distance. Start in one of
+18. Strange and ruined floors: few near the factory at home, more with time and distance. Jump to one of
    the entries "Strange: ..." and "Ruined: ...", which take you to any floor of that kind.
    - Things creep in: ice, heat, plaster, mannequins or marks in corridors that were ordinary before, worse
      from week to week, but never while you look. The test window has a button for each, for ten days more
@@ -149,10 +149,26 @@ Check `Zomboid\console.txt` for errors after each step. Starting the game with `
    Which ones are boring, or don't belong here? Are there too many, or too few?
 19. Locks: about half of the flats are locked, and now and then the gates at both ends of a corridor.
    Without the key, "Open Door" is grey in the door's menu, and E only rattles it. Zombies, drawers and
-   key rings have keys: "Key 05Б, ХРУЩ 375-376" opens flat 05Б in the wing between those halls (even
-   numbers are across from the painted ones), "Gate key Б, ..." the gates of that corridor, "Cell
-   key, ..." the cells of the prison there. Your own flat is open, and your "Home key" says where it is.
+   key rings have keys: "ХРУЩ 375-6, 05Б" opens flat 05Б in the wing between the halls ХРУЩ 375 and 376 (even
+   numbers are across from the painted ones), "ХРУЩ 375-6, Б (gates)" the gates of that corridor, "... (cells)"
+   the cells of the prison there. Your own flat is open, and your key marked "(home)" says where it is.
    The sandbox page "Khrusch" sets how many are locked.
+20. Bars: some gates have a steel bar across. From its side the gate opens and the bar falls off. From the
+   other side it doesn't open, and a note over your head says why. Right-click lays the bar across or takes it off. It is still
+   there after loading. With a crowbar, a locked door has "Force the lock" in its menu: some 20 seconds of
+   banging, and it is open for good.
+21. Mannequins: a blunt weapon makes one burst into a puff of dust, with a sound, and a heap of plaster with
+   its clothes in it stays on the floor. A touch can make everything dim but for a small circle, which
+   opens again over three minutes.
+   Doubles: in the test window, "Curse 3" takes you away without your backpack, and "Curse 4" kills you. From then on a
+   mannequin in your clothes leads a horde through the block. Make a new character in the same world, or begin a new
+   world: it is there too. "My double and its horde" brings it near you. As long as its zombies are around, nothing
+   hurts it. Then break it with something blunt: is everything back that you had? Whoever dies of anything else in the
+   block comes back like that as well, in his clothes and with his passport.
+22. Every new map needs a new world. In an older one the mod says so and prints nothing.
+23. The test window comes only with the sandbox option Test window, on the page Khrusch. At the top left, it opens when the mouse is on its title. Each click on a kind of place goes
+   to the next one of that kind; the game stands still for some seconds meanwhile. The boxes stay as they
+   are after loading.
 
 ## A power plant that runs
 
@@ -216,19 +232,3 @@ On Build 42.23.0 with 404,579 rooms and a 3 GB heap, four 200-square routes at f
 Use Tools/lab/edges.lua on an isolated full map with the generated layout. This test uses LAB.put to step onto thresholds. Wait for "edge checks complete" and inspect the five positions. West and east at y=263 on floor 2 should land at x=2189 and 65. North and south at x=263 on floor 4 should land at y=2189 and 65. The ground-floor west door should remain at (64,263,0).
 
 On Build 42.23.0 all four landings were stable after 3.5 seconds. A separate pathfinding walk from (68,263,3) to the west threshold reached the east hall on floor 3. At ground level, right-click on the exit mat and select "Continue through the block". The west-to-east round trip preserved an opened door in the same session. Still test saving and reopening, blocked landings, split-screen and zombies in pursuit. Multiplayer crossings are disabled.
-21. Bars: some gates have a steel bar across. From its side the gate opens and the bar falls off. From the
-   other side it doesn't open, and a note over your head says why. Right-click lays the bar across or takes it off. It is still
-   there after loading. With a crowbar, a locked door has "Force the lock" in its menu: some 20 seconds of
-   banging, and it is open for good.
-22. Mannequins: a blunt weapon makes one burst into a puff of dust, with a sound, and a heap of plaster with
-   its clothes in it stays on the floor. A touch can make everything dim but for a small circle, which
-   opens again over two minutes.
-   Doubles: in the test window, "Curse 3" takes you away without your backpack, and "Curse 4" kills you. From then on a
-   mannequin in your clothes leads a horde through the block. Make a new character in the same world, or begin a new
-   world: it is there too. "My double and its horde" brings it near you. As long as its zombies are around, nothing
-   hurts it. Then break it with something blunt: is everything back that you had? Whoever dies of anything else in the
-   block comes back like that as well, in his clothes and with his passport.
-23. Every new map needs a new world. In an older one the mod says so and prints nothing.
-24. The test window comes only with the sandbox option Test window, on the page Khrusch. At the top left, it opens when the mouse is on its title. Each click on a kind of place goes
-   to the next one of that kind; the game stands still for some seconds meanwhile. The boxes stay as they
-   are after loading.

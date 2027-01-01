@@ -12,7 +12,7 @@
 if isServer() then return end
 
 local WHOLE, SMALL = 0.8, 0.25          -- hours of the game's clock: all of it, and how long the circle stays small.
-                                        -- An hour takes two and a half minutes at the usual speed
+                                        -- An hour takes almost four minutes, with the usual day of an hour and a half
 local FROM, TO = 1.5, 14                -- squares: the circle's radius, at first and when it has opened
 local SOFT = 2                          -- squares: how wide its edge is, at first
 local DARK, GREY, BLUR = 0.86, 0.5, 0.15
