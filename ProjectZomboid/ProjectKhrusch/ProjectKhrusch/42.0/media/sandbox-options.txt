@@ -140,7 +140,7 @@ option ProjectKhrusch.DeadlyYards
 option ProjectKhrusch.TestWindow
 {
     type = boolean,
-    default = true,
+    default = false,
 
     page = ProjectKhrusch,
     translation = ProjectKhrusch_TestWindow,

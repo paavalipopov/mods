@@ -1,8 +1,8 @@
--- ProjectKhrusch: a small window for trying things out, as long as the mod is being made.
+-- ProjectKhrusch: a small window for trying things out. Only the sandbox option TestWindow brings it.
 --
 -- It lists every kind of place in the block. A click goes to one of them, the next click to the next one. "Back" goes
 -- to where the first jump began. There are boxes to tick, and buttons for gear, lamps, zombies, hot and cold floors, and
--- for what a mannequin's touch does. Left alone, the window folds up to its title. The sandbox option TestWindow takes it away.
+-- for what a mannequin's touch does. Left alone, the window folds up to its title.
 --
 -- The game has cheats of its own, but it ignores them unless it was started with -debug. So this heals the player all
 -- the time, and it makes the zombies around him "useless", which is what the game calls those that do nothing at all.
@@ -28,7 +28,7 @@ local window
 
 local function wanted()
     local page = SandboxVars and SandboxVars.ProjectKhrusch
-    return not isClient() and (not page or page.TestWindow ~= false)
+    return not isClient() and page ~= nil and page.TestWindow == true
 end
 
 local function data(player)
