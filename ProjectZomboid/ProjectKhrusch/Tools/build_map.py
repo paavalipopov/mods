@@ -61,10 +61,11 @@ def _pick(options, x, y, salt=0):
 
 def make_ground(plan, cx, cy):
     """Grass, with paving along the walls, paths across the courtyards and a road around the block.
-    The paths lead to the passages in the middle of each side. Farms have fields, power plants a yard."""
+    The paths lead to the passages in the middle of each side. Farms have fields, power plants a yard, and in all other
+    courtyards somebody has trodden a trail along the walls."""
     ox, oy = plan.origin
     ext = plan.extent
-    soil = plan.soil()
+    soil, verges = plan.soil(), plan.verges()
 
     def ground(x, y):
         x, y = x + cx * KB.CELL, y + cy * KB.CELL
@@ -82,7 +83,7 @@ def make_ground(plan, cx, cy):
             paved = d <= 2
             if 6 <= d <= 11:
                 return [_pick(kit.GROUND_ASPHALT, x, y)]
-        return [_pick(kit.GROUND_PAVING if paved else kit.GROUND_GRASS, x, y)]
+        return [_pick(kit.GROUND_PAVING if paved else kit.GROUND_GRASS, x, y)] + (not paved and verges.get((x, y)) or [])
     return ground
 
 

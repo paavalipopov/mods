@@ -1,7 +1,9 @@
 """What stands in an ordinary courtyard: playgrounds, laundry, a table for dominoes, trees, vegetable beds, bins.
 
-The two paths cross in the middle, and a strip along the walls stays free, so nothing blocks a way in. In each of
-the four quarters some of the groups below find a place at random. About one courtyard in six stays nearly empty."""
+The two paved paths cross in the middle, and weeds grow on them: nobody takes them any more. The one that people take has
+no slabs. They have trodden it into the grass along the walls, where the fog lets them go (trail). Nothing stands on
+it. In each of the four quarters some of the groups below find a place at random. About one courtyard in six stays
+nearly empty."""
 import random
 
 import khrusch_farm as Farm
@@ -11,7 +13,52 @@ from khrusch_gen import Place
 
 YARD = 49                       # squares from wall to wall
 P_EMPTY = 0.17
-QUARTERS = [(x, y, w, h) for y, h in ((2, 19), (26, 21)) for x, w in ((2, 19), (26, 21))]
+QUARTERS = [(x, y, w, h) for y, h in ((4, 17), (26, 19)) for x, w in ((4, 17), (26, 19))]
+PAVED = 22, 23                  # rows and columns of the two paths of slabs
+TRAIL = 2, 3                    # squares from the wall: the trail changes from one to the other now and then
+SOIL = "blends_natural_01"      # vanilla's: whole squares of soil (build_map.py), halves and edges by the sides they touch
+HALVES = {"NW": 65, "ES": 66, "SW": 67, "EN": 68}
+EDGES = {"N": (72, 76), "W": (73, 77), "E": (74, 78), "S": (75, 79)}
+
+
+def _round(rng):
+    """The squares of the trail, one after the other around the yard. Two that follow can touch at a corner only."""
+    first, last = 4, YARD - 5
+    far = YARD - 1
+
+    def side():                                 # how far from the wall, square by square
+        d, out = rng.choice(TRAIL), []
+        while len(out) <= last - first:
+            out += [d] * rng.randint(4, 9)
+            d = sum(TRAIL) - d
+        return list(zip(range(first, last + 1), out))
+    north, east, south, west = side(), side(), side(), side()
+    runs = [[(k, d) for k, d in north], [(far - d, k) for k, d in east],
+            [(k, far - d) for k, d in reversed(south)], [(d, k) for k, d in reversed(west)]]
+    out = []
+    for n, run in enumerate(runs):
+        out += run
+        (x, y), (a, b) = run[-1], runs[(n + 1) % 4][0]
+        if max(abs(x - a), abs(y - b)) > 1:     # the corner
+            out.append(((3, far - 3)[x > YARD // 2], (3, far - 3)[y > YARD // 2]))
+    return out
+
+
+def trail(rng):
+    """{square: tiles}: None for bare soil, else what lies on the grass there."""
+    way, out = _round(rng), {}
+    soil = {at for at in way if at[0] not in PAVED and at[1] not in PAVED}
+    for (x, y), (a, b) in zip(way, way[1:] + way[:1]):
+        if x != a and y != b:                   # across a corner: half a square on either side
+            for at, sides in (((a, y), ("W" if x < a else "E") + ("S" if y < b else "N")),
+                              ((x, b), ("E" if x < a else "W") + ("N" if y < b else "S"))):
+                if at[0] not in PAVED and at[1] not in PAVED and at not in soil:
+                    out[at] = [f"{SOIL}_{HALVES[''.join(sorted(sides))]}"]
+    for x, y in sorted(soil):
+        for side, at in (("S", (x, y - 1)), ("N", (x, y + 1)), ("E", (x - 1, y)), ("W", (x + 1, y))):
+            if at not in soil and at not in out and at[0] not in PAVED and at[1] not in PAVED:
+                out.setdefault(at, []).append(f"{SOIL}_{rng.choice(EDGES[side])}")
+    return out | {at: None for at in soil}
 
 
 class Group:
@@ -111,11 +158,17 @@ class Yard:
                         taken |= {(a, b) for a in range(x, x + group.w) for b in range(y, y + group.h)}
                         break
         self.taken = taken
+        self.trail = trail(random.Random(f"{seed}/trail"))
 
     def soil(self):
         """Squares of bare earth, in the world."""
         return {(self.x0 + x + a + i, self.y0 + y + b + j) for group, x, y in self.groups
-                for a, b, w, h in group.soil for i in range(w) for j in range(h)}
+                for a, b, w, h in group.soil for i in range(w) for j in range(h)} | {
+                    (self.x0 + x, self.y0 + y) for (x, y), tiles in self.trail.items() if tiles is None}
+
+    def verge(self):
+        """{square of the world: [tile]}: soil that lies on the grass beside the trail."""
+        return {(self.x0 + x, self.y0 + y): tiles for (x, y), tiles in self.trail.items() if tiles}
 
     def draw(self, f, dx, dy):
         """Draw it on the ground floor of the building whose origin is (dx, dy)."""
@@ -129,6 +182,9 @@ class Yard:
                 if (x, y) not in self.taken]
         for x, y in rng.sample(free, 60 if self.empty else 36):     # weeds, here and there a bush
             p.furniture(rng.choice(K.BUSHES) if rng.random() < 0.15 else rng.choice(K.TUFTS[:6]), "N", x, y)
+        slabs = [(x, y) for x in range(5, YARD - 5) for y in PAVED if x not in PAVED]
+        for x, y in rng.sample(slabs + [(y, x) for x, y in slabs], 44):
+            p.furniture(rng.choice(K.TUFTS[:6]), "N", x, y)
         for x, y in ((21, 21), (24, 21), (21, 25), (24, 25)):       # where the paths cross
             if rng.random() < (0.15 if self.empty else 0.5):
                 p.furniture(K.STREET_LAMP if rng.random() < 0.6 else rng.choice(K.FLOWERBED), "N", x, y)
