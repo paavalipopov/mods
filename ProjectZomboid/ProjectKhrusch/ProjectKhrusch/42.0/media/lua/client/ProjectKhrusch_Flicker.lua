@@ -71,10 +71,10 @@ local function goOut(p, strange)
     if all[1] then sound(all[1][1]) end
 end
 
--- For the test window as well
+-- For other scripts as well
 function ProjectKhruschFlicker(out)
     local p = getSpecificPlayer(0)
-    if #due > 0 or not p then return end
+    if #due > 0 or not p or not wanted() then return end
     if out then goOut(p, 1) else flicker(p) end
 end
 
