@@ -47,8 +47,10 @@ local CORNER = (math.floor((math.max(Box.x, Box.y) + Box.n * M) / CELL) + 9) * C
                                 -- close to the box, the game looks for the trees of the box, and stops with an error
 
 local floor, now, max, abs = math.floor, getTimestampMs, math.max, math.abs
+local MODULES = CELL / M        -- along a cell
 local grid
 local active = false
+local newWorld = false
 
 local function key(a, b) return a * 100000 + b end
 local function log(text, ...) print("ProjectKhrusch: " .. string.format(text, ...)) end
@@ -296,10 +298,72 @@ local function mark(mx, my)
     end
 end
 
+-- The game saves pieces and the player as it goes along, but what a world knows only when somebody sleeps or leaves. So
+-- after a crash it wouldn't know any more where he is and which bricks stand there. That is why a file of its own
+-- (in Zomboid/mod_storage) says it too: a line for every brick before anything of it is printed ("504 492 272;": the
+-- module and its brick), and one whenever a cell is made or forgotten ("+ 126 123;", "- 126 123;")
+local noted = {}                -- modules that are in the save or in that file
+local lately = {}               -- cells that were there when the world was left, in whatever way
+
+-- The block must go on if something is wrong with the file
+local function careful(f)
+    return function(...)
+        local ok, err = pcall(f, ...)
+        if not ok then log("its file failed: %s", tostring(err)) end
+    end
+end
+
+local function fileName()
+    local name, sum = tostring(getWorld():getGameMode()) .. "-" .. tostring(getWorld():getWorld()), 0
+    for i = 1, #name do sum = (sum * 31 + string.byte(name, i)) % 1000000007 end
+    return "ProjectKhrusch_Bricks_" .. string.gsub(name, "[^%w%-_]", "_") .. "_" .. sum .. ".txt"
+end
+
+local writeLines = careful(function(lines, more)
+    local file = #lines > 0 and getFileWriter(fileName(), true, more)
+    if not file then return end
+    for _, line in ipairs(lines) do file:writeln(line) end
+    file:close()
+end)
+
+local function note(cx, cy)
+    local lines = {}
+    for mx = cx * MODULES, cx * MODULES + MODULES - 1 do
+        for my = cy * MODULES, cy * MODULES + MODULES - 1 do
+            local k, bx, by = key(mx, my), Plan.brick(mx, my)
+            if not noted[k] then lines[#lines + 1] = mx .. " " .. my .. " " .. by * Box.n + bx .. ";" end
+            noted[k] = true
+        end
+    end
+    lines[#lines + 1] = "+ " .. cx .. " " .. cy .. ";"
+    writeLines(lines, true)
+end
+
+-- At the beginning. If a brick is in both, the save is right. If the save has all of them, the file begins anew
+local readNotes = careful(function(data)
+    local head, n, taken = data.version .. " " .. data.seed .. " " .. data.key, 0, data.taken
+    local file = not newWorld and getFileReader(fileName(), false) or nil
+    local isMine = file and file:readLine() == head
+    local line = isMine and file:readLine()
+    lately = {}
+    while line do
+        local mx, my, brick = string.match(line, "^(%d+) (%d+) (%d+);$")
+        local k = mx and key(tonumber(mx), tonumber(my))
+        if k and not taken[k] and tonumber(brick) < Box.n * Box.n then taken[k], n = tonumber(brick), n + 1 end
+        local sign, cx, cy = string.match(line, "^([%+%-]) (%d+) (%d+);$")
+        if sign then lately[key(tonumber(cx), tonumber(cy))] = sign == "+" and { tonumber(cx), tonumber(cy) } or nil end
+        line = file:readLine()
+    end
+    if file then file:close() end
+    if n == 0 then writeLines({ head }, false) end
+    noted = {}
+    for k in pairs(taken) do noted[k] = true end
+    if n > 0 then log("the save doesn't know %d bricks, so the game must have crashed. Its file knows them", n) end
+end)
+
 -- Makes the rooms of a brick. Whenever rooms are added to a cell, the ones that it already has are made anew, with other
 -- numbers. So all of a cell must be there before the game loads the first square of it (unbuilt), and they can join
 -- the block only then. Sheds and the like in a courtyard stay buildings of their own, but a factory is open to its wings
-local MODULES = CELL / M
 local isFactory = {}            -- bricks with the courtyard of one
 for _, big in ipairs(Box.big) do
     for _, brick in ipairs(big.kind ~= "plant" and big.bricks or {}) do isFactory[brick] = true end
@@ -332,6 +396,7 @@ local function build(mx, my)
             end
         end
         cell.whole = true
+        note(cx, cy)
     end
     count("build", started)
 end
@@ -355,6 +420,17 @@ local function unbuilt(mx, my)
             if not built[key(x + dx, y + dy)] then return x + dx, y + dy end
         end
     end
+end
+
+-- All rooms of the cell that this module is in. -> how many buildings it took
+local function complete(mx, my)
+    local n, a, b = 0, unbuilt(mx, my)
+    while a do
+        build(a, b)
+        n = n + 1
+        a, b = unbuilt(mx, my)
+    end
+    return n
 end
 
 -- ---------------------------------------------------------------------------------------
@@ -630,8 +706,13 @@ local function park()
         end
         if not close then gone[#gone + 1] = c end
     end
-    for _, c in ipairs(gone) do forget(c) end
+    local lines = {}
+    for i, c in ipairs(gone) do
+        forget(c)
+        lines[i] = "- " .. c[1] .. " " .. c[2] .. ";"
+    end
     if #gone > 0 then clearRooms() end
+    writeLines(lines, true)
 end
 
 -- Everything that the game loads around a place, at once. First all pieces of the box, then the copies: by then the
@@ -643,11 +724,7 @@ function ProjectKhruschPrintAround(x, y)
         for r = 0, HALF + AHEAD do
             ring(w, r, function(px, py)
                 if pass == 1 then
-                    local mx, my = unbuilt(floor(px / PIECES), floor(py / PIECES))
-                    while mx do
-                        build(mx, my)
-                        mx, my = unbuilt(floor(px / PIECES), floor(py / PIECES))
-                    end
+                    complete(floor(px / PIECES), floor(py / PIECES))
                     local sx, sy = source(px, py)
                     if not isDone(px, py) and done[key(px, py)] == THERE then check(px, py) end
                     if not isDone(px, py) and not kept[key(sx, sy)] then keep(sx, sy) end
@@ -922,7 +999,6 @@ end
 -- character begins somewhere in the wilderness. Behind the loading screen his real place is printed, and he is
 -- taken there before he sees anything.
 local WAIT = { Box.home * M - 3000, Box.home * M - 3000 }
-local newWorld = false
 local outdated = false          -- the world was made with another map
 local target                    -- where a new character has to go: { x, y, z }
 
@@ -957,6 +1033,7 @@ local function begin()
     if outdated then return end                         -- its places don't fit the rooms of this map
     data.seed, data.key = data.seed or ZombRand(1, 60000000), data.key or ZombRand(1, 100000000)
     Plan.reset(data.seed, data)
+    readNotes(data)
     unpack()
     local x, y, z = world:getLuaPosX(), world:getLuaPosY(), world:getLuaPosZ()
     log("%s world, start %s, %s, %s, last seen at %s", newWorld and "new" or "old", tostring(x), tostring(y), tostring(z),
@@ -970,19 +1047,14 @@ local function begin()
         world:setLuaPosY(WAIT[2])
         world:setLuaPosZ(0)
     else
-        -- All pieces around him are in the save. Only their rooms are missing
+        -- All pieces around him are in the save. Only their rooms are missing. After a crash he isn't where the world saw
+        -- him last, but he can't be far from the cells that were there
         local started, n = now(), 0
         local r = (HALF + AHEAD) * C
         for mx = floor((data.at[1] - r) / M), floor((data.at[1] + r) / M) do
-            for my = floor((data.at[2] - r) / M), floor((data.at[2] + r) / M) do
-                local a, b = unbuilt(mx, my)
-                while a do
-                    build(a, b)
-                    n = n + 1
-                    a, b = unbuilt(mx, my)
-                end
-            end
+            for my = floor((data.at[2] - r) / M), floor((data.at[2] + r) / M) do n = n + complete(mx, my) end
         end
+        for _, c in pairs(lately) do n = n + complete(c[1] * MODULES, c[2] * MODULES) end
         log("made %d buildings again in %d ms", n, now() - started)
         active = true
     end
